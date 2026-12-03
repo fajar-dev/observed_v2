@@ -88,7 +88,7 @@ function reset() {
     </UFormField>
     <div
       v-if="field"
-      class="space-y-space-lg rounded-md border border-default p-space-lg"
+      class="space-y-space-lg rounded-md bg-muted p-space-lg"
     >
       <div class="flex items-center justify-between gap-space-md">
         <h3 class="truncate font-mono text-sm">
@@ -143,7 +143,7 @@ function reset() {
           placeholder="Inherit"
         />
         <UFormField label="Field color">
-          <div class="toolbar">
+          <div class="flex min-w-none flex-wrap items-center gap-space-sm">
             <ColorField
               :model-value="field.color ?? options.color"
               label="Field color"

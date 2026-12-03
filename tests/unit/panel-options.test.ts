@@ -1,12 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { defaultPanelOptions, panelOptionsSchema } from '#shared/domain/panel'
-import {
-  metricColor,
-  seriesColor,
-  transformResults,
-  fieldMetricOptions
-} from '~~/app/features/queries/utils/visualization'
+import { metricColor } from '~~/app/features/queries/domain/metric-format'
+import { seriesColor, transformResults } from '~~/app/features/queries/domain/time-series'
+import { fieldMetricOptions } from '~~/app/features/queries/domain/field-appearance'
 import { stepCurve } from '~~/app/features/queries/utils/chart-curves'
 import { panelFieldNames, reindexQueryAliases } from '~~/app/features/panels/utils/panel-options'
 

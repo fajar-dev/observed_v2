@@ -1,4 +1,4 @@
-import { formatDateTime } from '~/core/utils/date-time'
+import { formatDateTime } from '~/shared/utils/date-time'
 import {
   areaY, barY, defineChart, group, lineY
 } from '@tanstack/charts'
@@ -12,13 +12,10 @@ import { chartLineWidth } from './chart-line-width'
 import { chartCurves } from '@nuxt/ui/utils/chart'
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
-import type { TimeSeries } from './visualization'
-import {
-  fieldMetricOptions,
-  formatAxisMetric,
-  seriesColor,
-  timeSeriesBounds
-} from './visualization'
+import type { TimeSeries } from '~/features/queries/domain/time-series'
+import { fieldMetricOptions } from '~/features/queries/domain/field-appearance'
+import { formatAxisMetric } from '~/features/queries/domain/metric-format'
+import { seriesColor, timeSeriesBounds } from '~/features/queries/domain/time-series'
 
 export interface ChartDatum {
   x: number

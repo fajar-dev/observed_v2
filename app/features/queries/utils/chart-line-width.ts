@@ -1,4 +1,4 @@
-import type { TimeSeries } from './visualization'
+import type { TimeSeries } from '~/features/queries/domain/time-series'
 
 /** Thin crowded strokes without dropping samples or changing the saved width preference. */
 export function chartLineWidth(

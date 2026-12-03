@@ -1,4 +1,4 @@
-# Database and migrations
+# Database schema
 
 PostgreSQL stores application state in the `observe` schema. Time-series measurements remain in InfluxDB. The database combines relational metadata and foreign keys with JSONB for flexible panel/alert configuration.
 
@@ -6,7 +6,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 
 | Table | Main contents |
 | --- | --- |
-| `schema_migrations` | Applied migration versions |
+| `schema_migrations` | Applied schema versions |
 | `data_sources` | InfluxDB connections and encrypted credentials |
 | `smtp_accounts` | SMTP connection, sender, and encrypted password settings |
 | `dashboard_folders` | Unique folder names with normalized-name constraints |
@@ -28,7 +28,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `alert_notifications` | Firing/recovery snapshots and bigint sequence |
 | `notification_reads` | Per-user notification read timestamps |
 
-DDL sources: [resource schema](../../server/platform/database/application-schema.ts), [authentication](../../server/platform/database/migrations/authentication.ts), [permissions](../../server/platform/database/migrations/permissions.ts), [notifications](../../server/platform/database/migrations/notifications.ts), [notification preferences](../../server/platform/database/migrations/notification-preferences.ts). The active model has no independent source or notification ACL.
+DDL lives in [schema.ts](../../server/platform/database/schema.ts), composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), [access](../../server/platform/database/schema/access.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Each file defines one cohesive part of the current model. There is no independent source or notification ACL.
 
 ## Relationships and deletion
 
@@ -38,7 +38,7 @@ Dashboards/alerts have nullable creator references. Deleting a user sets creator
 
 ## Persistence adapters
 
-[ResourceStore](../../server/domain/resource-repository.ts) defines CRUD and reference checks. [PostgresResourceStore](../../server/platform/database/repositories/resource-store.ts) implements these operations and transactional creator grants. Separate [dashboard](../../server/platform/database/repositories/dashboard.repository.ts) and [alert](../../server/platform/database/repositories/alert.repository.ts) adapters own revisions and atomic evaluation/event persistence. The [composition root](../../server/bootstrap/resources.ts) assembles them without compatibility wrappers or a second storage path. Shared stored entity types live in [resources.ts](../../server/domain/resources.ts).
+[ResourceStore](../../server/domain/resource-repository.ts) defines CRUD and reference checks. [PostgresResourceStore](../../server/platform/database/repositories/resource-store.ts) implements these operations and transactional creator grants. Separate [dashboard](../../server/features/dashboards/infrastructure/dashboard.repository.ts) and [alert](../../server/features/alerts/infrastructure/alert.repository.ts) adapters own revisions and atomic evaluation/event persistence. The [composition root](../../server/bootstrap/resources.ts) assembles them without compatibility wrappers or a second storage path. Shared stored entity types live in [resources.ts](../../server/domain/resources.ts).
 
 ## Transactions and concurrency
 
@@ -50,29 +50,18 @@ Dashboards/alerts have nullable creator references. Deleting a user sets creator
 
 Each instance has a main pool of up to 12 connections and a lock pool of up to four, with a five-second connection timeout. Account for replica count when sizing PostgreSQL capacity.
 
-## Migrations
+## Schema initialization
 
-[PostgresDatabase.ready](../../server/platform/database/database.ts) runs automatic migrations through one initialization promise per process. Migrations use a transaction and schema advisory lock so simultaneous instances do not change the schema concurrently. Failure rolls back and permits a later initialization retry.
+[PostgresDatabase.ready](../../server/platform/database/database.ts) initializes the complete current schema through one promise per process. A transaction and advisory lock serialize concurrent initializers. Failure rolls back and allows a later retry.
 
-The relational schema and numbered migrations run automatically; there is no document-table compatibility layer. Never delete setup or schema_migrations markers to repair sign-in. There is no automatic schema rollback CLI.
+This rewrite starts from one current baseline (`schema_migrations.version = 1`). The numbered development migrations, retired-channel repairs, permission backfills, and dashboard-tag cleanup paths have been removed. Use a new, empty application database for the rewritten code; historical development schemas are not an upgrade contract. Initialization is idempotent for the current schema and never resets application data.
 
-For a new migration, use a new version, appropriate idempotent SQL, guarded one-time backfills, and tests against fresh and previous-version databases. Do not reinterpret historical data by editing old migrations without a transition. Back up before upgrading; downgrading the application binary does not undo its schema changes.
+Identity definitions include MFA, notification preferences, and Remember me directly. Resource definitions include creator references, SMTP accounts, and dashboard revisions directly. New accounts start without resource grants; Admin access and transactional creator grants remain application rules.
 
-Migration 10 adds `users.realtime_alert_toasts BOOLEAN NOT NULL DEFAULT true`. This is a per-user presentation preference, not notification authorization. Updating it does not revoke sessions or modify alert grants.
-
-Migration 11 replaces the removed delivery channel with SMTP accounts. It clears the old channel configuration and delivery tracking, drops its retired tables, and preserves rules, users, permissions, dashboards, sources, and in-app events. Existing rules remain in-app-only until an SMTP account and recipients are selected. The migration is guarded and runs once. See [email-delivery.ts](../../server/platform/database/migrations/email-delivery.ts).
-
-Migration 12 repairs the intermediate development `smtp_accounts` table that contained retired-channel columns. It adds the SMTP connection/sender columns and constraints, removes obsolete columns, discards unusable account records, and unlinks only their alert email settings. Working SMTP accounts, alert rules, and in-app state are preserved. See [smtp-account-schema.ts](../../server/platform/database/migrations/smtp-account-schema.ts).
+Future schema changes must introduce an explicit reviewed transition from this baseline, with fresh-schema and restart/concurrency coverage. Do not delete setup or schema markers to repair authentication.
 
 ## Retention and backup
 
 Dashboard versions retain up to 100 snapshots; evaluation history retains 50 entries per rule. Notifications are not automatically capped at 50 database rows: 50 is the inbox display limit. No configurable notification-retention job is implemented. Plan database maintenance for event volume.
 
 Back up the database and its matching encryption key, storing them securely and separately. [Backup and recovery](../operations/backup-and-recovery.md) covers ownership restoration and credential verification.
-
-
-Migration 13 adds optional local MFA, defaulting every existing user to disabled. It adds `users.mfa_enabled`, encrypted authenticator state, and short-lived challenge tables with cascading user references. MFA state changes and proof consumption serialize on the user row. Password session issuance checks the current password/MFA revision under the same account lock discipline. See [mfa.ts](../../server/platform/database/migrations/mfa.ts).
-
-Migration 14 stores Remember me on sessions and pending MFA challenges. Existing sessions retain persistent-cookie behavior; new local-password logins opt in explicitly. Session rotation preserves the stored preference and original absolute expiration. See [remember-me.ts](../../server/platform/database/migrations/remember-me.ts).
-
-Migration 15 removes dashboard tags from the relational column, dashboard definitions, and saved revision snapshots. Existing names, descriptions, folders, queries, layouts, revisions, and permissions are preserved. New and imported dashboard payloads use the shared schema without a tags field; unknown legacy fields are discarded by validation. This change does not remove InfluxDB measurement tags used in queries. See [dashboard-metadata.ts](../../server/platform/database/migrations/dashboard-metadata.ts).

@@ -27,7 +27,7 @@ usePageSeo(() =>
           size="sm"
           :label="documentation ? 'Back to documentation' : 'Back to overview'"
           color="neutral"
-          variant="outline"
+          variant="ghost"
           class="mt-space-xl"
           @click="clearError({ redirect: documentation ? '/docs' : '/' })"
         />

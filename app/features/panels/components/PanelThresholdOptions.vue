@@ -62,7 +62,7 @@ function add() {
       <div
         v-for="(threshold, index) in options.thresholds"
         :key="index"
-        class="space-y-space-sm rounded-md border border-default p-space-sm"
+        class="space-y-space-sm rounded-md bg-muted p-space-sm"
       >
         <PanelNumberField
           v-model="threshold.value"
@@ -89,7 +89,7 @@ function add() {
         label="Add threshold"
         icon="i-lucide-plus"
         color="neutral"
-        variant="outline"
+        variant="soft"
         :disabled="options.thresholds.length >= 10"
         @click="add"
       />

@@ -18,7 +18,7 @@ Sign in with a password or an enabled provider. Open an assigned dashboard, adju
 
 The header bell remains available even with no alert access. The inbox contains only notifications from permitted alerts. The account menu opens **Profile** and **Sign out**. Header Search opens available pages and dashboards.
 
-On desktop, the sidebar starts collapsed on the first visit. Use its expand icon or **Collapse** button to change it. Observed remembers your last choice in this browser across page reloads and later visits, independently of sign-in cookies. Mobile continues to use bottom navigation.
+On desktop, the sidebar starts expanded on the first visit. Use the sidebar button beside the breadcrumb to switch between full navigation and a compact icon rail. Observed remembers your last choice in this browser across page reloads and later visits, independently of sign-in cookies. The header and page content sit inside a rounded panel beside the sidebar. Mobile continues to use bottom navigation.
 
 ## Example workflow
 
@@ -53,12 +53,12 @@ Have the installation address and your sign-in details ready. You do not need to
 | Configuration | Manage data sources and SMTP accounts as an Admin |
 | Users | Manage accounts and resource access as an Admin |
 | Search in the header | Find available pages and dashboards |
-| Book icon in the header | Open Docs in a new tab |
+| Documentation in the desktop sidebar footer or mobile header | Open Docs in a new tab |
 | Bell in the header | Read firing and recovery notifications |
-| Appearance button in the header | Switch the color appearance |
-| Account menu | Open Profile or sign out |
+| Appearance button in the desktop sidebar footer or mobile header | Switch the color appearance |
+| Account menu in the desktop sidebar footer or mobile header | Open Profile or sign out |
 
-On a phone, use the bottom navigation. Tables retain their columns: swipe within the table to see columns that do not fit. A dashboard's panels stack vertically; this does not change its saved desktop layout. Breadcrumbs remain in the header to identify the current page.
+On a phone, use the bottom navigation. Docs and your account menu stay in the header. The content fills the screen without the desktop inset frame. Tables retain their columns: swipe within the table to see columns that do not fit. A dashboard's panels stack vertically; this does not change its saved desktop layout. Breadcrumbs remain in the header to identify the current page.
 
 ## Your first useful dashboard
 

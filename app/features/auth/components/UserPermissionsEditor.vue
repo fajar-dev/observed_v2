@@ -114,7 +114,7 @@ async function save() {
         size="sm"
         label="Cancel"
         color="neutral"
-        variant="outline"
+        variant="ghost"
         :disabled="busy"
         @click="open = false"
       />

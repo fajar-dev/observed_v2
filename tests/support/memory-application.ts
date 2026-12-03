@@ -2,10 +2,12 @@ import type { AlertNotificationInput } from '#shared/domain/notification'
 import { randomUUID } from 'node:crypto'
 import { ApplicationError } from '~~/server/domain/application-error'
 import type { Resource, ResourceValues, StoredEntity } from '~~/server/domain/resources'
-import type { ResourceRepository } from '~~/server/domain/resource-repository'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
+import type { DashboardPersistence } from '~~/server/features/dashboards/domain/dashboard.repository'
+import type { AlertPersistence } from '~~/server/features/alerts/domain/alert.repository'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 
-export class MemoryStore implements ResourceRepository {
+export class MemoryStore implements ResourceStore, DashboardPersistence, AlertPersistence {
   notifications: AlertNotificationInput[] = []
 
   private records = new Map<string, StoredEntity<unknown>>()

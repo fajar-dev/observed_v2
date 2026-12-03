@@ -60,7 +60,7 @@ export const operations: OperationDefinition[] = [
     'Public.',
     'Health',
     undefined,
-    'Checks PostgreSQL connectivity and completed automatic migrations. Returns 503 when unavailable, including during startup. Does not query InfluxDB or SMTP.',
+    'Checks PostgreSQL connectivity and completed schema initialization. Returns 503 when unavailable, including during startup. Does not query InfluxDB or SMTP.',
     [503],
     true
   ),

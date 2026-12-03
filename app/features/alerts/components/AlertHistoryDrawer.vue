@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { durationLabel } from '#shared/utils/data-availability'
-import { formatDateTime } from '~/core/utils/date-time'
+import { formatDateTime } from '~/shared/utils/date-time'
 
 const { historyOpen, editing } = useAlertRules()
 </script>

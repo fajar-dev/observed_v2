@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { dashboardSchema } from '#shared/domain/dashboard'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { DataSource } from '#shared/domain/data-source'
-import type { ResourceRepository } from '~~/server/domain/resource-repository'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
+import type { DashboardPersistence } from '~~/server/features/dashboards/domain/dashboard.repository'
 import { DashboardService } from '~~/server/features/dashboards/application/dashboard.service'
 import { DashboardJsonImporter } from '~~/server/features/dashboards/infrastructure/dashboard-json-importer'
 import { DashboardDiagnostics } from '~~/server/features/dashboards/application/dashboard-diagnostics'
@@ -205,7 +206,7 @@ test('preview performs no metric queries, diagnostics resolve mapped sources, an
     create: async (_resource: string, input: unknown) => {
       saved = input
     }
-  } as unknown as ResourceRepository
+  } as unknown as ResourceStore & DashboardPersistence
   const service = new DashboardService(
     repository,
     sources,

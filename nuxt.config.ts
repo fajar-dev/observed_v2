@@ -26,6 +26,17 @@ function licenseComments(moduleIds: string[]) {
     .join('')
 }
 
+// Teach Nuxt UI's class merger the same semantic scales that Tailwind compiles.
+const semanticTheme: Record<string, string[]> = {}
+
+for (const [, namespace, name] of readFileSync(
+  new URL('./app/assets/styles/tokens.css', import.meta.url),
+  'utf8'
+).matchAll(/--(spacing|text|radius|shadow|font|leading|container|blur|ease)-([\w-]+):/g)) {
+  const scale = (semanticTheme[namespace!] ??= [])
+  scale.push(name!)
+}
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@comark/vue', '@nuxt/eslint', '@nuxt/ui'],
@@ -33,7 +44,7 @@ export default defineNuxtConfig({
 
   components: [
     {
-      path: '~/components',
+      path: '~/shared/components',
       pathPrefix: false
     },
     {
@@ -42,7 +53,7 @@ export default defineNuxtConfig({
       pathPrefix: false
     }
   ],
-  imports: { dirs: ['core/composables', 'core/utils', 'features/**/composables'] },
+  imports: { dirs: ['shared/composables', 'shared/utils', 'features/**/composables'] },
 
   devtools: {
     enabled: false
@@ -123,6 +134,11 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+  appConfig: {
+    ui: {
+      tv: { twMergeConfig: { extend: { theme: semanticTheme } } }
+    }
+  },
   sourcemap: {
     server: false,
     client: false

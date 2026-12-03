@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDateTime, getTimeZone } from '~/core/utils/date-time'
+import { formatDateTime, getTimeZone } from '~/shared/utils/date-time'
 
 import { parseZonedDateTime, zonedDateTimeInput } from '#shared/utils/time-zone'
 import { queryWindow } from '#shared/utils/query-interpolation'
@@ -72,7 +72,7 @@ function absolute() {
       icon="i-lucide-clock-3"
       trailing-icon="i-lucide-chevron-down"
       color="neutral"
-      variant="outline"
+      variant="soft"
       aria-label="Time range"
       class="min-w-none max-w-field flex-fill truncate"
     />

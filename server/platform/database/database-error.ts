@@ -11,7 +11,8 @@ export function databaseFailure(error: unknown): Error {
   if (code === '42P01' || code === '42703') {
     return new ApplicationError({
       statusCode: 503,
-      statusMessage: 'Database schema is out of date. Restart the application to apply migrations.',
+      statusMessage:
+        'Database schema does not match this application. Check installation requirements.',
       cause: error
     })
   }

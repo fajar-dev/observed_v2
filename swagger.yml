@@ -55,7 +55,7 @@ paths:
         - Health
       operationId: getHealth
       summary: Check application readiness
-      description: "**Access:** Public.\n\nChecks PostgreSQL connectivity and completed automatic migrations. Returns 503 when unavailable, including during startup. Does not query InfluxDB or SMTP."
+      description: "**Access:** Public.\n\nChecks PostgreSQL connectivity and completed schema initialization. Returns 503 when unavailable, including during startup. Does not query InfluxDB or SMTP."
       x-access: Public.
       x-roles: []
       x-handler: server/api/health.get.ts
@@ -72,7 +72,7 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
         "503":
-          description: Database or migrations unavailable.
+          description: Database or schema initialization unavailable.
           content:
             application/json:
               schema:

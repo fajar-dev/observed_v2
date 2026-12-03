@@ -44,7 +44,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
             v-if="status"
             :label="status.enabled ? 'Enabled' : 'Not enabled'"
             :color="status?.enabled ? 'success' : 'neutral'"
-            variant="subtle"
+            variant="soft"
           />
         </div>
         <p class="text-sm text-muted">
@@ -73,14 +73,14 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
             label="New recovery codes"
             size="sm"
             color="neutral"
-            variant="outline"
+            variant="soft"
             @click="start('regenerate')"
           />
           <UButton
             label="Turn off MFA"
             size="sm"
             color="neutral"
-            variant="outline"
+            variant="soft"
             @click="start('disable')"
           />
         </template>
@@ -90,7 +90,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
           size="sm"
           icon="i-lucide-shield-check"
           color="neutral"
-          variant="outline"
+          variant="soft"
           @click="start('setup')"
         />
       </div>
@@ -126,7 +126,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
             icon="i-lucide-copy"
             size="sm"
             color="neutral"
-            variant="outline"
+            variant="soft"
             :disabled="busy"
             @click="copyText(recoveryCodes.join('\n'), 'Recovery codes copied. Store them securely.')"
           />
@@ -135,7 +135,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
             icon="i-lucide-download"
             size="sm"
             color="neutral"
-            variant="outline"
+            variant="soft"
             @click="download"
           />
         </div>
@@ -180,7 +180,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
                 icon="i-lucide-copy"
                 aria-label="Copy setup key"
                 color="neutral"
-                variant="outline"
+                variant="ghost"
                 :disabled="busy"
                 @click="copyText(enrollment.secret, 'Setup key copied. Keep it private.')"
               />
@@ -245,7 +245,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
           <UButton
             label="Cancel"
             color="neutral"
-            variant="outline"
+            variant="ghost"
             size="sm"
             :disabled="busy"
             @click="open=false"

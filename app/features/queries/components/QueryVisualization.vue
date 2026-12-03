@@ -1,23 +1,24 @@
 <script setup lang="ts">
-import type { TimeSeries } from '~/features/queries/utils/visualization'
+import type { TimeSeries } from '~/features/queries/domain/time-series'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import { sampleChartSeries } from '~/features/queries/utils/chart-sampling'
 import { findValueMapping } from '#shared/utils/value-mappings'
 import { defaultPanelOptions, panelUsesQueries } from '#shared/domain/panel'
+import { fieldAppearance, fieldMetricOptions } from '~/features/queries/domain/field-appearance'
 import {
-  fieldAppearance,
-  fieldMetricOptions,
   formatMetric,
   formatTableCell,
   metricColor,
-  metricPercentage,
+  metricPercentage
+} from '~/features/queries/domain/metric-format'
+import {
   reduceDisplayValue,
   toValueSeries,
   toTimeSeries,
   transformResults,
   timeSeriesBounds
-} from '~/features/queries/utils/visualization'
+} from '~/features/queries/domain/time-series'
 
 const props = withDefaults(
   defineProps<{

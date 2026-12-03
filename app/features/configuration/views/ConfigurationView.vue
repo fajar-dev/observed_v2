@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import type { TableColumn } from '@nuxt/ui'
 import type { DataSource } from '#shared/domain/data-source'
 
 const smtpAccounts = useTemplateRef('smtpAccounts')
+const tab = useConfigurationNavigation()
 const {
   sources,
   loadError,
@@ -12,15 +14,35 @@ const {
   editing,
   testing,
   connectionStatus,
-  tab,
   search,
   filteredSources,
   edit,
   test,
   remove
-} = provideConfiguration()
+} = provideDataSourceManagement()
 
 const { page, limit, total, items: pageItems } = useListPagination(filteredSources, [search, tab])
+
+const columns: TableColumn<DataSource>[] = [
+  {
+    accessorKey: 'name',
+    header: 'Data source'
+  },
+  {
+    id: 'connection',
+    header: 'Connection'
+  },
+  {
+    id: 'actions',
+    header: 'Actions',
+    meta: {
+      class: {
+        th: 'text-right',
+        td: 'text-right'
+      }
+    }
+  }
+]
 
 function menu(source: DataSource) {
   return [
@@ -47,7 +69,6 @@ useErrorToast(loadError, 'Could not load configuration')
 
 <template>
   <ApplicationPage
-    compact
     icon="i-lucide-settings-2"
     title="Configuration"
     description="Connect InfluxDB and manage SMTP accounts."
@@ -74,7 +95,7 @@ useErrorToast(loadError, 'Could not load configuration')
       :content="false"
     />
     <template v-if="tab === 'data-sources'">
-      <div class="toolbar">
+      <div class="flex min-w-none flex-wrap items-center gap-space-sm">
         <UInput
           v-model="search"
           size="sm"
@@ -95,95 +116,89 @@ useErrorToast(loadError, 'Could not load configuration')
         title="Connect your first InfluxDB"
         description="Connect InfluxDB to query metrics and build dashboards."
         size="sm"
-        class="surface py-space-lg"
+        class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
         :actions="[{ label: 'Add data source', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
       />
-      <ContentPanel
-        v-else
-        list
-      >
-        <ContentRow heading>
-          Data source
-          <template #details>
-            Connection
-          </template>
-          <template #actions>
-            Actions
-          </template>
-        </ContentRow>
-        <ContentRow
-          v-for="source in pageItems"
-          :key="source.id"
+      <ContentPanel v-else>
+        <UTable
+          :data="pageItems"
+          :columns="columns"
         >
-          <div
-            class="grid size-control-md shrink-none place-items-center rounded-md border border-default bg-muted text-primary"
-          >
-            <UIcon
-              name="i-lucide-database"
-              class="size-icon-md"
-            />
-          </div>
-          <button
-            class="min-w-none cursor-pointer text-left"
-            @click="edit(source)"
-          >
-            <h2
-              class="truncate text-sm font-semibold text-highlighted hover:text-primary"
-              :title="source.name"
-            >
-              {{ source.name }}
-            </h2>
-            <p class="mt-space-xs text-xs text-dimmed">
-              InfluxDB · {{ source.queryLanguage === 'flux' ? 'Flux' : 'InfluxQL' }}
-            </p>
-          </button>
-          <template #details>
-            <p>{{ source.url }}</p>
-            <p class="mt-space-xs text-dimmed">
-              {{ source.database }}
-            </p>
-          </template>
-          <template #actions>
-            <UBadge
-              v-if="connectionStatus[source.id]"
-              :label="connectionStatus[source.id]?.label"
-              :color="connectionStatus[source.id]?.ok ? 'success' : 'error'"
-              variant="soft"
-              class="max-w-field"
-            />
-            <UTooltip text="Test connection">
+          <template #name-cell="{ row }">
+            <div class="flex min-w-field-sm items-center gap-space-md">
+              <div
+                class="grid size-control-md shrink-none place-items-center rounded-md bg-muted text-primary"
+              >
+                <UIcon
+                  name="i-lucide-database"
+                  class="size-icon-md"
+                />
+              </div>
               <UButton
-                size="sm"
-                icon="i-lucide-plug"
-                aria-label="Test connection"
                 color="neutral"
-                variant="ghost"
-                :disabled="!!testing || busy"
-                :loading="testing === source.id"
-                @click="test(source)"
-              />
-            </UTooltip>
-            <UDropdownMenu
-              :items="menu(source)"
-              :content="{ align: 'end' }"
-            >
-              <UButton
-                size="sm"
-                icon="i-lucide-ellipsis-vertical"
-                aria-label="Data source actions"
-                color="neutral"
-                variant="ghost"
-                :disabled="busy"
-              />
-            </UDropdownMenu>
+                variant="link"
+                :aria-label="row.original.name"
+                class="min-w-none justify-start p-none text-left"
+                @click="edit(row.original)"
+              >
+                <span class="min-w-none">
+                  <span
+                    class="block truncate text-sm font-medium text-highlighted"
+                  >{{ row.original.name }}</span>
+                  <span class="mt-space-xs block text-xs text-dimmed">InfluxDB ·
+                    {{ row.original.queryLanguage === 'flux' ? 'Flux' : 'InfluxQL' }}</span>
+                </span>
+              </UButton>
+            </div>
           </template>
-        </ContentRow>
-        <p
-          v-if="!filteredSources.length"
-          class="px-space-lg py-space-md text-sm text-muted"
-        >
-          No data sources match your search.
-        </p>
+          <template #connection-cell="{ row }">
+            <div class="min-w-field-sm text-xs text-muted">
+              <p>{{ row.original.url }}</p>
+              <p class="mt-space-xs text-dimmed">
+                {{ row.original.database }}
+              </p>
+            </div>
+          </template>
+          <template #actions-cell="{ row }">
+            <div class="flex flex-wrap items-center justify-end gap-space-sm">
+              <UBadge
+                v-if="connectionStatus[row.original.id]"
+                :label="connectionStatus[row.original.id]?.label"
+                :color="connectionStatus[row.original.id]?.ok ? 'success' : 'error'"
+                variant="soft"
+                class="max-w-field"
+              />
+              <UTooltip text="Test connection">
+                <UButton
+                  size="sm"
+                  icon="i-lucide-plug"
+                  aria-label="Test connection"
+                  color="neutral"
+                  variant="ghost"
+                  :disabled="!!testing || busy"
+                  :loading="testing === row.original.id"
+                  @click="test(row.original)"
+                />
+              </UTooltip>
+              <UDropdownMenu
+                :items="menu(row.original)"
+                :content="{ align: 'end' }"
+              >
+                <UButton
+                  size="sm"
+                  icon="i-lucide-ellipsis-vertical"
+                  aria-label="Data source actions"
+                  color="neutral"
+                  variant="ghost"
+                  :disabled="busy"
+                />
+              </UDropdownMenu>
+            </div>
+          </template>
+          <template #empty>
+            No data sources match your search.
+          </template>
+        </UTable>
       </ContentPanel>
       <ListPagination
         v-model:page="page"

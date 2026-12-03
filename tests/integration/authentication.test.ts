@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import pg from 'pg'
 import { AuthService, tokenHash } from '~~/server/features/auth/application/auth.service'
-import { PostgresAuthenticationRepository } from '~~/server/features/auth/infrastructure/authentication.repository'
+import { createAuthenticationRepository } from '~~/server/bootstrap/authentication'
 import { ScryptPasswordHasher } from '~~/server/features/auth/infrastructure/scrypt-password-hasher'
 import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-access-tokens'
 
@@ -21,7 +21,7 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
 
   const pool = new pg.Pool({ connectionString: connection })
   const database = new PostgresDatabase(connection!)
-  const store = new PostgresAuthenticationRepository(database)
+  const store = createAuthenticationRepository(database)
   const auth = new AuthService(
     store,
     new ScryptPasswordHasher(),
@@ -161,7 +161,7 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
     const preferenceDatabase = new PostgresDatabase(connection!)
 
     try {
-      const persistedUser = await new PostgresAuthenticationRepository(preferenceDatabase).getUser(
+      const persistedUser = await createAuthenticationRepository(preferenceDatabase).getUser(
         editor.id
       )
       assert.equal(persistedUser?.realtimeAlertToasts, false)
@@ -269,7 +269,7 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
     // Completion survives restarts and even externally removed users.
     await pool.query('DELETE FROM observe.users')
     const reopenedDatabase = new PostgresDatabase(connection!)
-    const reopened = new PostgresAuthenticationRepository(reopenedDatabase)
+    const reopened = createAuthenticationRepository(reopenedDatabase)
 
     try {
       assert.equal(await reopened.isSetupComplete(), true)
@@ -282,34 +282,6 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
       auth.setup(setupInput, 'setup-after-delete', 'Test'),
       (error: unknown) => (error as { statusCode: number }).statusCode === 409
     )
-    // Upgrade an existing installation that predates the completion marker.
-    await store.saveUser(
-      {
-        email: 'legacy@example.test',
-        name: 'Existing Admin',
-        role: 'admin',
-        enabled: true
-      },
-      null
-    )
-    await pool.query('DELETE FROM observe.auth_setup')
-    await pool.query(
-      'ALTER TABLE observe.users DROP COLUMN realtime_alert_toasts; DELETE FROM observe.schema_migrations WHERE version=10'
-    )
-    const upgradedDatabase = new PostgresDatabase(connection!)
-    const upgraded = new PostgresAuthenticationRepository(upgradedDatabase)
-
-    try {
-      assert.equal(await upgraded.isSetupComplete(), true)
-      assert.equal((await upgraded.findUser('legacy@example.test'))?.realtimeAlertToasts, true)
-      assert.equal(
-        (await pool.query('SELECT count(*)::integer AS count FROM observe.auth_setup')).rows[0]
-          .count,
-        1
-      )
-    } finally {
-      await upgradedDatabase.close()
-    }
   } finally {
     await database.close()
     await pool.end()

@@ -22,8 +22,8 @@ Nuxt uses `ssr: false`; the UI renders in the browser. Nitro's Bun preset runs t
 | Location | Responsibility |
 | --- | --- |
 | `app/pages` | Thin route entries mounting feature views |
-| `app/layouts`, `app/components` | Shared shell, navigation, and UI primitives |
-| `app/core` | HTTP client, request state, UI helpers, frontend permission checks |
+| `app/layouts`, `app/shared/components` | Layout composition, reusable Nuxt UI presentation, and navigation |
+| `app/shared` | Reusable components, composables, HTTP/async adapters, pure presentation helpers |
 | `app/features/<feature>` | Feature views, components, composables, utilities |
 | `app/assets/styles` | Semantic tokens and shared styles |
 | `shared/domain` | Zod schemas, types, catalogs, shared access rules |
@@ -72,11 +72,11 @@ The per-user alert pop-up preference affects client toast presentation only. It 
 
 ## Dependency boundaries
 
-Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. The architecture audit rejects domain imports of framework/adapters and application imports of transport, bootstrap, and persistence layers. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
+Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. Feature-owned dashboard and alert persistence ports live beside their application services, and their PostgreSQL adapters live in the same feature infrastructure folders. Generic resource access is restricted to the resource kinds each service needs. The architecture audit rejects domain imports of framework/adapters and application imports of transport, bootstrap, and persistence layers. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
 
 ## Application time zone
 
-`server/bootstrap/time-zone.ts` validates `OBSERVE_TIMEZONE` at runtime, defaulting to UTC. The public, credential-free `GET /api/observe/auth/time-zone` endpoint supplies the same zone through awaited application-route middleware before application views mount. Standalone documentation routes skip this request and do not initialize application sessions or notification streams. Frontend formatting uses `app/core/utils/date-time.ts`; absolute range conversion uses shared pure functions in `shared/utils/time-zone.ts`. The composition root injects the zone into AlertService for firing and recovery email formatting. Database timestamps and query boundaries remain absolute UTC instants.
+`server/bootstrap/time-zone.ts` validates `OBSERVE_TIMEZONE` at runtime, defaulting to UTC. The public, credential-free `GET /api/observe/auth/time-zone` endpoint supplies the same zone through awaited application-route middleware before application views mount. Standalone documentation routes skip this request and do not initialize application sessions or notification streams. Frontend formatting uses `app/shared/utils/date-time.ts`; absolute range conversion uses shared pure functions in `shared/utils/time-zone.ts`. The composition root injects the zone into AlertService for firing and recovery email formatting. Database timestamps and query boundaries remain absolute UTC instants.
 
 ## Production build pipeline
 
@@ -100,3 +100,17 @@ AlertService delegates query-window selection and condition evaluation to the av
 ## OpenAPI documentation
 
 `tooling/openapi` generates the committed root `swagger.yml` from shared HTTP input schemas and an explicit operation/response catalog. The public YAML route imports that file as a Nitro raw asset, so it works in the compiled Bun application without the source tree or a runtime filesystem lookup. `/swagger` mounts locally bundled Swagger UI in a dedicated public page, outside the authenticated application shell. It skips session/time-zone initialization and notification streams, uses the current origin, disables online validation and persistent authorization, and sends API requests only after the reader executes an operation. No application API policy or permission boundary is changed by exposing the reference.
+
+## Application shell
+
+The application layout composes the Nuxt UI dashboard group, desktop sidebar, rounded content frame, header, scrollable main region, and mobile bottom navigation. Sidebar state is owned by the existing Nuxt UI dashboard context and local-storage persistence; the header collapse button uses that same context. Navigation continues to derive from shared role/resource access helpers. Kiosk removes the shell navigation and inset decoration while retaining the dashboard's own toolbar and controls. Public documentation and authentication keep their independent layouts.
+
+## Rewrite boundaries
+
+Frontend Data sources and SMTP accounts own their components, controllers, and collection access. Configuration only composes their page navigation. Shared components use Nuxt UI slots and Tailwind utilities; custom CSS is reserved for GridStack geometry, chart/container behavior, documentation prose, and the authentication illustration.
+
+The query application layer owns cancellation-aware query batches. Shared `LatestRequest` coordination aborts superseded requests and suppresses stale successes and failures; query batches, alert previews, and data-source connection tests reuse it. Visualization domain modules separate time-series construction/reduction, metric formatting, and field appearance.
+
+OAuth orchestration lives in `OAuthService`, behind identity-provider, account, encryption, and clock ports. HTTP routes only extract cookies/request metadata, invoke the service, write sessions, and redirect. Linking revalidates the original session; malformed, expired, or cross-provider flow state cannot issue a session.
+
+Authentication persistence is composed in [authentication.ts](../../server/bootstrap/authentication.ts) from focused account, session, provider-identity, and attempt repositories. Row decoding is shared inside that feature infrastructure. Account protection, refresh rotation, session guards, and identity binding retain their transactional locks.

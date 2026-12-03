@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { notificationCondition } from '#shared/utils/alert-condition'
 import { useIntersectionObserver } from '@vueuse/core'
-import { formatDateTime } from '~/core/utils/date-time'
+import { formatDateTime } from '~/shared/utils/date-time'
 
 const {
   snapshot,
@@ -51,8 +51,7 @@ useIntersectionObserver(
         icon="i-lucide-bell"
         aria-label="Notifications"
         color="neutral"
-        variant="outline"
-        class="rounded-full"
+        variant="ghost"
         square
       />
     </UChip>

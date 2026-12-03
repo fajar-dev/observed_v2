@@ -51,7 +51,7 @@ const open = ref(false)
         :icon="props.api ? 'i-lucide-book-open' : 'i-lucide-braces'"
         :aria-label="props.api ? 'Docs' : 'Swagger'"
         color="neutral"
-        variant="outline"
+        variant="ghost"
         size="sm"
       >
         <span class="hidden sm:inline">{{ props.api ? 'Docs' : 'Swagger' }}</span>
@@ -66,7 +66,7 @@ const open = ref(false)
         label="Open Observed"
         trailing-icon="i-lucide-arrow-up-right"
         color="neutral"
-        variant="outline"
+        variant="soft"
         size="sm"
         class="hidden sm:inline-flex"
       />
@@ -75,7 +75,7 @@ const open = ref(false)
         icon="i-lucide-arrow-up-right"
         aria-label="Open Observed"
         color="neutral"
-        variant="outline"
+        variant="ghost"
         size="sm"
         class="sm:hidden"
       />

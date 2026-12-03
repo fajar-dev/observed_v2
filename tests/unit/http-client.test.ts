@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ApplicationApi } from '../../app/core/http/application-api'
-import { SessionRenewal } from '../../app/core/http/session-renewal'
-import type { ApiFetcher } from '../../app/core/http/application-api'
+import { ApplicationApi } from '../../app/shared/http/application-api'
+import { SessionRenewal } from '../../app/shared/http/session-renewal'
+import type { ApiFetcher } from '../../app/shared/http/application-api'
 
 function sessionFailure() {
   return {

@@ -6,8 +6,8 @@ import { MemoryStore } from '../support/memory-application'
 import { smtpAccountSchema } from '#shared/domain/smtp-account'
 import { alertRuleSchema, alertPreviewSchema } from '#shared/domain/alert-rule'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
-import { SmtpAccountService } from '~~/server/features/email/application/smtp-account.service'
-import { SmtpGateway } from '~~/server/features/email/infrastructure/smtp-gateway'
+import { SmtpAccountService } from '~~/server/features/smtp-accounts/application/smtp-account.service'
+import { SmtpGateway } from '~~/server/features/smtp-accounts/infrastructure/smtp-gateway'
 import { formatAlertNotification } from '~~/server/features/alerts/application/format-alert-notification'
 
 const account = smtpAccountSchema.parse({

@@ -119,24 +119,70 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
         width,
         height: 1000
       })
-      const bounds = await docs.boundingBox()
-      const appearance = await page
-        .getByRole('button', {
-          name: 'Change appearance',
-          exact: true
-        })
-        .boundingBox()
-      const notification = await page
-        .getByRole('button', {
-          name: 'Notifications',
-          exact: true
-        })
-        .boundingBox()
+      const applicationHeader = page.locator('[data-application-header]')
+      assert.equal(
+        await applicationHeader
+          .getByRole('link', {
+            name: 'Documentation',
+            exact: true
+          })
+          .count(),
+        width < 1024 ? 1 : 0
+      )
+      assert.equal(
+        await applicationHeader
+          .getByRole('button', {
+            name: 'Account menu',
+            exact: true
+          })
+          .count(),
+        width < 1024 ? 1 : 0
+      )
+      assert.equal(
+        await applicationHeader
+          .getByRole('button', {
+            name: 'Change appearance',
+            exact: true
+          })
+          .count(),
+        width < 1024 ? 1 : 0
+      )
+      const visibleDocs = page.getByRole('link', {
+        name: 'Documentation',
+        exact: true
+      })
+      const bounds = await visibleDocs.boundingBox()
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width)
-      assert.ok(Math.abs(bounds.width - bounds.height) <= 1)
-      assert.ok(Math.abs(bounds.height - appearance.height) <= 1)
-      assert.ok(Math.abs(bounds.height - notification.height) <= 1)
-      assert.equal(await page.getByRole('navigation', { name: 'Breadcrumb' }).isVisible(), true)
+      const account = page.getByRole('button', {
+        name: 'Account menu',
+        exact: true
+      })
+      assert.equal((await account.innerText()).includes('admin@example.test'), false)
+      await account.click()
+      await page.getByRole('menu').getByText('admin@example.test', { exact: true }).waitFor()
+      await page
+        .getByRole('menuitem', {
+          name: 'Profile',
+          exact: true
+        })
+        .waitFor()
+      await page.keyboard.press('Escape')
+      await page
+        .getByRole('menuitem', {
+          name: 'Profile',
+          exact: true
+        })
+        .waitFor({ state: 'hidden' })
+      await page.getByRole('navigation', { name: 'Breadcrumb' }).waitFor({ state: 'visible' })
+
+      if (width < 1024) {
+        const frame = page.locator('[data-application-frame]')
+        assert.equal(await frame.evaluate(el => getComputedStyle(el).borderRadius), '0px')
+        const frameBounds = await frame.boundingBox()
+        assert.equal(frameBounds.x, 0)
+        assert.equal(frameBounds.width, width)
+      }
+
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.screenshot({ path: '/tmp/observed-header-docs-' + width + '.png' })
     }
@@ -146,48 +192,90 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       height: 1000
     })
     const savedSidebar = page.locator('[id$="-sidebar-observe-navigation"]')
-    await savedSidebar
-      .getByRole('button', {
-        name: 'Expand sidebar',
-        exact: true
-      })
-      .waitFor()
-    assert.equal(await savedSidebar.getAttribute('data-collapsed'), 'true')
-    await savedSidebar
-      .getByRole('button', {
-        name: 'Expand sidebar',
-        exact: true
-      })
-      .click()
-    await savedSidebar
-      .getByRole('button', {
-        name: 'Collapse sidebar',
-        exact: true
-      })
-      .waitFor()
-    await context.clearCookies()
-    await page.reload()
-    await savedSidebar
+    const header = page.locator('[data-application-header]')
+    const frame = page.locator('[data-application-frame]')
+    await header
       .getByRole('button', {
         name: 'Collapse sidebar',
         exact: true
       })
       .waitFor()
     assert.equal(await savedSidebar.getAttribute('data-collapsed'), 'false')
-    await savedSidebar
+    assert.equal(await frame.locator('[data-application-header]').count(), 1)
+    assert.equal(await frame.locator('[id$="-sidebar-observe-navigation"]').count(), 0)
+    const sidebarBounds = await savedSidebar.boundingBox()
+    const frameBounds = await frame.boundingBox()
+    assert.ok(frameBounds.x >= sidebarBounds.x + sidebarBounds.width)
+    assert.ok(frameBounds.y > 0)
+    assert.ok(Number.parseFloat(await frame.evaluate(el => getComputedStyle(el).borderRadius)) > 0)
+
+    for (const control of [
+      header.getByRole('button', {
+        name: 'Search',
+        exact: true
+      }),
+      page.getByRole('button', {
+        name: 'Change appearance',
+        exact: true
+      }),
+      header.getByRole('button', {
+        name: 'Notifications',
+        exact: true
+      })
+    ]) {
+      const decoration = await control.evaluate(el => ({
+        border: getComputedStyle(el).borderWidth,
+        shadow: getComputedStyle(el).boxShadow
+      }))
+      assert.equal(decoration.border, '0px')
+      assert.ok(decoration.shadow === 'none' || !decoration.shadow.includes('1px'))
+    }
+
+    await header
       .getByRole('button', {
         name: 'Collapse sidebar',
         exact: true
       })
       .click()
-    await page.reload()
-    await savedSidebar
+    await header
       .getByRole('button', {
         name: 'Expand sidebar',
         exact: true
       })
       .waitFor()
     assert.equal(await savedSidebar.getAttribute('data-collapsed'), 'true')
+    await savedSidebar.evaluate(async (element) => {
+      await Promise.all(
+        element
+          .getAnimations({ subtree: true })
+          .map(animation => animation.finished.catch(() => {}))
+      )
+    })
+    const railBounds = await savedSidebar.boundingBox()
+    assert.ok(railBounds.width < sidebarBounds.width)
+    await context.clearCookies()
+    await page.reload()
+    await header
+      .getByRole('button', {
+        name: 'Expand sidebar',
+        exact: true
+      })
+      .waitFor()
+    assert.equal(await savedSidebar.getAttribute('data-collapsed'), 'true')
+    await header
+      .getByRole('button', {
+        name: 'Expand sidebar',
+        exact: true
+      })
+      .click()
+    await page.reload()
+    await header
+      .getByRole('button', {
+        name: 'Collapse sidebar',
+        exact: true
+      })
+      .waitFor()
+    assert.equal(await savedSidebar.getAttribute('data-collapsed'), 'false')
 
     const cases = [
       ['/', '/'],
@@ -206,7 +294,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       const sidebar = page.locator('[id$="-sidebar-observe-navigation"]')
       await sidebar.waitFor()
       const current = await sidebar
-        .locator('a[aria-current="page"]')
+        .locator('nav a[aria-current="page"]')
         .evaluateAll(links => links.map(link => link.getAttribute('href')))
       assert.deepEqual(current, active ? [active] : [], path)
     }

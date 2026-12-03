@@ -203,7 +203,7 @@ test('application pages, nine visualizations and panel editor fit their containe
 
     for (const path of ['/', '/dashboards', '/alerts', '/configuration']) {
       await page.goto(baseUrl + path, { waitUntil: 'load' })
-      await page.locator('.application-content').waitFor()
+      await page.locator('[data-application-page]').waitFor()
       assert.ok(
         await page.locator('body').evaluate(el => el.scrollWidth <= innerWidth + 1),
         'Overflow ' + path
@@ -211,7 +211,9 @@ test('application pages, nine visualizations and panel editor fit their containe
 
       if (path === '/dashboards') {
         assert.equal(
-          await page.locator('.content-panel-body').evaluate(el => getComputedStyle(el).padding),
+          await page
+            .locator('[data-content-panel] > [data-slot="body"]')
+            .evaluate(el => getComputedStyle(el).padding),
           '0px'
         )
       }

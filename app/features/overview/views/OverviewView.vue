@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDateTime, formatTime } from '~/core/utils/date-time'
+import { formatDateTime, formatTime } from '~/shared/utils/date-time'
 
 const {
   greeting,
@@ -49,33 +49,25 @@ usePageSeo('Overview', 'Your dashboards, alert rules, and recent activity in Obs
 </script>
 
 <template>
-  <ApplicationPage
-    compact
-    :title="greeting"
-  >
+  <ApplicationPage :title="greeting">
     <template #header>
-      <UPageHeader
+      <ContentToolbar
         :title="greeting"
         description="Open your dashboards and review recent alerts."
-        :ui="{ root: 'content-toolbar', container: 'w-full', wrapper: 'min-w-none gap-space-lg', title: 'line-clamp-summary min-w-none break-words', links: 'shrink-none' }"
       >
-        <template
+        <UDropdownMenu
           v-if="quickAccessItems.length"
-          #links
+          :items="quickAccessItems"
+          :content="{ align: 'end' }"
         >
-          <UDropdownMenu
-            :items="quickAccessItems"
-            :content="{ align: 'end' }"
-          >
-            <UButton
-              label="Quick access"
-              icon="i-lucide-plus"
-              trailing-icon="i-lucide-chevron-down"
-              size="sm"
-            />
-          </UDropdownMenu>
-        </template>
-      </UPageHeader>
+          <UButton
+            label="Quick access"
+            icon="i-lucide-plus"
+            trailing-icon="i-lucide-chevron-down"
+            size="sm"
+          />
+        </UDropdownMenu>
+      </ContentToolbar>
     </template>
     <div class="space-y-space-lg">
       <section
@@ -87,6 +79,7 @@ usePageSeo('Overview', 'Your dashboards, alert rules, and recent activity in Obs
         <UCard
           v-for="item in summaries"
           :key="item.label"
+          class="bg-linear-to-t from-primary/5 to-default dark:from-primary/10 dark:to-elevated"
         >
           <div class="flex items-center justify-between gap-space-md">
             <p class="text-xs font-medium text-muted">
@@ -150,7 +143,7 @@ usePageSeo('Overview', 'Your dashboards, alert rules, and recent activity in Obs
           <UButton
             label="Try again"
             color="neutral"
-            variant="outline"
+            variant="soft"
             size="sm"
             @click="refreshDashboards()"
           />
@@ -208,7 +201,7 @@ usePageSeo('Overview', 'Your dashboards, alert rules, and recent activity in Obs
             <UButton
               label="Try again"
               color="neutral"
-              variant="outline"
+              variant="soft"
               size="sm"
               @click="refreshAlerts()"
             />
@@ -238,7 +231,7 @@ usePageSeo('Overview', 'Your dashboards, alert rules, and recent activity in Obs
                 <UBadge
                   :label="alertState(rule).label"
                   :color="alertState(rule).color"
-                  variant="subtle"
+                  variant="soft"
                   class="shrink-none"
                 />
               </NuxtLink>

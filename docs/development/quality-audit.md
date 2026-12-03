@@ -1,45 +1,63 @@
-# Code quality and production audit
+# Architecture and quality audit
 
-This review covers the application source, HTTP contracts, dependency composition, database adapters, and built desktop/mobile flows. It records concrete changes and reproducible checks rather than claiming that a rewrite or a successful test run proves every possible deployment correct.
+This review covers the runtime source inventory, dependency boundaries, shared contracts, database initialization, and desktop/mobile application flows. Automated checks inspect every indexed module; focused manual review covers composition, authentication, persistence, asynchronous requests, and shared UI. Neither static reachability nor test coverage proves every possible deployment correct.
 
-## Architecture and terminology
+## Structure and dependency ownership
 
-Internal application infrastructure now consistently uses `Application` naming. Bootstrap composition, error types, the HTTP client and handler, the database schema module, the application layout, and shared layout components follow the same terminology. No compatibility aliases or parallel legacy implementations remain. Public `/api/observe` URLs, `OBSERVE_*` configuration, database identifiers, persisted resources, and the approved visual system remain compatible.
+The frontend now groups reusable presentation, composables, HTTP adapters, and pure request coordination under `app/shared`. Data sources and SMTP accounts own their components and collection access; Configuration composes navigation between them. Thin page entries mount feature views. No compatibility barrels remain for the moved modules.
 
-`HttpPermissionPolicy` translates routes and HTTP methods into capabilities. It depends on the `ResourceAuthorizer` port implemented by `PermissionService`, keeping transport decisions outside the resource permission service. Bootstrap injects both dependencies. Administrators retain full access; existing resources still require grants for other roles, and notifications continue to follow alert access.
+Server composition lives in `server/bootstrap`. Feature-owned dashboard and alert repositories sit beside their application services, behind feature domain ports. Generic storage contracts restrict the allowed resource kinds. The authentication repository is composed from focused account, session, provider-identity, and attempt adapters, sharing user-row decoding. Services retain constructor injection, transactional locks, and testable ports.
 
-The architecture checker treats declaration files as types rather than executable modules, recognizes Nitro server routes, and checks their adapter boundaries. Its inventory is generated from the source tree; it is not a manual list of files to keep in sync.
+OAuth orchestration lives in an application service rather than HTTP callbacks. It validates encrypted flow state, provider and expiry, rechecks linking sessions, and issues credentials only after a verified sign-in. HTTP adapters own cookies, redirects, request metadata, and response mapping.
 
-## Authentication correction
+The architecture inventory checks local imports, frontend/backend separation, domain and application boundaries, and reachable runtime modules. It is generated from source rather than maintained as a second manual file list.
 
-A rejected MFA management proof previously looked like an expired access session to the browser HTTP client. The client could renew, repeat the rejected request, and then sign out a user whose session was valid.
+## Database baseline
 
-The authorization middleware now attaches a Bearer `WWW-Authenticate` challenge when the access session is missing or invalid. A failed MFA proof remains a 401 response without that session challenge. The HTTP client renews only for the explicit session challenge. Unit and browser regressions cover the rejected proof, request count, refresh behavior, and preservation of the active session.
+The complete schema is composed from identity, resources, access, and notification definitions. Historical development migrations, repairs, and backfills have been removed. Install this rewrite into a fresh database; old development schemas are not an upgrade contract. Initialization uses a transaction and advisory lock, is idempotent for the current schema, and does not erase data.
 
-## API documentation
+The baseline includes MFA, persistent sessions, per-user notification preferences, creator references, SMTP accounts, and dashboard revisions directly. Permissions, refresh replay protection, one-time setup, encrypted credentials, concurrent dashboard updates, notification read receipts, and bigint string cursors remain enforced. Integration tests use disposable databases.
 
-The standalone `/swagger` page loads the bundled `/swagger.yml` contract. It documents all 64 application API operations and 67 schemas, including authentication, MFA, permissions, queries, dashboard imports and revisions, alerts, email accounts, notifications, and health checks. See the [API reference](../reference/api.md).
+## Asynchronous behavior and visualization
 
-Request schemas derive from the actual validation contracts. A drift check compares the committed specification with the generator, checks handler coverage and public access policy, validates examples, and rejects unresolved references. Swagger uses local assets, disables remote validation and URL configuration overrides, and keeps entered authorization only in memory. Opening the page does not initialize the signed-in application or execute API operations.
+`LatestRequest` centralizes cancellation and stale-success/error suppression. Query batches, alert previews, and data-source connection tests reuse it. Query results retain their original query indices after partial failure. Editing or deleting a source invalidates its connection test; changing or dismissing an alert preview cancels obsolete work.
 
-## Dependencies and local builds
+Visualization domain modules separately own field appearance, metric formatting, and time-series construction/reduction. They remain independent of Vue, HTTP, and persistence. Pure calculations remain functions; lifecycle and orchestration remain injected services or controllers.
 
-Dependency overrides and the lockfile record patched versions of node-forge, tar, and Terser. Advisory audits are point-in-time checks, not guarantees against undisclosed vulnerabilities.
+## Shared presentation
 
-Local builds embed documentation and the API specification, preserve bundled dependency attribution, and omit source maps. Run the compiled output directly with Bun when verifying build behavior.
+Application layout, toolbars, controls, gutters, pagination, and navigation use Nuxt UI slots and semantic Tailwind utilities. Data sources, SMTP accounts, and sessions use Nuxt UI tables. Nuxt configuration derives class-merger scales from the same CSS tokens so semantic overrides replace component defaults predictably. Redundant table/layout wrappers and their custom CSS have been removed. Custom styles remain for dynamic GridStack geometry, visualization containers, documentation prose, semantic tokens, and the authentication illustration.
 
-## Verification
+Desktop retains its inset content frame, collapsible sidebar, solid active navigation, search, and sidebar utilities. Mobile retains header Documentation/account controls, flat full-width content, and bottom navigation. A visual regression caught a Tailwind token collision that reduced container width to zero; full-width containers now use an explicit supported width constraint. Browser layout checks cover usable bounds and toolbar controls.
 
-Run the commands in [Testing and quality checks](testing.md). The available checks cover formatting, lint, TypeScript, unit tests, documentation/specification validation, dependency audit, architecture inventory, local builds, PostgreSQL integration, and browser fixtures/live flows against isolated QA databases.
+## Contracts and verification
 
-Earlier verification counts describe an earlier source revision and do not establish that this checkout passes. Report the results actually observed after each change. Static reachability cannot prove runtime correctness.
+Public `/api/observe` routes, documented configuration identifiers, native dashboard JSON, and role/grant semantics remain stable. The generated OpenAPI specification covers 64 HTTP operations and 67 schemas. Documentation describes the rewritten structure and fresh-database requirement; synthetic screenshots illustrate the shared UI.
 
-Test data and credentials must be synthetic. Use disposable PostgreSQL databases and a local SMTP capture server; no customer data or external notifications are needed.
+Run the commands in [Testing and quality checks](testing.md). Checks include formatting, lint, TypeScript, unit tests, architecture inventory, documentation/OpenAPI validation, advisory audit, compiled output, PostgreSQL integration, browser fixtures, and isolated live flows. Report observed results for the current revision rather than reusing historical counts.
+
+## Observed verification
+
+The rewrite was verified locally on December 3, 2026:
+
+| Check | Result |
+| --- | --- |
+| Architecture inventory | 342 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
+| Unit tests | 150 passed across 34 files |
+| PostgreSQL integration | Six passed across five files using an isolated fresh database |
+| Browser coverage | Desktop/mobile fixtures plus successful targeted reruns; five opt-in live scenarios ran separately |
+| Live flows | Permissions, MFA, source/SMTP forms, JSON import, firing/recovery, inbox receipts, and logging enabled/disabled |
+| Dependency advisory audit | No vulnerabilities reported among 974 checked packages |
+| Documentation and OpenAPI | Links/examples validated; 64 HTTP operations and 67 schemas checked |
+
+Browser regressions exposed stale CSS selectors, an obsolete desktop account-location assertion, and a sidebar measurement that ran before its transition finished. Tests now use semantic roles/data hooks and wait for actual animations. A calculated-style assertion compares page-description typography across routes. Real form saves, encrypted credential retention, and local SMTP delivery were exercised rather than inferred from screenshots.
+
+Formatting, lint, type checking, compiled build preparation, and release-output validation also completed. Screenshot fixtures contain synthetic data. No active installation database was reset, and no external email was sent.
 
 ## Verification limits and retained decisions
 
-- Live Google and Microsoft account consent/callbacks require provider configuration and are not exercised against real providers by local fixtures.
-- External customer InfluxDB and SMTP availability is outside the isolated test environment.
-- The existing permissive Origin and forwarded-header policy is retained at the user's explicit request. Its risks and deployment precautions remain documented in the [security review](security-review.md).
-- The build still reports the upstream Nuxt Icon development warning and large lazy vendor chunks. These messages are not hidden or treated as proof of a functional failure.
-- Static reachability checks cannot prove every dynamic interaction or eliminate the need for deployment monitoring and future regression tests.
+- Real Google/Microsoft consent and callbacks require provider configuration; local service tests use fake provider/account/vault/clock ports.
+- External customer InfluxDB and SMTP availability is outside isolated testing. Delivery tests use simulated metrics and local SMTP capture.
+- The existing permissive Origin and forwarded-header policy remains documented in the [security review](security-review.md).
+- Upstream Nuxt development warnings and large lazy vendor chunks are reported rather than hidden.
+- Reachability checks do not prove every export is used or eliminate the need for runtime monitoring and future regression tests.

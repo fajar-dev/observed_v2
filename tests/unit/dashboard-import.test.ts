@@ -15,7 +15,7 @@ import {
   queryWindow
 } from '#shared/utils/query-interpolation'
 import { allVariableValue, expandVariableValues } from '#shared/utils/dashboard-variables'
-import { formatMetric, formatTableCell } from '~~/app/features/queries/utils/visualization'
+import { formatMetric, formatTableCell } from '~~/app/features/queries/domain/metric-format'
 
 Object.assign(globalThis, { createError })
 
@@ -401,7 +401,7 @@ describe('Grafana compatibility', () => {
 })
 
 test('time axes use the requested window without rounding into empty hours', async () => {
-  const { timeSeriesBounds } = await import('~~/app/features/queries/utils/visualization')
+  const { timeSeriesBounds } = await import('~~/app/features/queries/domain/time-series')
   const from = '2026-11-19T03:43:00Z'
   const to = '2026-11-19T09:43:00Z'
   const series = [
@@ -541,7 +541,7 @@ test('Grafana appearance retains sections, tall panels, classic palette, legend 
 test('Grafana neutral cards, fixed colors and percentage thresholds preserve their meaning', async () => {
   const { grafanaAppearance } =
     await import('~~/server/features/dashboards/infrastructure/grafana-appearance')
-  const { metricColor } = await import('~~/app/features/queries/utils/visualization')
+  const { metricColor } = await import('~~/app/features/queries/domain/metric-format')
   const neutral = grafanaAppearance(
     {
       options: {
@@ -592,8 +592,9 @@ test('Grafana neutral cards, fixed colors and percentage thresholds preserve the
 })
 
 test('Grafana table formatting survives organize renames and keeps column appearance', async () => {
-  const { fieldAppearance, formatTableCell, transformResults } =
-    await import('~~/app/features/queries/utils/visualization')
+  const { fieldAppearance } = await import('~~/app/features/queries/domain/field-appearance')
+  const { formatTableCell } = await import('~~/app/features/queries/domain/metric-format')
+  const { transformResults } = await import('~~/app/features/queries/domain/time-series')
   const imported = new DashboardJsonImporter().convert(
     {
       title: 'Table',
@@ -681,7 +682,7 @@ test('Grafana table formatting survives organize renames and keeps column appear
 })
 
 test('Grafana query aliases and field color overrides remain consistent with the legend', async () => {
-  const { seriesColor, toTimeSeries } = await import('~~/app/features/queries/utils/visualization')
+  const { seriesColor, toTimeSeries } = await import('~~/app/features/queries/domain/time-series')
   const options = {
     ...defaultPanelOptions(),
     colorMode: 'palette' as const,

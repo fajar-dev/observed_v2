@@ -63,7 +63,7 @@ useErrorToast(
         </UFormField>
         <div
           v-if="preview"
-          class="space-y-space-lg rounded-md border border-default p-space-lg"
+          class="space-y-space-lg rounded-md bg-muted p-space-lg"
         >
           <UFormField label="Dashboard name">
             <UInput
@@ -89,7 +89,7 @@ useErrorToast(
             label="Test dashboard queries"
             icon="i-lucide-stethoscope"
             color="neutral"
-            variant="outline"
+            variant="soft"
             :loading="checking"
             :disabled="busy"
             @click="checkImport"
@@ -138,7 +138,7 @@ useErrorToast(
             size="sm"
             label="Cancel"
             color="neutral"
-            variant="outline"
+            variant="ghost"
             :disabled="busy"
             @click="open = false"
           />

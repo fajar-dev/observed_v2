@@ -29,7 +29,7 @@ function remove(index: number) {
     <section
       v-for="(query, index) in queries"
       :key="index"
-      class="surface overflow-hidden"
+      class="rounded-lg border border-muted bg-default shadow-card overflow-hidden"
     >
       <header
         class="flex items-center justify-between border-b border-default bg-elevated-muted px-space-md py-space-sm"
@@ -93,7 +93,7 @@ function remove(index: number) {
       label="Add query"
       icon="i-lucide-plus"
       color="neutral"
-      variant="outline"
+      variant="soft"
       :disabled="queries.length >= 10"
       @click="queries = [...queries, '']"
     />

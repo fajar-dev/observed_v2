@@ -93,7 +93,7 @@ useNotice(() =>
             label="Run checks"
             icon="i-lucide-refresh-cw"
             color="neutral"
-            variant="outline"
+            variant="soft"
             :loading="busy"
             @click="check"
           />
@@ -107,7 +107,7 @@ useNotice(() =>
             <div
               v-for="state in ['ready', 'empty', 'error', 'unconfigured'] as const"
               :key="state"
-              class="rounded-md border border-default p-space-md"
+              class="rounded-md bg-muted p-space-md"
             >
               <p class="text-xs text-muted">
                 {{ state }}
@@ -140,7 +140,7 @@ useNotice(() =>
         </template>
         <section
           v-if="dashboard.importMetadata?.sourceDocument && canEditDashboard(dashboard.id)"
-          class="surface space-y-space-lg p-space-lg"
+          class="rounded-lg border border-muted bg-default shadow-card space-y-space-lg p-space-lg"
         >
           <h2 class="font-semibold text-highlighted">
             Repair a Grafana import

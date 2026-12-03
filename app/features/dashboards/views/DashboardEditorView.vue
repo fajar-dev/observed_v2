@@ -87,7 +87,6 @@ useNotice(() =>
     data-dashboard-snapshot
     :data-snapshot-loading="!ready || variablesLoading"
     :title="draft.name"
-    dashboard
   >
     <template #header>
       <DashboardEditorHeader />

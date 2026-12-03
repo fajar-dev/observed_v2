@@ -17,7 +17,7 @@ bun run build
 bun --env-file=.env .output/server/index.mjs
 ```
 
-Use a dedicated QA database for built-server verification. Keep the application key matching encrypted data. Database migrations run when the database is first used, including through a health probe. Rebuilding does not reset accounts or resources.
+Use a dedicated QA database for built-server verification. Keep the application key matching encrypted data. Current-schema initialization runs when the database is first used, including through a health probe. Rebuilding does not reset accounts or resources.
 
 ## Health and diagnostics
 

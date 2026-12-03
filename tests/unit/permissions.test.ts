@@ -12,7 +12,7 @@ import {
   userPermissionsSchema
 } from '#shared/domain/permissions'
 import { PermissionService } from '~~/server/features/permissions/application/permission.service'
-import type { ResourceRepository } from '~~/server/domain/resource-repository'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
 
 const dashboardId = randomUUID()
 const otherId = randomUUID()
@@ -173,9 +173,7 @@ test('resource permissions do not contain a data-source ACL or restrict authenti
     ),
     ['dashboards', 'alerts']
   )
-  const service = new HttpPermissionPolicy(
-    new PermissionService({} as never, {} as ResourceRepository)
-  )
+  const service = new HttpPermissionPolicy(new PermissionService({} as never, {} as ResourceStore))
 
   for (const role of ['admin', 'editor', 'viewer'] as const) {
     const user = {

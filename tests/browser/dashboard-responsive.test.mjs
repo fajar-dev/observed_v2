@@ -172,7 +172,7 @@ test('toolbar controls remain visible across viewport sizes, modes and absolute 
               .click()
           }
 
-          const clipped = await page.locator('.content-toolbar').evaluate(element =>
+          const clipped = await page.locator('[data-content-toolbar]').evaluate(element =>
             [...element.querySelectorAll('button,[role="combobox"]')].flatMap((button) => {
               const rect = button.getBoundingClientRect()
 
@@ -195,18 +195,21 @@ test('toolbar controls remain visible across viewport sizes, modes and absolute 
           )
 
           if (width < 640) {
-            const filled = await page.locator('.content-toolbar-actions').evaluate((element) => {
-              const bounds = element.getBoundingClientRect()
+            const filled = await page
+              .locator('[data-content-toolbar-actions]')
+              .evaluate((element) => {
+                const bounds = element.getBoundingClientRect()
 
-              return [...element.children].every((group) => {
-                const rect = group.getBoundingClientRect()
-                const last = group.lastElementChild.getBoundingClientRect()
+                return [...element.children].every((group) => {
+                  const rect = group.getBoundingClientRect()
+                  const last = group.lastElementChild.getBoundingClientRect()
 
-                return (
-                  Math.abs(rect.width - bounds.width) <= 1 && Math.abs(last.right - rect.right) <= 1
-                )
+                  return (
+                    Math.abs(rect.width - bounds.width) <= 1
+                    && Math.abs(last.right - rect.right) <= 1
+                  )
+                })
               })
-            })
             assert.ok(
               filled,
               'Mobile toolbar rows must fill the available width: ' + mode + ' ' + width
@@ -214,14 +217,14 @@ test('toolbar controls remain visible across viewport sizes, modes and absolute 
 
             if (width === 390 && !absolute && mode === 'view') {
               await page
-                .locator('.content-toolbar')
+                .locator('[data-content-toolbar]')
                 .screenshot({ path: '/tmp/observed-mobile-full-toolbar.png' })
             }
           }
 
           if (width >= 1024) {
             const aligned = await page
-              .locator('.content-toolbar')
+              .locator('[data-content-toolbar]')
               .evaluate(
                 element =>
                   Math.abs(

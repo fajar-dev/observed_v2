@@ -4,5 +4,8 @@ import { resourceId, validateBody } from '~~/server/http/request-validation'
 import { smtpAccountSchema } from '#shared/domain/smtp-account'
 
 export default defineApplicationHandler(async event =>
-  getApplication().email.save(await validateBody(event, smtpAccountSchema), resourceId(event))
+  getApplication().smtpAccounts.save(
+    await validateBody(event, smtpAccountSchema),
+    resourceId(event)
+  )
 )

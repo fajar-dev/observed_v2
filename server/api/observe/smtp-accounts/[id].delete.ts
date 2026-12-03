@@ -3,5 +3,5 @@ import { getApplication } from '~~/server/bootstrap/application'
 import { resourceId } from '~~/server/http/request-validation'
 
 export default defineApplicationHandler(async event =>
-  getApplication().email.deleteAccount(resourceId(event))
+  getApplication().smtpAccounts.deleteAccount(resourceId(event))
 )

@@ -78,7 +78,7 @@ const actions = types.map(item => ({
     <div
       v-for="(mapping, index) in mappings"
       :key="index"
-      class="space-y-space-sm rounded-md border border-default p-space-md"
+      class="space-y-space-sm rounded-md bg-muted p-space-md"
     >
       <div class="flex items-center gap-space-xs">
         <USelect
@@ -178,7 +178,7 @@ const actions = types.map(item => ({
         label="Add mapping"
         icon="i-lucide-plus"
         color="neutral"
-        variant="outline"
+        variant="soft"
         :disabled="(mappings?.length ?? 0) >= 100"
       />
     </UDropdownMenu>

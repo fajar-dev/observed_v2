@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { alertStateOptions } from '../domain/alert-presentation'
 import { durationLabel } from '#shared/utils/data-availability'
-import { formatDateTime } from '~/core/utils/date-time'
+import { formatDateTime } from '~/shared/utils/date-time'
 
 import type { TableColumn } from '@nuxt/ui'
 import type { AlertRule } from '#shared/domain/alert-rule'
@@ -118,7 +119,6 @@ useDataSourceRequirement(canWrite)
 
 <template>
   <ApplicationPage
-    compact
     icon="i-lucide-bell"
     title="Alerts"
     description="Manage alert rules and email notifications."
@@ -133,7 +133,7 @@ useDataSourceRequirement(canWrite)
         @click="edit()"
       />
     </template>
-    <div class="toolbar">
+    <div class="flex min-w-none flex-wrap items-center gap-space-sm">
       <UInput
         v-model="search"
         size="sm"
@@ -145,7 +145,7 @@ useDataSourceRequirement(canWrite)
         v-model="stateFilter"
         placeholder="Filter by state"
         size="sm"
-        :items="[{ label: 'All states', value: 'all' }, { label: 'Firing', value: 'firing' }, { label: 'Normal', value: 'normal' }, { label: 'Pending', value: 'pending' }, { label: 'No data', value: 'no_data' }, { label: 'Error', value: 'error' }, { label: 'Paused', value: 'paused' }]"
+        :items="alertStateOptions"
         aria-label="Filter alert state"
       />
     </div>
@@ -161,7 +161,7 @@ useDataSourceRequirement(canWrite)
       :actions="alerts.length || !canWrite ? [] : [{ label: 'Create alert rule', icon: 'i-lucide-plus', size: 'sm', disabled: !sources.length, onClick: () => edit() }]"
       icon="i-lucide-bell-ring"
       size="sm"
-      class="surface py-space-lg"
+      class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
     />
     <ContentPanel v-else>
       <UTable
@@ -172,7 +172,7 @@ useDataSourceRequirement(canWrite)
           <UBadge
             :label="indicator(row.original).label"
             :color="indicator(row.original).color"
-            variant="subtle"
+            variant="soft"
           />
         </template>
         <template #name-cell="{ row }">

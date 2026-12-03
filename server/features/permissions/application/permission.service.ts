@@ -21,7 +21,7 @@ const forbidden = () =>
 export class PermissionService implements ResourceAuthorizer {
   constructor(
     private readonly permissions: PermissionRepository,
-    private readonly records: ResourceStore
+    private readonly records: Pick<ResourceStore<'dashboards' | 'alertRules'>, 'list' | 'get'>
   ) {}
 
   async forUser(user: AuthUser) {

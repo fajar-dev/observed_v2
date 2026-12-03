@@ -9,13 +9,14 @@ import type {
 } from '#shared/domain/alert-rule'
 
 import type { DataSourceAccess, EmailAccess, Clock } from '~~/server/domain/ports'
-import type { ResourceStore, AlertPersistence } from '~~/server/domain/resource-repository'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
+import type { AlertPersistence } from '../domain/alert.repository'
 import { alertQuery, evaluateAlertCondition } from './evaluate-data-availability'
 import { deliverAlertEmails } from './alert-email-delivery'
 
 export class AlertService {
   constructor(
-    private readonly repository: ResourceStore & AlertPersistence,
+    private readonly repository: ResourceStore<'alertRules'> & AlertPersistence,
     private readonly dataSources: DataSourceAccess,
     private readonly email: EmailAccess,
     private readonly clock: Clock,

@@ -52,7 +52,7 @@ const schema = z.object({
             label="Cancel"
             size="sm"
             color="neutral"
-            variant="outline"
+            variant="ghost"
             @click="sectionOpen = false"
           />
           <UButton

@@ -6,7 +6,7 @@ import { defaultPanelOptions } from '#shared/domain/panel'
 import { DashboardLayout } from '#shared/utils/dashboard-layout'
 import type { PanelLayoutChange } from '#shared/utils/dashboard-layout'
 import { cloneValue } from '#shared/utils/clone'
-import { createUuid } from '~/core/utils/create-uuid'
+import { createUuid } from '~/shared/utils/create-uuid'
 
 export function useDashboardPanelEditing(
   draft: Ref<DashboardDefinition>,

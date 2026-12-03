@@ -188,7 +188,7 @@ test('authentication controls fit all supported viewport sizes', async () => {
         fontSize: getComputedStyle(el).fontSize
       }))
       assert.equal(tokens.height, 36)
-      assert.equal(tokens.radius, '8px')
+      assert.equal(tokens.radius, '6px')
       assert.ok(tokens.font.includes('Inter'))
       assert.equal(tokens.fontSize, '14px')
       const title = await page.locator('#auth-title').evaluate(element => ({

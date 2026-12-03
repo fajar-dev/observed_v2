@@ -6,7 +6,7 @@
 2. Complete [local installation](../installation/local.md). Do not use production data for development or testing.
 3. Inspect `git status`, existing diffs, and the relevant schemas, ports, controllers, and services.
 4. Define the intended behavior and access rules before changing components.
-5. Use `codex/<change-name>` when an agent creates a new branch; human contributors should follow the team's branch convention.
+5. Use descriptive branch names such as `refactor/<change-name>`, `feature/<change-name>`, or `fix/<change-name>` according to the change.
 
 ## Code conventions
 
@@ -22,7 +22,7 @@ Follow repository ESLint formatting, including no trailing commas. Prefer Nuxt U
 
 ## Database and API changes
 
-Update Zod schemas, services, repositories/migrations, clients, and UI as one coherent change. Check saved-data compatibility and concurrency. Handlers continue using shared body/ID validation and principal context. Access changes require direct request tests and filtered-collection verification, not just hidden buttons.
+Update Zod schemas, services, repositories/schema, clients, and UI as one coherent change. Check saved-data compatibility and concurrency. Handlers continue using shared body/ID validation and principal context. Access changes require direct request tests and filtered-collection verification, not just hidden buttons.
 
 ## Before review
 

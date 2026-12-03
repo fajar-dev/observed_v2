@@ -3,7 +3,7 @@
 | Symptom | Checks and action |
 | --- | --- |
 | `Set a 32-byte base64 OBSERVE_SECRET_KEY` | Use `openssl rand -base64 32`, not an ordinary 32-character string. Confirm the runtime loads its environment. Preserve the existing key when credentials already exist. |
-| Health 503 / database operation failed | Check database URL, network, role/password, schema privileges, connection capacity, and PostgreSQL logs. Health triggers readiness/migrations. |
+| Health 503 / database operation failed | Check database URL, network, role/password, schema privileges, connection capacity, and PostgreSQL logs. Health triggers readiness/schema initialization. |
 | Unexpected setup screen/state | Confirm the intended database is configured. Setup completion is durable; restart/logout is not a reset. |
 | HTTP 403 from a script | Check the account role and dashboard/alert permissions. Origins are unrestricted; a proxy origin mismatch no longer produces an application 403. |
 | Add panel, Duplicate, or Add row fails on an HTTP domain | Update to the build using the shared UUID generator. Older builds called `crypto.randomUUID`, which is unavailable on non-localhost HTTP origins. Rebuild/restart the deployed version and reload the browser. Use the production-runtime browser test against an isolated local server to exercise this scenario. |
@@ -33,4 +33,4 @@ Start with health/session, then permissions, source connectivity, raw query outp
 
 See [testing](../development/testing.md) and [backup/recovery](backup-and-recovery.md).
 
-If an SMTP request reports that the database schema is out of date, restart the application to run pending migrations. Migration 12 repairs the intermediate development SMTP table. Do not delete authentication setup markers or reset the entire database to fix an SMTP schema problem.
+A schema mismatch requires checking the installation requirements and database target. This rewritten baseline requires a fresh database; it does not repair historical development schemas. Preserve backups and use a separate empty database instead of deleting setup markers or modifying an active installation.

@@ -5,6 +5,8 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --duration-sidebar: 280ms;
+  --ease-sidebar: cubic-bezier(0.4, 0, 0.2, 1);
   --spacing-none: 0;
   --spacing-space-xxs: 0.125rem;
   --spacing-space-xs: 0.25rem;
@@ -24,6 +26,10 @@
   --spacing-summary: 26rem;
   --spacing-sidebar: 15rem;
   --spacing-sidebar-rail: 3.5rem;
+  --spacing-sidebar-item: calc(var(--spacing-sidebar-rail) - 2 * var(--spacing-space-sm));
+  --spacing-sidebar-brand: 4rem;
+  --spacing-sidebar-logo-height: 2.5rem;
+  --spacing-sidebar-logo: calc(var(--spacing-sidebar-logo-height) * 1024 / 421);
   --spacing-logo: calc(var(--spacing-logo-height) * 1024 / 421);
   --spacing-logo-height: 2.125rem;
   --spacing-chart: 18rem;
@@ -48,6 +54,7 @@
   --spacing-control-md: 2.25rem;
   --spacing-control-lg: 2.75rem;
   --spacing-control-xl: 3rem;
+  --text-navigation: 0.75rem;
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-body: 0.875rem;
@@ -56,11 +63,17 @@
   --text-display: 2.5rem;
   --text-status: 6rem;
   --text-status--line-height: 1;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.375rem;
-  --radius-xl: 0.375rem;
-  --shadow-card: 0 0 transparent;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-card: 0.625rem;
+  --radius-shell: 0.875rem;
+  --radius-navigation: 0.5rem;
+  --shadow-shell: 0 1px 2px rgb(0 0 0 / 0.02);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.03);
+  --shadow-popover: 0 3px 10px rgb(0 0 0 / 0.06);
+  --shadow-dialog: 0 6px 20px rgb(0 0 0 / 0.08);
   --color-blue-50: #f2f5f8;
   --color-blue-100: #e2e9f0;
   --color-blue-200: #c5d4e1;
@@ -110,99 +123,128 @@
 @utility flex-fill {
   flex: 1 1 0%;
 }
+
 @utility shrink-none {
   flex-shrink: 0;
 }
+
 @utility grid-cols-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
 @utility grid-cols-trio {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+
 @utility grid-cols-quartet {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+
 @utility grid-cols-editor {
   grid-template-columns: minmax(0, 1fr) var(--spacing-placeholder);
 }
+
 @utility grid-cols-overview {
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
 }
+
 @utility grid-cols-query-source {
   grid-template-columns: minmax(0, 1fr) var(--spacing-field-sm);
 }
+
 @utility col-span-pair {
   grid-column: span 2 / span 2;
 }
+
 @utility z-raised {
   z-index: 1;
 }
+
 @utility z-sticky {
   z-index: 20;
 }
+
 @utility z-overlay {
   z-index: 50;
 }
+
 @utility outline-medium {
   outline-width: 2px;
 }
+
 @utility ring-none {
   --tw-ring-shadow: 0 0 transparent;
-  box-shadow: none;
 }
+
 @utility divide-none {
   :where(& > :not(:last-child)) {
     border-width: 0;
   }
 }
+
 @utility opacity-soft {
   opacity: 0.2;
 }
+
 @utility opacity-muted {
   opacity: 0.5;
 }
+
 @utility line-clamp-summary {
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+
 @utility max-h-overlay {
   max-height: 70dvh;
 }
+
 @utility max-h-legend {
   max-height: 35%;
 }
+
 @utility max-h-gauge {
   max-height: 70cqh;
 }
+
 @utility w-time-picker {
   width: min(94vw, 36rem);
 }
+
 @utility pb-safe {
   padding-bottom: max(var(--spacing-space-sm), env(safe-area-inset-bottom));
 }
+
 @utility leading-code {
   line-height: 1.8;
 }
+
 @utility bg-primary-soft {
   background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
 }
+
 @utility bg-primary-muted {
   background-color: color-mix(in srgb, var(--ui-primary) 20%, transparent);
 }
+
 @utility bg-elevated-soft {
   background-color: color-mix(in srgb, var(--ui-bg-elevated) 60%, transparent);
 }
+
 @utility bg-elevated-muted {
   background-color: color-mix(in srgb, var(--ui-bg-elevated) 80%, transparent);
 }
+
 @utility bg-error-soft {
   background-color: color-mix(in srgb, var(--ui-error) 10%, transparent);
 }
+
 @utility bg-success-soft {
   background-color: color-mix(in srgb, var(--ui-success) 10%, transparent);
 }
+
 @utility border-warning-muted {
   border-color: color-mix(in srgb, var(--ui-warning) 35%, transparent);
 }

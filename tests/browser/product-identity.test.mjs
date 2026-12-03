@@ -186,6 +186,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
     assert.match(await (await page.request.get(baseUrl + '/robots.txt')).text(), /Disallow: \/\s/)
 
     signedIn = true
+    let descriptionStyle
 
     for (const [path, title] of [
       ['/', 'Overview'],
@@ -216,6 +217,25 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       assert.equal(await brand.locator('img').first().getAttribute('alt'), 'AMTI')
       assert.equal(await brand.locator('source').first().getAttribute('srcset'), '/logo-full.png')
       await assertProductCopy(page)
+      const description = page.locator('[data-content-toolbar] [data-slot="description"]')
+
+      if (await description.count()) {
+        const actual = await description.evaluate((element) => {
+          const style = getComputedStyle(element)
+
+          return {
+            family: style.fontFamily,
+            size: style.fontSize,
+            weight: style.fontWeight,
+            spacing: style.letterSpacing,
+            lineHeight: style.lineHeight
+          }
+        })
+        assert.match(actual.family, /Inter/)
+        assert.equal(actual.weight, '400')
+        descriptionStyle ??= actual
+        assert.deepEqual(actual, descriptionStyle, 'Page description typography: ' + path)
+      }
 
       if (path === '/dashboards') {
         await inspectDialog(
@@ -339,7 +359,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       } else if (path === '/users') {
         await inspectDialog(page, 'Add user', () =>
           page
-            .locator('.content-toolbar')
+            .locator('[data-content-toolbar]')
             .getByRole('button', {
               name: 'Add user',
               exact: true
