@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const { form, smtpAccountOptions } = useAlertRules()
-const { isAdmin } = useAuthentication()
 
 function setAccount(value: string) {
   form.smtpAccountId = value === '@none' ? null : value
@@ -122,15 +121,6 @@ function setAccount(value: string) {
             :delimiter="/[,;\s]+/"
           />
         </UFormField>
-        <UButton
-          v-if="isAdmin"
-          size="sm"
-          label="Manage SMTP accounts"
-          icon="i-lucide-settings"
-          to="/configuration?section=smtp-accounts"
-          color="neutral"
-          variant="link"
-        />
       </section>
     </div>
   </aside>
