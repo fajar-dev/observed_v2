@@ -63,7 +63,7 @@ const editItems = computed(() => [
   <ContentToolbar
     :title="draft.name"
     :description="draft.description || undefined"
-    icon="i-lucide-panels-top-left"
+    icon="i-lucide-layout-dashboard"
     inline
   >
     <template #status>
