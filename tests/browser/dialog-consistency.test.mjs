@@ -395,9 +395,10 @@ test('empty SMTP account and user lists open their creation forms on desktop and
         ['/users', 'No users', 'Add user', 'Add user']
       ]) {
         await page.goto(baseUrl + path)
-        const empty = page
-          .locator('.surface')
-          .filter({ has: page.getByText(title, { exact: true }) })
+        const empty = page.getByRole('region', {
+          name: title,
+          exact: true
+        })
         await empty
           .getByRole('button', {
             name: action,

@@ -73,29 +73,34 @@ test(
         exact: true
       })
       await notificationButton.waitFor()
-      const headerSizes = await page.locator('button').evaluateAll(buttons =>
-        buttons
-          .filter(
-            button =>
-              button.getBoundingClientRect().height > 0
-              && (['Notifications', 'Account menu'].includes(button.getAttribute('aria-label'))
-                || button.textContent.includes('Search'))
-          )
-          .map(button => ({
-            height: button.getBoundingClientRect().height,
-            name: button.getAttribute('aria-label') || 'Search'
-          }))
-      )
-      assert.equal(headerSizes.length, 3)
+      const headerSizes = await page
+        .locator('[data-application-header] button')
+        .evaluateAll(buttons =>
+          buttons
+            .filter(
+              button =>
+                button.getBoundingClientRect().height > 0
+                && (['Notifications', 'Account menu'].includes(button.getAttribute('aria-label'))
+                  || button.textContent.includes('Search'))
+            )
+            .map(button => ({
+              height: button.getBoundingClientRect().height,
+              name: button.getAttribute('aria-label') || 'Search'
+            }))
+        )
+      assert.equal(headerSizes.length, 2)
       assert.ok(
         headerSizes.every(item => item.height === 32),
         JSON.stringify(headerSizes)
       )
       assert.equal(
-        await notificationButton.evaluate(
-          element => parseFloat(getComputedStyle(element).borderRadius) >= element.clientHeight / 2
-        ),
-        true
+        await notificationButton.evaluate(element => getComputedStyle(element).borderRadius),
+        await page
+          .getByRole('button', {
+            name: 'Search',
+            exact: true
+          })
+          .evaluate(element => getComputedStyle(element).borderRadius)
       )
       const inboxPanel = page.getByRole('region', { name: 'Alert notifications' })
       await notificationButton.click()

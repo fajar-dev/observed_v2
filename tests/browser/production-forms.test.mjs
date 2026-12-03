@@ -137,7 +137,7 @@ test(
       assert.ok(source?.hasSecret)
       cleanup.push('data-sources/' + source.id)
       await page
-        .getByRole('heading', {
+        .getByRole('button', {
           name: sourceName,
           exact: true
         })
@@ -155,8 +155,8 @@ test(
         .click()
       await editSource.waitFor({ state: 'hidden' })
       assert.ok((await api('data-sources')).find(item => item.id === source.id)?.hasSecret)
-      const sourceRow = page.locator('.content-row').filter({
-        has: page.getByRole('heading', {
+      const sourceRow = page.getByRole('row').filter({
+        has: page.getByRole('button', {
           name: sourceName + ' edited',
           exact: true
         })
@@ -222,7 +222,7 @@ test(
       assert.equal('password' in account, false)
       assert.equal('ciphertext' in account, false)
       cleanup.push('smtp-accounts/' + account.id)
-      const accountRow = page.locator('.content-row').filter({ hasText: accountName })
+      const accountRow = page.getByRole('row').filter({ hasText: accountName })
       await accountRow
         .getByRole('button', {
           name: 'SMTP account actions',

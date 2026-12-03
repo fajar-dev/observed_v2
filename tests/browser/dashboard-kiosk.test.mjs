@@ -122,7 +122,7 @@ test('kiosk retains toolbar and filters, hides editing actions and exits from th
       })
       .click()
     await page.waitForURL(url => url.searchParams.get('kiosk') === '1')
-    const toolbar = page.locator('.content-toolbar')
+    const toolbar = page.locator('[data-content-toolbar]')
     await toolbar
       .getByRole('button', {
         name: 'Exit kiosk',
