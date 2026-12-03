@@ -689,7 +689,7 @@ export function buildDocument() {
 
     if (entry.path === '/api/health') {
       responses['503'] = {
-        description: 'Database or migrations unavailable.',
+        description: 'Database or schema initialization unavailable.',
         content: {
           'application/json': {
             schema: ref('Health'),

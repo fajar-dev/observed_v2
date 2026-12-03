@@ -20,12 +20,12 @@ This is repository context, not an instruction to implement every idea mentioned
 | Queries/No data | `app/features/queries`, `server/features/queries`, DataSourceService |
 | Value mappings/images | `shared/domain/panel*`, `app/features/panels`, visualization helpers, Grafana appearance adapters |
 | JSON import | DashboardImportDialog, useDashboardImport, dashboard-json-importer, import-appearance |
-| Alerts/Email | `server/features/alerts`, `server/features/email`, `app/features/alerts` |
-| Inbox/toasts/SSE | `app/features/notifications`, `server/features/notifications`, notification migrations |
+| Alerts/Email | `server/features/alerts`, `server/features/smtp-accounts`, `app/features/alerts` |
+| Inbox/toasts/SSE | `app/features/notifications`, `server/features/notifications`, notification schema |
 | Users/auth/OAuth/profile | `app/features/auth`, `server/features/auth`, authorization middleware |
 | Resource access | `shared/domain/permissions.ts`, PermissionService, permission repository, collection handlers |
 | Forms/dialogs/tabs/styles | `app/app.config.ts`, `app/assets/styles`, shared components |
-| Database | `server/platform/database`, feature repositories, migrations |
+| Database | `server/platform/database`, feature repositories, schema |
 | Local runtime | package.json, nuxt.config.ts, health feature |
 | Branding/metadata | `shared/config/product.ts`, SEO helpers, nuxt.config |
 

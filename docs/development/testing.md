@@ -37,7 +37,7 @@ export TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/ob
 )
 ```
 
-The `set -e` subshell propagates failures. `test:integration` is also available, but do not run mutually destructive schema-reset files concurrently on one database. Coverage includes one-time setup, refresh/sessions, resource persistence/revisions, encryption, grants, atomic notifications, and per-user pop-up preferences/migration.
+The `set -e` subshell propagates failures. `test:integration` is also available, but do not run mutually destructive schema-reset files concurrently on one database. Coverage includes the clean schema baseline and idempotent restart, one-time setup, refresh/sessions, resource persistence/revisions, encryption, grants, atomic notifications, and per-user pop-up preferences. Historical development migration fixtures have been removed with their retired runtime paths.
 
 ## Fixture browser tests
 
@@ -114,7 +114,7 @@ Mobile list regression coverage exercises all five paginated collections, empty 
 
 Authentication coverage verifies session-cookie versus persistent-cookie behavior, preference retention through refresh and MFA, and six-digit PinInput entry/paste in sign-in and Profile dialogs.
 
-Sidebar coverage checks its fresh-browser collapsed default, both saved states after reload, and persistence independent of cookies, alongside desktop/mobile active navigation.
+Sidebar coverage checks its fresh-browser expanded default, the header collapse button, both saved states after reload, and persistence independent of cookies, alongside desktop/mobile active navigation. Browser selectors use semantic roles and explicit data hooks rather than application-owned style classes. It also verifies the inset content frame, header utility actions, and sidebar Docs/account access in expanded and collapsed layouts, plus header utilities and the full-width content frame on mobile.
 
 The MFA browser flow also verifies a reminder after each password sign-in when MFA is disabled, its persistence beyond the normal toast timeout, the absence of a close icon, both Remind me later and Activate MFA actions, and suppression on reload and token refresh.
 
@@ -139,3 +139,7 @@ The Swagger browser test opens public `/swagger` at desktop/mobile sizes, checks
 ## Large query regressions
 
 Query capacity tests cover configurable row/byte/time budgets, complete results beyond 5,000 rows, exact-limit versus truncated results in Flux/InfluxQL, peak-preserving render sampling, and raw metric reducers at 250,000 samples. The browser suite renders 50,000 original rows on desktop/mobile, checks bounded SVG geometry, and scrolls a virtualized table to its final row.
+
+## Shared request coordination
+
+Unit coverage verifies superseded/cancelled request behavior, including stale errors, and OAuth orchestration with fake provider/account/vault/clock ports. Query batches retain their original query indices after partial failures. Alert previews and connection tests abort invalidated requests rather than applying stale results after an edit or dismissal.

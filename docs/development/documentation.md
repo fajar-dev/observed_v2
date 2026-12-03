@@ -8,7 +8,7 @@ Start with the task and prerequisites. Use the exact visible control labels, num
 
 Keep user guides in plain English. Use illustrative names and values, rather than hard-coding one customer's industry or prescribing operational limits. Keep database internals, transport limits, and API contracts in their technical references. Do not claim unsupported integrations or perfect Grafana compatibility.
 
-The main reading paths and guide links live in [the documentation index](../README.md). Add new task guides there. Markdown documents are discovered automatically; no entry is added to the application sidebar or bottom navigation. A book icon in the application header opens Docs in a new tab.
+The main reading paths and guide links live in [the documentation index](../README.md). Add new task guides there. Markdown documents are discovered automatically; no entry is added to the application sidebar or bottom navigation. Documentation in the desktop sidebar opens Docs in a new tab. On mobile, the book icon remains in the application header.
 
 Docs and Swagger share the same header component, including branding, navigation, color mode, and Open Observed. Docs displays a Swagger button linking to `/swagger`; Swagger displays its own title and a Docs button linking back to `/docs`. It uses an icon on mobile to keep the header compact, with the same accessible label at every screen size.
 

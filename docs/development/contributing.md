@@ -22,7 +22,7 @@ Follow repository ESLint formatting, including no trailing commas. Prefer Nuxt U
 
 ## Database and API changes
 
-Update Zod schemas, services, repositories/migrations, clients, and UI as one coherent change. Check saved-data compatibility and concurrency. Handlers continue using shared body/ID validation and principal context. Access changes require direct request tests and filtered-collection verification, not just hidden buttons.
+Update Zod schemas, services, repositories/schema, clients, and UI as one coherent change. Check saved-data compatibility and concurrency. Handlers continue using shared body/ID validation and principal context. Access changes require direct request tests and filtered-collection verification, not just hidden buttons.
 
 ## Before review
 
