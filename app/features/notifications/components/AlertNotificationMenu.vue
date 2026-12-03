@@ -4,22 +4,22 @@ import { useIntersectionObserver } from '@vueuse/core'
 import { formatDateTime } from '~/shared/utils/date-time'
 
 const {
-  snapshot,
   items,
   loading,
-  busy,
-  markRead,
   startHistory,
   loadMore,
   loadingMore,
   historyError,
-  nextBefore
+  nextBefore,
+  hasIndicator,
+  dismissIndicator
 } = useAlertNotifications()
 const open = ref(false)
 const scrollArea = useTemplateRef('scrollArea')
 const sentinel = useTemplateRef('sentinel')
 watch(open, (value) => {
   if (value) {
+    dismissIndicator()
     void startHistory()
   }
 })
@@ -41,10 +41,10 @@ useIntersectionObserver(
     :ui="{ content: 'w-notification-panel' }"
   >
     <UChip
-      :show="snapshot.unread > 0"
-      :text="snapshot.unread > 99 ? '99+' : snapshot.unread"
+      :show="hasIndicator"
       color="error"
-      size="lg"
+      size="sm"
+      inset
     >
       <UButton
         size="sm"
@@ -53,7 +53,11 @@ useIntersectionObserver(
         color="neutral"
         variant="ghost"
         square
+        @click="dismissIndicator"
       />
+      <template #content>
+        <span class="sr-only">Notifications available</span>
+      </template>
     </UChip>
     <template #content>
       <section aria-label="Alert notifications">
@@ -63,14 +67,6 @@ useIntersectionObserver(
           <h2 class="text-sm font-semibold text-highlighted">
             Notifications
           </h2>
-          <UButton
-            label="Mark all read"
-            size="xs"
-            color="neutral"
-            variant="ghost"
-            :disabled="!snapshot.unread || busy"
-            @click="markRead()"
-          />
         </header>
         <div
           ref="scrollArea"
@@ -96,7 +92,6 @@ useIntersectionObserver(
               v-for="item in items"
               :key="item.id"
               class="flex items-start gap-space-md px-space-lg py-space-md"
-              :class="!item.readAt ? 'bg-primary/5' : undefined"
             >
               <UIcon
                 :name="item.state === 'firing' ? 'i-lucide-bell-ring' : 'i-lucide-circle-check'"
@@ -130,24 +125,10 @@ useIntersectionObserver(
                 >
                   {{ item.summary }}
                 </p>
-                <div
-                  class="flex flex-wrap items-center justify-between gap-x-space-md gap-y-space-xs pt-space-xs"
-                >
-                  <time
-                    :datetime="item.occurredAt"
-                    class="text-xs text-dimmed"
-                  >{{ formatDateTime(item.occurredAt) }}</time>
-                  <UButton
-                    v-if="!item.readAt"
-                    label="Mark as read"
-                    size="xs"
-                    color="neutral"
-                    variant="link"
-                    class="p-none"
-                    :disabled="busy"
-                    @click="markRead(item)"
-                  />
-                </div>
+                <time
+                  :datetime="item.occurredAt"
+                  class="block pt-space-xs text-xs text-dimmed"
+                >{{ formatDateTime(item.occurredAt) }}</time>
               </div>
             </li>
           </ul>

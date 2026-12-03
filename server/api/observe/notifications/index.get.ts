@@ -1,6 +1,5 @@
 import { notificationCursor } from '#shared/domain/notification'
 import { defineApplicationHandler } from '~~/server/http/application-handler'
-import { requirePrincipal } from '~~/server/http/authentication'
 import { getApplication } from '~~/server/bootstrap/application'
 
 export default defineApplicationHandler((event) => {
@@ -16,7 +15,7 @@ export default defineApplicationHandler((event) => {
       })
     }
 
-    return getApplication().notifications.page(requirePrincipal(event).user.id, cursor.data)
+    return getApplication().notifications.page(cursor.data)
   }
 
   if (query.before !== undefined) {
@@ -36,8 +35,5 @@ export default defineApplicationHandler((event) => {
     })
   }
 
-  return getApplication().notifications.update(
-    requirePrincipal(event).user.id,
-    after === undefined ? undefined : parsed.data
-  )
+  return getApplication().notifications.update(after === undefined ? undefined : parsed.data)
 })

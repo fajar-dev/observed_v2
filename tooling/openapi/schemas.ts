@@ -26,15 +26,13 @@ import { dashboardRefreshSchema } from '../../shared/domain/dashboard-refresh'
 import { querySchema } from '../../shared/domain/query'
 import { variableSchema, variableResolutionSchema } from '../../shared/domain/variable'
 import { alertRuleSchema, alertPreviewSchema } from '../../shared/domain/alert-rule'
-import { userPermissionsSchema } from '../../shared/domain/permissions'
-import { notificationCursor, notificationReadSchema } from '../../shared/domain/notification'
+import { notificationCursor } from '../../shared/domain/notification'
 
 const uuid = z.uuid()
 const instant = z.iso.datetime()
 const stored = {
   id: uuid,
-  updatedAt: instant,
-  createdBy: uuid.optional()
+  updatedAt: instant
 }
 const user = z.object({
   id: uuid,
@@ -46,8 +44,7 @@ const user = z.object({
   hasPassword: z.boolean(),
   mfaEnabled: z.boolean(),
   createdAt: instant,
-  lastSignInAt: instant.nullable(),
-  permissions: userPermissionsSchema.optional()
+  lastSignInAt: instant.nullable()
 })
 const cell = z.union([z.string(), z.number(), z.boolean(), z.null()])
 const queryResult = z.object({
@@ -79,7 +76,6 @@ const dashboard = z.object({
 const notification = z.object({
   id: uuid,
   sequence: notificationCursor,
-  readAt: instant.nullable(),
   alertRuleId: uuid,
   alertName: z.string(),
   sourceName: z.string(),
@@ -95,7 +91,6 @@ const notification = z.object({
 })
 const update = z.object({
   items: z.array(notification).max(50),
-  unread: z.number().int().nonnegative(),
   cursor: notificationCursor,
   events: z.array(notification).max(100)
 })
@@ -137,9 +132,7 @@ export const inputSchemas = {
   QueryInput: querySchema,
   VariableResolutionInput: variableResolutionSchema,
   AlertRuleInput: alertRuleSchema,
-  AlertPreviewInput: alertPreviewSchema,
-  UserPermissions: userPermissionsSchema,
-  NotificationReadInput: notificationReadSchema
+  AlertPreviewInput: alertPreviewSchema
 }
 
 const schemas = {
@@ -254,7 +247,6 @@ const schemas = {
   Health: z.object({ status: z.enum(['ok', 'unavailable']) }),
   TimeZone: z.object({ timeZone: z.string() }),
   Ok: z.object({ ok: z.literal(true) }),
-  Saved: z.object({ saved: z.literal(true) }),
   ApiError: z.object({
     statusCode: z.number().int(),
     statusMessage: z.string().optional(),
@@ -293,21 +285,19 @@ const descriptions: Record<string, string> = {
   QueryResponse:
     'Tabular result without a data envelope. duration is milliseconds. truncated means the row cap was reached; callers must not assume completeness. The server may supply resolved UTC timeRange.',
   AlertRuleInput:
-    'Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. Email recipients are unique after normalization; SMTP account and non-empty recipients must be supplied together. Notifications follow alert access automatically. Editing the query/condition resets its active evaluation state.',
+    'Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. Email recipients are unique after normalization; SMTP account and non-empty recipients must be supplied together. Notifications are shared by all signed-in users. Editing the query/condition resets its active evaluation state.',
   AlertPreviewInput:
     'Evaluate a draft without saving or sending email/in-app events. name, enabled, smtpAccountId and emailRecipients are not required. no_data requires noDataFor.',
   AlertEvaluation:
     'Computed rule state. For threshold conditions value is the reduced reading. For no_data, value is sample age in seconds (or null), lastSeen is the last valid sample instant, and an expired empty window fires. Query errors stay error and never produce recovery. deliveryError describes a delivery failure without changing the evaluated condition.',
   AlertNotification:
-    'Persisted firing/recovery event. sequence is a decimal bigint STRING, not a JavaScript number. Access follows the corresponding alert rule. For no_data, threshold is timeout seconds and operator is gte; condition absent means threshold.',
+    'Persisted firing/recovery event. sequence is a decimal bigint STRING, not a JavaScript number. Every signed-in role can view the event. For no_data, threshold is timeout seconds and operator is gte; condition absent means threshold.',
   NotificationUpdate:
-    'Latest visible inbox items and unread count, plus events after a replay cursor. Without after, events is empty to avoid replaying historical toasts. Up to 100 replay events per update; retain returned cursor and continue polling.',
+    'Latest shared inbox items, plus events after a replay cursor. Without after, events is empty to avoid replaying historical toasts. Up to 100 replay events per update; retain returned cursor and continue polling.',
   Cursor:
     'Opaque nonnegative PostgreSQL bigint represented as a decimal string of 1–19 digits, at most 9223372036854775807. Never parse it as a JavaScript number.',
   NotificationHistory:
-    'Newest-first page of at most 25 visible notifications. Pass nextBefore as before with history=true; null means the end. There is no adjustable page size.',
-  UserPermissions:
-    'Resource access combines role and grants. Admin always has full access. Editors can create resources and receive revocable Edit grants; viewers can only read assigned resources, even with an Edit grant. Explicit grants override the all-scope default. No data-source or notification ACL exists. Saving revokes the target user sessions.',
+    'Newest-first page of at most 25 notifications. Pass nextBefore as before with history=true; null means the end. There is no adjustable page size.',
   ImportInput:
     'document is a parsed JSON object (native Observed or supported Grafana JSON), not a file upload or string. dataSourceId is the local default UUID or null. Preview maps panel/query-variable sources and returns warnings without saving or executing queries. One available source can be chosen automatically. Import by Grafana ID is not available.',
   RestoreImportInput:

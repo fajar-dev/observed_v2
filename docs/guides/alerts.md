@@ -6,9 +6,9 @@ Alert rules monitor a metric against a condition and notify you when it fires or
 
 ![Alert editor showing query preview, comparison, threshold, and evaluation settings](../assets/screenshots/alert-editor.png)
 
-*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+*Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
-Admins and Editors can create rules when a data source is available. To change an existing rule, you need Edit access.
+Admins and Editors can create rules when a data source is available. Admins and Editors can also change or delete any existing rule.
 
 1. Open **Alerts → New alert rule**.
 2. Enter a clear name and choose the data source and metric to monitor.
@@ -98,7 +98,7 @@ A recovery follows an earlier firing transition when the condition becomes norma
 
 ## Delivery and access
 
-Any user permitted to view the rule can receive its in-app firing/recovery events automatically. A dashboard permission alone does not grant alert access. Email recipients are configured separately and do not need an Observed account. Select one SMTP account and add up to 50 unique addresses; choose **In-app only** to omit email.
+All signed-in users receive in-app firing/recovery events automatically, regardless of their role or who created the rule. Email recipients are configured separately and do not need an Observed account. Select one SMTP account and add up to 50 unique addresses; choose **In-app only** to omit email.
 
 For a delivery test, use a dedicated test rule, controlled test readings, and an approved recipient. Preview first, then test a firing and a return to normal. See [email configuration](../configuration/email.md) and the [complete example](examples.md#test-an-alert-with-controlled-readings).
 
@@ -126,4 +126,4 @@ from(bucket: v.defaultBucket)
 
 Use original samples rather than window means, `fill(usePrevious: true)`, or generated heartbeat values. A combined query is healthy when any selected reading is recent; create separate rules for individual metrics when each must be monitored.
 
-Query failures, invalid/future timestamps, and truncated results produce **Error**, not Firing or recovery. They need a separate investigation. No-data rules reuse the same permissions, pause/mute behavior, in-app notifications, optional email, and firing/recovery deduplication as threshold rules. Their notifications show **Data age** and **No data for** rather than comparing the reading's numeric value. If no sample exists in the check window, the last reading is unknown; Observed does not invent a timestamp.
+Query failures, invalid/future timestamps, and truncated results produce **Error**, not Firing or recovery. They need a separate investigation. No-data rules reuse the same role capabilities, pause/mute behavior, in-app notifications, optional email, and firing/recovery deduplication as threshold rules. Their notifications show **Data age** and **No data for** rather than comparing the reading's numeric value. If no sample exists in the check window, the last reading is unknown; Observed does not invent a timestamp.

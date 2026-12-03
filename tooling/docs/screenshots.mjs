@@ -88,13 +88,11 @@ const event = {
   threshold: 35,
   operator: 'gt',
   summary: alert.summary,
-  occurredAt: new Date().toISOString(),
-  readAt: null
+  occurredAt: new Date().toISOString()
 }
 const notifications = {
   items: [event],
   events: [],
-  unread: 1,
   cursor: '1'
 }
 const readings = Array.from({ length: 30 }, (_, index) => ({
@@ -158,28 +156,6 @@ const records = {
       mfaEnabled: true
     }
   ],
-  'users/dddddddd-dddd-4ddd-8ddd-dddddddddddd/permissions': {
-    dashboards: {
-      scope: 'selected',
-      access: 'view',
-      grants: [
-        {
-          id: dashboard.id,
-          access: 'view'
-        }
-      ]
-    },
-    alerts: {
-      scope: 'selected',
-      access: 'view',
-      grants: [
-        {
-          id: alert.id,
-          access: 'view'
-        }
-      ]
-    }
-  },
   'notifications': notifications,
   'notifications/history': {
     items: [event],
@@ -287,30 +263,6 @@ try {
   await page.goto(baseUrl + '/configuration?section=smtp-accounts')
   await page.getByText('Operations', { exact: true }).waitFor()
   await capture('smtp-accounts')
-  await page.goto(baseUrl + '/users')
-  await page.getByText('Casey Morgan', { exact: true }).waitFor()
-  await page
-    .getByRole('button', {
-      name: 'User actions',
-      exact: true
-    })
-    .last()
-    .click()
-  await page
-    .getByRole('menuitem', {
-      name: 'Permissions',
-      exact: true
-    })
-    .click()
-  await page
-    .getByRole('dialog', {
-      name: 'User permissions',
-      exact: true
-    })
-    .waitFor()
-  await page.getByText('Saving signs this user out.', { exact: true }).waitFor()
-  await capture('permissions')
-  await page.keyboard.press('Escape')
   await page.goto(baseUrl + '/dashboards?import=1')
   await page
     .getByRole('dialog', {
@@ -412,7 +364,10 @@ try {
       exact: true
     })
     .click()
-  await page.getByText('Mark as read', { exact: true }).waitFor()
+  await page
+    .getByRole('region', { name: 'Alert notifications' })
+    .getByText(alert.name, { exact: true })
+    .waitFor()
   await capture('notifications')
 
   await page.keyboard.press('Escape')

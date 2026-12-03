@@ -10,13 +10,13 @@
 6. Apply the panel and **Save** the dashboard. Layout changes are not persistent until the dashboard is saved.
 7. Create a rule in **Alerts** using a verified numeric query, preview the condition, choose a threshold/schedule, and save.
 8. Optionally add an SMTP account in Configuration, then select it and add recipient email addresses on the rule.
-9. Add accounts through **Users**, select roles, and assign dashboard/alert access through **Permissions**.
+9. Add accounts through **Users**, and select Admin, Editor, or Viewer roles.
 
 ## Existing users
 
-Sign in with a password or an enabled provider. Open an assigned dashboard, adjust its variables/time range, and inspect query results when necessary. Editors can create their own dashboards and alerts; Viewers read assigned resources.
+Sign in with a password or an enabled provider. Open any dashboard, adjust its variables/time range, and inspect query results when necessary. Editors can manage all dashboards and alerts; Viewers can read all monitoring content.
 
-The header bell remains available even with no alert access. The inbox contains only notifications from permitted alerts. The account menu opens **Profile** and **Sign out**. Header Search opens available pages and dashboards.
+The header bell is available to every signed-in role. Its inbox shows the shared alert event history. The account menu opens **Profile** and **Sign out**. Header Search opens available pages and dashboards.
 
 On desktop, the sidebar starts expanded on the first visit. Use the sidebar button beside the breadcrumb to switch between full navigation and a compact icon rail. Observed remembers your last choice in this browser across page reloads and later visits, independently of sign-in cookies. The header and page content sit inside a rounded panel beside the sidebar. Mobile continues to use bottom navigation.
 
@@ -32,18 +32,18 @@ Have the installation address and your sign-in details ready. You do not need to
 
 | Your task | What you need |
 | --- | --- |
-| View a dashboard | A signed-in account with View or Edit access to that dashboard |
+| View a dashboard | Any signed-in account |
 | Create a dashboard or alert | Admin or Editor role and an available data source |
-| Change an existing resource | Edit access, or the Admin role |
+| Change an existing resource | Admin or Editor role |
 | Connect data or email | Admin role and the connection details |
-| Receive in-app alerts | View access to the relevant alert; no delivery configuration |
+| Receive in-app alerts | Any signed-in account; no delivery configuration |
 | Receive email alerts | Your email included in a rule's recipient list |
 
 ## Find your way around
 
 ![Overview with summary cards, recent dashboards, and alert activity](../assets/screenshots/overview.png)
 
-*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+*Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
 | Area | Use it to |
 | --- | --- |
@@ -51,7 +51,7 @@ Have the installation address and your sign-in details ready. You do not need to
 | Dashboards | Search, organize, open, and create dashboards |
 | Alerts | Review conditions, current states, and evaluation history |
 | Configuration | Manage data sources and SMTP accounts as an Admin |
-| Users | Manage accounts and resource access as an Admin |
+| Users | Manage accounts and roles as an Admin |
 | Search in the header | Find available pages and dashboards |
 | Documentation in the desktop sidebar footer or mobile header | Open Docs in a new tab |
 | Bell in the header | Read firing and recovery notifications |
@@ -64,7 +64,7 @@ On a phone, use the bottom navigation. Docs and your account menu stay in the he
 
 Start with one known measurement, one device, and a short time range containing data. Run the query and confirm that the returned values agree with the source before adjusting the appearance. Give the panel a meaningful title, choose the correct unit, and save the dashboard. Add more panels only after that first result is correct.
 
-A connected source does not guarantee that every query returns readings. The selected time range, measurement, field, and device must match what the source actually stores. If you cannot create anything, see [roles and access](users-and-permissions.md) and [troubleshooting](troubleshooting.md).
+A connected source does not guarantee that every query returns readings. The selected time range, measurement, field, and device must match what the source actually stores. If you cannot create anything, see [roles and access](users-and-roles.md) and [troubleshooting](troubleshooting.md).
 
 ## Save, apply, and cancel
 

@@ -21,9 +21,9 @@ Use shared layout functions and the GridStack adapter. Preserve panel IDs, row m
 
 ## Alerts and notifications
 
-Separate evaluation from delivery. Add transition behavior to the evaluator/service, then test pending, no_data/error, duplicate evaluations, mute/pause, one firing per episode, recovery, partial recipient failure, and retry. In-app events remain atomic with evaluation and follow alert access. Do not add notification or source ACLs without an explicit product decision.
+Separate evaluation from delivery. Add transition behavior to the evaluator/service, then test pending, no_data/error, duplicate evaluations, mute/pause, one firing per episode, recovery, partial recipient failure, and retry. In-app events remain atomic with evaluation and are shared by all signed-in users. Do not add notification or source ACLs without an explicit product decision.
 
-The alert pop-up preference must affect only presentation. Disabling it cannot stop the inbox stream, unread updates, normal action toasts, or email; re-enabling must not replay suppressed events.
+The alert pop-up preference must affect only presentation. Disabling it cannot stop the inbox stream, normal action toasts, or email; re-enabling must not replay suppressed events.
 
 ## Integrations and providers
 

@@ -7,9 +7,9 @@ Zod schemas in [shared/domain](../../shared/domain) are the source of truth. Typ
 - [dashboard.json](../examples/dashboard.json): a native dashboard with one row, a time-series panel, a table, and an image.
 - [query.json](../examples/query.json): a Flux query request.
 - [alert-rule.json](../examples/alert-rule.json): a threshold rule with no SMTP accounts and automatic in-app events.
-- [permissions.json](../examples/permissions.json): Selected dashboard/alert grants.
+- [user.json](../examples/user.json): An Editor account input.
 
-All example IDs and metric names are placeholders. Replace `dataSourceId` with an existing source ID and permission grants with real resource IDs. Examples contain no credentials and do not create measurements.
+All example IDs and metric names are placeholders. Replace `dataSourceId` with an existing source ID. Any example credentials are synthetic and do not create measurements.
 
 ## Dashboards and panels
 
@@ -91,7 +91,7 @@ Dashboard refresh is `"auto"` or seconds: 0 means Off; other valid values are 5â
 
 Alerts extend QueryRequest with name, enabled, operator, reducer, field, threshold, interval, an optional SMTP account, and recipient email addresses. Summary/severity/folder/pending/mute are optional. Thresholds must be finite. Preview omits name, enabled, smtpAccountId, and emailRecipients from the rule contract.
 
-Permissions contain `dashboards` and `alerts`, each `{scope, access, grants}`. Scope is `none|selected|all`, access is `view|edit`, and grants are `{id,access}` with up to 1,000 unique IDs. Admin is unrestricted; Viewer cannot gain Edit through a payload.
+Accounts expose one role: `admin`, `editor`, or `viewer`. All roles view every dashboard, alert, and notification. Admin and Editor can change all monitoring content; account and connection administration are Admin-only. No per-resource permission payload or creator ownership metadata is exposed.
 
 ## SMTP and alert email contract
 
@@ -103,7 +103,7 @@ Runtime `notifiedRecipients` tracks successful firing addresses for retry/recove
 
 ## Notifications
 
-Events include ID, string sequence, alert ID/name, source name, `state: firing|recovered`, value, threshold, operator, occurredAt, readAt, and optional metadata. Snapshot is `{items, unread, cursor}`; updates add `events`. Cursors are digit strings limited to PostgreSQL bigint (`9223372036854775807`), never Number.
+Events include ID, string sequence, alert ID/name, source name, `state: firing|recovered`, value, threshold, operator, occurredAt, and optional metadata. Snapshot is `{items, cursor}`; updates add `events`. Cursors are digit strings limited to PostgreSQL bigint (`9223372036854775807`), never Number.
 
 API bodies are limited to 2 MiB. Source credentials and SMTP passwords are accepted only by configuration endpoints; responses expose `hasSecret`/`hasPassword`, not saved plaintext.
 
@@ -115,7 +115,7 @@ For email, omitting `token` preserves it; an empty string fails token validation
 
 ## Alert pop-up preference
 
-AuthUser includes `realtimeAlertToasts: boolean`, default true in the database. `PUT auth/notification-preferences` accepts a strict object containing that property only and updates the principal's own account. False suppresses alert toasts, not streams/inbox or email. The endpoint does not change passwords, names, roles, grants, or sessions.
+AuthUser includes `realtimeAlertToasts: boolean`, default true in the database. `PUT auth/notification-preferences` accepts a strict object containing that property only and updates the principal's own account. False suppresses alert toasts, not streams/inbox or email. The endpoint does not change passwords, names, roles, or sessions.
 
 ## Dashboard identity and appearance validation
 
@@ -128,7 +128,7 @@ Panel IDs must be unique within a dashboard, and row IDs must be unique within i
 
 ### Notification history pages
 
-`NotificationPage` contains `items: AlertNotification[]` and `nextBefore: string | null`. Pages use exclusive descending sequence cursors, with a fixed size of 25 and no offset. Cursors are bigint decimal strings throughout the API; clients must not convert them to JavaScript numbers. Unread totals and realtime resumption cursors remain part of the snapshot contract, separate from history pagination.
+`NotificationPage` contains `items: AlertNotification[]` and `nextBefore: string | null`. Pages use exclusive descending sequence cursors, with a fixed size of 25 and no offset. Cursors are bigint decimal strings throughout the API; clients must not convert them to JavaScript numbers. Realtime resumption cursors remain part of the snapshot contract, separate from history pagination. Events have no read-state fields or mutation endpoint.
 
 Password sign-in accepts `rememberMe: boolean`, defaulting to false. It controls cookie persistence, not JWT lifetime or permissions. The MFA verification input remains `{challengeToken, code}`; persistence comes from the stored password challenge.
 

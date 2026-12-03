@@ -90,7 +90,6 @@ export type AlertRulePreview = AlertEvaluation & { queryResult: QueryResponse }
 
 export type AlertRule = AlertRuleInput & {
   id: string
-  createdBy?: string
   evaluation?: AlertEvaluation
   notifiedRecipients?: string[]
   notificationFiring?: boolean

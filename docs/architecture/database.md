@@ -10,7 +10,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `data_sources` | InfluxDB connections and encrypted credentials |
 | `smtp_accounts` | SMTP connection, sender, and encrypted password settings |
 | `dashboard_folders` | Unique folder names with normalized-name constraints |
-| `dashboards` | Name, description, folder, JSONB definition, revision, `created_by` |
+| `dashboards` | Name, description, folder, JSONB definition, revision |
 | `dashboard_versions` | Previous snapshots |
 | `dashboard_data_sources` | Source references enforcing dashboard integrity |
 | `alert_rules` | JSONB configuration/runtime, SMTP account reference, recipient list, enabled state, next evaluation, creator |
@@ -22,28 +22,24 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `auth_mfa` | Encrypted active/pending authenticator secrets, MFA revision, replay counter, and hashed recovery codes |
 | `auth_mfa_challenges` | Hashed short-lived password-login challenges bound to password and MFA revision |
 | `auth_throttles` | Authentication attempt counters |
-| `user_access` | Dashboard/alert scope and base access level per user |
-| `user_dashboard_permissions` | Individual dashboard grants |
-| `user_alert_permissions` | Individual alert grants |
 | `alert_notifications` | Firing/recovery snapshots and bigint sequence |
-| `notification_reads` | Per-user notification read timestamps |
 
-DDL lives in [schema.ts](../../server/platform/database/schema.ts), composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), [access](../../server/platform/database/schema/access.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Each file defines one cohesive part of the current model. There is no independent source or notification ACL.
+DDL lives in [schema.ts](../../server/platform/database/schema.ts), composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Each file defines one cohesive part of the current model. There is no independent source or notification ACL.
 
 ## Relationships and deletion
 
-Dashboards/alerts have nullable creator references. Deleting a user sets creator references to null rather than deleting monitoring configuration. Referenced sources/SMTP accounts cannot be deleted. Grants and dashboard versions cascade with their resources according to foreign keys.
+Monitoring resources are shared across accounts. There are no creator columns or per-resource grants. Deleting a user does not remove dashboards, alerts, versions, or notification history. Referenced sources and SMTP accounts cannot be deleted while in use.
 
-`alert_notifications.alert_rule_id` deliberately has no rule foreign key so historical snapshots survive rule deletion. Read access remains permission-filtered. Read receipts reference users and events with cascading deletion.
+`alert_notifications.alert_rule_id` deliberately has no rule foreign key so historical snapshots survive rule deletion. Every signed-in user can view historical events. Notification history has no per-user read-state records.
 
 ## Persistence adapters
 
-[ResourceStore](../../server/domain/resource-repository.ts) defines CRUD and reference checks. [PostgresResourceStore](../../server/platform/database/repositories/resource-store.ts) implements these operations and transactional creator grants. Separate [dashboard](../../server/features/dashboards/infrastructure/dashboard.repository.ts) and [alert](../../server/features/alerts/infrastructure/alert.repository.ts) adapters own revisions and atomic evaluation/event persistence. The [composition root](../../server/bootstrap/resources.ts) assembles them without compatibility wrappers or a second storage path. Shared stored entity types live in [resources.ts](../../server/domain/resources.ts).
+[ResourceStore](../../server/domain/resource-repository.ts) defines CRUD and reference checks. [PostgresResourceStore](../../server/platform/database/repositories/resource-store.ts) implements these operations and resource reference maintenance. Separate [dashboard](../../server/features/dashboards/infrastructure/dashboard.repository.ts) and [alert](../../server/features/alerts/infrastructure/alert.repository.ts) adapters own revisions and atomic evaluation/event persistence. The [composition root](../../server/bootstrap/resources.ts) assembles them without compatibility wrappers or a second storage path. Shared stored entity types live in [resources.ts](../../server/domain/resources.ts).
 
 ## Transactions and concurrency
 
 - SQL uses parameters; resource table mappings are controlled by code, not user input.
-- Resource creation and the creator's Edit grant share a transaction.
+- Resource creation and source-reference updates share a transaction.
 - Dashboard updates check revisions and atomically save previous-version snapshots.
 - Per-rule advisory locks prevent concurrent evaluations. A separate lock pool retains the connection throughout each operation. Connections are destroyed when advisory unlock or rollback fails, so uncertain session locks and failed transactions are never returned to the pool. A rollback failure does not replace the original application error.
 - Evaluation state and in-app events share a transaction. Event ordering prevents cursor replay from skipping late commits.
@@ -54,11 +50,10 @@ Each instance has a main pool of up to 12 connections and a lock pool of up to f
 
 [PostgresDatabase.ready](../../server/platform/database/database.ts) initializes the complete current schema through one promise per process. A transaction and advisory lock serialize concurrent initializers. Failure rolls back and allows a later retry.
 
-This rewrite starts from one current baseline (`schema_migrations.version = 1`). The numbered development migrations, retired-channel repairs, permission backfills, and dashboard-tag cleanup paths have been removed. Use a new, empty application database for the rewritten code; historical development schemas are not an upgrade contract. Initialization is idempotent for the current schema and never resets application data.
+The current schema is version 3. Fresh installations record version 3. Installations on the version-1 or version-2 rewrite baseline automatically remove retired notification read tracking, per-resource grant tables, and creator ownership metadata. Schema initialization preserves account roles, authentication records, monitoring definitions, revisions, and notification history.
 
-Identity definitions include MFA, notification preferences, and Remember me directly. Resource definitions include creator references, SMTP accounts, and dashboard revisions directly. New accounts start without resource grants; Admin access and transactional creator grants remain application rules.
+Development schemas older than the version-1 rewrite baseline are not an upgrade contract. Future schema changes need an explicit reviewed transition, with fresh-schema, restart, and concurrency coverage. Do not delete setup or schema markers to repair authentication.
 
-Future schema changes must introduce an explicit reviewed transition from this baseline, with fresh-schema and restart/concurrency coverage. Do not delete setup or schema markers to repair authentication.
 
 ## Retention and backup
 

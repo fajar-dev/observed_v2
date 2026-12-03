@@ -6,7 +6,7 @@ import { formatDateTime } from '~/shared/utils/date-time'
 import type { TableColumn } from '@nuxt/ui'
 import type { AlertRule } from '#shared/domain/alert-rule'
 
-const { canCreateAlert: canWrite, canEditAlert } = useAccessPermissions()
+const { canWrite } = useAuthentication()
 const {
   alerts,
   loadError,
@@ -179,7 +179,7 @@ useDataSourceRequirement(canWrite)
           <button
             class="block max-w-summary truncate text-left text-sm font-medium text-highlighted hover:text-primary"
             :title="row.original.summary || row.original.name"
-            @click="canEditAlert(row.original.id) ? edit(row.original) : undefined"
+            @click="canWrite ? edit(row.original) : undefined"
           >
             {{ row.original.name }}
           </button>
@@ -258,7 +258,7 @@ useDataSourceRequirement(canWrite)
         <template #actions-cell="{ row }">
           <div class="flex items-center justify-end gap-space-xs">
             <UTooltip
-              v-if="canEditAlert(row.original.id)"
+              v-if="canWrite"
               text="Evaluate now"
             >
               <UButton

@@ -31,15 +31,15 @@ Replace the example source ID in a private copy before requesting. Every endpoin
 
 ## Contracts and responses
 
-Main schemas: [auth](../../shared/domain/auth.ts), [sources](../../shared/domain/data-source.ts), [dashboards](../../shared/domain/dashboard.ts), [panels](../../shared/domain/panel.ts), [queries](../../shared/domain/query.ts), [alerts](../../shared/domain/alert-rule.ts), [variables](../../shared/domain/variable.ts), [permissions](../../shared/domain/permissions.ts), [notifications](../../shared/domain/notification.ts). Bodies follow their schemas without an additional wrapper unless noted.
+Main schemas: [auth](../../shared/domain/auth.ts), [sources](../../shared/domain/data-source.ts), [dashboards](../../shared/domain/dashboard.ts), [panels](../../shared/domain/panel.ts), [queries](../../shared/domain/query.ts), [alerts](../../shared/domain/alert-rule.ts), [variables](../../shared/domain/variable.ts), [notifications](../../shared/domain/notification.ts). Bodies follow their schemas without an additional wrapper unless noted.
 
-Collections generally return arrays; get/create/update returns the record defined by the handler. Do not assume a universal `data` envelope. Notification updates use `{items, unread, cursor, events}`. `auth/session` returns `{user, canRefresh}` for browser bootstrap, whereas `auth/me` requires authentication.
+Collections generally return arrays; get/create/update returns the record defined by the handler. Do not assume a universal `data` envelope. Notification updates use `{items, cursor, events}`. `auth/session` returns `{user, canRefresh}` for browser bootstrap, whereas `auth/me` requires authentication.
 
 | HTTP status | Typical meaning |
 | --- | --- |
 | 400 | Invalid JSON body |
 | 401 | Invalid or expired session/token |
-| 403 | Role or resource permission denied |
+| 403 | Role does not allow this action |
 | 404 | Resource or provider unavailable |
 | 409 | Revision conflict, occupied lock, duplicate name, or referenced resource |
 | 413 | Body exceeds 2 MiB |
@@ -55,7 +55,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 
 ## Endpoint catalog
 
-**Signed-in** means any authenticated role; **Create** means Admin/Editor; **View/Edit** means the resource level capped by role; **Delete** means Admin or a creator with current Edit access. Admin has full access. Reading source metadata needs no resource grant. SMTP connection settings are Admin-only. The options catalog returns only account IDs and names allowed for alert selection.
+**Signed-in** means any authenticated role; **Create** means Admin/Editor; **View** means any signed-in role; **Edit/Delete** means Admin or Editor, regardless of the creator. Admin has full access. Reading source metadata needs no resource grant. SMTP connection settings are Admin-only. The options catalog returns all account IDs and names, without connection settings, for alert selection.
 
 | Endpoint | Access | Payload / response / side effects | Source |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `DELETE /api/observe/alert-rules/:id` | Delete alert | Delete under the evaluation lock | [handler](../../server/api/observe/alert-rules/[id].delete.ts) |
 | `GET /api/observe/alert-rules/:id` | View alert | One AlertRule | [handler](../../server/api/observe/alert-rules/[id].get.ts) |
 | `PUT /api/observe/alert-rules/:id` | Edit alert | alertRuleSchema; update and reset active state when the condition changes | [handler](../../server/api/observe/alert-rules/[id].put.ts) |
-| `GET /api/observe/alert-rules` | Signed-in, filtered list | Permitted AlertRule[] | [handler](../../server/api/observe/alert-rules/index.get.ts) |
+| `GET /api/observe/alert-rules` | Signed-in | All AlertRule[] | [handler](../../server/api/observe/alert-rules/index.get.ts) |
 | `POST /api/observe/alert-rules` | Create alert | alertRuleSchema; create a rule | [handler](../../server/api/observe/alert-rules/index.post.ts) |
 | `POST /api/observe/alert-rules/preview` | Create alert | alertPreviewSchema; evaluation with queryResult; no notification delivery | [handler](../../server/api/observe/alert-rules/preview.post.ts) |
 | `GET /api/observe/auth/time-zone` | Public | Configured display timeZone; defaults to UTC; no credentials | [handler](../../server/api/observe/auth/time-zone.get.ts) |
@@ -75,7 +75,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `POST /api/observe/auth/mfa/disable` | Signed-in, own account | {password, code}; remove MFA and revoke other sessions/challenges | [handler](../../server/api/observe/auth/mfa/disable.post.ts) |
 | `POST /api/observe/auth/mfa/recovery-codes` | Signed-in, own account | {password, code}; replace all recovery codes, return new codes once | [handler](../../server/api/observe/auth/mfa/recovery-codes.post.ts) |
 | `POST /api/observe/auth/mfa/verify` | Public, valid password challenge and MFA proof | {challengeToken, code}; consume proof/challenge and issue full session cookies | [handler](../../server/api/observe/auth/mfa/verify.post.ts) |
-| `GET /api/observe/auth/me` | Signed-in | Current AuthUser including permissions and pop-up preference | [handler](../../server/api/observe/auth/me.get.ts) |
+| `GET /api/observe/auth/me` | Signed-in | Current AuthUser including role and pop-up preference | [handler](../../server/api/observe/auth/me.get.ts) |
 | `PUT /api/observe/auth/notification-preferences` | Signed-in, own account | {realtimeAlertToasts: boolean}; persist preference and return AuthUser without revoking sessions | [handler](../../server/api/observe/auth/notification-preferences.put.ts) |
 | `GET /api/observe/auth/oauth/:provider/callback` | Enabled provider; linking requires a session | OIDC authorization-code callback | [handler](../../server/api/observe/auth/oauth/[provider]/callback.get.ts) |
 | `GET /api/observe/auth/oauth/:provider` | Enabled provider; linking requires a session | Redirect to provider; ?link=1 connects an identity to the signed-in account | [handler](../../server/api/observe/auth/oauth/[provider]/index.get.ts) |
@@ -89,7 +89,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `POST /api/observe/auth/sign-in` | Public | signInSchema: email/password, optional rememberMe (false by default); return an MFA challenge when enabled, otherwise issue session cookies | [handler](../../server/api/observe/auth/sign-in.post.ts) |
 | `POST /api/observe/auth/sign-out` | Public | Revoke the available session and clear cookies | [handler](../../server/api/observe/auth/sign-out.post.ts) |
 | `DELETE /api/observe/dashboard-folders/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/dashboard-folders/[id].delete.ts) |
-| `GET /api/observe/dashboard-folders` | Signed-in, filtered list | Folders relevant to visible resources | [handler](../../server/api/observe/dashboard-folders/index.get.ts) |
+| `GET /api/observe/dashboard-folders` | Signed-in | Folders relevant to visible resources | [handler](../../server/api/observe/dashboard-folders/index.get.ts) |
 | `POST /api/observe/dashboard-folders` | Admin | {name}; create a folder | [handler](../../server/api/observe/dashboard-folders/index.post.ts) |
 | `POST /api/observe/dashboard-imports/check` | Create dashboard | dashboardSchema; validate source references; resolve variables and diagnose draft panels before import | [handler](../../server/api/observe/dashboard-imports/check.post.ts) |
 | `POST /api/observe/dashboard-imports/preview` | Create dashboard | {document: JSON, dataSourceId: UUID or null}; validate/convert/map local panel and variable sources without queries or saving | [handler](../../server/api/observe/dashboard-imports/preview.post.ts) |
@@ -99,25 +99,22 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `DELETE /api/observe/dashboards/:id` | Delete dashboard | Delete dashboard and associated relations | [handler](../../server/api/observe/dashboards/[id].delete.ts) |
 | `GET /api/observe/dashboards/:id` | View dashboard | One Dashboard | [handler](../../server/api/observe/dashboards/[id].get.ts) |
 | `PUT /api/observe/dashboards/:id` | Edit dashboard | dashboardSchema with current revision; update and save previous version | [handler](../../server/api/observe/dashboards/[id].put.ts) |
-| `GET /api/observe/dashboards` | Signed-in, filtered list | Permitted Dashboard[] | [handler](../../server/api/observe/dashboards/index.get.ts) |
-| `POST /api/observe/dashboards` | Create dashboard | dashboardSchema; atomically create dashboard and creator grant | [handler](../../server/api/observe/dashboards/index.post.ts) |
+| `GET /api/observe/dashboards` | Signed-in | Permitted Dashboard[] | [handler](../../server/api/observe/dashboards/index.get.ts) |
+| `POST /api/observe/dashboards` | Create dashboard | dashboardSchema; create dashboard revision 1 and validate source references | [handler](../../server/api/observe/dashboards/index.post.ts) |
 | `POST /api/observe/data-sources/:id/test` | Admin | Run a connection query using the saved source | [handler](../../server/api/observe/data-sources/[id]/test.post.ts) |
 | `DELETE /api/observe/data-sources/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/data-sources/[id].delete.ts) |
 | `PUT /api/observe/data-sources/:id` | Admin | dataSourceSchema; omitted secret preserves it, empty string removes it | [handler](../../server/api/observe/data-sources/[id].put.ts) |
 | `GET /api/observe/data-sources` | Signed-in | DataSource[] metadata without secrets | [handler](../../server/api/observe/data-sources/index.get.ts) |
 | `POST /api/observe/data-sources` | Admin | dataSourceSchema; save a source | [handler](../../server/api/observe/data-sources/index.post.ts) |
-| `GET /api/observe/notifications` | Signed-in, follows alert access | Snapshot/update with optional ?after=cursor | [handler](../../server/api/observe/notifications/index.get.ts) |
-| `POST /api/observe/notifications/read` | Signed-in, follows alert access | {id: UUID} or {through: cursor}; mark own notifications read | [handler](../../server/api/observe/notifications/read.post.ts) |
-| `GET /api/observe/notifications/stream` | Signed-in, follows alert access | SSE notifications events; optional ?after=cursor | [handler](../../server/api/observe/notifications/stream.get.ts) |
+| `GET /api/observe/notifications` | Signed-in | Snapshot/update with optional ?after=cursor | [handler](../../server/api/observe/notifications/index.get.ts) |
+| `GET /api/observe/notifications/stream` | Signed-in | SSE notifications events; optional ?after=cursor | [handler](../../server/api/observe/notifications/stream.get.ts) |
 | `POST /api/observe/queries` | Signed-in, all sources | querySchema; QueryResponse with default 50,000-row cap (configurable up to 250,000) | [handler](../../server/api/observe/queries/index.post.ts) |
 | `POST /api/observe/smtp-accounts/:id/test` | Admin | Verify SMTP connectivity/authentication without sending mail | [handler](../../server/api/observe/smtp-accounts/[id]/test.post.ts) |
 | `DELETE /api/observe/smtp-accounts/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/smtp-accounts/[id].delete.ts) |
 | `PUT /api/observe/smtp-accounts/:id` | Admin | smtpAccountSchema; omitted password preserves the saved password | [handler](../../server/api/observe/smtp-accounts/[id].put.ts) |
-| `GET /api/observe/smtp-accounts/options` | Signed-in, filtered by alert access/creation | Sender account IDs and names only | [handler](../../server/api/observe/smtp-accounts/options.get.ts) |
+| `GET /api/observe/smtp-accounts/options` | Signed-in | Sender account IDs and names only | [handler](../../server/api/observe/smtp-accounts/options.get.ts) |
 | `GET /api/observe/smtp-accounts` | Admin | Accounts with hasPassword; no saved password/ciphertext | [handler](../../server/api/observe/smtp-accounts/index.get.ts) |
 | `POST /api/observe/smtp-accounts` | Admin | smtpAccountSchema; password required when username is set | [handler](../../server/api/observe/smtp-accounts/index.post.ts) |
-| `GET /api/observe/users/:id/permissions` | Admin | Read UserPermissions | [handler](../../server/api/observe/users/[id]/permissions.get.ts) |
-| `PUT /api/observe/users/:id/permissions` | Admin | UserPermissions; replace grants and revoke target sessions | [handler](../../server/api/observe/users/[id]/permissions.put.ts) |
 | `DELETE /api/observe/users/:id` | Admin | Delete a user; self/last-Admin protections apply | [handler](../../server/api/observe/users/[id].delete.ts) |
 | `PUT /api/observe/users/:id` | Admin | userInputSchema; update a user | [handler](../../server/api/observe/users/[id].put.ts) |
 | `GET /api/observe/users` | Admin | List users | [handler](../../server/api/observe/users/index.get.ts) |
@@ -169,13 +166,13 @@ Provider sign-in/linking is a browser redirect flow. Navigate to `/api/observe/a
 - Collection responses are arrays, not a universal `data` wrapper. UI list pagination does not imply API `page` or `limit` parameters.
 - Source/SMTP list/save responses exclude saved passwords and ciphertext. Omitted credentials preserve saved values on update. Data-source `secret: ""` clears its credential; SMTP clears authentication by setting username to an empty string.
 - Dashboard updates use the current revision; 409 means reload and reconcile instead of overwriting. Previous snapshots are readable through `/versions`; reapply a snapshot using PUT with the current revision.
-- Successful dashboard/source/SMTP/folder/alert deletions return **204 with no body**. User deletion and session revocation return `{ "ok": true }`; notification read actions return `{ "saved": true }`.
+- Successful dashboard/source/SMTP/folder/alert deletions return **204 with no body**. User deletion and session revocation return `{ "ok": true }`.
 - A successful alert-preview or diagnostic HTTP response can still contain an `error`, `empty` or `unconfigured` evaluation/panel state. Read the payload rather than treating every 200 as healthy upstream data.
 - Error examples are illustrative, not guarantees of exact message text. Use HTTP status and the available sanitized fields. Never log passwords, JWTs, cookies, MFA enrollment material or recovery codes.
 
 ### Safe use of Try it out
 
-Try it out is idle until selected and executed. Executed requests operate on the selected live installation and can use any active browser session. Deleting resources, assigning permissions, changing passwords, performing first-time setup, or evaluating enabled/unmuted rules has real effects. Use an isolated test installation and paused rules for experiments. **Preview alert** never sends notifications; **Evaluate a saved alert** can deliver real email and in-app events.
+Try it out is idle until selected and executed. Executed requests operate on the selected live installation and can use any active browser session. Deleting resources, changing roles, changing passwords, performing first-time setup, or evaluating enabled/unmuted rules has real effects. Use an isolated test installation and paused rules for experiments. **Preview alert** never sends notifications; **Evaluate a saved alert** can deliver real email and in-app events.
 
 There is no API operation for sending an arbitrary test email or producing server-rendered dashboard PNG/SVG snapshots. The SMTP test endpoint verifies connectivity without sending mail; image snapshots are browser-side features.
 
@@ -192,7 +189,7 @@ A representative frame is:
 
 ```text
 event: notifications
-data: {"items":[],"unread":0,"cursor":"9007199254740993","events":[]}
+data: {"items":[],"cursor":"9007199254740993","events":[]}
 
 : heartbeat
 ```
@@ -209,4 +206,4 @@ bun run openapi:check
 bun run docs:check
 ```
 
-Do not edit generated `swagger.yml` by hand. Checks compare all 64 current handler signatures, unique operation IDs, runtime public-route policy, request examples, component references, generated artifact drift and OpenAPI syntax. They run offline without accessing an application database or resolving remote specification references. CI rejects missing/stale operations or schemas. Run the production Swagger browser test after UI/transport changes.
+Do not edit generated `swagger.yml` by hand. Checks compare all 61 current handler signatures, unique operation IDs, runtime public-route policy, request examples, component references, generated artifact drift and OpenAPI syntax. They run offline without accessing an application database or resolving remote specification references. CI rejects missing/stale operations or schemas. Run the production Swagger browser test after UI/transport changes.

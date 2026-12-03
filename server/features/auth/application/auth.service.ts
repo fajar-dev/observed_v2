@@ -1,12 +1,5 @@
 import type { PasswordSecondFactor, PasswordSessionGuard } from '../domain/mfa.ports'
-import { defaultPermissions } from '#shared/domain/permissions'
-import type { UserPermissions } from '#shared/domain/permissions'
-import type {
-  AuthUser,
-  AuthProvider,
-  NotificationPreferences,
-  UserInput
-} from '#shared/domain/auth'
+import type { AuthProvider, NotificationPreferences, UserInput } from '#shared/domain/auth'
 import { createHash, randomBytes } from 'node:crypto'
 import type {
   AccessTokens,
@@ -31,18 +24,8 @@ export class AuthService {
     private readonly passwords: PasswordHasher,
     private readonly tokens: AccessTokens,
     private readonly allowOAuthSignup = false,
-    private readonly permissions?: { forUser(user: AuthUser): Promise<UserPermissions> },
     private readonly mfa?: PasswordSecondFactor
   ) {}
-
-  private async withPermissions(user: AuthUser): Promise<AuthUser> {
-    return {
-      ...user,
-      permissions: this.permissions
-        ? await this.permissions.forUser(user)
-        : defaultPermissions(user.role === 'admin')
-    }
-  }
 
   async configuration(providers: AuthProvider[]) {
     return {
@@ -135,7 +118,6 @@ export class AuthService {
   private async credentials(record: SessionRecord, refreshToken: string) {
     return {
       ...record,
-      user: await this.withPermissions(record.user),
       accessToken: await this.tokens.issue(record.user.id, record.sessionId),
       refreshToken
     }
@@ -189,7 +171,7 @@ export class AuthService {
     }
 
     return {
-      user: await this.withPermissions(user),
+      user,
       sessionId: claims.sessionId
     }
   }
@@ -245,18 +227,16 @@ export class AuthService {
       expectedHash = user.passwordHash
     }
 
-    return this.withPermissions(
-      await this.repository.updateProfile(
-        userId,
-        input.name,
-        input.password ? await this.passwords.hash(input.password) : undefined,
-        expectedHash
-      )
+    return this.repository.updateProfile(
+      userId,
+      input.name,
+      input.password ? await this.passwords.hash(input.password) : undefined,
+      expectedHash
     )
   }
 
   async updateNotificationPreferences(userId: string, input: NotificationPreferences) {
-    return this.withPermissions(await this.repository.updateNotificationPreferences(userId, input))
+    return this.repository.updateNotificationPreferences(userId, input)
   }
 
   listUsers() {

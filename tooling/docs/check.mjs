@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { dashboardSchema } from '../../shared/domain/dashboard.ts'
 import { querySchema } from '../../shared/domain/query.ts'
 import { alertRuleSchema } from '../../shared/domain/alert-rule.ts'
-import { userPermissionsSchema } from '../../shared/domain/permissions.ts'
+import { userInputSchema } from '../../shared/domain/auth.ts'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const issues = []
@@ -49,7 +49,7 @@ const examples = {
   'query': querySchema,
   'alert-rule': alertRuleSchema,
   'no-data-alert': alertRuleSchema,
-  'permissions': userPermissionsSchema
+  'user': userInputSchema
 }
 
 for (const [name, schema] of Object.entries(examples)) {

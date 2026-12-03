@@ -1,6 +1,6 @@
 import type { MaybeRefOrGetter, WatchSource } from 'vue'
 
-/** Paginate the permission-filtered, searched and sorted collection. */
+/** Paginate the searched and sorted collection. */
 export function useListPagination<T>(source: MaybeRefOrGetter<T[]>, resetOn: WatchSource[] = []) {
   const page = ref(1)
   const limit = ref(25)

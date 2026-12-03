@@ -18,17 +18,17 @@ Password, account/challenge, verification, and management throttles apply. MFA h
 
 ## Authorization
 
-Middleware checks routes/roles, PermissionService checks resources, collection/notification reads are filtered, and Editor deletion requires ownership. Frontend route guards are not the access boundary.
+Middleware authenticates each request and enforces the role matrix. Every signed-in role reads all monitoring content; Admin and Editor can manage any dashboard or alert, without ownership restrictions. Frontend route guards are not the access boundary.
 
 All signed-in users may query all sources. This does not isolate raw metric data between tenants. Administrators control source URLs and credentials. Private network connectivity is intentional; no source network sandbox is provided. Limit administrator access and egress according to installation needs.
 
-The per-user alert pop-up preference changes client presentation only. It does not grant access, change rule permissions, stop event persistence/streaming, or suppress email delivery. Only the authenticated principal can change their own preference.
+The per-user alert pop-up preference changes client presentation only. It does not grant access, change account roles, stop event persistence/streaming, or suppress email delivery. Only the authenticated principal can change their own preference.
 
 ## Secrets and transport
 
 InfluxDB credentials and SMTP passwords use AES-256-GCM. APIs never return saved plaintext. Secure database backups and preserve the corresponding key separately. Automatic encryption-key rotation with re-encryption is not implemented.
 
-All request origins are accepted, including missing or `null` Origin and cross-site requests. API CORS responses allow the requesting origin and credentials; preflights do not require a session. Authentication and resource permissions still apply to actual requests. Forwarded host, protocol, and client-address headers are trusted without an allowlist or environment switch. Validated request bodies require `application/json`; form and plain-text payloads are rejected. JSON body limit is 2 MiB, InfluxDB query defaults are 32 MiB, 30 seconds, and 50,000 rows; bounded environment settings permit up to 128 MiB, 120 seconds, and 250,000 rows. Other remote calls retain an 8 MiB response limit and 12-second timeout. Remote redirects are rejected.
+All request origins are accepted, including missing or `null` Origin and cross-site requests. API CORS responses allow the requesting origin and credentials; preflights do not require a session. Authentication and role checks still apply to actual requests. Forwarded host, protocol, and client-address headers are trusted without an allowlist or environment switch. Validated request bodies require `application/json`; form and plain-text payloads are rejected. JSON body limit is 2 MiB, InfluxDB query defaults are 32 MiB, 30 seconds, and 50,000 rows; bounded environment settings permit up to 128 MiB, 120 seconds, and 250,000 rows. Other remote calls retain an 8 MiB response limit and 12-second timeout. Remote redirects are rejected.
 
 Responses include anti-framing, MIME-sniffing, base/object restrictions, referrer, and unused-browser-permission headers. These headers are defense in depth, not a complete script CSP or CSRF boundary. Credentialed access from every Origin and unconditional forwarded-header trust remain explicit, unresolved deployment risks; SameSite=Lax does not isolate sibling origins on the same site. See the [security review](development/security-review.md) for retained risks and verification limits.
 
@@ -38,7 +38,7 @@ Parameterized SQL and Zod validation constrain inputs. InfluxQL has an additiona
 
 Supply the public host/scheme in forwarded headers, provide HTTPS through the deployment infrastructure, use least-privilege database/provider/SMTP credentials, and keep private backups. Never print secrets or export dashboards containing tokens inside queries.
 
-Security changes need direct-request tests for roles, revoked grants, expired sessions, and stream reconnects. See the [access matrix](guides/users-and-permissions.md) and [testing guide](development/testing.md).
+Security changes need direct-request tests for roles, revoked sessions, expired credentials, and stream reconnects. See the [access matrix](guides/users-and-roles.md) and [testing guide](development/testing.md).
 
 ## Release output and code visibility
 

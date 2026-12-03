@@ -139,19 +139,15 @@ export class DashboardService {
     return this.saveDashboard(repaired, id)
   }
 
-  async saveDashboard(dashboard: DashboardDefinition, id?: string, creatorId?: string) {
+  async saveDashboard(dashboard: DashboardDefinition, id?: string) {
     this.assertSources(dashboardSourceIssues(dashboard, await this.dataSources.listSources()))
 
     return id
       ? this.repository.saveDashboard(id, dashboard)
-      : this.repository.create(
-          'dashboards',
-          {
-            ...dashboard,
-            revision: 1
-          },
-          creatorId
-        )
+      : this.repository.create('dashboards', {
+          ...dashboard,
+          revision: 1
+        })
   }
 
   async importDashboard(input: {
@@ -177,6 +173,10 @@ export class DashboardService {
       dashboard: mapped.dashboard,
       warnings: [...result.warnings, ...mapped.warnings]
     }
+  }
+
+  list() {
+    return this.repository.list('dashboards')
   }
 
   get(id: string) {

@@ -37,7 +37,6 @@ CREATE TABLE IF NOT EXISTS observe.dashboards (
   description text NOT NULL DEFAULT '',
   folder_name text REFERENCES observe.dashboard_folders(name) ON UPDATE CASCADE ON DELETE RESTRICT,
   revision integer NOT NULL DEFAULT 1 CHECK (revision>0),
-  created_by uuid REFERENCES observe.users(id) ON DELETE SET NULL,
   definition jsonb NOT NULL CHECK (jsonb_typeof(definition)='object'),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
@@ -63,7 +62,6 @@ CREATE TABLE IF NOT EXISTS observe.alert_rules (
   folder_name text REFERENCES observe.dashboard_folders(name) ON UPDATE CASCADE ON DELETE RESTRICT,
   smtp_account_id uuid REFERENCES observe.smtp_accounts(id) ON DELETE RESTRICT,
   enabled boolean NOT NULL,
-  created_by uuid REFERENCES observe.users(id) ON DELETE SET NULL,
   next_evaluation_at timestamptz NOT NULL DEFAULT now(),
   evaluation_interval integer NOT NULL CHECK (evaluation_interval BETWEEN 30 AND 86400),
   configuration jsonb NOT NULL CHECK (jsonb_typeof(configuration)='object'),

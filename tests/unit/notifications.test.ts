@@ -1,18 +1,21 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { notificationCursor, notificationReadSchema } from '#shared/domain/notification'
+import { notificationCursor } from '#shared/domain/notification'
 import type { NotificationUpdate } from '#shared/domain/notification'
 import { NotificationStream } from '~/features/notifications/utils/notification-stream'
 import { ApplicationApi } from '~/shared/http/application-api'
 import { isAllowed } from '~~/server/http/access-policy'
 
-test('all roles can read their inbox and acknowledge notifications without access to configuration writes', () => {
+test('all roles can retrieve their inbox while notification endpoints reject writes', () => {
   for (const role of ['admin', 'editor', 'viewer'] as const) {
     assert.ok(isAllowed(role, 'notifications', 'GET'))
     assert.ok(isAllowed(role, 'notifications/stream', 'GET'))
-    assert.ok(isAllowed(role, 'notifications/read', 'POST'))
-    assert.equal(isAllowed(role, 'notifications', 'DELETE'), false)
-    assert.equal(isAllowed(role, 'notifications/read', 'GET'), false)
+
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      assert.equal(isAllowed(role, 'notifications', method), false)
+      assert.equal(isAllowed(role, 'notifications/stream', method), false)
+      assert.equal(isAllowed(role, 'notifications/unsupported', method), false)
+    }
   }
 
   assert.equal(isAllowed('viewer', 'data-sources', 'POST'), false)
@@ -22,7 +25,6 @@ test('all roles can read their inbox and acknowledge notifications without acces
   }
 
   assert.ok(notificationCursor.safeParse('9223372036854775807').success)
-  assert.equal(notificationReadSchema.safeParse({}).success, false)
 })
 
 test('authenticated SSE decodes chunked unicode frames and cancels cleanly on sign-out', async () => {
@@ -30,7 +32,6 @@ test('authenticated SSE decodes chunked unicode frames and cancels cleanly on si
   const updates: NotificationUpdate[] = []
   const update: NotificationUpdate = {
     items: [],
-    unread: 1,
     cursor: '4',
     events: []
   }
@@ -82,7 +83,6 @@ test('notification JSON fallback initializes the inbox when a response is not a 
 
       return {
         items: [],
-        unread: 0,
         cursor: '12',
         events: []
       } as T

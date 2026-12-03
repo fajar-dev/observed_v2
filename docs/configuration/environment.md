@@ -37,7 +37,7 @@ Daily filenames follow `OBSERVE_TIMEZONE`; record timestamps remain UTC. Disable
 
 ## Testing
 
-Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `PERMISSION_TEST_DATABASE_URL`, `LOGGING_TEST_DIRECTORY`, `LOGGING_TEST_ENABLED`) are documented in [testing](../development/testing.md). They are not production application settings.
+Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `ROLE_TEST_DATABASE_URL`, `LOGGING_TEST_DIRECTORY`, `LOGGING_TEST_ENABLED`) are documented in [testing](../development/testing.md). They are not production application settings.
 
 Restart the application process after changing environment values. Editing an environment password does not automatically change an initialized PostgreSQL role's password.
 

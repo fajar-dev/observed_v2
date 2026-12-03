@@ -2,7 +2,7 @@
 import type { Dashboard, DashboardDiagnostic, DashboardDefinition } from '#shared/domain/dashboard'
 
 const apiRequest = useApiRequest()
-const { canEditDashboard } = useAccessPermissions()
+const { canWrite } = useAuthentication()
 
 const props = defineProps<{ dashboard: DashboardDefinition & { id: string } }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -139,7 +139,7 @@ useNotice(() =>
           </div>
         </template>
         <section
-          v-if="dashboard.importMetadata?.sourceDocument && canEditDashboard(dashboard.id)"
+          v-if="dashboard.importMetadata?.sourceDocument && canWrite"
           class="rounded-lg border border-muted bg-default shadow-card space-y-space-lg p-space-lg"
         >
           <h2 class="font-semibold text-highlighted">

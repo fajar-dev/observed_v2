@@ -33,7 +33,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 6. [JSON import and export](guides/json-import.md)
 7. [Alerts](guides/alerts.md)
 8. [In-app notifications](guides/notifications.md)
-9. [Users, roles, and permissions](guides/users-and-permissions.md)
+9. [Users, roles, and permissions](guides/users-and-roles.md)
 10. [Sign-in, profile, MFA, sessions, Google, and Microsoft](guides/authentication.md)
 11. [Step-by-step examples](guides/examples.md)
 12. [User troubleshooting](guides/troubleshooting.md)
@@ -50,7 +50,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 | Bring a dashboard from another installation | [JSON import](guides/json-import.md) |
 | Monitor a condition and receive email | [Alerts](guides/alerts.md), [email](configuration/email.md) |
 | Read events or turn off pop-ups | [Notifications](guides/notifications.md) |
-| Manage account access | [Users and permissions](guides/users-and-permissions.md) |
+| Manage account access | [Users and roles](guides/users-and-roles.md) |
 | Set up an authenticator or change my password | [Sign-in and Profile](guides/authentication.md) |
 | Understand an empty panel or failed action | [User troubleshooting](guides/troubleshooting.md) |
 
@@ -63,7 +63,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 - [Data contracts, input limits, and examples](reference/data-contracts.md)
 - [Branding and UI system](reference/branding-and-ui.md)
 - [Generated source inventory](reference/source-inventory.json)
-- [Dashboard example](examples/dashboard.json), [query](examples/query.json), [alert](examples/alert-rule.json), [permissions](examples/permissions.json)
+- [Dashboard example](examples/dashboard.json), [query](examples/query.json), [alert](examples/alert-rule.json), [user account](examples/user.json)
 
 ## Operations and development
 

@@ -4,23 +4,18 @@ import type { NotificationRepository } from '../domain/notification.repository'
 export class NotificationService {
   constructor(private readonly repository: NotificationRepository) {}
 
-  page(userId: string, before?: string) {
-    return this.repository.page(userId, before)
+  page(before?: string) {
+    return this.repository.page(before)
   }
 
-  snapshot(userId: string) {
-    return this.repository.snapshot(userId)
+  snapshot() {
+    return this.repository.snapshot()
   }
 
-  markRead(userId: string, target: { id: string } | { through: string }) {
-    return this.repository.markRead(userId, target)
-  }
-
-  async update(userId: string, after?: string): Promise<NotificationUpdate> {
-    const snapshot = await this.repository.snapshot(userId)
+  async update(after?: string): Promise<NotificationUpdate> {
+    const snapshot = await this.repository.snapshot()
     // A first connection initializes the inbox without replaying historical toasts.
-    const events =
-      after === undefined ? [] : await this.repository.after(userId, after, snapshot.cursor)
+    const events = after === undefined ? [] : await this.repository.after(after, snapshot.cursor)
 
     return {
       ...snapshot,

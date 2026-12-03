@@ -26,7 +26,7 @@ BROWSER_BASE_URL=http://127.0.0.1:3000 node tooling/docs/screenshots.mjs
 
 The host needs development dependencies and Chrome, or `BROWSER_EXECUTABLE` pointing to a compatible Chromium browser. Use a local QA server. Application API calls are intercepted in the browser and unexpected calls fail the capture, so extend fixtures deliberately when a feature changes. Review each generated image visually before committing it. Do not capture an active customer's session or use real credentials to make screenshots realistic.
 
-Screenshots cover Overview, the dashboard library and mobile view, panel/alert editors, notification inbox, Profile, Users/permissions, data sources, SMTP accounts, and JSON import. Re-capture the affected images when their layout or control labels change. Avoid secrets, real recipient addresses, TOTP QR codes, setup keys, recovery codes, or private query text in any published image.
+Screenshots cover Overview, the dashboard library and mobile view, panel/alert editors, notification inbox, Profile, Users/roles, data sources, SMTP accounts, and JSON import. Re-capture the affected images when their layout or control labels change. Avoid secrets, real recipient addresses, TOTP QR codes, setup keys, recovery codes, or private query text in any published image.
 
 ## Built documentation checks
 

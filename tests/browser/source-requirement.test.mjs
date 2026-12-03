@@ -36,7 +36,6 @@ async function open(browser, path, options = {}) {
     const notification = {
       items: [],
       events: [],
-      unread: 0,
       cursor: '0'
     }
 

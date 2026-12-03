@@ -14,9 +14,9 @@ The architecture inventory checks local imports, frontend/backend separation, do
 
 ## Database baseline
 
-The complete schema is composed from identity, resources, access, and notification definitions. Historical development migrations, repairs, and backfills have been removed. Install this rewrite into a fresh database; old development schemas are not an upgrade contract. Initialization uses a transaction and advisory lock, is idempotent for the current schema, and does not erase data.
+The complete schema is composed from identity, resources, and notification definitions. Historical development migrations, repairs, and backfills have been removed. Install this rewrite into a fresh database; old development schemas are not an upgrade contract. Initialization uses a transaction and advisory lock and is idempotent for the current schema. Version 3 retires resource grants, creator restrictions, and notification read tracking from versions 1 and 2 while preserving event history and accounts.
 
-The baseline includes MFA, persistent sessions, per-user notification preferences, creator references, SMTP accounts, and dashboard revisions directly. Permissions, refresh replay protection, one-time setup, encrypted credentials, concurrent dashboard updates, notification read receipts, and bigint string cursors remain enforced. Integration tests use disposable databases.
+The baseline includes MFA, persistent sessions, per-user notification preferences, SMTP accounts, and dashboard revisions directly. Role capabilities, refresh replay protection, one-time setup, encrypted credentials, concurrent dashboard updates, notification history, and bigint string cursors remain enforced. Integration tests use disposable databases.
 
 ## Asynchronous behavior and visualization
 
@@ -32,7 +32,7 @@ Desktop retains its inset content frame, collapsible sidebar, solid active navig
 
 ## Contracts and verification
 
-Public `/api/observe` routes, documented configuration identifiers, native dashboard JSON, and role/grant semantics remain stable. The generated OpenAPI specification covers 64 HTTP operations and 67 schemas. Documentation describes the rewritten structure and fresh-database requirement; synthetic screenshots illustrate the shared UI.
+Notification responses now expose event history and realtime updates without read-state fields or a mutation endpoint. Other `/api/observe` routes, documented configuration identifiers, native dashboard JSON, and shared monitoring visibility now follow role-based authorization. The generated OpenAPI specification covers 61 HTTP operations and 64 schemas. Documentation describes the rewritten structure and fresh-database requirement; synthetic screenshots illustrate the shared UI.
 
 Run the commands in [Testing and quality checks](testing.md). Checks include formatting, lint, TypeScript, unit tests, architecture inventory, documentation/OpenAPI validation, advisory audit, compiled output, PostgreSQL integration, browser fixtures, and isolated live flows. Report observed results for the current revision rather than reusing historical counts.
 
@@ -42,13 +42,13 @@ The rewrite was verified locally on December 3, 2026:
 
 | Check | Result |
 | --- | --- |
-| Architecture inventory | 342 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
-| Unit tests | 150 passed across 34 files |
-| PostgreSQL integration | Six passed across five files using an isolated fresh database |
-| Browser coverage | Desktop/mobile fixtures plus successful targeted reruns; five opt-in live scenarios ran separately |
-| Live flows | Permissions, MFA, source/SMTP forms, JSON import, firing/recovery, inbox receipts, and logging enabled/disabled |
-| Dependency advisory audit | No vulnerabilities reported among 974 checked packages |
-| Documentation and OpenAPI | Links/examples validated; 64 HTTP operations and 67 schemas checked |
+| Architecture inventory | 329 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
+| Unit tests | 149 passed across 34 files |
+| PostgreSQL integration | Seven passed across five files using an isolated fresh database |
+| Browser coverage | 21 desktop/mobile fixture checks across ten files and three isolated live checks passed |
+| Live browser flows | Shared content across all roles, cross-creator editing/deletion, session revocation after role changes, source/SMTP forms, JSON import, firing/recovery, and inbox history |
+| Dependencies | No package changes in this access rewrite; the preceding architecture rewrite reported no vulnerabilities among 974 checked packages |
+| Documentation and OpenAPI | Links/examples validated; 61 HTTP operations and 64 schemas checked |
 
 Browser regressions exposed stale CSS selectors, an obsolete desktop account-location assertion, and a sidebar measurement that ran before its transition finished. Tests now use semantic roles/data hooks and wait for actual animations. A calculated-style assertion compares page-description typography across routes. Real form saves, encrypted credential retention, and local SMTP delivery were exercised rather than inferred from screenshots.
 

@@ -159,22 +159,10 @@ export async function exerciseMetricAlertFlow(browser) {
       .filter({ has: page.getByText(name, { exact: true }) })
     await entries.first().waitFor()
     assert.equal(await entries.count(), 2)
-    await entries
-      .first()
-      .getByRole('button', {
-        name: 'Mark as read',
-        exact: true
-      })
-      .click()
-    await entries
-      .first()
-      .getByRole('button', {
-        name: 'Mark as read',
-        exact: true
-      })
-      .waitFor({ state: 'hidden' })
-    const read = await api('notifications', undefined, 'GET')
-    assert.equal(read.items.filter(item => item.alertRuleId === rule.id && item.readAt).length, 1)
+    assert.equal(await entries.getByRole('button', { name: /mark.*read/i }).count(), 0)
+    const persisted = await api('notifications', undefined, 'GET')
+    assert.equal(persisted.items.filter(item => item.alertRuleId === rule.id).length, 2)
+    assert.ok(persisted.items.every(item => !('readAt' in item)))
     assert.deepEqual(errors, [])
     console.log(
       JSON.stringify(
@@ -186,7 +174,7 @@ export async function exerciseMetricAlertFlow(browser) {
           samples: evidence,
           firingToast: true,
           recoveryToast: true,
-          readReceipt: true,
+          historyPreserved: true,
           screenshots: ['/tmp/observed-metric-firing.png', '/tmp/observed-metric-recovery.png']
         },
         null,

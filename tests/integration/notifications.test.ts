@@ -1,6 +1,5 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { PostgresDatabase } from '~~/server/platform/database/database'
 import { createResourceRepository } from '~~/server/bootstrap/resources'
@@ -15,28 +14,13 @@ if (!connection || !new URL(connection).pathname.endsWith('_test')) {
   throw new Error('Use an isolated TEST_DATABASE_URL ending in _test')
 }
 
-test('PostgreSQL notifications persist transitions atomically with per-user read receipts and bounded replay', async () => {
+test('PostgreSQL notifications persist transitions atomically with immediate inbox delivery and bounded replay', async () => {
   const pool = new pg.Pool({ connectionString: connection })
   const database = new PostgresDatabase(connection!)
 
   try {
     await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
     await database.ready()
-    const users = [randomUUID(), randomUUID()]
-
-    for (const id of users) {
-      await pool.query(
-        'INSERT INTO observe.users(id,email,name,role,enabled) VALUES($1,$2,\'Analyst\',\'viewer\',true)',
-        [id, id + '@example.test']
-      )
-    }
-
-    for (const id of users) {
-      await pool.query('INSERT INTO observe.user_access(user_id,alert_scope) VALUES($1,\'all\')', [
-        id
-      ])
-    }
-
     const store = createResourceRepository(database)
     const source = await store.create('dataSources', {
       name: 'Service metrics',
@@ -88,29 +72,24 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
     })
     await Promise.allSettled([alerts.evaluateAlert(rule.id), alerts.evaluateAlert(rule.id)])
     await alerts.evaluateAlert(rule.id)
-    const initial = await notifications.update(users[0]!)
+    const initial = await notifications.update()
     assert.equal(initial.items.length, 1)
     assert.equal(initial.events.length, 0, 'Historical events initialize the inbox silently')
-    assert.equal(initial.unread, 1)
     assert.equal(initial.items[0]?.state, 'firing')
-    await notifications.markRead(users[0]!, { id: initial.items[0]!.id })
-    assert.equal((await notifications.snapshot(users[0]!)).unread, 0)
-    assert.equal((await notifications.snapshot(users[1]!)).unread, 1)
+    assert.deepEqual(await notifications.snapshot(), {
+      items: initial.items,
+      cursor: initial.cursor
+    })
+    assert.equal('unread' in initial, false)
+    assert.equal('readAt' in initial.items[0]!, false)
     value = 0.2
     await alerts.evaluateAlert(rule.id)
-    const recovery = await notifications.update(users[0]!, initial.cursor)
+    const recovery = await notifications.update(initial.cursor)
     assert.equal(recovery.events.length, 1)
     assert.equal(recovery.events[0]?.state, 'recovered')
     assert.equal(recovery.events[0]?.sourceName, 'Service metrics')
-    await notifications.markRead(users[0]!, { through: initial.cursor })
-    assert.equal(
-      (await notifications.snapshot(users[0]!)).unread,
-      1,
-      'Mark all must not read events arriving after the submitted cursor'
-    )
-    await notifications.markRead(users[0]!, { through: recovery.cursor })
-    assert.equal((await notifications.snapshot(users[0]!)).unread, 0)
-    assert.equal((await notifications.snapshot(users[1]!)).unread, 2)
+    assert.deepEqual((await notifications.snapshot()).items, recovery.items)
+    assert.equal((await notifications.update(recovery.cursor)).events.length, 0)
     const previous = await store.get('alertRules', rule.id)
     await assert.rejects(
       store.saveAlertEvaluation(
@@ -135,7 +114,7 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
     )
     await alerts.deleteAlert(rule.id)
     assert.equal(
-      (await notifications.snapshot(users[0]!)).items.length,
+      (await notifications.snapshot()).items.length,
       2,
       'Historical snapshots survive rule deletion'
     )
@@ -150,10 +129,10 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
         })
       ]
     )
-    const batch = await notifications.update(users[1]!, recovery.cursor)
+    const batch = await notifications.update(recovery.cursor)
     assert.equal(batch.items.length, 50)
     assert.equal(batch.events.length, 100)
-    const remainder = await notifications.update(users[1]!, batch.cursor)
+    const remainder = await notifications.update(batch.cursor)
     assert.equal(remainder.events.length, 5)
     assert.equal(
       new Set([...batch.events, ...remainder.events].map(item => item.sequence)).size,
@@ -162,7 +141,7 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
     const history = []
     let before: string | undefined
     do {
-      const page = await notifications.page(users[1]!, before)
+      const page = await notifications.page(before)
       assert.ok(page.items.length <= 25)
       history.push(...page.items)
       before = page.nextBefore ?? undefined
@@ -175,23 +154,12 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
         (item, index) => !index || BigInt(history[index - 1]!.sequence) > BigInt(item.sequence)
       )
     )
-    await pool.query('UPDATE observe.user_access SET alert_scope=\'none\' WHERE user_id=$1', [
-      users[1]
-    ])
-    assert.deepEqual(await notifications.page(users[1]!), {
-      items: [],
-      nextBefore: null
-    })
-    await pool.query('UPDATE observe.user_access SET alert_scope=\'all\' WHERE user_id=$1', [
-      users[1]
-    ])
-    await notifications.markRead(users[0]!, { through: remainder.cursor })
     const restarted = new PostgresDatabase(connection!)
 
     try {
-      assert.equal(
-        (await new PostgresNotificationRepository(restarted).snapshot(users[0]!)).unread,
-        0
+      assert.deepEqual(
+        await new PostgresNotificationRepository(restarted).snapshot(),
+        await notifications.snapshot()
       )
     } finally {
       await restarted.close()

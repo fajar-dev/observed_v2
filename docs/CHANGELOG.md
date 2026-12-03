@@ -4,6 +4,33 @@ This log records notable application changes. Dates use the project maintainer's
 
 ## Unreleased — 2026-12-03
 
+Tracking issue: [#4 — Simplify roles, notifications, and Overview](https://github.com/fajar-dev/observed_v2/issues/4).
+
+### Changed
+
+- Shared all dashboards, alert rules, and notification history across signed-in accounts. Admins have full access; Editors create, edit, evaluate, and delete all dashboards and alerts; Viewers remain read-only. User and connection administration remain Admin-only.
+- Replaced persisted notification read state with a temporary red bell indicator. Clicking the bell dismisses it until a newer event arrives. Reloading or signing out and back in restores it when notifications exist. Empty inboxes never show the dot; notification history stays newest first, including realtime updates while the inbox is open.
+- Slightly lightened dark-mode form fills through shared semantic tokens.
+- Updated role guidance, notification documentation, API contracts, schema examples, source inventory, and synthetic screenshots.
+
+### Removed
+
+- Removed per-dashboard and per-alert permission assignments, permission editors and endpoints, resource-grant persistence, and creator-based restrictions.
+- Removed notification read/unread fields, counters, acknowledgement actions, the read-state endpoint, and read-state persistence.
+- Removed the Overview Needs attention and Recent activity panels, their presentation state, and their status polling. Summary cards and recently updated dashboards remain.
+
+### Database
+
+Schema version 3 upgrades versions 1 and 2 of the rewrite baseline by retiring resource grants, notification read tracking, and creator metadata. Accounts, roles, authentication records, dashboards, alerts, revisions, and notification events are retained. Older development schemas are outside this upgrade contract.
+
+### Verification
+
+149 unit tests and seven PostgreSQL integration tests passed. Isolated live browser checks covered shared role access, cross-creator editing/deletion, session revocation, configuration forms, JSON import, notification history, and local SMTP firing/recovery capture. Desktop/mobile fixtures also passed; the final eight-test Overview/inbox run checked the temporary dot lifecycle, new-event ordering, removed panels, summaries, responsive layouts, and Quick access.
+
+Formatting, lint, type checking, documentation/OpenAPI validation, architecture inventory, production build, and release-output verification passed. Real OAuth providers and customer InfluxDB/SMTP services were not exercised. No active installation database was reset and no external email was sent.
+
+## Architecture and UI rewrite — 2026-12-03
+
 Tracking issue: [#1 — Application architecture and UI rewrite](https://github.com/fajar-dev/observed_v2/issues/1).
 
 ### Changed

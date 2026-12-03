@@ -16,8 +16,6 @@ export function useUsers() {
   const search = ref('')
   const open = ref(false)
   const deleting = ref(false)
-  const permissionsOpen = ref(false)
-  const permissionsUser = ref<AuthUser>()
   const selected = ref<AuthUser>()
   const form = reactive<UserInput>({
     name: '',
@@ -72,25 +70,11 @@ export function useUsers() {
       }
 
       await refresh()
-
-      if (!id && saved.role !== 'admin') {
-        permissionsUser.value = saved
-        permissionsOpen.value = true
-      }
     })
   }
 
   function menu(user: AuthUser) {
     return [
-      {
-        label: 'Permissions',
-        icon: 'i-lucide-shield-check',
-        disabled: user.role === 'admin',
-        onSelect: () => {
-          permissionsUser.value = user
-          permissionsOpen.value = true
-        }
-      },
       {
         label: 'Edit',
         icon: 'i-lucide-pencil',
@@ -119,8 +103,6 @@ export function useUsers() {
   }
 
   return {
-    permissionsOpen,
-    permissionsUser,
     current,
     users,
     status,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { canCreateDashboard: canWrite } = useAccessPermissions()
+const { canWrite } = useAuthentication()
 const props = defineProps<{
   importAction?: () => void
   disabled?: boolean

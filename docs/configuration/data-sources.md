@@ -6,7 +6,7 @@ Only Administrators can add, edit, test, or delete connections. Every signed-in 
 
 ![Configuration page showing a connected data source and its action menu](../assets/screenshots/configuration.png)
 
-*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+*Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
 1. Open **Configuration → Data sources → Add data source**.
 2. Enter a name identifying the data source or environment.

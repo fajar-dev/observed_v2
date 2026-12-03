@@ -21,5 +21,4 @@ export type Resource = keyof ResourceValues
 export type StoredEntity<T> = T & {
   id: string
   updatedAt: string
-  createdBy?: string
 }

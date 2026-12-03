@@ -4,7 +4,7 @@
 
 ![Saved dashboard with a trend panel, summary metric, and time controls](../assets/screenshots/dashboard.png)
 
-*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+*Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
 The toolbar shows the title/description, time range, manual refresh, and refresh interval. Variables appear in the dashboard content below the toolbar. Time ranges can be relative or absolute; absolute ranges need valid start/end times and cannot exceed 366 days.
 
@@ -14,10 +14,10 @@ Use panel menu → **Inspect data** to examine query results. **Check panel data
 
 Creating/importing dashboards and adding new panels requires a configured data source. If none is configured, the source-dependent controls are disabled and a message explains the next step. A configured source still needs a working connection. Existing dashboards can still be read and edited, including settings, rows, and panel removal.
 
-1. Choose **Edit dashboard** with Edit access.
+1. Choose **Edit dashboard** as an Admin or Editor.
 2. Use **Add → Add panel** for a visualization or **Add → Add row** for a panel group.
 3. On desktop, drag a panel by its header and resize it using the grid handle. Your layout is saved with the dashboard.
-4. Use the panel menu to edit, duplicate, remove, or **Move to row**. In view mode the panel menu provides **Edit** to users with Edit access and **Inspect data** to all permitted readers. **Move to row** (when rows exist), **Duplicate**, and **Remove** appear only while editing the dashboard. Confirm **Remove** to update the draft, then **Save** the dashboard to persist removal. Cancel leaves the panel unchanged. Removing a panel does not delete the dashboard.
+4. Use the panel menu to edit, duplicate, remove, or **Move to row**. In view mode the panel menu provides **Edit** to users as an Admin or Editor and **Inspect data** to every signed-in user. **Move to row** (when rows exist), **Duplicate**, and **Remove** appear only while editing the dashboard. Confirm **Remove** to update the draft, then **Save** the dashboard to persist removal. Cancel leaves the panel unchanged. Removing a panel does not delete the dashboard.
 5. Use **Compact layout** in the edit menu to reduce layout gaps.
 6. Choose **Save** to persist changes or **Discard** to abandon the draft.
 
@@ -47,7 +47,7 @@ Auto chooses a refresh interval based on the selected time range. The panel time
 
 ## Kiosk
 
-Choose **Kiosk mode** or open a saved dashboard with `?kiosk=1`. The global sidebar/header are hidden, but the dashboard toolbar, variables, time range, refresh, and **Exit kiosk** remain available. Edit controls and action menus are hidden. Escape closes an active overlay first, or exits kiosk when no overlay is open. Kiosk still requires authentication and resource access; it is not a public link.
+Choose **Kiosk mode** or open a saved dashboard with `?kiosk=1`. The global sidebar/header are hidden, but the dashboard toolbar, variables, time range, refresh, and **Exit kiosk** remain available. Edit controls and action menus are hidden. Escape closes an active overlay first, or exits kiosk when no overlay is open. Kiosk still requires authentication; it is not a public link.
 
 Dashboard times and absolute range inputs use the application time zone configured by the administrator, defaulting to UTC. The time range picker displays the active zone.
 
@@ -97,7 +97,7 @@ Avoid editing the same dashboard in several tabs or with several people at once.
 
 ## Present a dashboard on a display
 
-Set a suitable time range and refresh interval, then enter kiosk. Keep the display signed in using an account with only the required access. Kiosk changes presentation; it does not bypass sign-in or grant public access. Use **Exit kiosk** in its toolbar to return to the normal application.
+Set a suitable time range and refresh interval, then enter kiosk. Keep the display signed in using a Viewer account when editing is unnecessary. Kiosk changes presentation; it does not bypass sign-in or grant public access. Use **Exit kiosk** in its toolbar to return to the normal application.
 
 ## Save a visual snapshot
 

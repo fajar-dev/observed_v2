@@ -61,7 +61,6 @@ test(
         const after = url.searchParams.get('after')
         const snapshot = {
           items: [...events].reverse(),
-          unread: events.length,
           cursor: String(events.length),
           events: after === null ? [] : events.filter(item => BigInt(item.sequence) > BigInt(after))
         }
@@ -111,8 +110,7 @@ test(
           value: 0.7,
           threshold: 0.5,
           operator: 'gt',
-          occurredAt: new Date().toISOString(),
-          readAt: null
+          occurredAt: new Date().toISOString()
         })
       await page.goto(baseUrl + '/profile')
       await popups().waitFor()

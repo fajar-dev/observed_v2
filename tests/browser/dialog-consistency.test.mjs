@@ -50,22 +50,9 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
         'dashboard-folders': [],
         'alert-rules': [state.alert],
         'users': [admin, editor],
-        ['users/' + editor.id + '/permissions']: {
-          dashboards: {
-            scope: 'none',
-            access: 'view',
-            grants: []
-          },
-          alerts: {
-            scope: 'none',
-            access: 'view',
-            grants: []
-          }
-        },
         'notifications': {
           items: [],
           events: [],
-          unread: 0,
           cursor: '0'
         },
         'queries': {
@@ -253,29 +240,6 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
         exact: true
       })
       .click()
-    await page
-      .getByRole('row')
-      .filter({ hasText: editor.email })
-      .getByRole('button', {
-        name: 'User actions',
-        exact: true
-      })
-      .click()
-    await page
-      .getByRole('menuitem', {
-        name: 'Permissions',
-        exact: true
-      })
-      .click()
-    dialog = await inspect('User permissions')
-    assert.ok((await dialog.locator('[data-slot="body"]').innerText()).length < 180)
-    await page.screenshot({ path: '/tmp/observed-permissions-compact.png' })
-    await dialog
-      .getByRole('button', {
-        name: 'Cancel',
-        exact: true
-      })
-      .click()
     await page.goto(baseUrl + '/dashboards')
     await page
       .getByRole('button', {
@@ -346,7 +310,6 @@ test('empty SMTP account and user lists open their creation forms on desktop and
       const notifications = {
         items: [],
         events: [],
-        unread: 0,
         cursor: '0'
       }
 

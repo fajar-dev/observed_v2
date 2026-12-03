@@ -10,7 +10,7 @@ info:
   contact:
     name: AMTI
     url: https://amti.co.id/
-  description: "Complete application HTTP contract. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles and permissions\nAdministrators have full access. Editors can create dashboards/alerts and receive revocable Edit grants on their creations. Existing resources require grants; Viewers cannot write. Deletes require Admin or current Edit access plus creator ownership. All signed-in users may query all data sources. SMTP settings and users are Admin-only. Notifications automatically follow alert access; no separate notification/source ACL exists.\n\n## Transport and limits\nRequests with validated bodies require application/json, optionally with charset; maximum 2 MiB. Resource IDs are UUIDs. Successful collections are arrays unless their operation defines an envelope. No generic page/limit contract exists. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api/observe return 204 without authentication. Access control still applies to actual requests. Cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, permission changes and enabled alert evaluation affect real data and can deliver email. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract."
+  description: "Complete application HTTP contract. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/SMTP configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nRequests with validated bodies require application/json, optionally with charset; maximum 2 MiB. Resource IDs are UUIDs. Successful collections are arrays unless their operation defines an envelope. No generic page/limit contract exists. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api/observe return 204 without authentication. Access control still applies to actual requests. Cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver email. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract."
 servers:
   - url: /
     description: Current Observed installation (same origin and protocol)
@@ -28,8 +28,6 @@ tags:
     description: "Own account, session management and realtime toast preferences."
   - name: Users
     description: Administrator-managed local accounts and MFA status.
-  - name: Permissions
-    description: Dashboard/alert grants capped by role.
   - name: Data sources
     description: InfluxDB connection metadata and administrator configuration.
   - name: Queries
@@ -45,7 +43,7 @@ tags:
   - name: Alert rules
     description: "Threshold and no-data conditions, previews and real evaluations."
   - name: Notifications
-    description: "Permission-filtered inbox, history, per-user reads and SSE replay."
+    description: Shared event history and realtime SSE replay for all signed-in users.
   - name: Health
     description: Readiness and display time-zone configuration.
 paths:
@@ -201,20 +199,6 @@ paths:
                   mfaEnabled: false
                   createdAt: 2026-01-10T09:00:00Z
                   lastSignInAt: 2026-01-10T09:00:00Z
-                  permissions:
-                    &permissions
-                    dashboards:
-                      scope: selected
-                      access: view
-                      grants:
-                        - id: 55555555-5555-4555-8555-555555555555
-                          access: edit
-                    alerts:
-                      scope: selected
-                      access: view
-                      grants:
-                        - id: 66666666-6666-4666-8666-666666666666
-                          access: view
                 accessToken: EXAMPLE_ACCESS_TOKEN_NOT_VALID
                 expiresIn: 600
           headers:
@@ -368,7 +352,7 @@ paths:
         - Authentication
       operationId: getCurrentUser
       summary: Read the current user
-      description: "**Access:** Any signed-in user.\n\nReturns your account and effective resource permissions. No password hashes or MFA secrets are exposed."
+      description: "**Access:** Any signed-in user.\n\nReturns your account and role. No password hashes or MFA secrets are exposed."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -1041,7 +1025,7 @@ paths:
         - Users
       operationId: createUser
       summary: Create a local user
-      description: "**Access:** Administrator only.\n\nA password is required for a new local account. New non-administrators have no access to existing dashboards/alerts until grants are assigned; Editors can create their own resources."
+      description: "**Access:** Administrator only.\n\nA password is required for a new local account. All roles immediately view all monitoring content. Admin and Editor can manage all dashboards and alerts."
       x-access: Administrator only.
       x-roles:
         - admin
@@ -1170,91 +1154,6 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
-        "422":
-          $ref: "#/components/responses/InvalidInput"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/Unavailable"
-  "/api/observe/users/{id}/permissions":
-    get:
-      tags:
-        - Permissions
-      operationId: getUserPermissions
-      summary: Read resource permissions
-      description: "**Access:** Administrator only.\n\nReads the target user dashboard/alert grants. Administrators always have effective full access."
-      x-access: Administrator only.
-      x-roles:
-        - admin
-      x-handler: "server/api/observe/users/[id]/permissions.get.ts"
-      parameters:
-        - $ref: "#/components/parameters/ResourceId"
-      responses:
-        "200":
-          description: Successful response.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserPermissions"
-              example:
-                *permissions
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "422":
-          $ref: "#/components/responses/InvalidInput"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/Unavailable"
-    put:
-      tags:
-        - Permissions
-      operationId: replaceUserPermissions
-      summary: Replace resource permissions
-      description: "**Access:** Administrator only.\n\nReplaces both dashboard and alert grants, validates selected resource IDs, and revokes all target sessions. Permissions for data sources/notifications are not configurable. Notifications automatically follow permitted alert rules."
-      x-access: Administrator only.
-      x-roles:
-        - admin
-      x-handler: "server/api/observe/users/[id]/permissions.put.ts"
-      parameters:
-        - $ref: "#/components/parameters/ResourceId"
-      requestBody:
-        required: true
-        description: "JSON body, at most 2 MiB. Values in examples are synthetic."
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UserPermissions"
-            examples:
-              selected:
-                summary: Selected dashboard/alert access
-                value:
-                  *permissions
-      responses:
-        "200":
-          description: Successful response.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserPermissions"
-              example:
-                *permissions
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "415":
-          $ref: "#/components/responses/UnsupportedMediaType"
         "422":
           $ref: "#/components/responses/InvalidInput"
         "500":
@@ -1852,7 +1751,7 @@ paths:
         - Email accounts
       operationId: listSmtpAccountOptions
       summary: List selectable email senders
-      description: "**Access:** Any signed-in user.\n\nReturns IDs/names only. Admins and Editors who can create alert rules can see all sender options; other users see accounts referenced by alerts they can view."
+      description: "**Access:** Any signed-in user.\n\nReturns IDs/names only for every signed-in role. Connection settings and saved credentials are never included."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -1884,8 +1783,8 @@ paths:
       tags:
         - Dashboard folders
       operationId: listDashboardFolders
-      summary: List accessible folders
-      description: "**Access:** Any signed-in user.\n\nAdministrators see every folder. Other roles see folders referenced by their accessible dashboards or alerts."
+      summary: List folders
+      description: "**Access:** Any signed-in user.\n\nAll signed-in roles see every folder. Only administrators can create, rename, or remove folders."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -1923,7 +1822,6 @@ paths:
       x-access: Administrator only.
       x-roles:
         - admin
-        - editor
       x-handler: server/api/observe/dashboard-folders/index.post.ts
       requestBody:
         required: true
@@ -1974,7 +1872,6 @@ paths:
       x-access: Administrator only.
       x-roles:
         - admin
-        - editor
       x-handler: "server/api/observe/dashboard-folders/[id].delete.ts"
       parameters:
         - $ref: "#/components/parameters/ResourceId"
@@ -2000,8 +1897,8 @@ paths:
       tags:
         - Dashboards
       operationId: listDashboards
-      summary: List permitted dashboards
-      description: "**Access:** Any signed-in user.\n\nPermission-filtered JSON array. There is no server-side page/limit/search contract; list pagination/filtering belongs to the client."
+      summary: List all dashboards
+      description: "**Access:** Any signed-in user.\n\nComplete JSON array for all signed-in roles. There is no server-side page/limit/search contract; list pagination/filtering belongs to the client."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -2105,8 +2002,8 @@ paths:
         - Dashboards
       operationId: createDashboard
       summary: Create a dashboard
-      description: "**Access:** Administrator or Editor. Existing resource grants are not required for creation.\n\nCreates revision 1 and atomically grants the creator Edit access. Source and variable mappings are validated. Creating does not execute panel queries."
-      x-access: Administrator or Editor. Existing resource grants are not required for creation.
+      description: "**Access:** Administrator or Editor.\n\nCreates revision 1. Source and variable mappings are validated. Creating does not execute panel queries."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2164,8 +2061,8 @@ paths:
         - Dashboards
       operationId: getDashboard
       summary: Read a dashboard
-      description: "**Access:** Administrator, or a user with View/Edit access to this dashboard.\n\nReturns the saved definition with current revision, creator and updatedAt. The API does not render panels or export PNG/SVG; snapshots are browser-side features."
-      x-access: "Administrator, or a user with View/Edit access to this dashboard."
+      description: "**Access:** Any signed-in user.\n\nReturns the saved definition with current revision and updatedAt. The API does not render panels or export PNG/SVG; snapshots are browser-side features."
+      x-access: Any signed-in user.
       x-roles:
         - admin
         - editor
@@ -2199,8 +2096,8 @@ paths:
         - Dashboards
       operationId: updateDashboard
       summary: Save a dashboard revision
-      description: "**Access:** Administrator, or an Editor with Edit access to this dashboard.\n\nSend the full definition and current revision. Concurrent revision mismatch returns 409 instead of overwriting edits. A successful update stores the previous definition as a version and increments revision."
-      x-access: "Administrator, or an Editor with Edit access to this dashboard."
+      description: "**Access:** Administrator or Editor.\n\nSend the full definition and current revision. Concurrent revision mismatch returns 409 instead of overwriting edits. A successful update stores the previous definition as a version and increments revision."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2250,8 +2147,8 @@ paths:
         - Dashboards
       operationId: deleteDashboard
       summary: Remove a dashboard
-      description: "**Access:** Administrator, or its creator with current Edit access (and an Editor role).\n\nReturns 204 with no body. Cleans up dependent dashboard relations."
-      x-access: "Administrator, or its creator with current Edit access (and an Editor role)."
+      description: "**Access:** Administrator or Editor.\n\nReturns 204 with no body. Cleans up dependent dashboard relations."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2279,8 +2176,8 @@ paths:
         - Dashboards
       operationId: listDashboardVersions
       summary: List saved dashboard versions
-      description: "**Access:** Administrator, or a user with View/Edit access to this dashboard.\n\nReturns at most 100 previous snapshots, newest first. No page/limit arguments. To apply an old snapshot, read it and submit its definition with the current revision to PUT the dashboard."
-      x-access: "Administrator, or a user with View/Edit access to this dashboard."
+      description: "**Access:** Any signed-in user.\n\nReturns at most 100 previous snapshots, newest first. No page/limit arguments. To apply an old snapshot, read it and submit its definition with the current revision to PUT the dashboard."
+      x-access: Any signed-in user.
       x-roles:
         - admin
         - editor
@@ -2330,8 +2227,8 @@ paths:
         - Dashboard imports
       operationId: diagnoseSavedDashboard
       summary: Check saved panel and variable queries
-      description: "**Access:** Administrator, or a user with View/Edit access to this dashboard.\n\nNo body. Executes saved variable/panel queries and returns per-panel statuses. Can return 200 with error/empty/unconfigured panel diagnostics; does not send notifications or save a revision."
-      x-access: "Administrator, or a user with View/Edit access to this dashboard."
+      description: "**Access:** Any signed-in user.\n\nNo body. Executes saved variable/panel queries and returns per-panel statuses. Can return 200 with error/empty/unconfigured panel diagnostics; does not send notifications or save a revision."
+      x-access: Any signed-in user.
       x-roles:
         - admin
         - editor
@@ -2380,8 +2277,8 @@ paths:
         - Dashboard imports
       operationId: restoreDashboardImport
       summary: Repair an imported dashboard
-      description: "**Access:** Administrator, or an Editor with Edit access to this dashboard.\n\nRequires retained importMetadata.sourceDocument. Re-imports/maps sources, restores options if requested, and saves a revision. This is a write operation; it is not a historical-version read."
-      x-access: "Administrator, or an Editor with Edit access to this dashboard."
+      description: "**Access:** Administrator or Editor.\n\nRequires retained importMetadata.sourceDocument. Re-imports/maps sources, restores options if requested, and saves a revision. This is a write operation; it is not a historical-version read."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2436,8 +2333,8 @@ paths:
         - Dashboard imports
       operationId: previewDashboardImport
       summary: Convert and map dashboard JSON
-      description: "**Access:** Administrator or Editor. Existing resource grants are not required for creation.\n\nAccepts parsed JSON. Returns an unsaved native definition plus warnings. Does not run queries or create a dashboard. Foreign/missing source IDs must be mapped to local sources on panels and variables before saving. Unsupported Grafana features produce warnings; Grafana ID import is not supported."
-      x-access: Administrator or Editor. Existing resource grants are not required for creation.
+      description: "**Access:** Administrator or Editor.\n\nAccepts parsed JSON. Returns an unsaved native definition plus warnings. Does not run queries or create a dashboard. Foreign/missing source IDs must be mapped to local sources on panels and variables before saving. Unsupported Grafana features produce warnings; Grafana ID import is not supported."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2489,8 +2386,8 @@ paths:
         - Dashboard imports
       operationId: checkDashboardImport
       summary: Validate sources and preview imported queries
-      description: "**Access:** Administrator or Editor. Existing resource grants are not required for creation.\n\nChecks a native draft with configured sources, resolves variables and runs panel queries. Unlike preview, this contacts InfluxDB. Returns diagnostics without saving or notifying."
-      x-access: Administrator or Editor. Existing resource grants are not required for creation.
+      description: "**Access:** Administrator or Editor.\n\nChecks a native draft with configured sources, resolves variables and runs panel queries. Unlike preview, this contacts InfluxDB. Returns diagnostics without saving or notifying."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2538,8 +2435,8 @@ paths:
       tags:
         - Alert rules
       operationId: listAlertRules
-      summary: List permitted alert rules
-      description: "**Access:** Any signed-in user.\n\nPermission-filtered JSON array with evaluation state/history when available. No server-side page/limit/filter parameters."
+      summary: List all alert rules
+      description: "**Access:** Any signed-in user.\n\nComplete JSON array with evaluation state/history when available. No server-side page/limit/filter parameters."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -2594,8 +2491,8 @@ paths:
         - Alert rules
       operationId: createAlertRule
       summary: Create an alert rule
-      description: "**Access:** Administrator or Editor. Existing resource grants are not required for creation.\n\nCreates the rule and a creator Edit grant atomically. In-app delivery is automatic for users with alert access. enabled=true allows scheduler evaluation and real configured email delivery; use enabled=false for draft-only tests."
-      x-access: Administrator or Editor. Existing resource grants are not required for creation.
+      description: "**Access:** Administrator or Editor.\n\nCreates the rule. In-app delivery is automatic for all signed-in users. enabled=true allows scheduler evaluation and real configured email delivery; use enabled=false for draft-only tests."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2700,8 +2597,8 @@ paths:
         - Alert rules
       operationId: getAlertRule
       summary: Read an alert rule
-      description: "**Access:** Administrator, or a user with View/Edit access to this alert.\n\nReturns saved configuration and available evaluation state/history. Contains email recipients, but never SMTP passwords."
-      x-access: "Administrator, or a user with View/Edit access to this alert."
+      description: "**Access:** Any signed-in user.\n\nReturns saved configuration and available evaluation state/history. Contains email recipients, but never SMTP passwords."
+      x-access: Any signed-in user.
       x-roles:
         - admin
         - editor
@@ -2735,8 +2632,8 @@ paths:
         - Alert rules
       operationId: updateAlertRule
       summary: Update an alert rule
-      description: "**Access:** Administrator, or an Editor with Edit access to this alert.\n\nFull replacement of rule settings. Changing the query/condition resets active state. Evaluation locking can return 409. Disabling scheduled evaluation is per rule; there is no global scheduler-disable flag."
-      x-access: "Administrator, or an Editor with Edit access to this alert."
+      description: "**Access:** Administrator or Editor.\n\nFull replacement of rule settings. Changing the query/condition resets active state. Evaluation locking can return 409. Disabling scheduled evaluation is per rule; there is no global scheduler-disable flag."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2786,8 +2683,8 @@ paths:
         - Alert rules
       operationId: deleteAlertRule
       summary: Remove an alert rule
-      description: "**Access:** Administrator, or its creator with current Edit access (and an Editor role).\n\nRemoves the rule under its evaluation lock and returns 204. An ongoing evaluation can cause 409."
-      x-access: "Administrator, or its creator with current Edit access (and an Editor role)."
+      description: "**Access:** Administrator or Editor.\n\nRemoves the rule under its evaluation lock and returns 204. An ongoing evaluation can cause 409."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2817,8 +2714,8 @@ paths:
         - Alert rules
       operationId: previewAlertRule
       summary: Preview a condition without notifying
-      description: "**Access:** Administrator or Editor. Existing resource grants are not required for creation.\n\nRuns the selected source query and reduces/evaluates a draft. Returns queryResult and evaluation. Never saves, sends email, or creates in-app firing/recovery events. Query failures may throw or appear as error state, depending on the failure."
-      x-access: Administrator or Editor. Existing resource grants are not required for creation.
+      description: "**Access:** Administrator or Editor.\n\nRuns the selected source query and reduces/evaluates a draft. Returns queryResult and evaluation. Never saves, sends email, or creates in-app firing/recovery events. Query failures may throw or appear as error state, depending on the failure."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2884,8 +2781,8 @@ paths:
         - Alert rules
       operationId: evaluateAlertRule
       summary: Evaluate a saved alert rule now
-      description: "**Access:** Administrator, or an Editor with Edit access to this alert.\n\nNo body. This is a REAL evaluation, not preview. Enabled/unmuted rules may deliver email and in-app firing/recovery events when conditions transition. Respects pending duration, no-data semantics, per-recipient delivery and evaluation locking. Paused/muted rules can be evaluated without notification delivery."
-      x-access: "Administrator, or an Editor with Edit access to this alert."
+      description: "**Access:** Administrator or Editor.\n\nNo body. This is a REAL evaluation, not preview. Enabled/unmuted rules may deliver email and in-app firing/recovery events when conditions transition. Respects pending duration, no-data semantics, per-recipient delivery and evaluation locking. Paused/muted rules can be evaluated without notification delivery."
+      x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
@@ -2924,8 +2821,8 @@ paths:
       tags:
         - Notifications
       operationId: getNotifications
-      summary: Read inbox updates or older history
-      description: "**Access:** Any signed-in user.\n\nNotifications follow alert access without a separate ACL. Default mode returns up to 50 latest visible items, unread count, cursor and events. after replays at most 100 events; omission suppresses replay. history=true selects a newest-first page of 25 items, with optional before. history cannot be combined with after; before requires history=true. Unknown page/limit parameters do not change limits."
+      summary: Get inbox updates or older history
+      description: "**Access:** Any signed-in user.\n\nAll signed-in users receive the same notifications. Default mode returns up to 50 latest visible items, cursor and events. after replays at most 100 events; omission suppresses replay. history=true selects a newest-first page of 25 items, with optional before. history cannot be combined with after; before requires history=true. Unknown page/limit parameters do not change limits."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -2942,7 +2839,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NotificationReadResult"
+                $ref: "#/components/schemas/NotificationResponse"
               examples:
                 updates:
                   summary: Default or after replay
@@ -2951,7 +2848,6 @@ paths:
                       - &item5
                         id: 11111111-1111-4111-8111-111111111111
                         sequence: "9007199254740993"
-                        readAt: null
                         alertRuleId: 11111111-1111-4111-8111-111111111111
                         alertName: Response time above limit
                         sourceName: Application metrics
@@ -2961,7 +2857,6 @@ paths:
                         operator: gt
                         severity: warning
                         occurredAt: 2026-01-10T09:00:00Z
-                    unread: 1
                     cursor: "9007199254740993"
                     events: []
                 history:
@@ -2974,60 +2869,6 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
-        "422":
-          $ref: "#/components/responses/InvalidInput"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/Unavailable"
-  /api/observe/notifications/read:
-    post:
-      tags:
-        - Notifications
-      operationId: markNotificationsRead
-      summary: Mark your notifications read
-      description: "**Access:** Any signed-in user.\n\nUse id for one visible notification or through to mark visible events through a bigint string cursor. Read state is per user; other users are unaffected."
-      x-access: Any signed-in user.
-      x-roles:
-        - admin
-        - editor
-        - viewer
-      x-handler: server/api/observe/notifications/read.post.ts
-      requestBody:
-        required: true
-        description: "JSON body, at most 2 MiB. Values in examples are synthetic."
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/NotificationReadInput"
-            examples:
-              one:
-                summary: Mark one notification read
-                value:
-                  id: 11111111-1111-4111-8111-111111111111
-              through:
-                summary: Bigint cursor stays a string
-                value:
-                  through: "9007199254740993"
-      responses:
-        "200":
-          description: Successful response.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Saved"
-              example:
-                saved: true
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "415":
-          $ref: "#/components/responses/UnsupportedMediaType"
         "422":
           $ref: "#/components/responses/InvalidInput"
         "500":
@@ -3057,7 +2898,7 @@ paths:
               schema:
                 type: string
                 description: SSE frames; each notifications data field contains NotificationUpdate JSON.
-              example: "event: notifications\ndata: {\"items\":[{\"id\":\"11111111-1111-4111-8111-111111111111\",\"sequence\":\"9007199254740993\",\"readAt\":null,\"alertRuleId\":\"11111111-1111-4111-8111-111111111111\",\"alertName\":\"Response time above limit\",\"sourceName\":\"Application metrics\",\"state\":\"recovered\",\"value\":0.25,\"threshold\":0.5,\"operator\":\"gt\",\"severity\":\"warning\",\"occurredAt\":\"2026-01-10T09:00:00Z\"}],\"unread\":1,\"cursor\":\"9007199254740993\",\"events\":[]}\n\n: heartbeat\n\n"
+              example: "event: notifications\ndata: {\"items\":[{\"id\":\"11111111-1111-4111-8111-111111111111\",\"sequence\":\"9007199254740993\",\"alertRuleId\":\"11111111-1111-4111-8111-111111111111\",\"alertName\":\"Response time above limit\",\"sourceName\":\"Application metrics\",\"state\":\"recovered\",\"value\":0.25,\"threshold\":0.5,\"operator\":\"gt\",\"severity\":\"warning\",\"occurredAt\":\"2026-01-10T09:00:00Z\"}],\"cursor\":\"9007199254740993\",\"events\":[]}\n\n: heartbeat\n\n"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3859,7 +3700,7 @@ components:
         - reducer
         - threshold
         - interval
-      description: Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. Email recipients are unique after normalization; SMTP account and non-empty recipients must be supplied together. Notifications follow alert access automatically. Editing the query/condition resets its active evaluation state.
+      description: Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. Email recipients are unique after normalization; SMTP account and non-empty recipients must be supplied together. Notifications are shared by all signed-in users. Editing the query/condition resets its active evaluation state.
       allOf:
         - if:
             required:
@@ -4034,101 +3875,6 @@ components:
                 minimum: 30
                 maximum: 2592000
             additionalProperties: true
-    UserPermissions:
-      type: object
-      properties:
-        dashboards:
-          type: object
-          properties:
-            scope:
-              type: string
-              enum:
-                - none
-                - selected
-                - all
-            access:
-              type: string
-              enum:
-                - view
-                - edit
-            grants:
-              maxItems: 1000
-              type: array
-              items:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                    pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  access:
-                    type: string
-                    enum:
-                      - view
-                      - edit
-                required:
-                  - id
-                  - access
-          required:
-            - scope
-            - access
-            - grants
-        alerts:
-          type: object
-          properties:
-            scope:
-              type: string
-              enum:
-                - none
-                - selected
-                - all
-            access:
-              type: string
-              enum:
-                - view
-                - edit
-            grants:
-              maxItems: 1000
-              type: array
-              items:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                    pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  access:
-                    type: string
-                    enum:
-                      - view
-                      - edit
-                required:
-                  - id
-                  - access
-          required:
-            - scope
-            - access
-            - grants
-      required:
-        - dashboards
-        - alerts
-      description: "Resource access combines role and grants. Admin always has full access. Editors can create resources and receive revocable Edit grants; viewers can only read assigned resources, even with an Edit grant. Explicit grants override the all-scope default. No data-source or notification ACL exists. Saving revokes the target user sessions."
-    NotificationReadInput:
-      anyOf:
-        - type: object
-          properties:
-            id:
-              type: string
-              format: uuid
-              pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          required:
-            - id
-        - type: object
-          properties:
-            through:
-              $ref: "#/components/schemas/Cursor"
-          required:
-            - through
     RefreshInterval:
       anyOf:
         - type: string
@@ -4712,8 +4458,6 @@ components:
               format: date-time
               pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
             - type: "null"
-        permissions:
-          $ref: "#/components/schemas/UserPermissions"
       required:
         - id
         - email
@@ -4889,10 +4633,6 @@ components:
           type: string
           format: date-time
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        createdBy:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
         hasSecret:
           type: boolean
       required:
@@ -4943,10 +4683,6 @@ components:
           type: string
           format: date-time
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        createdBy:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
         hasPassword:
           type: boolean
       required:
@@ -5060,10 +4796,6 @@ components:
           type: string
           format: date-time
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        createdBy:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       required:
         - name
         - description
@@ -5087,10 +4819,6 @@ components:
           type: string
           format: date-time
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        createdBy:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       required:
         - name
         - id
@@ -5106,10 +4834,6 @@ components:
           type: string
           format: date-time
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        createdBy:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
         dashboardId:
           type: string
           format: uuid
@@ -5478,10 +5202,6 @@ components:
           type: string
           format: date-time
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        createdBy:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
         evaluation:
           $ref: "#/components/schemas/AlertEvaluation"
         notifiedRecipients:
@@ -5521,12 +5241,6 @@ components:
           pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
         sequence:
           $ref: "#/components/schemas/Cursor"
-        readAt:
-          anyOf:
-            - type: string
-              format: date-time
-              pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-            - type: "null"
         alertRuleId:
           type: string
           format: uuid
@@ -5579,7 +5293,6 @@ components:
       required:
         - id
         - sequence
-        - readAt
         - alertRuleId
         - alertName
         - sourceName
@@ -5588,7 +5301,7 @@ components:
         - threshold
         - operator
         - occurredAt
-      description: "Persisted firing/recovery event. sequence is a decimal bigint STRING, not a JavaScript number. Access follows the corresponding alert rule. For no_data, threshold is timeout seconds and operator is gte; condition absent means threshold."
+      description: "Persisted firing/recovery event. sequence is a decimal bigint STRING, not a JavaScript number. Every signed-in role can view the event. For no_data, threshold is timeout seconds and operator is gte; condition absent means threshold."
     NotificationUpdate:
       type: object
       properties:
@@ -5597,10 +5310,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AlertNotification"
-        unread:
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
         cursor:
           $ref: "#/components/schemas/Cursor"
         events:
@@ -5610,10 +5319,9 @@ components:
             $ref: "#/components/schemas/AlertNotification"
       required:
         - items
-        - unread
         - cursor
         - events
-      description: "Latest visible inbox items and unread count, plus events after a replay cursor. Without after, events is empty to avoid replaying historical toasts. Up to 100 replay events per update; retain returned cursor and continue polling."
+      description: "Latest shared inbox items, plus events after a replay cursor. Without after, events is empty to avoid replaying historical toasts. Up to 100 replay events per update; retain returned cursor and continue polling."
     NotificationHistory:
       type: object
       properties:
@@ -5629,7 +5337,7 @@ components:
       required:
         - items
         - nextBefore
-      description: Newest-first page of at most 25 visible notifications. Pass nextBefore as before with history=true; null means the end. There is no adjustable page size.
+      description: Newest-first page of at most 25 notifications. Pass nextBefore as before with history=true; null means the end. There is no adjustable page size.
     Health:
       type: object
       properties:
@@ -5657,14 +5365,6 @@ components:
           const: true
       required:
         - ok
-    Saved:
-      type: object
-      properties:
-        saved:
-          type: boolean
-          const: true
-      required:
-        - saved
     ApiError:
       type: object
       properties:
@@ -5698,7 +5398,7 @@ components:
       oneOf:
         - $ref: "#/components/schemas/AuthCredentials"
         - $ref: "#/components/schemas/MfaChallenge"
-    NotificationReadResult:
+    NotificationResponse:
       oneOf:
         - $ref: "#/components/schemas/NotificationUpdate"
         - $ref: "#/components/schemas/NotificationHistory"
