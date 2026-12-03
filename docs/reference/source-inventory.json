@@ -80,7 +80,7 @@
     },
     {
       "path": "app/features/alerts/components/AlertRuleSettings.vue",
-      "lines": 137,
+      "lines": 127,
       "reachable": true
     },
     {
