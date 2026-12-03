@@ -26,8 +26,7 @@ async function home(browser, options = {}) {
     email: 'home@example.test',
     enabled: true,
     realtimeAlertToasts: false,
-    role: configuration.role,
-    ...(configuration.permissions ? { permissions: configuration.permissions } : {})
+    role: configuration.role
   }
   await context.route('**/api/observe/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
@@ -44,9 +43,8 @@ async function home(browser, options = {}) {
     }
 
     const notification = {
-      items: configuration.events ?? [],
+      items: [],
       events: [],
-      unread: 0,
       cursor: '0'
     }
 
@@ -109,122 +107,82 @@ async function home(browser, options = {}) {
   }
 }
 
-test(
-  'home prioritizes actual alert conditions and displays permitted dashboards and activity',
-  { timeout: 90000 },
-  async () => {
-    const browser = await chromium.launch(launchOptions)
+test('overview shows summary counts and recent dashboards without alert or activity panels', async () => {
+  const browser = await chromium.launch(launchOptions)
 
-    try {
-      const dashboards = Array.from({ length: 6 }, (_, index) => ({
-        ...state.dashboard,
-        id: randomUUID(),
-        name: `Service ${index + 1} metrics`,
-        description: 'Application metrics and trends.'
-      }))
-      const rules = ['normal', 'firing', 'error', 'no_data', undefined].map((phase, index) => ({
-        ...state.alert,
-        id: randomUUID(),
-        name: `Rule ${index}`,
-        evaluation: phase
-          ? {
-              state: phase,
-              value: phase === 'error' || phase === 'no_data' ? null : 1,
-              time: new Date().toISOString()
-            }
-          : undefined
-      }))
-      rules.push({
-        ...state.alert,
-        id: randomUUID(),
-        name: 'Paused threshold',
-        enabled: false,
-        evaluation: {
-          state: 'firing',
-          value: 90,
-          time: new Date().toISOString()
-        }
-      })
-      const events = [
+  try {
+    const dashboards = Array.from({ length: 6 }, (_, index) => ({
+      ...state.dashboard,
+      id: randomUUID(),
+      name: `Service ${index + 1} metrics`,
+      updatedAt: new Date(Date.UTC(2026, 11, index + 1)).toISOString()
+    }))
+    const { page, errors } = await home(browser, {
+      dashboards,
+      alerts: [
         {
+          ...state.alert,
+          enabled: true
+        },
+        {
+          ...state.alert,
           id: randomUUID(),
-          alertRuleId: rules[1].id,
-          alertName: 'Instance latency recovery',
-          sourceName: state.source.name,
-          state: 'recovered',
-          occurredAt: new Date().toISOString(),
-          sequence: '1',
-          readAt: null
+          enabled: false
         }
-      ]
-      const { page, errors } = await home(browser, {
-        dashboards,
-        alerts: rules,
-        events,
-        accounts: [state.first, state.second]
-      })
-      const panel = page.getByRole('region', { name: 'Alerts needing attention' })
-      await panel.getByText('Not evaluated', { exact: true }).waitFor()
-      assert.deepEqual(
-        await panel
-          .locator('li')
-          .evaluateAll(rows => rows.map(row => row.querySelector('p').textContent.trim())),
-        ['Rule 1', 'Rule 2', 'Rule 3', 'Rule 4']
-      )
-
-      for (const label of ['Firing', 'Error', 'No data', 'Not evaluated']) {
-        assert.equal(await panel.getByText(label, { exact: true }).count(), 1)
-      }
-
-      const summary = page.getByRole('region', { name: 'Monitoring summary' })
-      await summary.getByText('SMTP accounts', { exact: true }).waitFor()
-      assert.equal(await summary.getByText('Needs attention', { exact: true }).count(), 0)
-
-      for (const count of ['6', '5', '2', '1']) {
-        assert.equal(await summary.getByText(count, { exact: true }).count(), 1)
-      }
-
-      const activity = page.getByRole('region', { name: 'Recent monitoring activity' })
-      await activity.getByText('Instance latency recovery', { exact: true }).waitFor()
-      assert.equal(
-        await page
-          .getByRole('link', {
-            name: dashboards[0].name,
-            exact: true
-          })
-          .getAttribute('href'),
-        '/dashboards/' + dashboards[0].id
-      )
-      assert.equal(await page.title(), 'Overview · Observed')
-      assert.equal(
-        await page
-          .getByRole('navigation', {
-            name: 'Quick access',
-            exact: true
-          })
-          .count(),
-        0
-      )
-
-      for (const width of [1440, 390, 320]) {
-        await page.setViewportSize({
-          width,
-          height: 1000
+      ],
+      accounts: [state.first, state.second]
+    })
+    await assertCount(page, 'Dashboards', 6)
+    await assertCount(page, 'Active rules', 1)
+    await assertCount(page, 'SMTP accounts', 2)
+    await assertCount(page, 'Data sources', 1)
+    const panel = page.getByRole('region', {
+      name: 'Dashboards',
+      exact: true
+    })
+    assert.equal(await panel.getByRole('listitem').count(), 4)
+    assert.equal(
+      await panel.getByRole('listitem').first().getByRole('link').getAttribute('href'),
+      '/dashboards/' + dashboards[5].id
+    )
+    assert.equal(await page.getByRole('region', { name: 'Alerts needing attention' }).count(), 0)
+    assert.equal(await page.getByRole('region', { name: 'Recent monitoring activity' }).count(), 0)
+    assert.equal(
+      await page
+        .getByRole('heading', {
+          name: 'Needs attention',
+          exact: true
         })
-        await page.waitForTimeout(100)
-        assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-          true,
-          'Home overflow at ' + width
-        )
-      }
+        .count(),
+      0
+    )
+    assert.equal(
+      await page
+        .getByRole('heading', {
+          name: 'Recent activity',
+          exact: true
+        })
+        .count(),
+      0
+    )
+    assert.equal(await page.title(), 'Overview · Observed')
 
-      assert.deepEqual(errors, [])
-    } finally {
-      await browser.close()
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({
+        width,
+        height: 1000
+      })
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        'Overview overflow at ' + width
+      )
     }
+
+    assert.deepEqual(errors, [])
+  } finally {
+    await browser.close()
   }
-)
+})
 
 test(
   'empty home stays quiet and restricted accounts do not advertise administrator actions',
@@ -271,7 +229,7 @@ test(
       assert.deepEqual(admin.errors, [])
       await admin.context.close()
       const viewer = await home(browser, { role: 'viewer' })
-      await viewer.page.getByText('Your monitoring home is ready', { exact: true }).waitFor()
+      await viewer.page.getByText('No dashboards yet', { exact: true }).waitFor()
       assert.equal(
         await viewer.page
           .getByRole('button', {
@@ -363,18 +321,15 @@ test(
 )
 
 test(
-  'home failures do not report an empty or normal monitoring state and can be retried',
+  'dashboard loading failures remain visible and can be retried',
   { timeout: 90000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
 
     try {
       const { page, configuration, errors } = await home(browser, { failed: true })
-      const dashboards = page.getByRole('region', { name: 'Your dashboards' })
-      const alerts = page.getByRole('region', { name: 'Alerts needing attention' })
+      const dashboards = page.getByRole('region', { name: 'Dashboards' })
       await dashboards.getByText('Dashboards are unavailable', { exact: true }).waitFor()
-      await alerts.getByText('Alert status is unavailable', { exact: true }).waitFor()
-      assert.equal(await page.getByText('No alerts need attention', { exact: true }).count(), 0)
       configuration.failed = false
       await dashboards
         .getByRole('button', {
@@ -383,13 +338,6 @@ test(
         })
         .click()
       await dashboards.getByText('No dashboards yet', { exact: true }).waitFor()
-      await alerts
-        .getByRole('button', {
-          name: 'Try again',
-          exact: true
-        })
-        .click()
-      await alerts.getByText('No active alert rules', { exact: true }).waitFor()
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()
@@ -397,71 +345,57 @@ test(
   }
 )
 
-test(
-  'a single dashboard fills its row and empty activity remains compact',
-  { timeout: 90000 },
-  async () => {
-    const browser = await chromium.launch(launchOptions)
+test('a single dashboard fills its row across desktop and mobile', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch(launchOptions)
 
-    try {
-      const { page, errors } = await home(browser, {
-        dashboards: [state.dashboard],
-        alerts: [
-          {
-            ...state.alert,
-            evaluation: {
-              state: 'error',
-              value: null,
-              time: new Date().toISOString()
-            }
+  try {
+    const { page, errors } = await home(browser, {
+      dashboards: [state.dashboard],
+      alerts: [
+        {
+          ...state.alert,
+          evaluation: {
+            state: 'error',
+            value: null,
+            time: new Date().toISOString()
           }
-        ]
-      })
-      const dashboards = page.getByRole('region', { name: 'Your dashboards' })
-      const link = dashboards.getByRole('link', {
-        name: state.dashboard.name,
-        exact: true
-      })
-      await link.waitFor()
-      await page
-        .getByRole('region', { name: 'Recent monitoring activity' })
-        .getByText('No alert activity yet. Firing and recovery updates will appear here.', {
-          exact: true
-        })
-        .waitFor()
+        }
+      ]
+    })
+    const dashboards = page.getByRole('region', { name: 'Dashboards' })
+    const link = dashboards.getByRole('link', {
+      name: state.dashboard.name,
+      exact: true
+    })
+    await link.waitFor()
 
-      for (const width of [1440, 390, 320]) {
-        await page.setViewportSize({
-          width,
-          height: 1000
-        })
-        await page.waitForTimeout(100)
-        const panelBounds = await dashboards.boundingBox()
-        const rowBounds = await link.boundingBox()
-        assert.ok(
-          rowBounds.width >= panelBounds.width - 4,
-          'A single dashboard must use the full list width'
-        )
-        const activityBounds = await page
-          .getByRole('region', { name: 'Recent monitoring activity' })
-          .boundingBox()
-        assert.ok(activityBounds.height < 180, 'Empty activity must not reserve a large card')
-        assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-          true
-        )
-        await page.screenshot({
-          path: `/tmp/observed-home-single-${width}.png`,
-          fullPage: true
-        })
-      }
-
-      assert.deepEqual(errors, [])
-    } finally {
-      await browser.close()
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({
+        width,
+        height: 1000
+      })
+      await page.waitForTimeout(100)
+      const panelBounds = await dashboards.boundingBox()
+      const rowBounds = await link.boundingBox()
+      assert.ok(
+        rowBounds.width >= panelBounds.width - 4,
+        'A single dashboard must use the full list width'
+      )
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        true
+      )
+      await page.screenshot({
+        path: `/tmp/observed-home-single-${width}.png`,
+        fullPage: true
+      })
     }
+
+    assert.deepEqual(errors, [])
+  } finally {
+    await browser.close()
   }
-)
+})
 
 async function assertCount(page, label, value) {
   const summary = page.getByRole('region', { name: 'Monitoring summary' })
@@ -470,18 +404,10 @@ async function assertCount(page, label, value) {
 }
 
 test(
-  'home counts reflect selected resources and preserve creation access for editors without grants',
+  'home shows all monitoring content while creation controls follow the account role',
   { timeout: 90000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
-    const scope = (ids = []) => ({
-      scope: ids.length ? 'selected' : 'none',
-      access: 'view',
-      grants: ids.map(id => ({
-        id,
-        access: 'view'
-      }))
-    })
 
     try {
       const allowedRule = {
@@ -507,10 +433,6 @@ test(
       }
       const viewer = await home(browser, {
         role: 'viewer',
-        permissions: {
-          dashboards: scope([state.dashboard.id]),
-          alerts: scope([allowedRule.id, pausedRule.id])
-        },
         dashboards: [state.dashboard],
         alerts: [allowedRule, pausedRule],
         accounts: [state.first]
@@ -534,30 +456,18 @@ test(
           .count(),
         0
       )
-      await viewer.page.getByText('No alerts need attention', { exact: true }).waitFor()
       assert.equal(await viewer.page.getByText('Paused threshold', { exact: true }).count(), 0)
       await viewer.context.close()
       const onlyAlerts = await home(browser, {
         role: 'viewer',
-        permissions: {
-          dashboards: scope(),
-          alerts: scope([allowedRule.id])
-        },
         alerts: [allowedRule],
         accounts: [state.first]
       })
       await assertCount(onlyAlerts.page, 'Active rules', 1)
-      assert.equal(
-        await onlyAlerts.page.getByRole('region', { name: 'Your dashboards' }).count(),
-        0
-      )
+      assert.equal(await onlyAlerts.page.getByRole('region', { name: 'Dashboards' }).count(), 1)
       await onlyAlerts.context.close()
       const editor = await home(browser, {
         role: 'editor',
-        permissions: {
-          dashboards: scope(),
-          alerts: scope()
-        },
         accounts: [state.first, state.second]
       })
       await assertCount(editor.page, 'Dashboards', 0)
