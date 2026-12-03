@@ -15,7 +15,7 @@ const { kiosk } = useDashboardKiosk()
     <ApplicationSidebar v-if="!kiosk" />
     <section
       data-application-frame
-      class="flex min-h-none min-w-none flex-fill flex-col overflow-hidden bg-default"
+      class="relative flex min-h-none min-w-none flex-fill flex-col overflow-hidden bg-default"
       :class="!kiosk ? 'lg:rounded-shell lg:border lg:border-muted lg:shadow-shell' : undefined"
       aria-label="Application"
     >
@@ -25,6 +25,7 @@ const { kiosk } = useDashboardKiosk()
         aria-label="Main content"
         tabindex="0"
         class="min-h-none min-w-none flex-fill overflow-y-auto overscroll-y-contain focus-visible:outline-primary"
+        :class="!kiosk ? 'scroll-pt-header pt-header' : undefined"
       >
         <slot />
       </main>

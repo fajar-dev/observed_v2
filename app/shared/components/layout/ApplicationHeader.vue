@@ -29,7 +29,7 @@ const groups = computed(() => [
     as="header"
     data-application-header
     :toggle="false"
-    :ui="{ root: 'h-header min-h-header shrink-none border-b border-muted bg-default px-space-md sm:px-space-lg', left: 'min-w-none flex-fill gap-space-sm', right: 'gap-space-xs sm:gap-space-sm' }"
+    :ui="{ root: 'absolute inset-x-none top-none z-sticky h-header min-h-header shrink-none border-b border-muted bg-default/85 px-space-md backdrop-blur-sm sm:px-space-lg', left: 'min-w-none flex-fill gap-space-sm', right: 'gap-space-xs sm:gap-space-sm' }"
   >
     <template #left>
       <UDashboardSidebarCollapse
