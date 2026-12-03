@@ -6,7 +6,7 @@
 2. Complete [local installation](../installation/local.md). Do not use production data for development or testing.
 3. Inspect `git status`, existing diffs, and the relevant schemas, ports, controllers, and services.
 4. Define the intended behavior and access rules before changing components.
-5. Use `codex/<change-name>` when an agent creates a new branch; human contributors should follow the team's branch convention.
+5. Use descriptive branch names such as `refactor/<change-name>`, `feature/<change-name>`, or `fix/<change-name>` according to the change.
 
 ## Code conventions
 
