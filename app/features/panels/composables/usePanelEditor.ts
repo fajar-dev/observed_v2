@@ -1,0 +1,234 @@
+import { cloneValue } from '#shared/utils/clone'
+import {
+  optionsForVisualization,
+  panelFieldNames,
+  reindexQueryAliases,
+  panelValidationMessage
+} from '~/features/panels/utils/panel-options'
+import { defaultPanelOptions, panelSchema, panelUsesQueries } from '#shared/domain/panel'
+import { panelDataSourceId } from '#shared/utils/dashboard-variables'
+import type { Panel } from '#shared/domain/panel'
+import type { QueryRequest } from '#shared/domain/query'
+import type { Ref } from 'vue'
+
+export interface PanelEditorInput {
+  panel: Panel
+  range: QueryRequest['range']
+  from?: string
+  to?: string
+  variables?: import('#shared/domain/variable').VariableValues
+  columns?: 12 | 24
+  sourceVariables?: {
+    name: string
+    label: string
+  }[]
+}
+
+export function usePanelEditor(
+  props: PanelEditorInput,
+  open: Ref<boolean>,
+  onApply: (panel: Panel) => void
+) {
+  const { data: sources } = useDataSources()
+  const draft = ref<Panel>(cloneValue(props.panel))
+  draft.value.options ??= defaultPanelOptions()
+  const options = computed(() => draft.value.options!)
+  options.value.colorMode ??= ['stat', 'gauge', 'bargauge', 'table'].includes(draft.value.type)
+    ? 'thresholds'
+    : 'palette'
+  options.value.thresholdMode ??= 'absolute'
+  watch(
+    () => draft.value.type,
+    (type) => {
+      if (!['line', 'area', 'bar', 'pie'].includes(type) && options.value.colorMode === 'palette') {
+        options.value.colorMode = 'thresholds'
+      }
+    }
+  )
+  const queries = computed({
+    get: () => [draft.value.query, ...draft.value.additionalQueries],
+    set: (values: string[]) => {
+      draft.value.query = values[0] ?? ''
+      draft.value.additionalQueries = values.slice(1)
+    }
+  })
+  const activeQueryIndices = computed(() =>
+    queries.value.flatMap((query, index) => (query.trim() ? [index] : []))
+  )
+  const previewOptions = computed(() => ({
+    ...options.value,
+    queryAliases: reindexQueryAliases(options.value.queryAliases, activeQueryIndices.value)
+  }))
+  const effectiveSourceId = computed(() => panelDataSourceId(draft.value, props.variables))
+  const source = computed(() => sources.value.find(item => item.id === effectiveSourceId.value))
+  const sourceItems = computed(() => [
+    {
+      label: 'Select a data source',
+      value: '@none'
+    },
+    ...sources.value.map(item => ({
+      label: item.name,
+      value: item.id
+    })),
+    ...(props.sourceVariables ?? []).map(item => ({
+      label: 'Variable: ' + (item.label || item.name),
+      value: 'variable:' + item.name
+    }))
+  ])
+  const sourceSelection = computed({
+    get: () =>
+      draft.value.dataSourceVariable
+        ? 'variable:' + draft.value.dataSourceVariable
+        : draft.value.dataSourceId || '@none',
+    set: (value: string) => {
+      if (value.startsWith('variable:')) {
+        draft.value.dataSourceVariable = value.slice('variable:'.length)
+
+        return
+      }
+
+      draft.value.dataSourceVariable = undefined
+      draft.value.dataSourceId = value === '@none' ? null : value
+      draft.value.queryLanguage = sources.value.find(item => item.id === value)?.queryLanguage
+    }
+  })
+  const {
+    results, failures, loading, run: runQueries, cancel
+  } = useQueryRunner()
+  const error = ref('')
+  const tab = ref('queries')
+  const inspector = ref(false)
+  const textFields = computed(() =>
+    panelFieldNames(
+      results.value.flatMap(result => result.columns),
+      results.value.flatMap(result => result.rows),
+      options.value
+    )
+  )
+  let previewTimer: ReturnType<typeof setTimeout> | undefined
+
+  async function run() {
+    error.value = ''
+    const inputs =
+      !panelUsesQueries(draft.value.type) || !effectiveSourceId.value
+        ? []
+        : queries.value
+            .filter(query => query.trim())
+            .map(query => ({
+              dataSourceId: effectiveSourceId.value!,
+              query,
+              range: props.range,
+              from: props.from,
+              to: props.to,
+              variables: props.variables
+            }))
+    await runQueries(inputs)
+    error.value = failures.value.join(' · ')
+  }
+
+  watch(
+    () => [
+      effectiveSourceId.value,
+      draft.value.type,
+      draft.value.query,
+      draft.value.additionalQueries
+    ],
+    () => {
+      clearTimeout(previewTimer)
+      previewTimer = setTimeout(run, 800)
+    },
+    { deep: true }
+  )
+  watch(open, (value) => {
+    if (!value) {
+      clearTimeout(previewTimer)
+      cancel()
+    }
+  })
+  onMounted(run)
+  onBeforeUnmount(() => {
+    clearTimeout(previewTimer)
+  })
+
+  function removeQueryAlias(index: number) {
+    const retained = Array.from(
+      { length: queries.value.length + 1 },
+      (_value, position) => position
+    ).filter(position => position !== index)
+    options.value.queryAliases = reindexQueryAliases(options.value.queryAliases, retained)
+  }
+
+  function apply() {
+    if (!draft.value.title.trim()) {
+      error.value = 'Enter a panel title.'
+
+      return
+    }
+
+    const staticPanel = !panelUsesQueries(draft.value.type)
+
+    if (draft.value.span > (props.columns ?? 12)) {
+      error.value = `Panel width cannot exceed ${props.columns ?? 12} columns.`
+
+      return
+    }
+
+    if (draft.value.type === 'image' && !options.value.imageSource?.trim()) {
+      error.value = 'Enter an image URL or upload an image.'
+
+      return
+    }
+
+    const appearance = optionsForVisualization(draft.value.type, options.value)
+    const retained = staticPanel ? [] : activeQueryIndices.value
+    const statements = retained.map(index => queries.value[index]!)
+    const validated = panelSchema.safeParse({
+      ...draft.value,
+      ...(staticPanel
+        ? {
+            dataSourceId: null,
+            dataSourceVariable: undefined,
+            queryLanguage: undefined
+          }
+        : {}),
+      query: statements[0] ?? '',
+      additionalQueries: statements.slice(1),
+      options: {
+        ...appearance,
+        queryAliases: reindexQueryAliases(options.value.queryAliases, retained)
+      }
+    })
+
+    if (!validated.success) {
+      error.value = panelValidationMessage(validated.error.issues)
+
+      return
+    }
+
+    validated.data.options!.thresholds.sort((first, second) => first.value - second.value)
+    onApply(cloneValue(validated.data))
+  }
+
+  useErrorToast(() => (open.value ? error.value : ''), 'Panel needs attention')
+
+  return {
+    sources,
+    draft,
+    options,
+    previewOptions,
+    queries,
+    effectiveSourceId,
+    source,
+    sourceItems,
+    sourceSelection,
+    results,
+    loading,
+    error,
+    tab,
+    inspector,
+    textFields,
+    run,
+    apply,
+    removeQueryAlias
+  }
+}

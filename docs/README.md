@@ -1,0 +1,89 @@
+# Observed documentation
+
+Observed is a custom dashboard application for InfluxDB time-series data, with charts, tables, alert rules, and email notifications through SMTP. These guides cover using, running locally, and developing the application. Documentation and application-owned text use English.
+
+## Read in the application
+
+Open `/docs` on your Observed installation without signing in. Documentation uses its own header, guide navigation, article area, and table of contents. It lists and searches the Markdown guides from this folder without adding an entry to the application sidebar. The book icon in the application header opens Docs in a new browser tab. It supports direct links such as `/docs/guides/alerts`, code copying, tables, diagrams, and local links between guides. JSON examples open as formatted code. Documentation is bundled at build time; rebuild the application after editing these files.
+
+## Reading paths
+
+| Audience | Start here | Continue with |
+| --- | --- | --- |
+| Users | [Introduction](introduction.md), [getting started](guides/getting-started.md) | Dashboards, panels, alerts, notifications |
+| Administrators | [Local installation](installation/local.md) | Configuration, accounts, permissions, operations |
+| Developers | [Architecture](architecture/overview.md), [contributing](development/contributing.md) | Database, API, contracts, testing |
+| AI coding agents | [AI guide](ai/README.md), [repository rules](../AGENTS.md) | Source map, invariants, verification workflow |
+
+## Introduction and installation
+
+- [Purpose, capabilities, and limitations](introduction.md)
+- [Local installation and production builds](installation/local.md)
+- [Environment reference](configuration/environment.md)
+- [Configuration: InfluxDB](configuration/data-sources.md)
+- [Configuration: Email](configuration/email.md)
+
+## User guides
+
+1. [Getting started and navigation](guides/getting-started.md)
+2. [Overview and dashboard library](guides/overview-and-library.md)
+3. [Dashboards, rows, layouts, versions, and kiosk](guides/dashboards.md)
+4. [Panels, queries, visualizations, and inspector](guides/panels-and-queries.md)
+5. [Dashboard variables](guides/variables.md)
+6. [JSON import and export](guides/json-import.md)
+7. [Alerts](guides/alerts.md)
+8. [In-app notifications](guides/notifications.md)
+9. [Users, roles, and permissions](guides/users-and-permissions.md)
+10. [Sign-in, profile, MFA, sessions, Google, and Microsoft](guides/authentication.md)
+11. [Step-by-step examples](guides/examples.md)
+12. [User troubleshooting](guides/troubleshooting.md)
+13. [Terms and concepts](guides/glossary.md)
+
+## Find the right guide
+
+| I want to… | Read |
+| --- | --- |
+| Learn the application and save my first dashboard | [Getting started](guides/getting-started.md) |
+| Arrange panels or make two collapsible groups | [Dashboard layouts](guides/dashboards.md) |
+| Choose chart colors, units, mappings, or table fields | [Panel editor](guides/panels-and-queries.md) |
+| Switch devices or sources using a filter | [Variables](guides/variables.md) |
+| Bring a dashboard from another installation | [JSON import](guides/json-import.md) |
+| Monitor a condition and receive email | [Alerts](guides/alerts.md), [email](configuration/email.md) |
+| Read events or turn off pop-ups | [Notifications](guides/notifications.md) |
+| Manage account access | [Users and permissions](guides/users-and-permissions.md) |
+| Set up an authenticator or change my password | [Sign-in and Profile](guides/authentication.md) |
+| Understand an empty panel or failed action | [User troubleshooting](guides/troubleshooting.md) |
+
+## Developer reference
+
+- [Architecture and request flow](architecture/overview.md)
+- [Database and migrations](architecture/database.md)
+- [HTTP API and complete endpoint catalog](reference/api.md)
+- [Query languages and variable behavior](reference/query-behavior.md)
+- [Data contracts, input limits, and examples](reference/data-contracts.md)
+- [Branding and UI system](reference/branding-and-ui.md)
+- [Generated source inventory](reference/source-inventory.json)
+- [Dashboard example](examples/dashboard.json), [query](examples/query.json), [alert](examples/alert-rule.json), [permissions](examples/permissions.json)
+
+## Operations and development
+
+- [Local runtime and health](operations/deployment.md)
+- [Daily file logging and collection](operations/logging.md)
+- [Backup and recovery](operations/backup-and-recovery.md)
+- [Troubleshooting](operations/troubleshooting.md)
+- [Security and trust boundaries](security.md)
+- [Security review and retained risks](development/security-review.md)
+- [Contribution workflow](development/contributing.md)
+- [Testing and quality checks](development/testing.md)
+- [Code quality and production audit](development/quality-audit.md)
+- [Maintaining documentation and screenshots](development/documentation.md)
+- [Extending the application](development/extension-guide.md)
+- [AI workflow and change map](ai/README.md)
+
+## Maintaining documentation
+
+Update the relevant guides, contracts, and examples whenever behavior changes. Run `bun run docs:check` to validate local links, JSON examples against schemas, environment templates, and endpoint coverage. Regenerate the inventory with `bun run audit:architecture --inventory`. Test results apply to the revision and environment tested; they do not guarantee compatibility with every deployment or Grafana dashboard.
+
+## License
+
+Observed is licensed under the [MIT License](../LICENSE). The standard LICENSE retains AMTI copyright and is included in distributions. Third-party attribution remains in bundled code.

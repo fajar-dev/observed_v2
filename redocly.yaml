@@ -1,0 +1,7 @@
+extends:
+  - recommended
+rules:
+  # OAuth browser endpoints intentionally return redirects, not successful JSON bodies.
+  operation-2xx-response: off
+  # Public readiness/configuration GETs have no client-error input contract.
+  operation-4xx-response: off

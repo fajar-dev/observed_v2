@@ -1,0 +1,124 @@
+import type { AlertNotificationInput } from '#shared/domain/notification'
+import { randomUUID } from 'node:crypto'
+import { ApplicationError } from '~~/server/domain/application-error'
+import type { Resource, ResourceValues, StoredEntity } from '~~/server/domain/resources'
+import type { ResourceRepository } from '~~/server/domain/resource-repository'
+import type { DashboardDefinition } from '#shared/domain/dashboard'
+
+export class MemoryStore implements ResourceRepository {
+  notifications: AlertNotificationInput[] = []
+
+  private records = new Map<string, StoredEntity<unknown>>()
+
+  async list<K extends Resource>(resource: K) {
+    return [...this.records]
+      .filter(([key]) => key.startsWith(resource + ':'))
+      .map(([, record]) => record as StoredEntity<ResourceValues[K]>)
+  }
+
+  async find<K extends Resource>(resource: K, id: string) {
+    return this.records.get(resource + ':' + id) as StoredEntity<ResourceValues[K]> | undefined
+  }
+
+  async get<K extends Resource>(resource: K, id: string) {
+    const record = await this.find(resource, id)
+
+    if (!record) {
+      throw new ApplicationError({
+        statusCode: 404,
+        statusMessage: 'Record not found'
+      })
+    }
+
+    return record
+  }
+
+  async create<K extends Resource>(resource: K, value: ResourceValues[K]) {
+    const record = {
+      ...value,
+      id: randomUUID(),
+      updatedAt: new Date().toISOString()
+    }
+    this.records.set(resource + ':' + record.id, record)
+
+    return record
+  }
+
+  async update<K extends Resource>(
+    resource: K,
+    id: string,
+    patch: Partial<ResourceValues[K]>,
+    remove: string[] = []
+  ) {
+    const record = {
+      ...(await this.get(resource, id)),
+      ...patch
+    }
+
+    for (const key of remove) {
+      Reflect.deleteProperty(record, key)
+    }
+
+    this.records.set(resource + ':' + id, record)
+
+    return record
+  }
+
+  async saveAlertEvaluation(
+    id: string,
+    patch: Partial<ResourceValues['alertRules']>,
+    notification?: AlertNotificationInput
+  ) {
+    await this.update('alertRules', id, patch)
+
+    if (notification) {
+      this.notifications.push(notification)
+    }
+  }
+
+  async delete(resource: Resource, id: string) {
+    this.records.delete(resource + ':' + id)
+  }
+
+  async saveDashboard(id: string, value: DashboardDefinition) {
+    return this.update('dashboards', id, value)
+  }
+
+  async isReferenced(resource: 'dataSources' | 'smtpAccounts' | 'dashboardFolders', id: string) {
+    const dashboards = await this.list('dashboards')
+    const alerts = await this.list('alertRules')
+
+    if (resource === 'dataSources') {
+      return (
+        dashboards.some(
+          item =>
+            item.panels.some(panel => panel.dataSourceId === id)
+            || item.variables?.some(variable => variable.dataSourceId === id)
+        ) || alerts.some(rule => rule.dataSourceId === id)
+      )
+    }
+
+    if (resource === 'smtpAccounts') {
+      return alerts.some(rule => rule.smtpAccountId === id)
+    }
+
+    const folder = await this.get('dashboardFolders', id)
+
+    return (
+      dashboards.some(item => item.folder === folder.name)
+      || alerts.some(item => item.folder === folder.name)
+    )
+  }
+
+  async dueAlerts() {
+    return (await this.list('alertRules')).filter(rule => rule.enabled)
+  }
+
+  async versions(id: string) {
+    return (await this.list('dashboardVersions')).filter(version => version.dashboardId === id)
+  }
+
+  async withLock<T>(_id: string, action: () => Promise<T>) {
+    return action()
+  }
+}

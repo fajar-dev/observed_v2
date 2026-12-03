@@ -1,0 +1,44 @@
+# Terms and concepts
+
+Use this glossary when a control or guide refers to an unfamiliar term.
+
+| Term | Meaning in Observed |
+| --- | --- |
+| Dashboard | A saved collection of panels, variables, and layout settings |
+| Panel | One visualization or content block within a dashboard |
+| Row | A collapsible group of panels with its own desktop width |
+| Draft | Unsaved dashboard changes, including applied panel changes |
+| Apply panel | Copy panel-editor changes into the dashboard draft |
+| Save dashboard | Persist the complete draft |
+| Revision / version | A saved configuration state used for conflict checks and restoration |
+| Data source | A configured connection used to query readings |
+| Measurement / field / tag | Source-side names identifying the measurement, value, and filtering attributes |
+| Query | A request selecting readings from a source |
+| Calculation / reducer | A summary such as latest value, mean, minimum, or maximum |
+| Time range | The interval of readings requested by a dashboard, panel, or alert |
+| Refresh interval | How frequently a visible dashboard repeats its queries |
+| Variable | A reusable dashboard selection used by linked queries or sources |
+| Legend | Labels identifying chart series, sometimes with summary calculations |
+| Threshold | A boundary used for display color or an alert comparison; those uses are separate |
+| Value mapping | Display text/color for an exact value, numeric range, or returned null |
+| Null | A missing value in a returned result; different from an entirely empty result |
+| Field override | Display settings applied to one field instead of inherited panel defaults |
+| Alert rule | A saved query, numeric condition, evaluation schedule, and optional email delivery |
+| Pending period | Time a true alert condition must persist before Firing |
+| Firing | An alert condition that has triggered after its pending period |
+| Recovery | A return to Normal after Firing, producing a recovery event |
+| Pause | Stop a rule's scheduled evaluations |
+| Mute | Continue evaluation while suppressing notification delivery during a period |
+| Inbox | Available firing/recovery history for the signed-in user's alert access |
+| Alert pop-up / toast | An on-screen notification, separate from inbox history and email |
+| SMTP account | An administrator-configured sender connection for alert email |
+| Role | Admin, Editor, or Viewer; defines the kinds of actions an account can perform |
+| Permission / grant | View or Edit access to saved dashboards and alerts |
+| MFA | Optional extra local sign-in verification using an authenticator |
+| Recovery code | A single-use alternative to an authenticator code |
+| Session | A signed-in browser/device entry that can be revoked |
+| Kiosk | Dashboard presentation without the global application shell; still requires access |
+| JSON export | A portable dashboard configuration, not a database backup |
+| Truncated result | A response limited before all possible query rows could be included |
+
+For complete workflows, see [getting started](getting-started.md), [examples](examples.md), and [troubleshooting](troubleshooting.md).

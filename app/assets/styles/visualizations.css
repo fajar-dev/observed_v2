@@ -1,0 +1,92 @@
+.grid-stack-item-content {
+  overflow: hidden !important;
+}
+.grid-stack-placeholder > .placeholder-content {
+  border: 1px dashed var(--ui-primary) !important;
+  background: color-mix(in srgb, var(--ui-primary) 8%, transparent) !important;
+  border-radius: var(--radius-sm);
+}
+.panel-surface {
+  border: 1px solid var(--ui-border);
+  box-shadow: none;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+}
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  min-height: var(--spacing-control-md);
+  padding: var(--spacing-space-xs) var(--spacing-space-md);
+  border-bottom: none;
+}
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--spacing-space-xs) var(--spacing-space-md) var(--spacing-space-md);
+}
+.chart-legend,
+.visualization-table {
+  scrollbar-width: thin;
+}
+.chart-legend {
+  scrollbar-gutter: stable;
+}
+.visualization-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.metric-value {
+  font-size: clamp(0.875rem, min(55cqh, calc(100cqw / (var(--metric-length) * 0.65))), 3rem);
+}
+@container (max-height: 5rem) {
+  .stat-label {
+    display: none;
+  }
+}
+
+.stat-grid {
+  grid-auto-rows: minmax(var(--spacing-compact), auto);
+  align-content: start;
+}
+.stat-grid > div {
+  min-height: var(--spacing-compact);
+}
+.gauge-grid {
+  grid-auto-rows: minmax(var(--spacing-gauge-item), auto);
+  align-content: start;
+}
+
+.grid-stack[data-editing='true'] .panel-drag-handle {
+  cursor: grab;
+}
+.grid-stack[data-editing='true'] .panel-drag-handle:active {
+  cursor: grabbing;
+}
+.grid-stack[data-editing='true'] .ui-resizable-se {
+  cursor: se-resize;
+}
+
+.panel-menu {
+  opacity: 0;
+}
+.panel-surface:hover .panel-menu,
+.panel-surface:focus-within .panel-menu,
+.panel-menu[data-editing='true'],
+.panel-menu[data-state='open'] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .panel-menu {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,102 @@
+# Application architecture
+
+## Runtime components
+
+```mermaid
+flowchart LR
+  Browser[Vue / Nuxt UI SPA] --> HTTP[Nitro HTTP API]
+  HTTP --> Auth[Authentication and permissions]
+  Auth --> Services[Application services]
+  Services --> PG[(PostgreSQL: configuration and accounts)]
+  Services --> Influx[(InfluxDB: metrics)]
+  Scheduler[Alert scheduler] --> Services
+  Services --> SMTP[SMTP server]
+  PG --> Stream[Notification SSE]
+  Stream --> Browser
+```
+
+Nuxt uses `ssr: false`; the UI renders in the browser. Nitro's Bun preset runs the API, scheduler, and SSE in the application server process. PostgreSQL stores application state; InfluxDB is external. No message broker, Redis instance, or metric ingestion service is bundled.
+
+## Source structure
+
+| Location | Responsibility |
+| --- | --- |
+| `app/pages` | Thin route entries mounting feature views |
+| `app/layouts`, `app/components` | Shared shell, navigation, and UI primitives |
+| `app/core` | HTTP client, request state, UI helpers, frontend permission checks |
+| `app/features/<feature>` | Feature views, components, composables, utilities |
+| `app/assets/styles` | Semantic tokens and shared styles |
+| `shared/domain` | Zod schemas, types, catalogs, shared access rules |
+| `shared/utils` | Pure layout, interpolation, variable, and import appearance functions |
+| `shared/config` | Product identity |
+| `server/api` | HTTP adapters, input validation, service calls |
+| `server/http`, `server/middleware` | Principal context, request protection, error mapping |
+| `server/domain` | Repository/gateway ports and application models |
+| `server/features/<feature>` | Application services, feature-specific domain, infrastructure adapters |
+| `server/platform` | Database connections, focused persistence adapters, credential vault, HTTP transport, clock |
+| `server/bootstrap` | Configuration and dependency injection composition root |
+| `server/plugins` | Scheduler and shutdown lifecycle |
+| `tests`, `tooling` | Verification, architecture rules, build preparation |
+
+Aliases: `~` refers to `app`, `~~` to the repository root, and `#shared` to shared code. Auto-imports are configured in [nuxt.config.ts](../../nuxt.config.ts). Do not assume `~` points to the repository root.
+
+## Dependency injection
+
+[createApplication](../../server/bootstrap/application.ts) composes the database, repositories, vault, InfluxClient, SMTP gateway, clock, and services. `getApplication()` retains one container per process.
+
+Application services use constructor-injected gateway ports from [ports.ts](../../server/domain/ports.ts) and focused persistence contracts from [resource-repository.ts](../../server/domain/resource-repository.ts). [Resource composition](../../server/bootstrap/resources.ts) assembles the generic record store, dashboard snapshot repository, and alert evaluation repository; each service receives only the persistence capabilities it needs. AlertService, for example, receives repositories, source access, email access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
+
+## Password sign-in and optional MFA
+
+`AuthService` validates local passwords and delegates enrolled accounts to the injected `PasswordSecondFactor` port. `MfaService` owns enrollment, proof verification, recovery codes, and challenge lifecycle; `PostgresMfaRepository` serializes changes on the account row. `TotpAuthenticator` implements standard TOTP and renders setup QR codes locally, while the credential vault encrypts active/pending secrets. Password sessions use a current password/MFA-revision guard before issuance. OAuth callbacks issue provider-verified sessions without entering the local MFA challenge. The Profile feature owns only presentation and API calls; Users shows the read-only enabled flag.
+
+## Panel query flow
+
+1. A panel composable builds QueryRequest from source, variables, and time state.
+2. The shared API client handles sessions/refresh; QueryRunner cancels superseded requests.
+3. Middleware permits every request origin, handles CORS preflights, and checks the session, role, and route/resource permission for actual API requests.
+4. The controller validates the body with Zod and delegates to DataSourceService.
+5. The service loads configuration, decrypts credentials through the vault, and calls InfluxClient.
+6. The client interpolates values, applies time macros, requests the upstream API, parses CSV/JSON, and limits results.
+7. The UI builds chart series/tables from QueryResponse and applies visualization options. HTTP route/role mapping lives in `server/http/access-policy.ts` and the injected `HttpPermissionPolicy` adapter; PermissionService handles resource authorization without accepting HTTP paths or methods. The client QueryRunner retains each response's original query index so partial failures cannot reassign aliases or merge surviving series. Cancellation and superseded batches do not replace newer results.
+
+All authenticated users can query every source. Dashboard permission is not a source ACL.
+
+## Alerts and notifications
+
+The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required email messages. Evaluation state and in-app notification events are committed atomically through the repository. Email delivery state is tracked per recipient; external delivery is not part of the SQL transaction.
+
+Persistent notification events use a global sequence. The server stream checks database changes, filters user access, and sends SSE. The HTTP event-stream adapter owns timers, backpressure, and disconnect cleanup; the thin controller rechecks authentication and permissions before each read. The client resumes with a cursor and falls back to polling, including when streaming is unsupported or malformed. There is no process-local-only pub/sub source of truth.
+
+The per-user alert pop-up preference affects client toast presentation only. It does not stop streaming, inbox updates, server evaluation, or email delivery.
+
+## Dependency boundaries
+
+Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. The architecture audit rejects domain imports of framework/adapters and application imports of transport, bootstrap, and persistence layers. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
+
+## Application time zone
+
+`server/bootstrap/time-zone.ts` validates `OBSERVE_TIMEZONE` at runtime, defaulting to UTC. The public, credential-free `GET /api/observe/auth/time-zone` endpoint supplies the same zone through awaited application-route middleware before application views mount. Standalone documentation routes skip this request and do not initialize application sessions or notification streams. Frontend formatting uses `app/core/utils/date-time.ts`; absolute range conversion uses shared pure functions in `shared/utils/time-zone.ts`. The composition root injects the zone into AlertService for firing and recovery email formatting. Database timestamps and query boundaries remain absolute UTC instants.
+
+## Production build pipeline
+
+Nuxt/Vite minifies the frontend and Nitro minifies server application bundles with client/server source maps disabled. The build script then prepares and verifies `.output` through `tooling/release`. Preparation removes map artifacts and trailing dependency debug directives; verification is read-only and fails closed. The Vite build retains html-to-image and Swagger UI dependency licenses as comments in their generated chunks; license content contributes to the chunk hash. The root LICENSE remains the standard MIT license for Observed. These release operations do not change source files, domain behavior, credentials, or database contents.
+
+
+## Visual dashboard snapshots
+
+The dashboard snapshot composable presents PNG/SVG actions to permitted readers. Its browser adapter synchronously clones rendered DOM text, values, computed appearance, and scroll offsets before asynchronous asset embedding. It neither requests new readings nor saves a dashboard revision. Captures exclude the application shell and editing controls; collapsed rows and the current responsive layout are preserved. PNG uses a bounded-resolution canvas; SVG contains a self-contained HTML foreignObject, so PNG is preferable for editors without foreignObject support. Linked images require browser CORS access and are read with a size/timeout limit; no server image proxy is added. Temporary capture DOM is removed on success or failure.
+
+
+## Optional daily file logging
+
+`server/bootstrap/logging` composes the process logger from runtime environment values, independently of database readiness. `DailyFileLogger` is a filesystem adapter for the domain `ApplicationLogger` port. Nitro hooks record requests and runtime errors; application services receive the logger through the existing composition root for source-query and alert events. No request bodies, query text, headers, SQL parameters, or raw Error messages are serialized. The writer appends JSON lines, rotates by application calendar date, applies owned-file retention, bounds its queue, and contains filesystem failures. The scheduler's shutdown lifecycle drains logging after service shutdown. Logging is off by default; see [operations logging](../operations/logging.md).
+
+## Data availability
+
+AlertService delegates query-window selection and condition evaluation to the availability evaluator. No-data checks query a moving timeout window, reuse the existing scheduler, pending/mute rules, atomic in-app transitions, recipient delivery tracking, and permissions. Query errors remain errors and cannot clear an active episode. No-data values are ages in seconds; condition-aware presentation is shared by inbox and realtime toasts, and email templates preserve the established layout with duration labels.
+
+
+## OpenAPI documentation
+
+`tooling/openapi` generates the committed root `swagger.yml` from shared HTTP input schemas and an explicit operation/response catalog. The public YAML route imports that file as a Nitro raw asset, so it works in the compiled Bun application without the source tree or a runtime filesystem lookup. `/swagger` mounts locally bundled Swagger UI in a dedicated public page, outside the authenticated application shell. It skips session/time-zone initialization and notification streams, uses the current origin, disables online validation and persistent authorization, and sends API requests only after the reader executes an operation. No application API policy or permission boundary is changed by exposing the reference.

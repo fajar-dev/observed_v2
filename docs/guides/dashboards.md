@@ -1,0 +1,110 @@
+# Dashboards, layouts, rows, and kiosk
+
+## Reading a dashboard
+
+![Saved dashboard with a trend panel, summary metric, and time controls](../assets/screenshots/dashboard.png)
+
+*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+
+The toolbar shows the title/description, time range, manual refresh, and refresh interval. Variables appear in the dashboard content below the toolbar. Time ranges can be relative or absolute; absolute ranges need valid start/end times and cannot exceed 366 days.
+
+Use panel menu → **Inspect data** to examine query results. **Check panel data** in the dashboard menu diagnoses variables and panels, distinguishing ready data, empty results, errors, and missing configuration.
+
+## Editing
+
+Creating/importing dashboards and adding new panels requires a configured data source. If none is configured, the source-dependent controls are disabled and a message explains the next step. A configured source still needs a working connection. Existing dashboards can still be read and edited, including settings, rows, and panel removal.
+
+1. Choose **Edit dashboard** with Edit access.
+2. Use **Add → Add panel** for a visualization or **Add → Add row** for a panel group.
+3. On desktop, drag a panel by its header and resize it using the grid handle. Your layout is saved with the dashboard.
+4. Use the panel menu to edit, duplicate, remove, or **Move to row**. In view mode the panel menu provides **Edit** to users with Edit access and **Inspect data** to all permitted readers. **Move to row** (when rows exist), **Duplicate**, and **Remove** appear only while editing the dashboard. Confirm **Remove** to update the draft, then **Save** the dashboard to persist removal. Cancel leaves the panel unchanged. Removing a panel does not delete the dashboard.
+5. Use **Compact layout** in the edit menu to reduce layout gaps.
+6. Choose **Save** to persist changes or **Discard** to abandon the draft.
+
+Changes to panels, rows, filters, time settings, and appearance remain in the draft until you save.
+
+On mobile, panels are presented in one column for readability. This presentation must not replace desktop coordinates. Use desktop for precise drag/resize, then verify charts with many series and wide tables on both viewport sizes.
+
+## Collapsible rows
+
+Rows group panels and collapse through their headings. In edit mode, row menus provide editing, ordering, and removal controls. Choose **Edit row → Row width** to use full width, half, a third, a quarter, or a complementary width. Set two consecutive rows to **Half width** to place them side by side on desktop. Rows keep their own panel layouts and collapse independently. On smaller screens, rows stack at full width without changing their saved desktop layout. Move panels between rows or to **No row**. Removing a row keeps its panels in the dashboard.
+
+Collapsing a row in view mode is temporary. Saving row configuration in edit mode determines its initial state on future visits.
+
+## Settings and versions
+
+**Dashboard settings** contains **General**, **Variables**, **Versions**, and **JSON** tabs. General controls the name, short description, and folder. [Variables](variables.md) are covered separately.
+
+If another user saves changes while you are editing, review the latest version before saving again. Keep a copy of your changes so you can reapply them.
+
+Versions contains previous snapshots, up to 100. Restoring a snapshot loads it into the draft; review and Save it. New dashboards have no previous snapshot until an update occurs. JSON changes are also applied to the draft before saving.
+
+## Refresh
+
+Options are **Off**, **Auto**, **5s**, **10s**, **30s**, **1m**, **5m**, **15m**, **30m**, **1h**, **2h**, and **1d**. Valid saved custom values such as 15 seconds may also appear for existing dashboards.
+
+Auto chooses a refresh interval based on the selected time range. The panel timer pauses while the browser tab is hidden or the dashboard is being edited. Server alert evaluation is independent of dashboard refresh.
+
+## Kiosk
+
+Choose **Kiosk mode** or open a saved dashboard with `?kiosk=1`. The global sidebar/header are hidden, but the dashboard toolbar, variables, time range, refresh, and **Exit kiosk** remain available. Edit controls and action menus are hidden. Escape closes an active overlay first, or exits kiosk when no overlay is open. Kiosk still requires authentication and resource access; it is not a public link.
+
+Dashboard times and absolute range inputs use the application time zone configured by the administrator, defaulting to UTC. The time range picker displays the active zone.
+
+## A practical layout workflow
+
+1. Enter edit mode and organize panels into related groups.
+2. Add a row for each group, then use **Move to row** on panel menus to place panels in it.
+3. Give related charts similar heights so axes and legends have room.
+4. Drag panel headers on desktop to arrange them; use a resize handle to change dimensions.
+5. If two groups belong beside each other, set both row widths to **Half width**.
+6. Collapse and expand each row to check the grouping. Inspect the page at a narrower width.
+7. Save, leave edit mode, and reopen the dashboard to confirm the saved result.
+
+A row's width controls how much dashboard space the group occupies. A panel's width controls its space inside that group. Making a row narrower can leave less space for chart labels even when the panel's own width has not changed. Use fewer columns for panels with long legends or wide tables.
+
+## Panel actions and visibility
+
+In normal viewing mode, hover a panel to reveal its three-dot menu; keyboard focus also makes the controls available. Touch layouts keep the actions reachable. In edit mode the editing actions remain available. Kiosk hides these menus.
+
+**Inspect data** helps readers understand a chart. **Edit**, **Duplicate**, **Move to row**, and **Remove** change configuration only when the relevant editing access and mode allow them. Removing a panel affects the draft first. Save the dashboard to keep it removed, or Discard to recover the saved version.
+
+## Choose a time range carefully
+
+Use a relative range, such as the last hour, for a live view. Use an absolute start and end to revisit an event. The application time zone is displayed in the picker; it is controlled by the installation, not by changing the browser's device zone. Changing the dashboard range does not change an alert rule's query range.
+
+A short range can hide older readings. A very long range can make charts dense or reach query limits. If the source samples slowly, allow enough time to include several readings. A manual refresh repeats the query; it does not create or repair source data.
+
+## Recover a previous layout
+
+1. Open **Dashboard settings → Versions**.
+2. Review the available snapshots and choose the one you need.
+3. Restore it into the draft.
+4. Check its panels, variables, source references, and default time range.
+5. Save to make the restored draft the current dashboard.
+
+Restoring is a configuration operation. It does not roll back metric readings, alert evaluations, or notification history. If the source has been removed or renamed, review the restored queries and mappings before relying on them.
+
+## Shared editing
+
+Avoid editing the same dashboard in several tabs or with several people at once. A revision conflict means someone saved a newer version. Keep a copy of your intended changes, reload the current dashboard, and reapply them. Export JSON before a large reorganization if you need a portable copy.
+
+## Mobile presentation
+
+![Mobile dashboard with full-width toolbar controls and stacked panels](../assets/screenshots/dashboard-mobile.png)
+
+*The same saved dashboard on a narrow screen. Its desktop coordinates are preserved. Select the image to open it at full size.*
+
+## Present a dashboard on a display
+
+Set a suitable time range and refresh interval, then enter kiosk. Keep the display signed in using an account with only the required access. Kiosk changes presentation; it does not bypass sign-in or grant public access. Use **Exit kiosk** in its toolbar to return to the normal application.
+
+## Save a visual snapshot
+
+Open **Dashboard actions → Save as → PNG** or **SVG** to download the current dashboard view. For one panel, open its three-dot menu and choose **Save as**. This is available to readers as well as editors; it does not change the saved dashboard or run new metric queries. There is no row export action.
+
+A snapshot freezes the displayed values, colors, units, legends, tables, current variables, and layout. The dashboard image includes its title and time controls, without the global application header/sidebar or editing actions. Collapsed rows stay collapsed; expand them before exporting if you want their panels included. Scrollable tables and legends preserve the currently visible portion. Mobile exports use the mobile layout. Draft changes appear as currently rendered, even before saving.
+
+PNG is a raster image. SVG is a self-contained browser-renderable snapshot containing embedded HTML, fonts, and images; it is not a live dashboard or a chart-only vector/data export. Some document editors do not support SVG `foreignObject`; use PNG in those applications. Filenames include the capture time. Neither format updates when readings change. Use JSON export to reuse configuration or CSV from the inspector for query values.
+
+Wait for queries to finish before exporting. Very large dashboards may exceed browser image limits; export individual panels or reduce the layout. Uploaded images are included. Linked images must permit browser cross-origin access to be embedded; if one cannot be included, the export reports an error instead of silently omitting it. Review snapshots before sharing because they contain the values and labels visible to your account.

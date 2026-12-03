@@ -1,0 +1,38 @@
+.documentation-shell {
+  --ui-header-height: var(--spacing-header);
+}
+.documentation-shell h1 {
+  font-size: var(--text-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+}
+.documentation-article {
+  overflow-wrap: anywhere;
+}
+.documentation-article :is(h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--ui-header-height) + var(--spacing-space-xl));
+}
+.documentation-article :is(pre, table) {
+  font-size: var(--text-sm);
+}
+.documentation-article pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.documentation-article svg {
+  max-width: 100%;
+  height: auto;
+}
+.documentation-article :is(td, th) {
+  min-width: var(--spacing-field-sm);
+}
+
+.documentation-article img {
+  cursor: zoom-in;
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: var(--spacing-space-lg);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-lg);
+}

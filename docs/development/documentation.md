@@ -1,0 +1,41 @@
+# Maintaining documentation and screenshots
+
+Documentation is part of the shipped product. User guides explain tasks and visible behavior; technical references explain implementation and operating limits. Keep those reading paths distinct and link between them when needed.
+
+## Article structure
+
+Start with the task and prerequisites. Use the exact visible control labels, numbered steps for workflows, field tables for choices, and a clear explanation of what Save, Apply, Cancel, and Preview do. Include likely empty/error states and the next useful troubleshooting step. Explain permissions where they change available actions.
+
+Keep user guides in plain English. Use illustrative names and values, rather than hard-coding one customer's industry or prescribing operational limits. Keep database internals, transport limits, and API contracts in their technical references. Do not claim unsupported integrations or perfect Grafana compatibility.
+
+The main reading paths and guide links live in [the documentation index](../README.md). Add new task guides there. Markdown documents are discovered automatically; no entry is added to the application sidebar or bottom navigation. A book icon in the application header opens Docs in a new tab.
+
+Docs and Swagger share the same header component, including branding, navigation, color mode, and Open Observed. Docs displays a Swagger button linking to `/swagger`; Swagger displays its own title and a Docs button linking back to `/docs`. It uses an icon on mobile to keep the header compact, with the same accessible label at every screen size.
+
+## Screenshots
+
+Screenshots are stored in `docs/assets/screenshots` and referenced from guide Markdown using paths such as `../assets/screenshots/panel-editor.png`. The documentation renderer resolves only bundled image assets, so images work in a built installation without fetching them from GitHub or a separate image service. Readers can select an image to open its full-resolution local asset in a new tab. Relative paths also work when reading the repository's Markdown.
+
+The screenshot capture script uses synthetic application API responses. It does not connect to a real data source, configure real accounts, send email, or expose authenticator setup material. Screenshot captions identify demonstration data. The images illustrate interface placement rather than proving live source connectivity.
+
+With a local QA server running the current application:
+
+```sh
+BROWSER_BASE_URL=http://127.0.0.1:3000 node tooling/docs/screenshots.mjs
+```
+
+The host needs development dependencies and Chrome, or `BROWSER_EXECUTABLE` pointing to a compatible Chromium browser. Use a local QA server. Application API calls are intercepted in the browser and unexpected calls fail the capture, so extend fixtures deliberately when a feature changes. Review each generated image visually before committing it. Do not capture an active customer's session or use real credentials to make screenshots realistic.
+
+Screenshots cover Overview, the dashboard library and mobile view, panel/alert editors, notification inbox, Profile, Users/permissions, data sources, SMTP accounts, and JSON import. Re-capture the affected images when their layout or control labels change. Avoid secrets, real recipient addresses, TOTP QR codes, setup keys, recovery codes, or private query text in any published image.
+
+## Built documentation checks
+
+1. Run `bun run docs:check` for local links, JSON examples, environment templates, and API catalog coverage.
+2. Run type/unit checks after changing the renderer or asset resolution.
+3. Build the application so Markdown and image assets are bundled.
+4. Run the documentation browser suite against the built QA server on desktop and mobile.
+5. Verify that screenshot images load locally, preserve their aspect ratio, and stay within the article width.
+6. Verify direct article links, search, navigation, heading links, code copying, and the independent documentation shell.
+7. Regenerate the architecture inventory when source files change.
+
+Never treat a successful Markdown link check as proof that images render in the browser or that UI instructions match the current implementation. Inspect representative pages and their screenshots.
