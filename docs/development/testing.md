@@ -15,7 +15,7 @@ bun run audit:architecture --inventory
 bun run build
 ```
 
-Lint covers semantic UI and Tailwind rules. Typecheck verifies Nuxt/TypeScript contracts. Unit tests cover auth/permissions, layout/refresh/import, queries, services, transport, health, and notifications. Build verifies deployable output. The architecture audit checks static dependencies/reachability and prohibited inline notifications; it does not prove all runtime behavior correct.
+Lint covers semantic UI and Tailwind rules. Typecheck verifies Nuxt/TypeScript contracts. Unit tests cover authentication/roles, layout/refresh/import, queries, services, transport, health, and notifications. Build verifies deployable output. The architecture audit checks static dependencies/reachability and prohibited inline notifications; it does not prove all runtime behavior correct.
 
 The architecture audit enumerates source files through Node's filesystem API and does not require ripgrep or another system search utility on CI runners.
 
@@ -37,7 +37,7 @@ export TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/ob
 )
 ```
 
-The `set -e` subshell propagates failures. `test:integration` is also available, but do not run mutually destructive schema-reset files concurrently on one database. Coverage includes the clean schema baseline and idempotent restart, one-time setup, refresh/sessions, resource persistence/revisions, encryption, grants, atomic notifications, and per-user pop-up preferences. Historical development migration fixtures have been removed with their retired runtime paths.
+The `set -e` subshell propagates failures. `test:integration` is also available, but do not run mutually destructive schema-reset files concurrently on one database. Coverage includes the clean schema baseline and idempotent restart, one-time setup, refresh/sessions, resource persistence/revisions, encryption, role-based access, atomic notifications, and per-user pop-up preferences. Historical development migration fixtures have been removed with their retired runtime paths.
 
 ## Fixture browser tests
 
@@ -60,22 +60,22 @@ Value mapping coverage checks exact/range/null precedence, field inheritance, ra
 
 Panel editor coverage includes threshold boundaries, metric/table options, field overrides, validation, persistence, and half-width row placement with mobile stacking.
 
-Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Overview coverage includes permission-filtered counts, paused rules, no-source onboarding, load failures, long names at viewport widths from 320 to 1920 px, and opening both editors through Quick access on desktop and mobile. Source prerequisite coverage checks Admin/Editor notices, disabled creation without a configured source, direct dashboard editor controls, delayed import opening, and source fetch errors without misleading empty-source messages. Temporary screenshots go to `/tmp`, not committed artifacts.
+Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Overview coverage includes shared counts for every role, paused rules, no-source onboarding, load failures, long names at viewport widths from 320 to 1920 px, and opening both editors through Quick access on desktop and mobile. Source prerequisite coverage checks Admin/Editor notices, disabled creation without a configured source, direct dashboard editor controls, delayed import opening, and source fetch errors without misleading empty-source messages. Temporary screenshots go to `/tmp`, not committed artifacts.
 
-## Live browser tests: permissions and inbox
+## Live browser tests: roles and inbox
 
-Opt-in permission/form and notification tests use `PERMISSION_TEST_DATABASE_URL` and `NOTIFICATION_TEST_DATABASE_URL`. Their database must end in `_test` and match the application's DATABASE_URL at BROWSER_BASE_URL. Use a valid test key and simulated sources. Scheduling is also active in tests; keep rules paused outside controlled evaluation steps, or use a long interval after the initial manual evaluation.
+Opt-in role/form and notification tests use `ROLE_TEST_DATABASE_URL` and `NOTIFICATION_TEST_DATABASE_URL`. Their database must end in `_test` and match the application's DATABASE_URL at BROWSER_BASE_URL. Use a valid test key and simulated sources. Scheduling is also active in tests; keep rules paused outside controlled evaluation steps, or use a long interval after the initial manual evaluation.
 
 ```sh
 BROWSER_BASE_URL=http://127.0.0.1:3001 \
-PERMISSION_TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/observed_browser_test' \
+ROLE_TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/observed_browser_test' \
 NOTIFICATION_TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/observed_browser_test' \
 node --test --test-concurrency=1 \
-  tests/browser/permissions.test.mjs tests/browser/production-forms.test.mjs \
+  tests/browser/roles.test.mjs tests/browser/production-forms.test.mjs \
   tests/browser/alert-notifications.test.mjs
 ```
 
-The permissions test also verifies Overview counts for Admin, Editor, and Viewer against the real API/database, and opens both creation editors through Quick access.
+The role-access test also verifies Overview counts for Admin, Editor, and Viewer against the real API/database, and opens both creation editors through Quick access.
 
 These tests initialize/sign in the fixture account `notifications@example.test` using test credentials in source, create accounts/resources, insert events, and may TRUNCATE notifications. Start with a fresh QA database to avoid conflicting administrator credentials. Metric data comes from a simulated server, not production InfluxDB/email. Never target an active deployment merely to obtain a screenshot.
 
@@ -110,7 +110,7 @@ Security regressions cover reserved field names in imported/editor options, brow
 
 MFA regression coverage verifies standard TOTP vectors, pending enrollment, encrypted secrets, optional defaults, password-only challenges without sessions, expiry/rate limits, replay prevention, single-use and replaced recovery codes, concurrent completion, password-reset invalidation, other-session revocation, and provider-session behavior. Live browser coverage exercises Profile setup and code downloads, authenticator/recovery sign-in, the Users MFA column, regeneration/disable, and mobile bounds against an isolated database. Tests use synthetic secrets and never enroll a real account.
 
-Mobile list regression coverage exercises all five paginated collections, empty search results, page resets, bottom navigation, appearance controls, desktop table restoration, and scroll-triggered notification history. PostgreSQL notification integration coverage checks complete descending history traversal without duplicates and permission-filtered pages.
+Mobile list regression coverage exercises all five paginated collections, empty search results, page resets, bottom navigation, appearance controls, desktop table restoration, and scroll-triggered notification history. PostgreSQL notification integration coverage checks complete descending history traversal without duplicates and shared history pages.
 
 Authentication coverage verifies session-cookie versus persistent-cookie behavior, preference retention through refresh and MFA, and six-digit PinInput entry/paste in sign-in and Profile dialogs.
 
@@ -143,3 +143,5 @@ Query capacity tests cover configurable row/byte/time budgets, complete results 
 ## Shared request coordination
 
 Unit coverage verifies superseded/cancelled request behavior, including stale errors, and OAuth orchestration with fake provider/account/vault/clock ports. Query batches retain their original query indices after partial failures. Alert previews and connection tests abort invalidated requests rather than applying stale results after an edit or dismissal.
+
+Notification regressions verify direct event delivery without read-state fields or mutation controls, retained history after reopening/reload, shared access for all roles, deduplicated reconnects, and the version-1/version-2 upgrade to schema version 3 without losing events or accounts.

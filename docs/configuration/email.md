@@ -25,7 +25,7 @@ SMTP accounts are managed here, rather than through environment variables. Edito
 
 In the alert editor's **Notifications** section, select one SMTP account and add one or more recipient email addresses. Press Enter or paste a comma-separated list; addresses are also added when the field loses focus. Each rule supports up to 50 unique addresses. To disable email for a rule, choose **In-app only**. Adding an account in Configuration does not enable email on existing rules.
 
-Each recipient gets a separate email, so the other addresses are not disclosed. Recipients do not need an Observed account. In-app notifications continue to follow alert access independently of the email list.
+Each recipient gets a separate email, so the other addresses are not disclosed. Recipients do not need an Observed account. In-app notifications are available to all signed-in users independently of the email list.
 
 ## Firing, recovery, and delivery
 
@@ -63,7 +63,7 @@ Use the provider's exact settings. Authentication succeeding does not prove that
 ## Enable email for an existing rule
 
 1. Create and test the SMTP account as an Admin.
-2. Open the alert rule with Edit access.
+2. Open the alert rule as an Admin or Editor.
 3. In **Notifications**, replace **In-app only** with the desired SMTP account.
 4. Enter the approved recipient addresses. Check each address after pasting.
 5. Save the rule.

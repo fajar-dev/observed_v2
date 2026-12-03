@@ -39,7 +39,7 @@ Open `http://localhost:3000/sign-in` and enter the first administrator's name, e
 
 Set `PORT` in `.env` to choose a different HTTP port, for example `PORT=4000`, and restart the application. Use the same port in your browser and health-check URL.
 
-The current schema initializes automatically when the database is first used, including through the health check. This rewrite requires a fresh application database; historical development schemas are not upgraded. The application role must be able to create and maintain the `observe` schema. After signing in, continue with [Configuration](../configuration/data-sources.md).
+The current schema initializes automatically when the database is first used, including through the health check. New installations require a fresh application database. Versions 1 and 2 of the rewrite baseline upgrade automatically to version 3, removing retired notification read tracking, resource grants, and creator restrictions. Older development schemas are not upgraded. The application role must be able to create and maintain the `observe` schema. After signing in, continue with [Configuration](../configuration/data-sources.md).
 
 ## Check a compiled build locally
 

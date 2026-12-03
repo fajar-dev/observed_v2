@@ -2,9 +2,9 @@
 
 ## Your home page
 
-Overview gives you a summary of your dashboards, alerts, and recent activity. What you see depends on your account permissions.
+Overview shows monitoring summary cards and recently updated dashboards. All signed-in users see the same saved monitoring content.
 
-Use **Quick access** to create a dashboard or alert rule when your role allows it. A data source must be configured first. Recently updated dashboards help you return to your work, while alert activity highlights changes to review.
+Use **Quick access** to create a dashboard or alert rule when your role allows it. A data source must be configured first. Recently updated dashboards help you return to your work. Use Alerts to review rule states and the header bell to view notifications.
 
 Counts summarize available resources; they do not confirm that data is current or that a connection is working. If a section cannot load, use its retry action.
 
@@ -12,7 +12,7 @@ Counts summarize available resources; they do not confirm that data is current o
 
 ![Dashboard library with search, filters, list actions, and pagination](../assets/screenshots/dashboard-library.png)
 
-*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+*Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
 Open **Dashboards** to browse available dashboards. Search by name, filter by folder, sort the list, or switch between list and grid views.
 
@@ -36,7 +36,7 @@ On small screens, tables keep their columns and scroll horizontally within their
 
 Dashboard and alert information is limited to resources your account can access. Data sources are shared with signed-in users; account administration and connection settings still require an Admin. A count is a resource count, not a health or freshness guarantee. The SMTP account card describes configured email senders, not email recipients.
 
-**Your dashboards** is a shortcut to recently updated dashboards, rather than a second dashboard library. Use **Browse all** for the complete list. **Needs attention** highlights alert states that need review; **Recent activity** lists available firing and recovery events. A quiet activity list does not prove that every metric is normal: check the rule's enabled state and latest evaluation as well.
+**Dashboards** is a shortcut to recently updated dashboards, rather than a second dashboard library. Use **Browse all** for the complete list. Alert conditions and event history are available from Alerts and the notification bell.
 
 ## Use search, filters, and sorting together
 
@@ -46,7 +46,7 @@ Dashboard and alert information is limited to resources your account can access.
 4. Switch between list and grid presentation without changing the selected resources.
 5. Clear filters if the expected dashboard is missing.
 
-A folder is an organizational label. Moving a dashboard into a folder does not grant or remove anyone's permissions.
+A folder is an organizational label. Moving a dashboard into a folder does not change visibility or role capabilities.
 
 ## Choose a library action
 
@@ -57,7 +57,7 @@ A folder is an organizational label. Moving a dashboard into a folder does not g
 | Export JSON | Downloads configuration for reuse; does not export all historical readings |
 | Remove | Removes the dashboard after confirmation, subject to your access |
 
-Available actions depend on your role and ownership/access. An Editor can remove their own dashboard while retaining Edit access; an Edit grant to someone else's dashboard does not make that person its owner. Removing a dashboard does not remove its source data or independently created alert rules.
+Available actions depend only on your role. Admins and Editors can remove any dashboard; Viewers cannot change dashboards. Removing a dashboard does not remove its source data or independently created alert rules.
 
 ## Pagination examples
 

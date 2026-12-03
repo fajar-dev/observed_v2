@@ -80,17 +80,16 @@ Removing a row keeps its panels. Removing a panel changes the draft until the da
 3. Import the file and review default, panel, and variable source mappings.
 4. Test dashboard queries using a range containing data in the destination.
 5. Adjust unsupported options and inspect units, colors, calculations, and layout.
-6. Assign the required dashboard permissions to destination accounts.
+6. Verify that signed-in Viewer and Editor accounts can see the imported dashboard.
 7. Configure alert rules and delivery separately if they are needed there.
 
-The dashboard export does not transfer users, permissions, SMTP accounts, or historical readings. See [JSON import and export](json-import.md).
+The dashboard export does not transfer users, roles, SMTP accounts, or historical readings. See [JSON import and export](json-import.md).
 
 ## Give a colleague read-only access
 
 1. As an Admin, create or edit the colleague's account and choose Viewer.
-2. Open **Permissions** and grant View access to the required dashboards.
-3. Grant access to the specific alerts whose in-app events they should receive.
-4. Save and ask the colleague to sign in again.
-5. Verify the dashboard list, alert list, and notification inbox with that account.
+2. Save and ask the colleague to sign in.
+3. Verify that all dashboards, alerts, and notification history are visible.
+4. Confirm that editing, evaluating, and deleting monitoring content are unavailable.
 
-All signed-in users can query available sources. Resource grants control saved dashboards and alerts rather than partitioning underlying metric data. See [users and permissions](users-and-permissions.md).
+All signed-in users can query available sources and view saved monitoring content. Use separate installations for groups that must not share data. See [users and roles](users-and-roles.md).

@@ -1,18 +1,20 @@
 # Notifications
 
-Notifications keep you informed when an alert fires or recovers. They follow the alert rules you can view, with no separate notification setup.
+Notifications keep you informed when an alert fires or recovers. Every signed-in user receives the same alert event history, with no assignment step.
 
 ## Open your inbox
 
-![Notification inbox showing a recovery event, values, time, and read action](../assets/screenshots/notifications.png)
+![Notification inbox showing a recovery event, values, and time](../assets/screenshots/notifications.png)
 
-*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+*Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
-Choose the bell in the header to see recent notifications. Each item shows the alert, source, relevant values, and event time. Choose **Mark as read** for an individual item, or **Mark all read**. Items retain a simple text layout with a status icon, alert name, source, current value, threshold, summary, and complete timestamp. The time and read action share a row when space allows and wrap on small screens.
+Choose the bell in the header to see recent notifications. New alert events enter the inbox automatically, with the newest notifications at the top. Each item shows its status, alert name, source, relevant values, summary, and complete event time.
 
-Read status is personal to your account. The unread count can be larger than the recent list. An empty inbox means there are no available notifications yet; you may also need access to the relevant alert rules.
+The inbox is an event history without read/unread states, counters, or acknowledgement actions. Opening or closing it does not change an event. An empty inbox means there are no available notifications yet; check whether any rule has produced a firing/recovery event.
 
-The bell remains available even when no alert rules are assigned to you. Kiosk mode hides the main header, including the bell.
+A red dot appears on the bell when notifications are available. Clicking the bell clears it for the current page session. A new event shows it again. Refreshing the page or signing out and back in restores the dot when the inbox contains notifications; an empty inbox never shows it. This indicator exists only in memory and does not mark events as read.
+
+The bell is available to every signed-in user. Kiosk mode hides the main header, including the bell.
 
 ## Realtime updates
 
@@ -20,13 +22,13 @@ New events appear automatically while you are signed in. Alert pop-ups are enabl
 
 Turning pop-ups back on shows future events rather than replaying old ones. Signing out clears the previous account's notification display.
 
-If an administrator removes your access to an alert, its notifications are no longer available to you. Email delivery is optional and separate from the inbox; see [Email configuration](../configuration/email.md).
+Disabling an account or revoking its session ends notification access until an enabled account signs in again. Email delivery is optional and separate from the inbox; see [Email configuration](../configuration/email.md).
 
 ## Load older notifications
 
-Scroll down inside the inbox to load older notifications automatically, 25 at a time. Realtime events continue to appear at the top without discarding the history you have loaded. A retry action appears if loading fails. Opening the inbox again starts from the latest events. Access checks apply to every history request, and timestamps and event cursors retain their original ordering.
+Scroll down inside the inbox to load older notifications automatically, 25 at a time. Realtime events continue to appear at the top without discarding the history you have loaded. A retry action appears if loading fails. Opening the inbox again starts from the latest events. Authentication applies to every history request, and timestamps and event cursors retain their original ordering.
 
-## Read a notification
+## Notification details
 
 | Detail | Meaning |
 | --- | --- |
@@ -38,7 +40,7 @@ Scroll down inside the inbox to load older notifications automatically, 25 at a 
 | Summary | Context saved on the rule |
 | Event time | When the event occurred, formatted in the installation's time zone |
 
-A notification is an event record. An older Firing item can remain in history after a later recovery. Open the alert list and its latest evaluation to check the current condition. Marking an item as read is not an acknowledgement workflow and does not silence the rule or change its state.
+A notification is an event record. An older Firing item can remain in history after a later recovery. Open the alert list and its latest evaluation to check the current condition. Viewing an event does not silence the rule or change its state.
 
 ## Inbox, pop-ups, and email are different
 
@@ -50,6 +52,6 @@ Disabling pop-ups does not unsubscribe from the inbox or email. Closing a pop-up
 
 ## When nothing arrives
 
-Check that the rule is enabled, unmuted, and actually reached Firing after any pending period. Confirm that your account can view that rule. A normal reading, a preview, missing data, or a query error does not create a new firing/recovery event by itself.
+Check that the rule is enabled, unmuted, and actually reached Firing after any pending period. Confirm that you are signed in to an enabled account. A normal reading, a preview, missing data, or a query error does not create a new firing/recovery event by itself.
 
-For missing email, check the recipient list and delivery history separately. For missing realtime updates, check the connection and reload if necessary; loaded history and future updates must still respect your current account access. See [troubleshooting](troubleshooting.md).
+For missing email, check the recipient list and delivery history separately. For missing realtime updates, check the connection and reload if necessary; loaded history and future updates must still require a valid signed-in session. See [troubleshooting](troubleshooting.md).

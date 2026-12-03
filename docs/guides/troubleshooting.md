@@ -4,9 +4,9 @@ Start with the affected page and the exact message. A connection problem, an emp
 
 ## A page or button is missing
 
-Check your role and the resource's permissions with an Admin. Editors can create new dashboards and alerts but need grants to existing ones. Only Admins manage connections and users. A data source must exist before source-dependent creation actions become available.
+Check your role with an Admin. Every role can view all monitoring content; Admins and Editors can create, edit, and remove dashboards and alerts. Only Admins manage connections and users. A data source must exist before source-dependent creation actions become available.
 
-Clear dashboard search and folder filters before concluding that a dashboard has disappeared. After a permission change, sign in again. If the account is disabled, contact an Admin.
+Clear dashboard search and folder filters before concluding that a dashboard has disappeared. After a role change, sign in again. If the account is disabled, contact an Admin.
 
 ## A panel shows No data
 
@@ -51,7 +51,7 @@ A query error or No data is not a normal reading. Dashboard refresh settings do 
 
 ## An alert fired but no notification appeared
 
-For the inbox, confirm access to the alert and check its mute state. Only firing and recovery transitions produce the expected events; repeated evaluation of the same incident is not a new incident. The bell can be empty even when you can view dashboards, because alert access is separate.
+For the inbox, check the rule state and mute settings. Only firing and recovery transitions produce the expected events; repeated evaluation of the same incident is not a new incident. The inbox is shared by all signed-in users and remains empty until an alert produces an event.
 
 For on-screen pop-ups, check **Profile → Notifications → Alert pop-ups**. Turning this on affects future events, not a replay of old ones. For older history, scroll inside the inbox and use retry if loading failed.
 

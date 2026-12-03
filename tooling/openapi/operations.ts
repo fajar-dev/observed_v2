@@ -15,11 +15,7 @@ export type OperationDefinition = {
 const api = '/api/observe'
 const signedIn = 'Any signed-in user.'
 const admin = 'Administrator only.'
-const create = 'Administrator or Editor. Existing resource grants are not required for creation.'
-const viewDashboard = 'Administrator, or a user with View/Edit access to this dashboard.'
-const editDashboard = 'Administrator, or an Editor with Edit access to this dashboard.'
-const viewAlert = 'Administrator, or a user with View/Edit access to this alert.'
-const editAlert = 'Administrator, or an Editor with Edit access to this alert.'
+const manageContent = 'Administrator or Editor.'
 
 function op(
   method: OperationDefinition['method'],
@@ -164,7 +160,7 @@ export const operations: OperationDefinition[] = [
     signedIn,
     'AuthUser',
     undefined,
-    'Returns your account and effective resource permissions. No password hashes or MFA secrets are exposed.'
+    'Returns your account and role. No password hashes or MFA secrets are exposed.'
   ),
   op(
     'put',
@@ -340,7 +336,7 @@ export const operations: OperationDefinition[] = [
     admin,
     'AuthUser',
     'UserInput',
-    'A password is required for a new local account. New non-administrators have no access to existing dashboards/alerts until grants are assigned; Editors can create their own resources.',
+    'A password is required for a new local account. All roles immediately view all monitoring content. Admin and Editor can manage all dashboards and alerts.',
     [409]
   ),
   op(
@@ -366,28 +362,6 @@ export const operations: OperationDefinition[] = [
     undefined,
     'Removes the user and dependent authentication records. Self-removal and last-administrator protections apply.',
     [409]
-  ),
-  op(
-    'get',
-    '/users/{id}/permissions',
-    'getUserPermissions',
-    'Permissions',
-    'Read resource permissions',
-    admin,
-    'UserPermissions',
-    undefined,
-    'Reads the target user dashboard/alert grants. Administrators always have effective full access.'
-  ),
-  op(
-    'put',
-    '/users/{id}/permissions',
-    'replaceUserPermissions',
-    'Permissions',
-    'Replace resource permissions',
-    admin,
-    'UserPermissions',
-    'UserPermissions',
-    'Replaces both dashboard and alert grants, validates selected resource IDs, and revokes all target sessions. Permissions for data sources/notifications are not configurable. Notifications automatically follow permitted alert rules.'
   ),
   op(
     'get',
@@ -540,18 +514,18 @@ export const operations: OperationDefinition[] = [
     signedIn,
     'SmtpAccountOption[]',
     undefined,
-    'Returns IDs/names only. Admins and Editors who can create alert rules can see all sender options; other users see accounts referenced by alerts they can view.'
+    'Returns IDs/names only for every signed-in role. Connection settings and saved credentials are never included.'
   ),
   op(
     'get',
     '/dashboard-folders',
     'listDashboardFolders',
     'Dashboard folders',
-    'List accessible folders',
+    'List folders',
     signedIn,
     'Folder[]',
     undefined,
-    'Administrators see every folder. Other roles see folders referenced by their accessible dashboards or alerts.'
+    'All signed-in roles see every folder. Only administrators can create, rename, or remove folders.'
   ),
   op(
     'post',
@@ -582,11 +556,11 @@ export const operations: OperationDefinition[] = [
     '/dashboards',
     'listDashboards',
     'Dashboards',
-    'List permitted dashboards',
+    'List all dashboards',
     signedIn,
     'Dashboard[]',
     undefined,
-    'Permission-filtered JSON array. There is no server-side page/limit/search contract; list pagination/filtering belongs to the client.'
+    'Complete JSON array for all signed-in roles. There is no server-side page/limit/search contract; list pagination/filtering belongs to the client.'
   ),
   op(
     'post',
@@ -594,10 +568,10 @@ export const operations: OperationDefinition[] = [
     'createDashboard',
     'Dashboards',
     'Create a dashboard',
-    create,
+    manageContent,
     'Dashboard',
     'DashboardInput',
-    'Creates revision 1 and atomically grants the creator Edit access. Source and variable mappings are validated. Creating does not execute panel queries.'
+    'Creates revision 1. Source and variable mappings are validated. Creating does not execute panel queries.'
   ),
   op(
     'get',
@@ -605,10 +579,10 @@ export const operations: OperationDefinition[] = [
     'getDashboard',
     'Dashboards',
     'Read a dashboard',
-    viewDashboard,
+    signedIn,
     'Dashboard',
     undefined,
-    'Returns the saved definition with current revision, creator and updatedAt. The API does not render panels or export PNG/SVG; snapshots are browser-side features.'
+    'Returns the saved definition with current revision and updatedAt. The API does not render panels or export PNG/SVG; snapshots are browser-side features.'
   ),
   op(
     'put',
@@ -616,7 +590,7 @@ export const operations: OperationDefinition[] = [
     'updateDashboard',
     'Dashboards',
     'Save a dashboard revision',
-    editDashboard,
+    manageContent,
     'Dashboard',
     'DashboardInput',
     'Send the full definition and current revision. Concurrent revision mismatch returns 409 instead of overwriting edits. A successful update stores the previous definition as a version and increments revision.',
@@ -628,7 +602,7 @@ export const operations: OperationDefinition[] = [
     'deleteDashboard',
     'Dashboards',
     'Remove a dashboard',
-    'Administrator, or its creator with current Edit access (and an Editor role).',
+    manageContent,
     'Empty',
     undefined,
     'Returns 204 with no body. Cleans up dependent dashboard relations.'
@@ -639,7 +613,7 @@ export const operations: OperationDefinition[] = [
     'listDashboardVersions',
     'Dashboards',
     'List saved dashboard versions',
-    viewDashboard,
+    signedIn,
     'DashboardVersion[]',
     undefined,
     'Returns at most 100 previous snapshots, newest first. No page/limit arguments. To apply an old snapshot, read it and submit its definition with the current revision to PUT the dashboard.'
@@ -650,7 +624,7 @@ export const operations: OperationDefinition[] = [
     'diagnoseSavedDashboard',
     'Dashboard imports',
     'Check saved panel and variable queries',
-    viewDashboard,
+    signedIn,
     'DashboardDiagnostic',
     undefined,
     'No body. Executes saved variable/panel queries and returns per-panel statuses. Can return 200 with error/empty/unconfigured panel diagnostics; does not send notifications or save a revision.',
@@ -662,7 +636,7 @@ export const operations: OperationDefinition[] = [
     'restoreDashboardImport',
     'Dashboard imports',
     'Repair an imported dashboard',
-    editDashboard,
+    manageContent,
     'Dashboard',
     'RestoreImportInput',
     'Requires retained importMetadata.sourceDocument. Re-imports/maps sources, restores options if requested, and saves a revision. This is a write operation; it is not a historical-version read.',
@@ -674,7 +648,7 @@ export const operations: OperationDefinition[] = [
     'previewDashboardImport',
     'Dashboard imports',
     'Convert and map dashboard JSON',
-    create,
+    manageContent,
     'ImportPreview',
     'ImportInput',
     'Accepts parsed JSON. Returns an unsaved native definition plus warnings. Does not run queries or create a dashboard. Foreign/missing source IDs must be mapped to local sources on panels and variables before saving. Unsupported Grafana features produce warnings; Grafana ID import is not supported.'
@@ -685,7 +659,7 @@ export const operations: OperationDefinition[] = [
     'checkDashboardImport',
     'Dashboard imports',
     'Validate sources and preview imported queries',
-    create,
+    manageContent,
     'DashboardDiagnostic',
     'DashboardInput',
     'Checks a native draft with configured sources, resolves variables and runs panel queries. Unlike preview, this contacts InfluxDB. Returns diagnostics without saving or notifying.',
@@ -696,11 +670,11 @@ export const operations: OperationDefinition[] = [
     '/alert-rules',
     'listAlertRules',
     'Alert rules',
-    'List permitted alert rules',
+    'List all alert rules',
     signedIn,
     'AlertRule[]',
     undefined,
-    'Permission-filtered JSON array with evaluation state/history when available. No server-side page/limit/filter parameters.'
+    'Complete JSON array with evaluation state/history when available. No server-side page/limit/filter parameters.'
   ),
   op(
     'post',
@@ -708,10 +682,10 @@ export const operations: OperationDefinition[] = [
     'createAlertRule',
     'Alert rules',
     'Create an alert rule',
-    create,
+    manageContent,
     'AlertRule',
     'AlertRuleInput',
-    'Creates the rule and a creator Edit grant atomically. In-app delivery is automatic for users with alert access. enabled=true allows scheduler evaluation and real configured email delivery; use enabled=false for draft-only tests.'
+    'Creates the rule. In-app delivery is automatic for all signed-in users. enabled=true allows scheduler evaluation and real configured email delivery; use enabled=false for draft-only tests.'
   ),
   op(
     'get',
@@ -719,7 +693,7 @@ export const operations: OperationDefinition[] = [
     'getAlertRule',
     'Alert rules',
     'Read an alert rule',
-    viewAlert,
+    signedIn,
     'AlertRule',
     undefined,
     'Returns saved configuration and available evaluation state/history. Contains email recipients, but never SMTP passwords.'
@@ -730,7 +704,7 @@ export const operations: OperationDefinition[] = [
     'updateAlertRule',
     'Alert rules',
     'Update an alert rule',
-    editAlert,
+    manageContent,
     'AlertRule',
     'AlertRuleInput',
     'Full replacement of rule settings. Changing the query/condition resets active state. Evaluation locking can return 409. Disabling scheduled evaluation is per rule; there is no global scheduler-disable flag.',
@@ -742,7 +716,7 @@ export const operations: OperationDefinition[] = [
     'deleteAlertRule',
     'Alert rules',
     'Remove an alert rule',
-    'Administrator, or its creator with current Edit access (and an Editor role).',
+    manageContent,
     'Empty',
     undefined,
     'Removes the rule under its evaluation lock and returns 204. An ongoing evaluation can cause 409.',
@@ -754,7 +728,7 @@ export const operations: OperationDefinition[] = [
     'previewAlertRule',
     'Alert rules',
     'Preview a condition without notifying',
-    create,
+    manageContent,
     'AlertPreview',
     'AlertPreviewInput',
     'Runs the selected source query and reduces/evaluates a draft. Returns queryResult and evaluation. Never saves, sends email, or creates in-app firing/recovery events. Query failures may throw or appear as error state, depending on the failure.',
@@ -766,7 +740,7 @@ export const operations: OperationDefinition[] = [
     'evaluateAlertRule',
     'Alert rules',
     'Evaluate a saved alert rule now',
-    editAlert,
+    manageContent,
     'AlertEvaluation',
     undefined,
     'No body. This is a REAL evaluation, not preview. Enabled/unmuted rules may deliver email and in-app firing/recovery events when conditions transition. Respects pending duration, no-data semantics, per-recipient delivery and evaluation locking. Paused/muted rules can be evaluated without notification delivery.',
@@ -777,22 +751,11 @@ export const operations: OperationDefinition[] = [
     '/notifications',
     'getNotifications',
     'Notifications',
-    'Read inbox updates or older history',
+    'Get inbox updates or older history',
     signedIn,
-    'NotificationReadResult',
+    'NotificationResponse',
     undefined,
-    'Notifications follow alert access without a separate ACL. Default mode returns up to 50 latest visible items, unread count, cursor and events. after replays at most 100 events; omission suppresses replay. history=true selects a newest-first page of 25 items, with optional before. history cannot be combined with after; before requires history=true. Unknown page/limit parameters do not change limits.'
-  ),
-  op(
-    'post',
-    '/notifications/read',
-    'markNotificationsRead',
-    'Notifications',
-    'Mark your notifications read',
-    signedIn,
-    'Saved',
-    'NotificationReadInput',
-    'Use id for one visible notification or through to mark visible events through a bigint string cursor. Read state is per user; other users are unaffected.'
+    'All signed-in users receive the same notifications. Default mode returns up to 50 latest visible items, cursor and events. after replays at most 100 events; omission suppresses replay. history=true selects a newest-first page of 25 items, with optional before. history cannot be combined with after; before requires history=true. Unknown page/limit parameters do not change limits.'
   ),
   op(
     'get',

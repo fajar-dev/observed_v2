@@ -29,11 +29,11 @@ Use this glossary when a control or guide refers to an unfamiliar term.
 | Recovery | A return to Normal after Firing, producing a recovery event |
 | Pause | Stop a rule's scheduled evaluations |
 | Mute | Continue evaluation while suppressing notification delivery during a period |
-| Inbox | Available firing/recovery history for the signed-in user's alert access |
+| Inbox | Shared firing/recovery history for all signed-in users |
 | Alert pop-up / toast | An on-screen notification, separate from inbox history and email |
 | SMTP account | An administrator-configured sender connection for alert email |
 | Role | Admin, Editor, or Viewer; defines the kinds of actions an account can perform |
-| Permission / grant | View or Edit access to saved dashboards and alerts |
+| Role | Admin, Editor, or Viewer capabilities shared across all monitoring resources |
 | MFA | Optional extra local sign-in verification using an authenticator |
 | Recovery code | A single-use alternative to an authenticator code |
 | Session | A signed-in browser/device entry that can be revoked |

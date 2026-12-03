@@ -4,7 +4,7 @@ This review covers the Observed source tree after release 1.0.6 and the security
 
 ## Scope
 
-The review inspected authentication and OIDC, session rotation/revocation, role and resource permissions, notifications, request parsing, JSON import and field configuration, credential encryption, parameterized persistence, upstream requests, SMTP delivery, documentation rendering, and dependencies. Automated verification uses disposable PostgreSQL databases and simulated metric/SMTP services. It does not send real email or probe customer infrastructure.
+The review inspected authentication and OIDC, session rotation/revocation, role-based authorization, notifications, request parsing, JSON import and field configuration, credential encryption, parameterized persistence, upstream requests, SMTP delivery, documentation rendering, and dependencies. Automated verification uses disposable PostgreSQL databases and simulated metric/SMTP services. It does not send real email or probe customer infrastructure.
 
 ## Remediated findings
 
@@ -28,7 +28,7 @@ The product owner explicitly retained the existing origin and forwarded-header p
 
 - **Credentialed cross-origin access:** APIs reflect any Origin and allow credentials. SameSite=Lax does not isolate sibling origins on the same site. A compromised sibling application can potentially read private API responses or perform authenticated actions in a signed-in browser. Requiring JSON reduces form-based attacks but does not prevent credentialed CORS requests. There is no general CSRF-token boundary.
 - **Forwarded-header spoofing:** the application trusts forwarded host, scheme, and client IP. Direct access or a proxy that passes client-supplied values can affect OAuth callback construction, Secure-cookie decisions, and IP-based throttling. Deployment infrastructure must overwrite these headers and prevent direct access to the upstream listener. Email-based throttling still applies to local sign-in.
-- **Shared data-source privileges:** every signed-in user can query every configured source. Dashboard grants are not raw-data isolation. Use read-only InfluxDB credentials with the smallest required scope. Flux is an upstream execution language, not an application sandbox; its capabilities and network egress need controls on the InfluxDB side.
+- **Shared data-source privileges:** every signed-in user can query every configured source. Every signed-in account can also view every saved dashboard, alert, and notification; roles do not partition data. Use read-only InfluxDB credentials with the smallest required scope. Flux is an upstream execution language, not an application sandbox; its capabilities and network egress need controls on the InfluxDB side.
 - **Initial setup exposure:** the first administrator is created through public one-time setup. Complete setup before exposing a new installation to untrusted traffic. Atomic setup prevents a second administrator bootstrap, but does not prove that the first person reaching an unconfigured installation is its owner.
 
 SMTP without TLS and plain HTTP data sources remain explicit administrator options for local networks. Use encrypted transport for untrusted networks. Infrastructure-level request throttling, resource quotas, HTTPS, database access, key storage, and backup security remain deployment responsibilities.

@@ -2,7 +2,7 @@
 
 ## Sign in
 
-Use your email and password, or an enabled Google or Microsoft sign-in option. If you do not have access, ask an administrator to create an account or assign permissions.
+Use your email and password, or an enabled Google or Microsoft sign-in option. If you do not have access, ask an administrator to create an account.
 
 **Remember me** is off by default for email/password sign-in. Leave it off to use browser-session cookies, or turn it on to keep the sign-in for up to 30 days. The choice is retained through MFA verification and token refresh. Signing out or revoking the session ends it earlier. Browser session-restore settings can restore session cookies; sign out when you need to explicitly end access.
 
@@ -12,7 +12,7 @@ The first administrator is created during initial setup. Signing out does not re
 
 ![Profile with account details, password confirmation, optional MFA, and notification preferences](../assets/screenshots/profile.png)
 
-*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+*Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
 Open the account menu and choose **Profile** to update your name, change your password, manage linked sign-in methods, and review active sessions. Your email cannot be changed from this page.
 
@@ -22,13 +22,13 @@ To change your password, enter **Current password**, **New password**, and **Rep
 
 **Profile → Notifications → Alert pop-ups** controls pop-up messages for new firing and recovery alerts. It is enabled by default and saves automatically.
 
-Turning it off keeps notifications in your inbox. It does not stop alerts, unread counts, other confirmation messages, or email delivery. Turning it back on shows future alert pop-ups without replaying older events.
+Turning it off keeps notifications in your inbox. It does not stop alerts, other confirmation messages, or email delivery. Turning it back on shows future alert pop-ups without replaying older events.
 
 ## Google and Microsoft
 
 These options appear only when enabled by an administrator. To link an existing account, sign in and open **Profile → Sign-in methods**, then choose **Link Google** or **Link Microsoft**. A matching email address alone does not link accounts automatically.
 
-New accounts created through an enabled provider still need dashboard and alert permissions. Contact an administrator if sign-in succeeds but the expected resources are missing.
+New accounts created through an enabled provider can immediately view all dashboards, alerts, and notifications. Their role determines whether they can edit content or administer the installation.
 
 Administrators can find provider setup details in the [environment reference](../configuration/environment.md).
 
@@ -57,7 +57,7 @@ If you lose the authenticator and all recovery codes, there is no automatic MFA 
 4. If prompted for local MFA, enter the current six-digit authenticator code or switch to an unused recovery code.
 5. After signing in, check that the account name and available resources are correct.
 
-An incorrect password, an expired verification challenge, and a missing resource permission are different issues. If sign-in works but the library is empty, ask for resource access rather than resetting the password.
+An incorrect password and an expired verification challenge are different issues. All signed-in accounts see the same library. If it is empty, check whether dashboards have been created in this installation.
 
 ## Set up MFA step by step
 
@@ -94,4 +94,4 @@ A browser label is a clue, not proof of the physical device or person. If you su
 | Provider sign-in does not link an existing account | Sign in with the existing method first, then link the provider from Profile |
 | Setup page unavailable | The installation already has its first administrator; sign in or contact that administrator |
 
-See the [administrator environment reference](../configuration/environment.md) for provider setup, and [users and access](users-and-permissions.md) for missing resource permissions.
+See the [administrator environment reference](../configuration/environment.md) for provider setup, and [users and access](users-and-roles.md) for the role matrix.

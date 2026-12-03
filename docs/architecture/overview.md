@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   Browser[Vue / Nuxt UI SPA] --> HTTP[Nitro HTTP API]
-  HTTP --> Auth[Authentication and permissions]
+  HTTP --> Auth[Authentication and roles]
   Auth --> Services[Application services]
   Services --> PG[(PostgreSQL: configuration and accounts)]
   Services --> Influx[(InfluxDB: metrics)]
@@ -54,25 +54,25 @@ Application services use constructor-injected gateway ports from [ports.ts](../.
 
 1. A panel composable builds QueryRequest from source, variables, and time state.
 2. The shared API client handles sessions/refresh; QueryRunner cancels superseded requests.
-3. Middleware permits every request origin, handles CORS preflights, and checks the session, role, and route/resource permission for actual API requests.
+3. Middleware permits every request origin, handles CORS preflights, and checks the session and role capabilities for actual API requests.
 4. The controller validates the body with Zod and delegates to DataSourceService.
 5. The service loads configuration, decrypts credentials through the vault, and calls InfluxClient.
 6. The client interpolates values, applies time macros, requests the upstream API, parses CSV/JSON, and limits results.
-7. The UI builds chart series/tables from QueryResponse and applies visualization options. HTTP route/role mapping lives in `server/http/access-policy.ts` and the injected `HttpPermissionPolicy` adapter; PermissionService handles resource authorization without accepting HTTP paths or methods. The client QueryRunner retains each response's original query index so partial failures cannot reassign aliases or merge surviving series. Cancellation and superseded batches do not replace newer results.
+7. The UI builds chart series/tables from QueryResponse and applies visualization options. HTTP route/role mapping lives in `server/http/access-policy.ts` and the injected `HttpAccessPolicy` adapter. All authenticated roles read the same monitoring resources, while writes follow the role matrix. The client QueryRunner retains each response's original query index so partial failures cannot reassign aliases or merge surviving series. Cancellation and superseded batches do not replace newer results.
 
-All authenticated users can query every source. Dashboard permission is not a source ACL.
+All authenticated users can query every source. There are no per-resource access assignments.
 
 ## Alerts and notifications
 
 The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required email messages. Evaluation state and in-app notification events are committed atomically through the repository. Email delivery state is tracked per recipient; external delivery is not part of the SQL transaction.
 
-Persistent notification events use a global sequence. The server stream checks database changes, filters user access, and sends SSE. The HTTP event-stream adapter owns timers, backpressure, and disconnect cleanup; the thin controller rechecks authentication and permissions before each read. The client resumes with a cursor and falls back to polling, including when streaming is unsupported or malformed. There is no process-local-only pub/sub source of truth.
+Persistent notification events use a global sequence. The server stream checks database changes, sends the shared history through SSE. The HTTP event-stream adapter owns timers, backpressure, and disconnect cleanup; the thin controller rechecks authentication and role capabilities before each read. The client resumes with a cursor and falls back to polling, including when streaming is unsupported or malformed. There is no process-local-only pub/sub source of truth.
 
-The per-user alert pop-up preference affects client toast presentation only. It does not stop streaming, inbox updates, server evaluation, or email delivery.
+Notifications enter the inbox directly and have no read/unread status, count, or acknowledgement endpoint. The bell uses an in-memory dismissed cursor to hide its red dot after a click until a newer event arrives. Reloading or changing the signed-in account resets this cursor; it is not stored in browser storage or sent to the API. Schema initialization retires the old read-state table without deleting events. The per-user alert pop-up preference affects client toast presentation only. It does not stop streaming, inbox updates, server evaluation, or email delivery.
 
 ## Dependency boundaries
 
-Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. Feature-owned dashboard and alert persistence ports live beside their application services, and their PostgreSQL adapters live in the same feature infrastructure folders. Generic resource access is restricted to the resource kinds each service needs. The architecture audit rejects domain imports of framework/adapters and application imports of transport, bootstrap, and persistence layers. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
+Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. Feature-owned dashboard and alert persistence ports live beside their application services, and their PostgreSQL adapters live in the same feature infrastructure folders. Generic persistence is restricted to the resource kinds each service needs. The architecture audit rejects domain imports of framework/adapters and application imports of transport, bootstrap, and persistence layers. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
 
 ## Application time zone
 
@@ -85,7 +85,7 @@ Nuxt/Vite minifies the frontend and Nitro minifies server application bundles wi
 
 ## Visual dashboard snapshots
 
-The dashboard snapshot composable presents PNG/SVG actions to permitted readers. Its browser adapter synchronously clones rendered DOM text, values, computed appearance, and scroll offsets before asynchronous asset embedding. It neither requests new readings nor saves a dashboard revision. Captures exclude the application shell and editing controls; collapsed rows and the current responsive layout are preserved. PNG uses a bounded-resolution canvas; SVG contains a self-contained HTML foreignObject, so PNG is preferable for editors without foreignObject support. Linked images require browser CORS access and are read with a size/timeout limit; no server image proxy is added. Temporary capture DOM is removed on success or failure.
+The dashboard snapshot composable presents PNG/SVG actions to every signed-in user. Its browser adapter synchronously clones rendered DOM text, values, computed appearance, and scroll offsets before asynchronous asset embedding. It neither requests new readings nor saves a dashboard revision. Captures exclude the application shell and editing controls; collapsed rows and the current responsive layout are preserved. PNG uses a bounded-resolution canvas; SVG contains a self-contained HTML foreignObject, so PNG is preferable for editors without foreignObject support. Linked images require browser CORS access and are read with a size/timeout limit; no server image proxy is added. Temporary capture DOM is removed on success or failure.
 
 
 ## Optional daily file logging
@@ -94,7 +94,7 @@ The dashboard snapshot composable presents PNG/SVG actions to permitted readers.
 
 ## Data availability
 
-AlertService delegates query-window selection and condition evaluation to the availability evaluator. No-data checks query a moving timeout window, reuse the existing scheduler, pending/mute rules, atomic in-app transitions, recipient delivery tracking, and permissions. Query errors remain errors and cannot clear an active episode. No-data values are ages in seconds; condition-aware presentation is shared by inbox and realtime toasts, and email templates preserve the established layout with duration labels.
+AlertService delegates query-window selection and condition evaluation to the availability evaluator. No-data checks query a moving timeout window, reuse the existing scheduler, pending/mute rules, atomic in-app transitions, recipient delivery tracking, and role capabilities. Query errors remain errors and cannot clear an active episode. No-data values are ages in seconds; condition-aware presentation is shared by inbox and realtime toasts, and email templates preserve the established layout with duration labels.
 
 
 ## OpenAPI documentation
@@ -103,7 +103,7 @@ AlertService delegates query-window selection and condition evaluation to the av
 
 ## Application shell
 
-The application layout composes the Nuxt UI dashboard group, desktop sidebar, rounded content frame, header, scrollable main region, and mobile bottom navigation. Sidebar state is owned by the existing Nuxt UI dashboard context and local-storage persistence; the header collapse button uses that same context. Navigation continues to derive from shared role/resource access helpers. Kiosk removes the shell navigation and inset decoration while retaining the dashboard's own toolbar and controls. Public documentation and authentication keep their independent layouts.
+The application layout composes the Nuxt UI dashboard group, desktop sidebar, rounded content frame, header, scrollable main region, and mobile bottom navigation. Sidebar state is owned by the existing Nuxt UI dashboard context and local-storage persistence; the header collapse button uses that same context. Navigation continues to derive from shared role access helpers. Kiosk removes the shell navigation and inset decoration while retaining the dashboard's own toolbar and controls. Public documentation and authentication keep their independent layouts.
 
 ## Rewrite boundaries
 

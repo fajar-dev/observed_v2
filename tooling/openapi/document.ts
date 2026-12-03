@@ -19,7 +19,6 @@ const instant = '2026-01-10T09:00:00Z'
 const id = '11111111-1111-4111-8111-111111111111'
 const sample = (name: string) =>
   JSON.parse(readFileSync(join(root, 'docs/examples', name + '.json'), 'utf8'))
-const permissions = sample('permissions')
 const user = {
   id,
   name: 'Jordan Lee',
@@ -30,8 +29,7 @@ const user = {
   hasPassword: true,
   mfaEnabled: false,
   createdAt: instant,
-  lastSignInAt: instant,
-  permissions
+  lastSignInAt: instant
 }
 const dashboard = sample('dashboard')
 const query = sample('query')
@@ -61,7 +59,6 @@ const evaluation = {
 const notification = {
   id,
   sequence: '9007199254740993',
-  readAt: null,
   alertRuleId: id,
   alertName: 'Response time above limit',
   sourceName: 'Application metrics',
@@ -74,7 +71,6 @@ const notification = {
 }
 const notificationUpdate = {
   items: [notification],
-  unread: 1,
   cursor: notification.sequence,
   events: []
 }
@@ -328,22 +324,6 @@ export const requestExamples: Record<
         )
       )
     }
-  },
-  UserPermissions: {
-    selected: {
-      summary: 'Selected dashboard/alert access',
-      value: permissions
-    }
-  },
-  NotificationReadInput: {
-    one: {
-      summary: 'Mark one notification read',
-      value: { id }
-    },
-    through: {
-      summary: 'Bigint cursor stays a string',
-      value: { through: notification.sequence }
-    }
   }
 }
 
@@ -463,14 +443,12 @@ const responseExamples: Record<string, unknown> = {
     updatedAt: instant,
     evaluation
   },
-  'UserPermissions': permissions,
   'NotificationUpdate': notificationUpdate,
   'NotificationHistory': {
     items: [notification],
     nextBefore: null
   },
-  'Ok': { ok: true },
-  'Saved': { saved: true }
+  'Ok': { ok: true }
 }
 
 for (const name of ['DataSource', 'SmtpAccount', 'Dashboard', 'Folder', 'AlertRule']) {
@@ -535,7 +513,7 @@ export function buildDocument() {
     enum: ['google', 'microsoft']
   }
   schemas.SignInResult = { oneOf: [ref('AuthCredentials'), ref('MfaChallenge')] }
-  schemas.NotificationReadResult = {
+  schemas.NotificationResponse = {
     oneOf: [ref('NotificationUpdate'), ref('NotificationHistory')]
   }
   const paths: Record<string, Record<string, unknown>> = {}
@@ -654,7 +632,7 @@ export function buildDocument() {
     if (entry.id === 'getNotifications') {
       success.content = {
         'application/json': {
-          schema: ref('NotificationReadResult'),
+          schema: ref('NotificationResponse'),
           examples: {
             updates: {
               summary: 'Default or after replay',
@@ -775,7 +753,7 @@ export function buildDocument() {
         name: 'AMTI',
         url: 'https://amti.co.id/'
       },
-      description: `Complete application HTTP contract. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles and permissions\nAdministrators have full access. Editors can create dashboards/alerts and receive revocable Edit grants on their creations. Existing resources require grants; Viewers cannot write. Deletes require Admin or current Edit access plus creator ownership. All signed-in users may query all data sources. SMTP settings and users are Admin-only. Notifications automatically follow alert access; no separate notification/source ACL exists.\n\n## Transport and limits\nRequests with validated bodies require application/json, optionally with charset; maximum 2 MiB. Resource IDs are UUIDs. Successful collections are arrays unless their operation defines an envelope. No generic page/limit contract exists. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api/observe return 204 without authentication. Access control still applies to actual requests. Cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, permission changes and enabled alert evaluation affect real data and can deliver email. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract.`
+      description: `Complete application HTTP contract. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/SMTP configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nRequests with validated bodies require application/json, optionally with charset; maximum 2 MiB. Resource IDs are UUIDs. Successful collections are arrays unless their operation defines an envelope. No generic page/limit contract exists. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api/observe return 204 without authentication. Access control still applies to actual requests. Cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver email. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract.`
     },
     servers: [
       {
@@ -790,7 +768,6 @@ export function buildDocument() {
       'MFA': 'Optional authenticator enrollment, verification and recovery codes.',
       'Profile': 'Own account, session management and realtime toast preferences.',
       'Users': 'Administrator-managed local accounts and MFA status.',
-      'Permissions': 'Dashboard/alert grants capped by role.',
       'Data sources': 'InfluxDB connection metadata and administrator configuration.',
       'Queries': 'InfluxDB queries and dashboard variable resolution.',
       'Dashboards': 'Definitions, geometry, revisions and historical snapshots.',
@@ -798,7 +775,7 @@ export function buildDocument() {
       'Dashboard imports': 'JSON conversion, source mapping, diagnostics and repair.',
       'Email accounts': 'SMTP settings, connection verification and selectable senders.',
       'Alert rules': 'Threshold and no-data conditions, previews and real evaluations.',
-      'Notifications': 'Permission-filtered inbox, history, per-user reads and SSE replay.',
+      'Notifications': 'Shared event history and realtime SSE replay for all signed-in users.',
       'Health': 'Readiness and display time-zone configuration.'
     }).map(([name, description]) => ({
       name,

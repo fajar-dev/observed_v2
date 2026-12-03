@@ -6,7 +6,7 @@ This is repository context, not an instruction to implement every idea mentioned
 
 1. [Product introduction and limits](../introduction.md).
 2. [Architecture](../architecture/overview.md) and [database](../architecture/database.md).
-3. [Permissions](../guides/users-and-permissions.md), [security](../security.md), [UI](../reference/branding-and-ui.md).
+3. [Users and roles](../guides/users-and-roles.md), [security](../security.md), [UI](../reference/branding-and-ui.md).
 4. Relevant `shared/domain` schemas and feature controllers/services.
 5. Related tests and [how to run them](../development/testing.md).
 6. The [API catalog](../reference/api.md), JSON examples, and inventory as indexes, not substitutes for source inspection.
@@ -23,7 +23,7 @@ This is repository context, not an instruction to implement every idea mentioned
 | Alerts/Email | `server/features/alerts`, `server/features/smtp-accounts`, `app/features/alerts` |
 | Inbox/toasts/SSE | `app/features/notifications`, `server/features/notifications`, notification schema |
 | Users/auth/OAuth/profile | `app/features/auth`, `server/features/auth`, authorization middleware |
-| Resource access | `shared/domain/permissions.ts`, PermissionService, permission repository, collection handlers |
+| Resource access | `shared/domain/auth.ts`, `server/http/access-policy.ts`, authentication middleware, collection handlers |
 | Forms/dialogs/tabs/styles | `app/app.config.ts`, `app/assets/styles`, shared components |
 | Database | `server/platform/database`, feature repositories, schema |
 | Local runtime | package.json, nuxt.config.ts, health feature |
@@ -32,18 +32,18 @@ This is repository context, not an instruction to implement every idea mentioned
 ## Invariants
 
 - Preserve Observed branding and the AMTI logo. Position the product as custom dashboards for InfluxDB data with email alerts and in-app notifications. Keep application copy and documentation general, without restricting them to a specific industry or audience. User guides should explain tasks in plain language; keep implementation details in technical references. Do not alter application copy, metadata, sidebar/header/palette without clear scope.
-- Admin has full access. Editor can create, edits existing resources by grant, and deletes own resources with Edit access. Viewer reads assigned resources. All users can query every source.
-- Notifications follow alert access; the bell is available without alert grants. There are no separate source/notification ACLs.
+- Admin has full access. Editor can create, edit, evaluate, and delete all dashboards and alerts. Viewer reads all monitoring resources. All signed-in users can query every source.
+- Notifications are shared by all signed-in users. No dashboard, alert, source, or notification grants exist.
 - Authenticator MFA is optional, owned by each user, and applies only to email/password sign-in. Provider sign-ins use provider security. Do not issue password sessions before MFA verification, expose stored secrets/recovery hashes, or add administrator enforcement.
 - Administrator setup is atomic and one-time. Session revocation, refresh rotation/replay protection, and explicit OAuth linking remain enforced.
 - Saved credentials and stored MFA secrets/recovery hashes must not enter general API payloads, logs, fixtures, or Git as plaintext. Only new MFA provisioning material and newly generated recovery codes are returned to their authenticated owner through the dedicated enrollment/replacement flows. The key must match encrypted data.
 - Preserve dashboard revisions, 12/24-column geometry, row membership, and desktop layout when presenting mobile.
 - Kiosk retains toolbar/variables/time/refresh/exit while hiding edit/actions and the global shell.
 - Firing/recovery follows transitions; no_data/error is not recovery; preview never notifies. The scheduler always runs; pause is per rule. Do not reintroduce global scheduler or domain/network environment switches.
-- Notification cursors remain bigint strings, replay respects permissions, and streams clean up on logout.
+- Notification cursors remain bigint strings, streams recheck authentication, and streams clean up on logout.
 - Alert pop-ups default on and persist per account. Turning them off affects alert toasts only; inbox updates and other notifications remain active.
 - Prefer Nuxt UI and semantic tokens. Toasts require a title and useful description, without progress. Do not add UAlert.
-- Do not restore Playground, Grafana ID import, stars/sharing, or dashboard tags without an explicit new feature request.
+- Do not restore Playground, Grafana ID import, stars/sharing, dashboard tags, per-resource grants, or notification read tracking without an explicit new feature request.
 - Use English for documentation, UI/notification copy, examples, and comments. Preserve proper names, public/persisted identifiers, and user-authored content.
 
 ## Agent workflow

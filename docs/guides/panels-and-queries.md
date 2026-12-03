@@ -6,7 +6,7 @@ Panels display the information within a dashboard. Each panel has its own data s
 
 ![Panel editor with query preview, query text, layout, and standard options](../assets/screenshots/panel-editor.png)
 
-*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+*Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
 1. Open a dashboard and choose **Edit dashboard**.
 2. Add a panel, or choose **Edit** from an existing panel's menu.
