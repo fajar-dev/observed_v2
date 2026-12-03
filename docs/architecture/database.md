@@ -13,7 +13,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `dashboards` | Name, description, folder, JSONB definition, revision |
 | `dashboard_versions` | Previous snapshots |
 | `dashboard_data_sources` | Source references enforcing dashboard integrity |
-| `alert_rules` | JSONB configuration/runtime, SMTP account reference, recipient list, enabled state, next evaluation, creator |
+| `alert_rules` | JSONB configuration/runtime, SMTP account reference, recipient list, enabled state, next evaluation |
 | `users` | Account identity, role, enabled state, optional password hash, MFA status, alert pop-up preference |
 | `auth_setup` | Durable singleton setup-completion marker |
 | `auth_identities` | Provider + subject bindings to users |
@@ -24,7 +24,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `auth_throttles` | Authentication attempt counters |
 | `alert_notifications` | Firing/recovery snapshots and bigint sequence |
 
-DDL lives in [schema.ts](../../server/platform/database/schema.ts), composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Each file defines one cohesive part of the current model. There is no independent source or notification ACL.
+The immutable baseline DDL lives in [schema.ts](../../server/platform/database/schema.ts), composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Each file defines one cohesive part of the baseline. The ordered [migration catalog](../../server/platform/database/migrations.ts) references versioned SQL modules; [PostgresSchemaMigrator](../../server/platform/database/schema-migrator.ts) applies pending entries. There is no independent source or notification ACL.
 
 ## Relationships and deletion
 
@@ -50,9 +50,11 @@ Each instance has a main pool of up to 12 connections and a lock pool of up to f
 
 [PostgresDatabase.ready](../../server/platform/database/database.ts) initializes the complete current schema through one promise per process. A transaction and advisory lock serialize concurrent initializers. Failure rolls back and allows a later retry.
 
-The current schema is version 3. Fresh installations record version 3. Installations on the version-1 or version-2 rewrite baseline automatically remove retired notification read tracking, per-resource grant tables, and creator ownership metadata. Schema initialization preserves account roles, authentication records, monitoring definitions, revisions, and notification history.
+The baseline migration uses version `2026120301`. Fresh installations record that version once. Existing migration rows are retained: the new identifier avoids collisions with earlier rewrite versions 1–3 and historical local versions 1–15. The baseline creates missing current tables/indexes and retires only resource-grant tables, notification read tracking, creator columns, and creator JSON metadata. It preserves accounts, MFA, sessions, setup completion, connections, dashboards, alerts, revisions, and notification history.
 
-Development schemas older than the version-1 rewrite baseline are not an upgrade contract. Future schema changes need an explicit reviewed transition, with fresh-schema, restart, and concurrency coverage. Do not delete setup or schema markers to repair authentication.
+An initializer obtains the schema advisory lock, reads the applied-version ledger, and executes only pending catalog entries. SQL and its ledger insert commit together. Failure rolls back DDL and the marker; a later call can retry. Applied baseline modules are immutable; future changes append a versioned migration in increasing order. Do not reuse a version number, delete historical migration rows, or remove setup markers to repair sign-in.
+
+Historical schemas must already contain the supported identity and monitoring structures. Incompatible layouts fail transactionally rather than silently resetting data. Local maintenance must target only this project's `observe` schema; databases and schemas belonging to other projects are outside its scope.
 
 
 ## Retention and backup

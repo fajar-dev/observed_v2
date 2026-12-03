@@ -3,7 +3,7 @@ import type { ApplicationLogger } from '~~/server/domain/logging'
 import pg from 'pg'
 import type { QueryResultRow } from 'pg'
 import { databaseFailure } from './database-error'
-import { applicationSchema } from './schema'
+import { PostgresSchemaMigrator } from './schema-migrator'
 
 export class PostgresDatabase {
   private readonly pool: pg.Pool
@@ -15,7 +15,8 @@ export class PostgresDatabase {
   constructor(
     connectionString: string,
     createPool: (options: pg.PoolConfig) => pg.Pool = options => new pg.Pool(options),
-    private readonly logger?: ApplicationLogger
+    private readonly logger?: ApplicationLogger,
+    private readonly migrator = new PostgresSchemaMigrator()
   ) {
     this.pool = createPool({
       connectionString,
@@ -43,10 +44,7 @@ export class PostgresDatabase {
   }
 
   private async initializeSchema() {
-    await this.transaction(async (client) => {
-      await client.query('SELECT pg_advisory_xact_lock(hashtextextended(\'observe:schema\',0))')
-      await client.query(applicationSchema)
-    }, false)
+    await this.transaction(client => this.migrator.apply(client), false)
   }
 
   ready() {

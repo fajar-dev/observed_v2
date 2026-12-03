@@ -2,7 +2,16 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
-## Unreleased — 2026-12-03
+## Unreleased — 2026-12-03 (database migrations and header)
+
+Tracking issue: [#6 — Clean up migrations and align dashboard header styling](https://github.com/fajar-dev/observed_v2/issues/6).
+
+- Matched dashboard page-heading icons to the sidebar and added a subtle glass blur to the pinned desktop/mobile application header. Header spacing remains correct in normal and kiosk layouts.
+- Separated baseline DDL, ordered versioned migrations, and the PostgreSQL migration runner. Baseline `2026120301` avoids collisions with earlier versions 1–15 and runs once under an advisory lock.
+- Preserved historical migration rows and all main application records while retiring only resource-grant/read-state tables and creator metadata. No database or application-data reset is required.
+- Verified fresh initialization, restart, concurrent adoption, record preservation, and failed-migration rollback/retry. Eight isolated PostgreSQL integration checks and 149 unit tests passed. Five browser regressions covered sidebar navigation, desktop/mobile layouts, scrolling lists, and kiosk mode; visual checks verified matching dashboard icons and the pinned glass header in light/dark desktop/mobile views. Formatting, lint, type checking, documentation checks, architecture inventory, build, and release-output verification also passed.
+
+## Monitoring access and notifications — 2026-12-03
 
 Tracking issue: [#4 — Simplify roles, notifications, and Overview](https://github.com/fajar-dev/observed_v2/issues/4).
 

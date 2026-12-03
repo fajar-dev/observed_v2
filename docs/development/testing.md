@@ -37,7 +37,7 @@ export TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/ob
 )
 ```
 
-The `set -e` subshell propagates failures. `test:integration` is also available, but do not run mutually destructive schema-reset files concurrently on one database. Coverage includes the clean schema baseline and idempotent restart, one-time setup, refresh/sessions, resource persistence/revisions, encryption, role-based access, atomic notifications, and per-user pop-up preferences. Historical development migration fixtures have been removed with their retired runtime paths.
+The `set -e` subshell propagates failures. `test:integration` is also available, but do not run mutually destructive schema-reset files concurrently on one database. Coverage includes the clean schema baseline and idempotent restart, one-time setup, refresh/sessions, resource persistence/revisions, encryption, role-based access, atomic notifications, and per-user pop-up preferences. Migration coverage includes fresh initialization, restart, concurrent adoption of historical version ledgers, retained monitoring/account records, and atomic rollback/retry after a failed DDL statement.
 
 ## Fixture browser tests
 
@@ -144,4 +144,4 @@ Query capacity tests cover configurable row/byte/time budgets, complete results 
 
 Unit coverage verifies superseded/cancelled request behavior, including stale errors, and OAuth orchestration with fake provider/account/vault/clock ports. Query batches retain their original query indices after partial failures. Alert previews and connection tests abort invalidated requests rather than applying stale results after an edit or dismissal.
 
-Notification regressions verify direct event delivery without read-state fields or mutation controls, retained history after reopening/reload, shared access for all roles, deduplicated reconnects, and the version-1/version-2 upgrade to schema version 3 without losing events or accounts.
+Notification regressions verify direct event delivery without read-state fields or mutation controls, retained history after reopening/reload, shared access for all roles, deduplicated reconnects, and migration of historical version ledgers to baseline `2026120301` without losing events or accounts.

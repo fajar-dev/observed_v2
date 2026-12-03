@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 329,
+  "runtimeModules": 332,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -620,7 +620,7 @@
     },
     {
       "path": "app/layouts/application.vue",
-      "lines": 34,
+      "lines": 35,
       "reachable": true
     },
     {
@@ -1485,7 +1485,17 @@
     },
     {
       "path": "server/platform/database/database.ts",
-      "lines": 162,
+      "lines": 160,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/migrations.ts",
+      "lines": 10,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/migrations/2026120301-current-schema.ts",
+      "lines": 18,
       "reachable": true
     },
     {
@@ -1499,8 +1509,13 @@
       "reachable": true
     },
     {
+      "path": "server/platform/database/schema-migrator.ts",
+      "lines": 32,
+      "reachable": true
+    },
+    {
       "path": "server/platform/database/schema.ts",
-      "lines": 31,
+      "lines": 6,
       "reachable": true
     },
     {

@@ -6,6 +6,8 @@ import { PostgresDatabase } from '~~/server/platform/database/database'
 import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { DataSourceService } from '~~/server/features/data-sources/application/data-source.service'
 import { SmtpAccountService } from '~~/server/features/smtp-accounts/application/smtp-account.service'
+import { currentSchemaMigration } from '~~/server/platform/database/migrations/2026120301-current-schema'
+import { PostgresSchemaMigrator } from '~~/server/platform/database/schema-migrator'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
 
 const connection = process.env.TEST_DATABASE_URL
@@ -25,7 +27,7 @@ test('fresh schema initializes all current capabilities and restarts without rep
     await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
     await Promise.all([database.ready(), database.ready()])
     assert.deepEqual((await pool.query('SELECT version FROM observe.schema_migrations')).rows, [
-      { version: 3 }
+      { version: 2026120301 }
     ])
     assert.equal(
       (await pool.query('SELECT to_regclass(\'observe.notification_reads\') AS relation')).rows[0]
@@ -92,11 +94,11 @@ test('fresh schema initializes all current capabilities and restarts without rep
   }
 })
 
-test('version-1 and version-2 upgrades retire access metadata without losing monitoring or identity data', async () => {
+test('baseline and historical migration ledgers retire access metadata without losing data', async () => {
   const pool = new pg.Pool({ connectionString: connection })
 
   try {
-    for (const version of [1, 2]) {
+    for (const version of [1, 2, 3, 15]) {
       const baseline = new PostgresDatabase(connection!)
       const upgrades = [new PostgresDatabase(connection!), new PostgresDatabase(connection!)]
       const userId = randomUUID()
@@ -146,7 +148,10 @@ test('version-1 and version-2 upgrades retire access metadata without losing mon
           CREATE TABLE observe.user_alert_permissions (user_id uuid REFERENCES observe.users(id), alert_rule_id uuid REFERENCES observe.alert_rules(id), access text, PRIMARY KEY(user_id,alert_rule_id));
           CREATE TABLE observe.notification_reads (user_id uuid REFERENCES observe.users(id), notification_id uuid REFERENCES observe.alert_notifications(id), read_at timestamptz DEFAULT now(), PRIMARY KEY(user_id,notification_id));
         `)
-        await pool.query('INSERT INTO observe.schema_migrations(version) VALUES($1)', [version])
+        await pool.query(
+          'INSERT INTO observe.schema_migrations(version) SELECT generate_series(1,$1::integer)',
+          [version]
+        )
         await pool.query('INSERT INTO observe.user_access(user_id) VALUES($1)', [userId])
         await pool.query(
           'INSERT INTO observe.user_dashboard_permissions(user_id,dashboard_id,access) VALUES($1,$2,\'edit\')',
@@ -182,7 +187,10 @@ test('version-1 and version-2 upgrades retire access metadata without losing mon
 
         assert.deepEqual(
           (await pool.query('SELECT version FROM observe.schema_migrations ORDER BY version')).rows,
-          [{ version }, { version: 3 }]
+          [
+            ...Array.from({ length: version }, (_, index) => ({ version: index + 1 })),
+            { version: 2026120301 }
+          ]
         )
         assert.equal(
           (await pool.query('SELECT role FROM observe.users WHERE id=$1', [userId])).rows[0].role,
@@ -364,6 +372,69 @@ test('relational application CRUD, foreign keys, snapshots and concurrent revisi
     assert.deepEqual(await repository.list('dataSources'), [])
   } finally {
     await database.close()
+    await pool.end()
+  }
+})
+
+test('failed migrations roll back their DDL and marker and can be retried without losing records', async () => {
+  const pool = new pg.Pool({ connectionString: connection })
+  const baseline = new PostgresDatabase(connection!)
+  const pending = {
+    version: 2026120302,
+    name: 'Rollback probe',
+    sql: 'CREATE TABLE observe.migration_probe(id integer); SELECT 1/0;'
+  }
+  const database = new PostgresDatabase(
+    connection!,
+    undefined,
+    undefined,
+    new PostgresSchemaMigrator([currentSchemaMigration, pending])
+  )
+
+  try {
+    await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
+    await baseline.ready()
+    const repository = createResourceRepository(baseline)
+    const dashboard = await repository.create('dashboards', {
+      name: 'Retained through failed migration',
+      description: '',
+      folder: '',
+      range: '1h',
+      refresh: 0,
+      revision: 1,
+      panels: []
+    })
+    await assert.rejects(database.ready(), { statusCode: 503 })
+    assert.equal(
+      (await pool.query('SELECT to_regclass(\'observe.migration_probe\') AS relation')).rows[0]
+        .relation,
+      null
+    )
+    assert.equal(
+      (
+        await pool.query(
+          'SELECT count(*)::integer AS count FROM observe.schema_migrations WHERE version=$1',
+          [pending.version]
+        )
+      ).rows[0].count,
+      0
+    )
+    assert.deepEqual(await repository.get('dashboards', dashboard.id), dashboard)
+    pending.sql = 'CREATE TABLE observe.migration_probe(id integer);'
+    await database.ready()
+    assert.equal(
+      (
+        await pool.query(
+          'SELECT count(*)::integer AS count FROM observe.schema_migrations WHERE version=$1',
+          [pending.version]
+        )
+      ).rows[0].count,
+      1
+    )
+    assert.deepEqual(await repository.get('dashboards', dashboard.id), dashboard)
+  } finally {
+    await database.close()
+    await baseline.close()
     await pool.end()
   }
 })

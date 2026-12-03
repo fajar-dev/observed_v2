@@ -64,7 +64,7 @@ useErrorToast(
 
 <template>
   <ApplicationPage
-    icon="i-lucide-panels-top-left"
+    icon="i-lucide-layout-dashboard"
     title="Dashboards"
     description="Build and organize custom dashboards."
   >
@@ -122,7 +122,7 @@ useErrorToast(
     <UEmpty
       v-else-if="!filtered.length"
       variant="naked"
-      icon="i-lucide-panels-top-left"
+      icon="i-lucide-layout-dashboard"
       size="sm"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
       :title="dashboards.length ? 'No matching dashboards' : 'Create your first dashboard'"
