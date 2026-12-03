@@ -2,7 +2,16 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
-## Unreleased — 2026-12-03 (database migrations and header)
+## Unreleased — 2026-12-03 (header and shortcuts)
+
+Tracking issue: [#8 — Polish header glass, dashboard icons, and alert settings](https://github.com/fajar-dev/observed_v2/issues/8).
+
+- Matched Dashboard icons in Quick access, summary cards, resource links, and search results to the sidebar and page headings.
+- Removed the Manage SMTP accounts shortcut from alert-rule settings. SMTP configuration remains available through Configuration.
+- Increased application-header translucency and backdrop blur for a stronger frosted-glass appearance in light/dark desktop/mobile views. Header geometry, controls, and kiosk spacing remain unchanged.
+- Verified the updated appearance in four desktop/mobile color-mode combinations. Nine Overview, Quick access, and dialog browser checks passed, alongside lint, documentation/OpenAPI, architecture inventory, production build, and release-output verification.
+
+## Database migrations and header — 2026-12-03
 
 Tracking issue: [#6 — Clean up migrations and align dashboard header styling](https://github.com/fajar-dev/observed_v2/issues/6).
 

@@ -13,7 +13,7 @@ defineProps<{ dashboard: Dashboard }>()
     class="flex min-w-none items-center gap-space-lg px-space-lg py-space-md hover:bg-muted"
   >
     <UIcon
-      name="i-lucide-panels-top-left"
+      name="i-lucide-layout-dashboard"
       class="size-icon-md shrink-none text-primary"
     />
     <div class="min-w-none flex-fill">
