@@ -72,7 +72,6 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
           json: {
             items: [],
             events: [],
-            unread: 0,
             cursor: '0'
           }
         })

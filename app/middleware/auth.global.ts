@@ -1,5 +1,3 @@
-import { canAccessModule, canAccessResource, canCreateResource } from '#shared/domain/permissions'
-
 export default defineNuxtRouteMiddleware(async (to) => {
   if (isDocumentationRoute(to.path)) {
     return
@@ -32,38 +30,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     )
   }
 
-  if (to.path === '/alerts' && !canAccessModule(auth.user.value, 'alerts')) {
-    return abortNavigation(
-      createError({
-        statusCode: 403,
-        statusMessage: 'Alert access is not allowed'
-      })
-    )
-  }
-
-  if (to.path === '/dashboards' && !canAccessModule(auth.user.value, 'dashboards')) {
-    return abortNavigation(
-      createError({
-        statusCode: 403,
-        statusMessage: 'Dashboard access is not allowed'
-      })
-    )
-  }
-
-  if (
-    to.path.startsWith('/dashboards/')
-    && to.params.id !== 'new'
-    && !canAccessResource(auth.user.value, 'dashboards', String(to.params.id))
-  ) {
-    return abortNavigation(
-      createError({
-        statusCode: 403,
-        statusMessage: 'Dashboard access is not allowed'
-      })
-    )
-  }
-
-  if (to.path === '/dashboards/new' && !canCreateResource(auth.user.value, 'dashboards')) {
+  if (to.path === '/dashboards/new' && !auth.canWrite.value) {
     return abortNavigation(
       createError({
         statusCode: 403,

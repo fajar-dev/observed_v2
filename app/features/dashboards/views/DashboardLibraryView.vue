@@ -4,7 +4,7 @@ import { formatDate } from '~/shared/utils/date-time'
 import type { TableColumn } from '@nuxt/ui'
 import type { Dashboard } from '#shared/domain/dashboard'
 
-const { canCreateDashboard: canWrite } = useAccessPermissions()
+const { canWrite } = useAuthentication()
 const { isAdmin } = useAuthentication()
 const {
   dashboards,

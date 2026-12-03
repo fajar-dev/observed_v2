@@ -139,7 +139,7 @@ export function useAuthentication() {
     await router.push('/sign-in')
   }
 
-  async function refreshAccess() {
+  async function refreshAccount() {
     const current = await apiRequest<AuthUser>('auth/me')
 
     if (current?.id === user.value?.id) {
@@ -163,7 +163,7 @@ export function useAuthentication() {
     verifyMfa,
     setup,
     signOut,
-    refreshAccess,
+    refreshAccount,
     configuration
   }
 }

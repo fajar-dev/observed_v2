@@ -8,7 +8,6 @@ import { dashboardSourceIssues } from '#shared/utils/dashboard-source-mapping'
 export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Promise<unknown>) {
   const router = useRouter()
   const apiRequest = useApiRequest()
-  const { refreshAccess } = useAuthentication()
   const { busy, perform, error } = useAsyncAction()
   const open = ref(false)
   const json = ref('')
@@ -232,7 +231,6 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
         method: 'POST',
         body: dashboard
       })
-      await refreshAccess()
       open.value = false
       await refresh()
       await router.push(`/dashboards/${saved.id}?edit=1`)

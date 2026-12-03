@@ -7,13 +7,26 @@ import type {
 export function useAlertNotifications() {
   const snapshot = useState<NotificationSnapshot>('alert-notifications', () => ({
     items: [],
-    unread: 0,
     cursor: '0'
   }))
+  const dismissedCursor = useState<string | null>(
+    'alert-notifications-dismissed-cursor',
+    () => null
+  )
+  const hasIndicator = computed(
+    () =>
+      snapshot.value.items.length > 0
+      && (dismissedCursor.value === null
+        || BigInt(snapshot.value.cursor) > BigInt(dismissedCursor.value))
+  )
+
+  function dismissIndicator() {
+    dismissedCursor.value = snapshot.value.cursor
+  }
+
   const loading = useState('alert-notifications-loading', () => true)
   const api = useApiRequest()
   const { user } = useAuthentication()
-  const { busy, perform, error: actionError } = useAsyncAction()
   const history = ref<AlertNotification[]>([])
   const nextBefore = ref<string | null>(null)
   const historyLoaded = ref(false)
@@ -37,7 +50,6 @@ export function useAlertNotifications() {
 
     return [...merged.values()].sort((a, b) => (BigInt(a.sequence) > BigInt(b.sequence) ? -1 : 1))
   })
-  useErrorToast(actionError, 'Could not update notifications')
 
   function reset() {
     generation++
@@ -86,45 +98,15 @@ export function useAlertNotifications() {
     await loadMore(true)
   }
 
-  async function markRead(notification?: AlertNotification) {
-    const through = snapshot.value.cursor
-    const requestGeneration = generation
-    await perform(async () => {
-      await api('notifications/read', {
-        method: 'POST',
-        body: notification ? { id: notification.id } : { through }
-      })
-
-      if (requestGeneration !== generation) {
-        return
-      }
-
-      const readAt = new Date().toISOString()
-      history.value = history.value.map(item =>
-        (notification ? item.id === notification.id : BigInt(item.sequence) <= BigInt(through))
-          ? {
-              ...item,
-              readAt: item.readAt ?? readAt
-            }
-          : item
-      )
-      const updated = await api<NotificationSnapshot>('notifications')
-
-      if (requestGeneration === generation) {
-        snapshot.value = updated
-      }
-    })
-  }
-
   watch(() => user.value?.id, reset)
   onScopeDispose(reset)
 
   return {
     snapshot,
+    hasIndicator,
+    dismissIndicator,
     items,
     loading,
-    busy,
-    markRead,
     startHistory,
     loadMore,
     loadingMore,

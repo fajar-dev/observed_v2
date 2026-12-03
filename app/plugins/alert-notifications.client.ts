@@ -1,5 +1,4 @@
 import { notificationCondition } from '#shared/utils/alert-condition'
-import { canAccessModule, canAccessResource } from '#shared/domain/permissions'
 import type { AuthUser } from '#shared/domain/auth'
 import type { NotificationSnapshot } from '#shared/domain/notification'
 import { NotificationStream } from '~/features/notifications/utils/notification-stream'
@@ -9,17 +8,26 @@ export default defineNuxtPlugin((app) => {
   const user = useState<AuthUser | null>('auth-user', () => null)
   const snapshot = useState<NotificationSnapshot>('alert-notifications', () => ({
     items: [],
-    unread: 0,
     cursor: '0'
   }))
+  const dismissedCursor = useState<string | null>(
+    'alert-notifications-dismissed-cursor',
+    () => null
+  )
   const loading = useState('alert-notifications-loading', () => true)
   const toast = useNotifications()
+  watch(
+    () => user.value?.id,
+    () => {
+      dismissedCursor.value = null
+    },
+    { flush: 'sync' }
+  )
   watch(
     () => (isDocumentationRoute(route.value.path) ? undefined : user.value?.id),
     (id, _previous, cleanup) => {
       snapshot.value = {
         items: [],
-        unread: 0,
         cursor: '0'
       }
       loading.value = !!id
@@ -38,13 +46,12 @@ export default defineNuxtPlugin((app) => {
 
         snapshot.value = {
           items: update.items,
-          unread: update.unread,
           cursor: update.cursor
         }
         loading.value = false
         const changed = update.events.some(item => !seen.has(item.id))
 
-        if (changed && canAccessModule(user.value, 'alerts')) {
+        if (changed) {
           void app.runWithContext(() => refreshNuxtData('observe:alert-rules'))
         }
 
@@ -59,7 +66,7 @@ export default defineNuxtPlugin((app) => {
             seen.delete(seen.values().next().value!)
           }
 
-          if (item.readAt || user.value?.realtimeAlertToasts === false) {
+          if (user.value?.realtimeAlertToasts === false) {
             continue
           }
 
@@ -67,14 +74,12 @@ export default defineNuxtPlugin((app) => {
             title: `${item.state === 'firing' ? 'Firing' : 'Recovered'} · ${item.alertName}`,
             description: `${item.sourceName} · ${notificationCondition(item).valueLabel} ${notificationCondition(item).value} · ${notificationCondition(item).conditionLabel} ${notificationCondition(item).condition}`,
             color: item.state === 'recovered' ? 'success' : 'error',
-            actions: canAccessResource(user.value, 'alerts', item.alertRuleId)
-              ? [
-                  {
-                    label: 'View alerts',
-                    to: '/alerts'
-                  }
-                ]
-              : undefined
+            actions: [
+              {
+                label: 'View alerts',
+                to: '/alerts'
+              }
+            ]
           })
           toastIds.add(notice.id)
 

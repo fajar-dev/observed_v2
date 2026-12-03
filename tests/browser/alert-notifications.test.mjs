@@ -9,7 +9,7 @@ import { exerciseMetricAlertFlow } from './metric-alert-flow.mjs'
 const connection = process.env.NOTIFICATION_TEST_DATABASE_URL
 
 test(
-  'live inbox pushes firing/recovery toasts, persists per-user reads and fits mobile',
+  'live inbox pushes firing/recovery toasts, preserves history without read tracking and fits mobile',
   { skip: !connection },
   async () => {
     assert.ok(new URL(connection).pathname.endsWith('_test'), 'Use an isolated test database')
@@ -116,20 +116,22 @@ test(
       )
       await event('Request latency', 'firing')
       await page.getByText('Firing · Request latency', { exact: true }).waitFor({ timeout: 10000 })
-      await inboxPanel
-        .getByRole('listitem')
-        .filter({ has: page.getByText('Request latency', { exact: true }) })
-        .getByRole('button', { name: 'Mark as read' })
-        .click()
-      await inboxPanel
-        .getByRole('listitem')
-        .filter({ has: page.getByText('Request latency', { exact: true }) })
-        .getByRole('button', { name: 'Mark as read' })
-        .waitFor({ state: 'hidden' })
-      assert.equal(
-        (await (await context.request.get(baseUrl + '/api/observe/notifications')).json()).unread,
-        1
+      await inboxPanel.getByText('Request latency', { exact: true }).waitFor()
+      const delivered = await (
+        await context.request.get(baseUrl + '/api/observe/notifications')
+      ).json()
+      assert.equal(delivered.items.length, 2)
+      assert.equal('unread' in delivered, false)
+      assert.ok(delivered.items.every(item => !('readAt' in item)))
+      assert.equal(await inboxPanel.getByRole('button', { name: /mark.*read/i }).count(), 0)
+      const removedAction = await context.request.post(
+        baseUrl + '/api/observe/notifications/read',
+        {
+          headers: { origin: baseUrl },
+          data: { through: delivered.cursor }
+        }
       )
+      assert.equal(removedAction.status(), 403)
 
       for (const width of [1440, 390, 320]) {
         await page.setViewportSize({
@@ -155,24 +157,11 @@ test(
       await page
         .getByText('Recovered · Request latency', { exact: true })
         .waitFor({ timeout: 10000 })
-      const savedReads = page.waitForResponse(
-        response =>
-          response.url().endsWith('/api/observe/notifications/read')
-          && response.request().method() === 'POST'
-      )
-      await inboxPanel
-        .getByRole('button', {
-          name: 'Mark all read',
-          exact: true
-        })
-        .click()
-      assert.ok((await savedReads).ok())
-      await page.waitForFunction(
-        () => document.querySelectorAll('[aria-label="Alert notifications"] li button').length === 0
-      )
+      await inboxPanel.getByText('Recovered', { exact: true }).waitFor()
       assert.equal(
-        (await (await context.request.get(baseUrl + '/api/observe/notifications')).json()).unread,
-        0
+        (await (await context.request.get(baseUrl + '/api/observe/notifications')).json()).items
+          .length,
+        3
       )
       await page.reload()
       await page
@@ -192,7 +181,7 @@ test(
         0
       )
       assert.equal(await page.getByText('Recovered · Request latency', { exact: true }).count(), 0)
-      // All roles receive automatic in-app alerts, independently of Email and other users' reads.
+      // All roles receive alert history independently of email delivery.
       const userEmail = randomUUID() + '@example.test'
       const createUser = await context.request.post(baseUrl + '/api/observe/users', {
         headers: { origin: baseUrl },
@@ -206,25 +195,7 @@ test(
       })
       assert.ok(createUser.ok(), await createUser.text())
       const createdViewer = await createUser.json()
-      const grantAlerts = await context.request.put(
-        baseUrl + '/api/observe/users/' + createdViewer.id + '/permissions',
-        {
-          headers: { origin: baseUrl },
-          data: {
-            dashboards: {
-              scope: 'none',
-              access: 'view',
-              grants: []
-            },
-            alerts: {
-              scope: 'all',
-              access: 'view',
-              grants: []
-            }
-          }
-        }
-      )
-      assert.ok(grantAlerts.ok(), await grantAlerts.text())
+      assert.equal(createdViewer.role, 'viewer')
       const viewer = await browser.newContext()
       const viewerLogin = await viewer.request.post(baseUrl + '/api/observe/auth/sign-in', {
         headers: { origin: baseUrl },
@@ -234,8 +205,8 @@ test(
         }
       })
       assert.ok(viewerLogin.ok())
-      const unread = await (await viewer.request.get(baseUrl + '/api/observe/notifications')).json()
-      assert.equal(unread.unread, 3)
+      const inbox = await (await viewer.request.get(baseUrl + '/api/observe/notifications')).json()
+      assert.equal(inbox.items.length, 3)
       const forbidden = await viewer.request.post(baseUrl + '/api/observe/data-sources', {
         headers: { origin: baseUrl },
         data: {}

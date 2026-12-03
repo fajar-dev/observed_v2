@@ -3,7 +3,6 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 export function useAppNavigation() {
   const { isAdmin } = useAuthentication()
   const route = useRoute()
-  const { canViewDashboards, canViewAlerts } = useAccessPermissions()
 
   return computed<NavigationMenuItem[]>(() =>
     [
@@ -13,24 +12,16 @@ export function useAppNavigation() {
         to: '/',
         exact: true
       },
-      ...(canViewDashboards.value
-        ? [
-            {
-              label: 'Dashboards',
-              icon: 'i-lucide-layout-dashboard',
-              to: '/dashboards'
-            }
-          ]
-        : []),
-      ...(canViewAlerts.value
-        ? [
-            {
-              label: 'Alerts',
-              icon: 'i-lucide-bell',
-              to: '/alerts'
-            }
-          ]
-        : []),
+      {
+        label: 'Dashboards',
+        icon: 'i-lucide-layout-dashboard',
+        to: '/dashboards'
+      },
+      {
+        label: 'Alerts',
+        icon: 'i-lucide-bell',
+        to: '/alerts'
+      },
       ...(isAdmin.value
         ? [
             {

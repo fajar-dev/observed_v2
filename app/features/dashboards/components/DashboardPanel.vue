@@ -18,7 +18,7 @@ const props = defineProps<{
   editing: boolean
   kiosk?: boolean
 }>()
-const canWrite = useDashboardWriteAccess()
+const { canWrite } = useAuthentication()
 const emit = defineEmits<{
   edit: []
   remove: []

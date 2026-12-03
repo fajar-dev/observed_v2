@@ -46,7 +46,7 @@ test(
         if (path === 'notifications/stream') {
           return route.fulfill({
             contentType: 'text/event-stream',
-            body: 'event: notifications\ndata: {"items":[],"events":[],"unread":0,"cursor":"0"}\n\n'
+            body: 'event: notifications\ndata: {"items":[],"events":[],"cursor":"0"}\n\n'
           })
         }
 
@@ -64,7 +64,6 @@ test(
           'notifications': {
             items: [],
             events: [],
-            unread: 0,
             cursor: '0'
           }
         }

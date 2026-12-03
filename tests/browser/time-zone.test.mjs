@@ -55,7 +55,6 @@ test('dashboard absolute ranges use the configured zone instead of the browser z
           json: {
             items: [],
             events: [],
-            unread: 0,
             cursor: '0'
           }
         })

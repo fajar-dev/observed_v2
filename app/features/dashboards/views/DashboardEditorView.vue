@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const canWrite = useDashboardWriteAccess()
+const { canWrite } = useAuthentication()
 const { kiosk, exitKiosk } = useDashboardKiosk()
 
 function handleEscape(event: KeyboardEvent) {

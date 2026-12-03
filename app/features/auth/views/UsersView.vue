@@ -5,11 +5,9 @@ import type { TableColumn } from '@nuxt/ui'
 import type { AuthUser } from '#shared/domain/auth'
 import { userInputSchema } from '#shared/domain/auth'
 
-usePageSeo('Users', 'Manage team access and monitoring permissions in Observed.')
+usePageSeo('Users', 'Manage user accounts and roles in Observed.')
 
 const {
-  permissionsOpen,
-  permissionsUser,
   current,
   users,
   status,
@@ -81,7 +79,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
 <template>
   <ApplicationPage
     title="Users"
-    description="Manage team access and monitoring permissions."
+    description="Manage user accounts and roles."
     icon="i-lucide-users"
   >
     <template #actions>
@@ -241,10 +239,6 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         :disabled="selected?.id === current?.id"
       />
     </FormDialog>
-    <UserPermissionsEditor
-      v-model:open="permissionsOpen"
-      :user="permissionsUser"
-    />
     <ConfirmDeleteDialog
       v-model:open="deleting"
       resource="user"

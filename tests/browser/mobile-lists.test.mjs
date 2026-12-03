@@ -60,8 +60,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       value: 2,
       threshold: 1,
       operator: 'gt',
-      occurredAt: new Date().toISOString(),
-      readAt: null
+      occurredAt: new Date().toISOString()
     }))
     const cursors = []
     await context.route('**/api/observe/**', (route) => {
@@ -70,7 +69,6 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       const snapshot = {
         items: events.slice(0, 50),
         events: [],
-        unread: events.length,
         cursor: events[0].sequence
       }
 

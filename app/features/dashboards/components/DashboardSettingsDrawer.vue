@@ -4,7 +4,7 @@ import { formatDateTime } from '~/shared/utils/date-time'
 import type { DashboardVariable } from '#shared/domain/variable'
 
 const { data: sources } = useDataSources()
-const { canDeleteDashboard } = useAccessPermissions()
+const { canWrite } = useAuthentication()
 const {
   isNew,
   hasDataSources,
@@ -114,7 +114,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
             @click="draft.range = range; toast.add({ title: 'Default time range updated', description: 'Save the dashboard to use this range when it opens.' })"
           />
           <div
-            v-if="!isNew && original && canDeleteDashboard(original)"
+            v-if="!isNew && original && canWrite"
             class="border-t border-default pt-space-lg"
           >
             <UButton

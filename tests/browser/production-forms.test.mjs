@@ -7,7 +7,7 @@ import { SMTPServer } from 'smtp-server'
 import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
 
-const connection = process.env.PERMISSION_TEST_DATABASE_URL
+const connection = process.env.ROLE_TEST_DATABASE_URL
 
 test(
   'production forms save sources, SMTP accounts, imports and multi-recipient alert emails through the API',

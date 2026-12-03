@@ -3,12 +3,7 @@ import type { Dashboard } from '#shared/domain/dashboard'
 function createDashboardLibrary() {
   const router = useRouter()
   const apiRequest = useApiRequest()
-  const { refreshAccess } = useAuthentication()
-  const {
-    canCreateDashboard: canWrite,
-    canEditDashboard,
-    canDeleteDashboard
-  } = useAccessPermissions()
+  const { canWrite } = useAuthentication()
   usePageSeo('Dashboards', 'Build and organize custom dashboards with InfluxDB data.')
   const { data: dashboards, error: loadError, status, refresh } = useDashboards()
   const { data: sources, error: sourcesError, hasDataSources } = useDataSourceRequirement(canWrite)
@@ -95,7 +90,6 @@ function createDashboardLibrary() {
           name: (item.name + ' copy').slice(0, 120)
         }
       })
-      await refreshAccess()
       await refresh()
       await router.push('/dashboards/' + saved.id)
     })
@@ -114,21 +108,6 @@ function createDashboardLibrary() {
   }
 
   function rowMenu(item: Dashboard) {
-    if (!canEditDashboard(item.id)) {
-      return [
-        {
-          label: 'Open dashboard',
-          icon: 'i-lucide-layout-dashboard',
-          to: '/dashboards/' + item.id
-        },
-        {
-          label: 'Export JSON',
-          icon: 'i-lucide-download',
-          onSelect: () => downloadFile(item.name + '.json', JSON.stringify(item, null, 2))
-        }
-      ]
-    }
-
     return [
       {
         label: 'Open dashboard',
@@ -150,7 +129,7 @@ function createDashboardLibrary() {
         icon: 'i-lucide-download',
         onSelect: () => downloadFile(item.name + '.json', JSON.stringify(item, null, 2))
       },
-      ...(canDeleteDashboard(item)
+      ...(canWrite.value
         ? [
             {
               label: 'Remove',

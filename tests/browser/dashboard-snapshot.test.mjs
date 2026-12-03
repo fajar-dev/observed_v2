@@ -28,19 +28,7 @@ test(
         name: 'Snapshot reader',
         email: 'snapshot@example.test',
         role: 'viewer',
-        enabled: true,
-        permissions: {
-          dashboards: {
-            scope: 'all',
-            access: 'view',
-            grants: []
-          },
-          alerts: {
-            scope: 'none',
-            access: 'view',
-            grants: []
-          }
-        }
+        enabled: true
       }
       const dashboard = structuredClone(state.dashboard)
       dashboard.name = 'Monitoring snapshot'
@@ -109,7 +97,6 @@ test(
         const empty = {
           items: [],
           events: [],
-          unread: 0,
           cursor: '0'
         }
 

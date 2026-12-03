@@ -6,8 +6,7 @@ import type { Dashboard, DashboardDefinition } from '#shared/domain/dashboard'
 function createDashboardEditor() {
   const router = useRouter()
   const apiRequest = useApiRequest()
-  const { refreshAccess } = useAuthentication()
-  const canWrite = useDashboardWriteAccess()
+  const { canWrite } = useAuthentication()
   const route = useRoute()
   const { kiosk } = useDashboardKiosk()
   const id = String(route.params.id)
@@ -152,10 +151,6 @@ function createDashboardEditor() {
         method: isNew ? 'POST' : 'PUT',
         body: parsed.data
       })
-
-      if (isNew) {
-        await refreshAccess()
-      }
 
       setDashboard(saved)
       editing.value = false

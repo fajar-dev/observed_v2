@@ -7,8 +7,7 @@ import type { AlertRuleInput, AlertRule } from '#shared/domain/alert-rule'
 
 function createAlertRules() {
   const apiRequest = useApiRequest()
-  const { refreshAccess } = useAuthentication()
-  const { canCreateAlert: canWrite, canEditAlert, canDeleteAlert } = useAccessPermissions()
+  const { canWrite } = useAuthentication()
   usePageSeo('Alerts', 'Manage alert rules and email notifications in Observed.')
   const { data: alerts, error: loadError, status, refresh } = useAlertRuleRecords()
   const { data: sources, error: sourcesError } = useDataSources()
@@ -96,10 +95,6 @@ function createAlertRules() {
         body: alertRuleSchema.parse(form)
       })
 
-      if (!id) {
-        await refreshAccess()
-      }
-
       open.value = false
       await refresh()
       toast.add({
@@ -155,7 +150,7 @@ function createAlertRules() {
   function menu(rule: AlertRule) {
     const muted = rule.muteUntil && Date.parse(rule.muteUntil) > Date.now()
 
-    if (!canEditAlert(rule.id)) {
+    if (!canWrite.value) {
       return [
         {
           label: 'Evaluation history',
@@ -195,7 +190,7 @@ function createAlertRules() {
           historyOpen.value = true
         }
       },
-      ...(canDeleteAlert(rule)
+      ...(canWrite.value
         ? [
             {
               label: 'Remove',
