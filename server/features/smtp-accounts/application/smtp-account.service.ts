@@ -13,7 +13,7 @@ function publicAccount({ ciphertext, ...value }: StoredEntity<StoredSmtpAccount>
 
 export class SmtpAccountService {
   constructor(
-    private readonly repository: ResourceStore,
+    private readonly repository: ResourceStore<'smtpAccounts'>,
     private readonly vault: SecretVault,
     private readonly transport: EmailTransport
   ) {}

@@ -4,6 +4,7 @@ import {
   getCookie,
   getHeader,
   getRequestIP,
+  getRouterParam,
   getRequestURL,
   setCookie
 } from 'h3'
@@ -89,4 +90,14 @@ export function requirePrincipal(event: H3Event): {
 
 export function clientIp(event: H3Event) {
   return getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+}
+
+export function requireAuthProvider(event: H3Event): AuthProvider {
+  const provider = getRouterParam(event, 'provider')
+
+  if (provider !== 'google' && provider !== 'microsoft') {
+    throw createError({ statusCode: 404 })
+  }
+
+  return provider
 }

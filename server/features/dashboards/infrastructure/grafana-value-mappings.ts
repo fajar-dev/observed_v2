@@ -11,7 +11,7 @@ const object = (value: unknown): Record<string, unknown> =>
 export function grafanaValueMappings(
   input: unknown,
   notes: string[],
-  legacy = false
+  classicRangeMappings = false
 ): ValueMapping[] {
   const result: ValueMapping[] = []
 
@@ -62,7 +62,7 @@ export function grafanaValueMappings(
     const entry = object(raw)
     const options = object(entry.options)
 
-    if (legacy) {
+    if (classicRangeMappings) {
       if ('from' in entry || 'to' in entry) {
         append(
           {

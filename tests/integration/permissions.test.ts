@@ -18,7 +18,7 @@ if (!connection || !new URL(connection).pathname.endsWith('_test')) {
   throw new Error('Use an isolated TEST_DATABASE_URL ending in _test')
 }
 
-test('PostgreSQL permissions derive notifications from alert grants and enforce resource scopes, reads, revocation and migration', async () => {
+test('PostgreSQL permissions derive notifications from alert grants and enforce resource scopes, reads and revocation', async () => {
   const pool = new pg.Pool({ connectionString: connection })
   const database = new PostgresDatabase(connection!)
 
@@ -280,124 +280,6 @@ test('PostgreSQL permissions derive notifications from alert grants and enforce 
     await records.delete('alertRules', rule.id)
     assert.equal((await permissions.get(viewerId)).permissions.dashboards.grants.length, 0)
     assert.equal((await permissions.get(viewerId)).permissions.alerts.grants.length, 0)
-    // Upgrade installations that already stored per-source grants, preserving resource permissions.
-    const beforeSourceCleanup = (await permissions.get(viewerId)).permissions
-    await pool.query('ALTER TABLE observe.user_access ADD COLUMN query_scope text DEFAULT \'none\'')
-    await pool.query(
-      'CREATE TABLE observe.user_data_source_permissions(user_id uuid REFERENCES observe.users(id), data_source_id uuid REFERENCES observe.data_sources(id), PRIMARY KEY(user_id,data_source_id))'
-    )
-    await pool.query(
-      'INSERT INTO observe.user_data_source_permissions(user_id,data_source_id) VALUES($1,$2)',
-      [viewerId, source.id]
-    )
-    await pool.query('DELETE FROM observe.schema_migrations WHERE version=9')
-    const sharedSources = new PostgresDatabase(connection!)
-
-    try {
-      await sharedSources.ready()
-      assert.deepEqual(
-        (await new PostgresPermissionRepository(sharedSources).get(viewerId)).permissions,
-        beforeSourceCleanup
-      )
-      assert.equal(
-        (
-          await pool.query(
-            'SELECT to_regclass(\'observe.user_data_source_permissions\') AS table_name'
-          )
-        ).rows[0].table_name,
-        null
-      )
-      assert.equal(
-        (
-          await pool.query(
-            'SELECT 1 FROM information_schema.columns WHERE table_schema=\'observe\' AND table_name=\'user_access\' AND column_name=\'query_scope\''
-          )
-        ).rowCount,
-        0
-      )
-    } finally {
-      await sharedSources.close()
-    }
-
-    // Simulate upgrading pre-permission accounts; grants are backfilled exactly once.
-    await pool.query('DELETE FROM observe.schema_migrations WHERE version=6')
-    await pool.query('DELETE FROM observe.user_access')
-    const upgraded = new PostgresDatabase(connection!)
-
-    try {
-      await upgraded.ready()
-      assert.equal(
-        (await new PostgresPermissionRepository(upgraded).get(viewerId)).permissions.dashboards
-          .scope,
-        'all'
-      )
-      const newId = randomUUID()
-      await pool.query(
-        'INSERT INTO observe.users(id,email,name,role) VALUES($1,$2,\'New viewer\',\'viewer\')',
-        [newId, newId + '@example.test']
-      )
-      assert.deepEqual(
-        (await new PostgresPermissionRepository(upgraded).get(newId)).permissions,
-        defaultPermissions()
-      )
-      // Retiring the preliminary notification settings must never widen alert access.
-      await pool.query(
-        'ALTER TABLE observe.user_access ADD COLUMN notification_scope text DEFAULT \'all\''
-      )
-      await pool.query(
-        'CREATE TABLE observe.user_notification_permissions(user_id uuid,alert_rule_id uuid)'
-      )
-      await pool.query(
-        'INSERT INTO observe.user_access(user_id,alert_scope,notification_scope) VALUES($1,\'none\',\'all\')',
-        [newId]
-      )
-      const legacySession = randomUUID()
-      await pool.query(
-        'INSERT INTO observe.auth_sessions(id,user_id,expires_at,user_agent) VALUES($1,$2,now()+interval \'1 day\',\'test\')',
-        [legacySession, newId]
-      )
-      await pool.query('DELETE FROM observe.schema_migrations WHERE version=7')
-      const inherited = new PostgresDatabase(connection!)
-
-      try {
-        await inherited.ready()
-        assert.deepEqual(
-          (await new PostgresPermissionRepository(inherited).get(newId)).permissions,
-          defaultPermissions()
-        )
-        assert.equal(
-          (await new PostgresNotificationRepository(inherited).snapshot(newId)).items.length,
-          0
-        )
-        assert.equal(
-          (
-            await pool.query(
-              'SELECT 1 FROM information_schema.columns WHERE table_schema=\'observe\' AND table_name=\'user_access\' AND column_name=\'notification_scope\''
-            )
-          ).rowCount,
-          0
-        )
-        assert.equal(
-          (
-            await pool.query(
-              'SELECT to_regclass(\'observe.user_notification_permissions\') AS table_name'
-            )
-          ).rows[0].table_name,
-          null
-        )
-        assert.ok(
-          (
-            await pool.query('SELECT revoked_at FROM observe.auth_sessions WHERE id=$1', [
-              legacySession
-            ])
-          ).rows[0].revoked_at
-        )
-      } finally {
-        await inherited.close()
-      }
-    } finally {
-      await upgraded.close()
-    }
   } finally {
     await database.close()
     await pool.end()

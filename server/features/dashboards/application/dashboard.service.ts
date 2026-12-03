@@ -11,11 +11,13 @@ import type {
   DashboardVariableResolver,
   DashboardChecker
 } from '~~/server/domain/ports'
-import type { ResourceStore, DashboardPersistence } from '~~/server/domain/resource-repository'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
+import type { DashboardPersistence } from '../domain/dashboard.repository'
 
 export class DashboardService {
   constructor(
-    private readonly repository: ResourceStore & DashboardPersistence,
+    private readonly repository: ResourceStore<'dashboards' | 'dashboardFolders'>
+      & DashboardPersistence,
     private readonly dataSources: DataSourceAccess,
     private readonly importer: DashboardImporter,
     private readonly variableResolver: DashboardVariableResolver,

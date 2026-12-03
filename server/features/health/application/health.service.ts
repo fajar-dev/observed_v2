@@ -1,4 +1,4 @@
-/** Readiness includes database connectivity and the application's automatic migrations. */
+/** Readiness includes database connectivity and the application's schema initialization. */
 export class HealthService {
   constructor(private readonly probe: () => Promise<unknown>) {}
 

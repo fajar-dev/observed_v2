@@ -1,11 +1,17 @@
-import type { ResourceRepository } from '~~/server/domain/resource-repository'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
+import type { DashboardPersistence } from '~~/server/features/dashboards/domain/dashboard.repository'
+import type { AlertPersistence } from '~~/server/features/alerts/domain/alert.repository'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
 import { PostgresResourceStore } from '~~/server/platform/database/repositories/resource-store'
-import { PostgresDashboardRepository } from '~~/server/platform/database/repositories/dashboard.repository'
-import { PostgresAlertRepository } from '~~/server/platform/database/repositories/alert.repository'
+import { PostgresDashboardRepository } from '~~/server/features/dashboards/infrastructure/dashboard.repository'
+import { PostgresAlertRepository } from '~~/server/features/alerts/infrastructure/alert.repository'
+
+type ApplicationResourceRepository = ResourceStore & DashboardPersistence & AlertPersistence
 
 /** Compose independent persistence adapters behind the application ports. */
-export function createResourceRepository(database: PostgresDatabase): ResourceRepository {
+export function createResourceRepository(
+  database: PostgresDatabase
+): ApplicationResourceRepository {
   const records = new PostgresResourceStore(database)
   const dashboards = new PostgresDashboardRepository(database, records)
   const alerts = new PostgresAlertRepository(database, records)

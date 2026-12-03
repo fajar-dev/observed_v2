@@ -1,18 +1,9 @@
 import { ApplicationError } from '~~/server/domain/application-error'
 import type { ApplicationLogger } from '~~/server/domain/logging'
-import { rememberMeMigration } from './migrations/remember-me'
-import { dashboardMetadataMigration } from './migrations/dashboard-metadata'
-import { mfaMigration } from './migrations/mfa'
-import { notificationPreferencesMigration } from './migrations/notification-preferences'
-import { permissionsMigration } from './migrations/permissions'
 import pg from 'pg'
-import { notificationsMigration } from './migrations/notifications'
 import type { QueryResultRow } from 'pg'
 import { databaseFailure } from './database-error'
-import { authenticationMigration } from './migrations/authentication'
-import { applicationSchema } from './application-schema'
-import { emailDeliveryMigration } from './migrations/email-delivery'
-import { smtpAccountSchemaMigration } from './migrations/smtp-account-schema'
+import { applicationSchema } from './schema'
 
 export class PostgresDatabase {
   private readonly pool: pg.Pool
@@ -51,30 +42,15 @@ export class PostgresDatabase {
     }
   }
 
-  private async migrate() {
+  private async initializeSchema() {
     await this.transaction(async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended(\'observe:schema\',0))')
-      await client.query(
-        'CREATE SCHEMA IF NOT EXISTS observe; CREATE TABLE IF NOT EXISTS observe.schema_migrations(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())'
-      )
       await client.query(applicationSchema)
-      await client.query(emailDeliveryMigration)
-      await client.query(smtpAccountSchemaMigration)
-      await client.query(authenticationMigration)
-      await client.query(notificationsMigration)
-      await client.query(permissionsMigration)
-      await client.query(notificationPreferencesMigration)
-      await client.query(mfaMigration)
-      await client.query(rememberMeMigration)
-      await client.query(dashboardMetadataMigration)
-      await client.query(
-        'INSERT INTO observe.schema_migrations(version) VALUES(4) ON CONFLICT DO NOTHING'
-      )
     }, false)
   }
 
   ready() {
-    this.initialization ??= this.migrate().catch((error) => {
+    this.initialization ??= this.initializeSchema().catch((error) => {
       this.initialization = undefined
 
       throw error

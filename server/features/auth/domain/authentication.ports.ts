@@ -73,13 +73,3 @@ export interface AccessTokens {
     sessionId: string
   }>
 }
-
-export type OAuthFlow = {
-  provider: AuthProvider
-  verifier: string
-  state: string
-  nonce: string
-  expiresAt: number
-  linkUserId?: string
-  linkSessionId?: string
-}

@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto'
 import pg from 'pg'
 import { TOTP } from 'otpauth'
 import { PostgresDatabase } from '~~/server/platform/database/database'
-import { PostgresAuthenticationRepository } from '~~/server/features/auth/infrastructure/authentication.repository'
+import { createAuthenticationRepository } from '~~/server/bootstrap/authentication'
 import { PostgresMfaRepository } from '~~/server/features/auth/infrastructure/mfa.repository'
 import { TotpAuthenticator } from '~~/server/features/auth/infrastructure/totp-authenticator'
 import { ScryptPasswordHasher } from '~~/server/features/auth/infrastructure/scrypt-password-hasher'
@@ -22,7 +22,7 @@ if (!connection || !new URL(connection).pathname.endsWith('_test')) {
 test('MFA is optional, encrypts secrets, gates password sessions, consumes proofs atomically and preserves provider sign-in', async () => {
   const pool = new pg.Pool({ connectionString: connection })
   const database = new PostgresDatabase(connection)
-  const accounts = new PostgresAuthenticationRepository(database)
+  const accounts = createAuthenticationRepository(database)
   const passwords = new ScryptPasswordHasher()
   const key = randomBytes(32).toString('base64')
   let now = Date.now()

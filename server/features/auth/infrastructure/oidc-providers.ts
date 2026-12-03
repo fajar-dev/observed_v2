@@ -1,4 +1,4 @@
-import type { OAuthFlow } from '../domain/authentication.ports'
+import type { OAuthFlow, IdentityProviders } from '../domain/oauth'
 import * as oidc from 'openid-client'
 import { z } from 'zod'
 import type { AuthProvider } from '#shared/domain/auth'
@@ -10,7 +10,7 @@ type ProviderSettings = {
   secret: string
 }
 
-export class OidcProviders {
+export class OidcProviders implements IdentityProviders {
   private readonly configurations = new Map<AuthProvider, Promise<oidc.Configuration>>()
 
   constructor(

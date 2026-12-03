@@ -17,7 +17,7 @@ function publicSource({ ciphertext, ...source }: StoredSource & { id: string }):
 
 export class DataSourceService {
   constructor(
-    private readonly repository: ResourceStore,
+    private readonly repository: ResourceStore<'dataSources'>,
     private readonly vault: SecretVault,
     private readonly queries: QueryGateway,
     private readonly logger?: ApplicationLogger

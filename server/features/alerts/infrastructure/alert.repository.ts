@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import type { PostgresDatabase } from '../database'
-import { resourceMappings, decodeResource } from '../resource-mapping'
-import type { DatabaseRow } from '../resource-mapping'
+import type { PostgresDatabase } from '~~/server/platform/database/database'
+import { resourceMappings, decodeResource } from '~~/server/platform/database/resource-mapping'
+import type { DatabaseRow } from '~~/server/platform/database/resource-mapping'
 import { ApplicationError } from '~~/server/domain/application-error'
-import type { PostgresResourceStore } from './resource-store'
+import type { PostgresResourceStore } from '~~/server/platform/database/repositories/resource-store'
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import type { ResourceValues } from '~~/server/domain/resources'
-import type { AlertPersistence } from '~~/server/domain/resource-repository'
+import type { AlertPersistence } from '../domain/alert.repository'
 
 export class PostgresAlertRepository implements AlertPersistence {
   constructor(

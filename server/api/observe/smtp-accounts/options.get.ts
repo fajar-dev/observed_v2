@@ -4,7 +4,7 @@ import { getApplication } from '~~/server/bootstrap/application'
 import { requirePrincipal } from '~~/server/http/authentication'
 
 export default defineApplicationHandler(async (event) => {
-  const accounts = await getApplication().email.list()
+  const accounts = await getApplication().smtpAccounts.list()
   const user = requirePrincipal(event).user
 
   if (user.role === 'admin') {
