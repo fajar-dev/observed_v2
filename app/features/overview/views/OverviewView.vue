@@ -15,7 +15,7 @@ const quickAccessItems = computed(() => [
         {
           label: 'New dashboard',
           disabled: !sources.value.length,
-          icon: 'i-lucide-panels-top-left',
+          icon: 'i-lucide-layout-dashboard',
           to: '/dashboards/new'
         }
       ]

@@ -27,7 +27,7 @@ export function useOverview() {
       label: 'Dashboards',
       value: dashboards.value.length,
       hint: 'Saved dashboards',
-      icon: 'i-lucide-panels-top-left',
+      icon: 'i-lucide-layout-dashboard',
       loading: dashboardsStatus.value === 'pending',
       failed: !!dashboardsError.value
     },
