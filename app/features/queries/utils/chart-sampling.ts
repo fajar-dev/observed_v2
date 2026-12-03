@@ -1,4 +1,4 @@
-import type { TimeSeries } from './visualization'
+import type { TimeSeries } from '~/features/queries/domain/time-series'
 
 /** Bound SVG work to screen resolution while keeping raw samples for calculations and tables. */
 export function sampleChartSeries(

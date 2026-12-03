@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDateTime } from '~/core/utils/date-time'
+import { formatDateTime } from '~/shared/utils/date-time'
 
 import type { DashboardVariable } from '#shared/domain/variable'
 
@@ -110,7 +110,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
             label="Use current range as default"
             icon="i-lucide-clock-3"
             color="neutral"
-            variant="outline"
+            variant="soft"
             @click="draft.range = range; toast.add({ title: 'Default time range updated', description: 'Save the dashboard to use this range when it opens.' })"
           />
           <div
@@ -122,7 +122,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               label="Remove dashboard"
               icon="i-lucide-trash-2"
               color="error"
-              variant="outline"
+              variant="soft"
               @click="removeOpen = true"
             />
           </div>
@@ -227,7 +227,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
             label="Add variable"
             icon="i-lucide-plus"
             color="neutral"
-            variant="outline"
+            variant="soft"
             :disabled="(draft.variables?.length ?? 0) >= 20"
             @click="addVariable"
           />
@@ -263,7 +263,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               size="sm"
               label="Restore"
               color="neutral"
-              variant="outline"
+              variant="soft"
               @click="draft = cloneValue({ ...version.snapshot, revision: original?.revision ?? 1 }); settings = false; editing = true"
             />
           </div>
@@ -276,7 +276,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
             :rows="24"
             aria-label="Dashboard JSON"
           />
-          <div class="toolbar">
+          <div class="flex min-w-none flex-wrap items-center gap-space-sm">
             <UButton
               size="sm"
               label="Apply JSON to draft"
@@ -286,7 +286,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               label="Download JSON"
               icon="i-lucide-download"
               color="neutral"
-              variant="outline"
+              variant="soft"
               @click="exportDashboard"
             />
           </div>

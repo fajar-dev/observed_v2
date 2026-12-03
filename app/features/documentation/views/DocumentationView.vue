@@ -79,7 +79,7 @@ async function copyPage() {
             :label="copied ? 'Copied' : 'Copy page'"
             :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
             color="neutral"
-            variant="outline"
+            variant="ghost"
             size="sm"
             @click="copyPage"
           />

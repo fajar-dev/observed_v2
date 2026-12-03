@@ -42,7 +42,6 @@ useNotice(() =>
 
 <template>
   <ApplicationPage
-    compact
     title="Profile"
     description="Your account, sign-in methods, and active sessions."
     icon="i-lucide-user"
@@ -159,7 +158,7 @@ useNotice(() =>
                 v-if="linked.includes(provider)"
                 label="Linked"
                 color="success"
-                variant="subtle"
+                variant="soft"
               />
               <UButton
                 v-else
@@ -167,7 +166,7 @@ useNotice(() =>
                 external
                 :label="provider === 'google' ? 'Link Google' : 'Link Microsoft'"
                 color="neutral"
-                variant="outline"
+                variant="ghost"
                 size="sm"
               />
             </div>

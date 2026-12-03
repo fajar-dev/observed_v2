@@ -72,7 +72,7 @@ useNotice(() =>
     description="Query InfluxDB data and preview an alert condition. In-app alerts are automatic; Email is optional."
     :close="false"
     :dismissible="!busy"
-    :ui="{ content: 'rounded-none', header: 'hidden', body: 'panel-editor-body' }"
+    :ui="{ content: 'rounded-none', header: 'hidden', body: 'flex min-h-none flex-col p-none sm:p-none' }"
   >
     <template #body>
       <UForm
@@ -87,12 +87,12 @@ useNotice(() =>
           <h1 class="min-w-none flex-fill truncate text-sm font-semibold text-highlighted">
             {{ editing ? 'Edit alert rule' : 'New alert rule' }}
           </h1>
-          <div class="toolbar">
+          <div class="flex min-w-none flex-wrap items-center gap-space-sm">
             <UButton
               size="sm"
               label="Cancel"
               color="neutral"
-              variant="outline"
+              variant="ghost"
               :disabled="busy"
               @click="open = false"
             />
@@ -109,8 +109,12 @@ useNotice(() =>
         <div class="grid min-h-none flex-fill overflow-y-auto bg-muted lg:grid-cols-editor">
           <div class="min-w-none">
             <div class="border-b border-default p-space-lg">
-              <div class="surface flex h-placeholder flex-col p-space-lg">
-                <div class="toolbar mb-space-md justify-between">
+              <div
+                class="rounded-lg border border-muted bg-default shadow-card flex h-placeholder flex-col p-space-lg"
+              >
+                <div
+                  class="flex min-w-none flex-wrap items-center gap-space-sm mb-space-md justify-between"
+                >
                   <h2 class="text-sm font-semibold text-highlighted">
                     Query preview
                   </h2>
@@ -118,7 +122,7 @@ useNotice(() =>
                     v-if="preview"
                     :label="previewLabel"
                     :color="previewColor"
-                    variant="subtle"
+                    variant="soft"
                   />
                   <span
                     v-else
@@ -151,7 +155,9 @@ useNotice(() =>
               <div
                 class="flex flex-col items-stretch gap-space-md sm:flex-row sm:items-end sm:justify-between"
               >
-                <div class="toolbar min-w-none sm:flex-fill">
+                <div
+                  class="flex min-w-none flex-wrap items-center gap-space-sm min-w-none sm:flex-fill"
+                >
                   <UFormField
                     name="dataSourceId"
                     label="Data source"

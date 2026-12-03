@@ -7,7 +7,7 @@ import {
   formatDateTime,
   formatDate,
   formatTime
-} from '../../app/core/utils/date-time'
+} from '../../app/shared/utils/date-time'
 
 test('environment time zone defaults to UTC and validates named zones', () => {
   assert.equal(readTimeZone({}), 'UTC')

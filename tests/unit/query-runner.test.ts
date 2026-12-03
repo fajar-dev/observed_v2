@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { QueryRunner } from '../../app/features/queries/utils/query-runner'
-import { toTimeSeries } from '../../app/features/queries/utils/visualization'
+import { QueryRunner } from '../../app/features/queries/application/query-runner'
+import { toTimeSeries } from '~~/app/features/queries/domain/time-series'
 import { defaultPanelOptions } from '#shared/domain/panel'
 import type { QueryRequest, QueryResponse } from '#shared/domain/query'
 

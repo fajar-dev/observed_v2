@@ -7,13 +7,12 @@
   border-radius: var(--radius-sm);
 }
 .panel-surface {
-  border: 1px solid var(--ui-border);
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
   height: 100%;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-card);
 }
 .panel-heading {
   display: flex;

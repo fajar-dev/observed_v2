@@ -168,7 +168,7 @@ useErrorToast(error, 'Could not load query fields')
     </template>
     <div
       v-else
-      class="query-code flex overflow-hidden rounded-md border border-default bg-muted"
+      class="flex overflow-hidden rounded-md bg-muted"
     >
       <div
         aria-hidden="true"
@@ -185,7 +185,7 @@ useErrorToast(error, 'Could not load query fields')
         v-model="query"
         aria-label="Query"
         class="min-w-none flex-fill"
-        :ui="{ base: 'rounded-none ring-none focus-visible:ring-none border-none text-sm py-space-sm' }"
+        :ui="{ base: 'font-mono leading-code rounded-none ring-none focus-visible:ring-none border-none text-sm py-space-sm' }"
         :rows="Math.min(lines, 20)"
         spellcheck="false"
         placeholder="Write a query or switch to Builder…"

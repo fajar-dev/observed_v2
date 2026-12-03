@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDate } from '~/core/utils/date-time'
+import { formatDate } from '~/shared/utils/date-time'
 
 import type { Dashboard } from '#shared/domain/dashboard'
 

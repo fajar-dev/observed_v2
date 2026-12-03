@@ -1,5 +1,5 @@
 import type { NotificationUpdate } from '#shared/domain/notification'
-import type { ApplicationApi } from '~/core/http/application-api'
+import type { ApplicationApi } from '~/shared/http/application-api'
 
 /** Resumable authenticated SSE, with a JSON fallback when streaming is unavailable. */
 export class NotificationStream {

@@ -1,9 +1,9 @@
 import type { QueryRequest } from '#shared/domain/query'
 import type { QueryResult } from '../domain/query-result'
-import { QueryRunner } from '../utils/query-runner'
+import { QueryRunner } from '../application/query-runner'
 
 export function useQueryRunner() {
-  const runner = new QueryRunner(useQueryExecution())
+  const runner = new QueryRunner(useQueryExecution(), apiErrorMessage)
   const results = shallowRef<QueryResult[]>([])
   const failures = ref<string[]>([])
   const loading = ref(false)

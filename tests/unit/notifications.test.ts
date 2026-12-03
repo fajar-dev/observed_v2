@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { notificationCursor, notificationReadSchema } from '#shared/domain/notification'
 import type { NotificationUpdate } from '#shared/domain/notification'
 import { NotificationStream } from '~/features/notifications/utils/notification-stream'
-import { ApplicationApi } from '~/core/http/application-api'
+import { ApplicationApi } from '~/shared/http/application-api'
 import { isAllowed } from '~~/server/http/access-policy'
 
 test('all roles can read their inbox and acknowledge notifications without access to configuration writes', () => {

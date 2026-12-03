@@ -68,12 +68,12 @@ const tab = ref('stats')
           <pre
             v-for="(query, index) in queries"
             :key="index"
-            class="overflow-auto rounded-md border border-default bg-muted p-space-lg font-mono text-xs leading-relaxed whitespace-pre-wrap"
+            class="overflow-auto rounded-md bg-muted p-space-lg font-mono text-xs leading-relaxed whitespace-pre-wrap"
           >{{ query }}</pre>
         </div>
         <pre
           v-else-if="tab === 'json'"
-          class="max-h-overlay overflow-auto rounded-md border border-default bg-muted p-space-lg font-mono text-xs"
+          class="max-h-overlay overflow-auto rounded-md bg-muted p-space-lg font-mono text-xs"
         >{{ JSON.stringify(results, null, 2) }}</pre>
         <template v-else>
           <UButton
@@ -81,7 +81,7 @@ const tab = ref('stats')
             label="Download CSV"
             icon="i-lucide-download"
             color="neutral"
-            variant="outline"
+            variant="soft"
             :disabled="!results.length"
             class="mb-space-lg"
             @click="downloadQueryCsv(results)"

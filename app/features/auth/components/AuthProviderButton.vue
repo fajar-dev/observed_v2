@@ -15,7 +15,7 @@ const labels = {
     :aria-label="'Continue with ' + labels[provider]"
     size="md"
     color="neutral"
-    variant="outline"
+    variant="soft"
     block
   >
     <template #leading>

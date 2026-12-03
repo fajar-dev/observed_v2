@@ -9,14 +9,15 @@ const {
 <template>
   <div
     v-if="draft.variables?.some(variable => !variable.hidden)"
-    class="dashboard-variables"
+    class="px-space-xs pt-space-xs pb-space-sm"
   >
     <div class="flex flex-wrap items-center gap-space-lg">
       <UFormField
         v-for="variable in draft.variables?.filter(variable => !variable.hidden)"
         :key="variable.name"
         :label="variable.label || variable.name"
-        class="dashboard-variable min-w-none max-w-full"
+        class="flex min-w-none max-w-full flex-wrap items-center gap-space-sm md:flex-nowrap"
+        :ui="{ container: 'mt-none' }"
       >
         <USelectMenu
           v-if="variable.multi"

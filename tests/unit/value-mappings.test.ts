@@ -7,13 +7,15 @@ import { findValueMapping } from '#shared/utils/value-mappings'
 import {
   formatMetric,
   formatTableCell,
-  metricColor,
-  fieldMetricOptions,
+  metricColor
+} from '~~/app/features/queries/domain/metric-format'
+import { fieldMetricOptions } from '~~/app/features/queries/domain/field-appearance'
+import {
   toValueSeries,
   toTimeSeries,
   reduceDisplayValue,
   seriesColor
-} from '~~/app/features/queries/utils/visualization'
+} from '~~/app/features/queries/domain/time-series'
 import { grafanaAppearance } from '~~/server/features/dashboards/infrastructure/grafana-appearance'
 import { DashboardJsonImporter } from '~~/server/features/dashboards/infrastructure/dashboard-json-importer'
 import type { QueryResponse } from '#shared/domain/query'

@@ -34,7 +34,7 @@ const {
     v-model:open="open"
     fullscreen
     title="Edit panel"
-    :ui="{ content: 'rounded-none', header: 'hidden', body: 'panel-editor-body' }"
+    :ui="{ content: 'rounded-none', header: 'hidden', body: 'flex min-h-none flex-col p-none sm:p-none' }"
     :close="false"
     @after:leave="emit('closed')"
   >
@@ -45,12 +45,12 @@ const {
         <h1 class="min-w-none flex-fill truncate text-sm font-semibold text-highlighted">
           Edit panel
         </h1>
-        <div class="toolbar">
+        <div class="flex min-w-none flex-wrap items-center gap-space-sm">
           <UButton
             size="sm"
             label="Discard"
             color="neutral"
-            variant="outline"
+            variant="soft"
             @click="open = false"
           /><UButton
             size="sm"
@@ -69,7 +69,7 @@ const {
             :class="panelUsesQueries(draft.type) ? 'shrink-none' : 'flex min-h-placeholder flex-fill flex-col'"
           >
             <div
-              class="surface flex flex-col p-space-lg"
+              class="rounded-lg border border-muted bg-default shadow-card flex flex-col p-space-lg"
               :class="panelUsesQueries(draft.type) ? 'h-placeholder' : 'min-h-none flex-fill'"
             >
               <div class="mb-space-lg flex items-center justify-between">
@@ -98,7 +98,7 @@ const {
             class="flex min-h-placeholder flex-fill flex-col bg-default lg:min-h-none"
           >
             <div
-              class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default px-space-lg"
+              class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default px-space-lg py-space-xs"
             >
               <UTabs
                 v-model="tab"

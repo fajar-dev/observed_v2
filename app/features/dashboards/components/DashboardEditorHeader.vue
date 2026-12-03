@@ -72,14 +72,14 @@ const editItems = computed(() => [
         :label="dirty ? 'Unsaved' : 'Editing'"
         :title="dirty ? 'Unsaved changes' : 'Editing dashboard'"
         color="warning"
-        variant="subtle"
+        variant="soft"
         class="shrink-none"
       />
     </template>
     <div
       v-if="editing && !kiosk"
       data-snapshot-ignore
-      class="dashboard-primary-controls dashboard-editing-controls flex shrink-none items-center gap-space-sm"
+      class="flex w-full shrink-none sm:w-auto [&>button:first-child]:flex-fill sm:[&>button:first-child]:flex-initial items-center gap-space-sm"
     >
       <UDropdownMenu
         :items="addItems"
@@ -92,7 +92,7 @@ const editItems = computed(() => [
           trailing-icon="i-lucide-chevron-down"
           aria-label="Add to dashboard"
           color="neutral"
-          variant="outline"
+          variant="soft"
         />
       </UDropdownMenu>
       <UDropdownMenu
@@ -104,7 +104,7 @@ const editItems = computed(() => [
           icon="i-lucide-ellipsis-vertical"
           aria-label="Dashboard actions"
           color="neutral"
-          variant="outline"
+          variant="ghost"
         />
       </UDropdownMenu>
       <UButton
@@ -130,28 +130,28 @@ const editItems = computed(() => [
     <div
       v-else
       data-snapshot-ignore
-      class="dashboard-primary-controls flex shrink-none items-center gap-space-sm"
+      class="flex w-full shrink-none sm:w-auto items-center gap-space-sm"
     >
       <UButton
         size="sm"
         :label="kiosk ? 'Exit kiosk' : 'Kiosk mode'"
         :aria-label="kiosk ? 'Exit kiosk' : 'Kiosk mode'"
         :ui="{ label: kiosk || !canWrite ? '' : 'hidden sm:inline' }"
-        :class="!canWrite ? 'dashboard-edit-control' : undefined"
+        :class="kiosk || !canWrite ? 'flex-fill justify-center sm:flex-initial' : undefined"
         :icon="kiosk ? 'i-lucide-minimize' : 'i-lucide-maximize'"
         :aria-keyshortcuts="kiosk ? 'Escape' : undefined"
         color="neutral"
-        variant="outline"
+        variant="ghost"
         @click="kiosk ? exitKiosk() : enterKiosk()"
       />
       <UButton
         v-if="canWrite && !kiosk"
         size="sm"
         label="Edit dashboard"
-        class="dashboard-edit-control"
+        class="flex-fill justify-center sm:flex-initial"
         icon="i-lucide-pencil"
         color="neutral"
-        variant="outline"
+        variant="soft"
         @click="editing = true"
       />
       <UDropdownMenu
@@ -164,11 +164,13 @@ const editItems = computed(() => [
           icon="i-lucide-ellipsis-vertical"
           aria-label="Dashboard actions"
           color="neutral"
-          variant="outline"
+          variant="ghost"
         />
       </UDropdownMenu>
     </div>
-    <div class="dashboard-time-controls flex min-w-none max-w-full items-center gap-space-sm">
+    <div
+      class="flex w-full min-w-none max-w-full sm:w-auto [&>button]:min-w-none [&>button]:flex-fill sm:[&>button]:flex-initial items-center gap-space-sm"
+    >
       <USeparator
         orientation="vertical"
         class="hidden h-control-sm shrink-none md:block"
@@ -183,7 +185,7 @@ const editItems = computed(() => [
         icon="i-lucide-refresh-cw"
         aria-label="Refresh panels"
         color="neutral"
-        variant="outline"
+        variant="ghost"
         @click="refreshKey++"
       />
       <USelect

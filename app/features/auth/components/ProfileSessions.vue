@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { formatDateTime } from '~/core/utils/date-time'
+import { formatDateTime } from '~/shared/utils/date-time'
 
+import type { TableColumn } from '@nuxt/ui'
 import type { AuthSession } from '#shared/domain/auth'
 
 const props = defineProps<{
@@ -9,6 +10,26 @@ const props = defineProps<{
   loading?: boolean
 }>()
 defineEmits<{ revoke: [session: AuthSession] }>()
+const columns: TableColumn<AuthSession>[] = [
+  {
+    accessorKey: 'userAgent',
+    header: 'Session'
+  },
+  {
+    accessorKey: 'createdAt',
+    header: 'Started'
+  },
+  {
+    id: 'actions',
+    header: 'Actions',
+    meta: {
+      class: {
+        th: 'text-right',
+        td: 'text-right'
+      }
+    }
+  }
+]
 const page = ref(1)
 const pageSize = 10
 const ordered = computed(() =>
@@ -45,42 +66,38 @@ watch(
       variant="naked"
       class="p-space-lg"
     />
-    <ul
+    <UTable
       v-else
-      class="divide-y divide-default"
+      :data="visible"
+      :columns="columns"
     >
-      <li
-        v-for="session in visible"
-        :key="session.id"
-      >
-        <ContentRow>
-          <div class="min-w-none">
-            <p class="text-sm font-medium">
-              {{ session.current ? 'This session' : 'Browser session' }}
-            </p>
-            <p
-              :title="session.userAgent"
-              class="mt-space-xs truncate text-xs text-muted"
-            >
-              {{ session.userAgent }}
-            </p>
-          </div>
-          <template #details>
-            Started {{ formatDateTime(session.createdAt) }}
-          </template>
-          <template #actions>
-            <UButton
-              label="Revoke"
-              size="sm"
-              color="neutral"
-              variant="outline"
-              :disabled="busy"
-              @click="$emit('revoke', session)"
-            />
-          </template>
-        </ContentRow>
-      </li>
-    </ul>
+      <template #userAgent-cell="{ row }">
+        <div class="min-w-field-sm">
+          <p class="text-sm font-medium">
+            {{ row.original.current ? 'This session' : 'Browser session' }}
+          </p>
+          <p
+            :title="row.original.userAgent"
+            class="mt-space-xs max-w-summary truncate text-xs text-muted"
+          >
+            {{ row.original.userAgent }}
+          </p>
+        </div>
+      </template>
+      <template #createdAt-cell="{ row }">
+        {{ formatDateTime(row.original.createdAt) }}
+      </template>
+      <template #actions-cell="{ row }">
+        <UButton
+          label="Revoke"
+          size="sm"
+          color="neutral"
+          variant="soft"
+          :disabled="busy"
+          @click="$emit('revoke', row.original)"
+        />
+      </template>
+    </UTable>
     <template
       v-if="sessions.length > pageSize"
       #footer
@@ -97,7 +114,9 @@ watch(
           :sibling-count="0"
           :ui="{ first: 'hidden', last: 'hidden' }"
           :disabled="busy"
-          size="sm"
+          size="xs"
+          variant="ghost"
+          active-variant="solid"
           aria-label="Session pages"
         />
       </div>

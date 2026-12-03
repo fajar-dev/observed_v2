@@ -1,7 +1,9 @@
-import { alertPreviewSchema, alertRuleSchema } from '#shared/domain/alert-rule'
+import { alertRuleSchema } from '#shared/domain/alert-rule'
+import { createAlertRuleDraft } from '../domain/alert-editor'
+import { alertPresentation } from '../domain/alert-presentation'
 import { cloneValue } from '#shared/utils/clone'
 import { ranges } from '#shared/domain/query'
-import type { AlertRulePreview, AlertRuleInput, AlertRule } from '#shared/domain/alert-rule'
+import type { AlertRuleInput, AlertRule } from '#shared/domain/alert-rule'
 
 function createAlertRules() {
   const apiRequest = useApiRequest()
@@ -9,12 +11,8 @@ function createAlertRules() {
   const { canCreateAlert: canWrite, canEditAlert, canDeleteAlert } = useAccessPermissions()
   usePageSeo('Alerts', 'Manage alert rules and email notifications in Observed.')
   const { data: alerts, error: loadError, status, refresh } = useAlertRuleRecords()
-  const { data: sources, status: sourcesStatus, error: sourcesError } = useDataSources()
-  const {
-    data: smtpAccounts,
-    status: smtpAccountsStatus,
-    error: smtpAccountsError
-  } = useSmtpAccountOptions()
+  const { data: sources, error: sourcesError } = useDataSources()
+  const { data: smtpAccounts, error: smtpAccountsError } = useSmtpAccountOptions()
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
   const route = useRoute()
@@ -26,9 +24,11 @@ function createAlertRules() {
   const historyOpen = ref(false)
   const editing = ref<AlertRule>()
   const evaluating = ref('')
-  const preview = ref<AlertRulePreview>()
-  const previewLoading = ref(false)
-  const form = reactive<AlertRuleInput>(defaults())
+  const form = reactive<AlertRuleInput>(createAlertRuleDraft())
+  const { preview, previewLoading, previewCondition, resetPreview } = useAlertRulePreview(
+    form,
+    error
+  )
   const source = computed(() => sources.value.find(item => item.id === form.dataSourceId))
   const sourceOptions = computed(() =>
     sources.value.map(item => ({
@@ -68,36 +68,11 @@ function createAlertRules() {
     )
   )
 
-  function defaults(): AlertRuleInput {
-    return {
-      name: '',
-      condition: 'threshold',
-      noDataFor: 300,
-      timestampField: '',
-      dataSourceId: '',
-      query: '',
-      range: '15m',
-      enabled: true,
-      smtpAccountId: null,
-      emailRecipients: [],
-      field: '',
-      operator: 'gt',
-      reducer: 'last',
-      threshold: 80,
-      interval: 60,
-      pendingFor: 0,
-      severity: 'warning',
-      summary: '',
-      folder: '',
-      muteUntil: null
-    }
-  }
-
   function edit(rule?: AlertRule) {
     editing.value = rule
     Object.assign(
       form,
-      defaults(),
+      createAlertRuleDraft(),
       rule
         ? cloneValue(rule)
         : {
@@ -107,35 +82,11 @@ function createAlertRules() {
           }
     )
     error.value = ''
-    preview.value = undefined
+    resetPreview()
     open.value = true
   }
 
-  function indicator(rule: AlertRule) {
-    const state = !rule.enabled ? 'paused' : (rule.evaluation?.state ?? 'pending')
-    const labels = {
-      paused: 'Paused',
-      pending: 'Pending',
-      normal: 'Normal',
-      firing: 'Firing',
-      no_data: 'No data',
-      error: 'Error'
-    }
-    const colors = {
-      paused: 'neutral',
-      pending: 'warning',
-      normal: 'success',
-      firing: 'error',
-      no_data: 'warning',
-      error: 'error'
-    } as const
-
-    return {
-      label: labels[state],
-      color: colors[state],
-      state
-    }
-  }
+  const indicator = alertPresentation
 
   async function save() {
     await perform(async () => {
@@ -173,34 +124,6 @@ function createAlertRules() {
       })
     } finally {
       evaluating.value = ''
-    }
-  }
-
-  let previewRequest = 0
-
-  async function previewCondition() {
-    const request = ++previewRequest
-    previewLoading.value = true
-    error.value = ''
-    preview.value = undefined
-
-    try {
-      const result = await apiRequest<AlertRulePreview>('alert-rules/preview', {
-        method: 'POST',
-        body: alertPreviewSchema.parse(form)
-      })
-
-      if (request === previewRequest) {
-        preview.value = result
-      }
-    } catch (failure) {
-      if (request === previewRequest) {
-        error.value = apiErrorMessage(failure)
-      }
-    } finally {
-      if (request === previewRequest) {
-        previewLoading.value = false
-      }
     }
   }
 
@@ -289,29 +212,8 @@ function createAlertRules() {
     ]
   }
 
-  watch(
-    () => [
-      form.condition,
-      form.noDataFor,
-      form.timestampField,
-      form.query,
-      form.field,
-      form.threshold,
-      form.operator,
-      form.reducer,
-      form.dataSourceId,
-      form.range
-    ],
-    () => {
-      previewRequest++
-      previewLoading.value = false
-      preview.value = undefined
-    }
-  )
   watch(open, (value) => {
-    previewRequest++
-    previewLoading.value = false
-    preview.value = undefined
+    resetPreview()
 
     if (!value && route.query.new) {
       void router.replace({
@@ -356,18 +258,11 @@ function createAlertRules() {
     alerts,
     loadError,
     status,
-    refresh,
     sources,
-    sourcesStatus,
     sourcesError,
-    smtpAccounts,
-    smtpAccountsStatus,
     smtpAccountsError,
     busy,
     error,
-    perform,
-    toast,
-    route,
     search,
     stateFilter,
     open,
@@ -383,13 +278,11 @@ function createAlertRules() {
     smtpAccountOptions,
     operators,
     filtered,
-    defaults,
     edit,
     indicator,
     save,
     evaluate,
     previewCondition,
-    updateRule,
     remove,
     menu,
     alertRuleSchema,

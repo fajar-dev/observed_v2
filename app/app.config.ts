@@ -25,16 +25,25 @@ const controls = {
     trailingIcon: 'size-icon-lg'
   }
 }
+const fieldVariants = {
+  soft: 'text-highlighted placeholder:text-muted bg-accented/60 hover:bg-accented/75 focus:bg-accented/75 disabled:bg-elevated dark:bg-accented dark:hover:bg-accented dark:focus:bg-accented dark:disabled:bg-elevated'
+}
 const field = {
   slots: { base: 'rounded-md font-normal' },
-  variants: { size: controls },
+  variants: {
+    size: controls,
+    variant: fieldVariants
+  },
   compoundVariants: [
     {
       size: 'md' as const,
       class: 'md:text-sm'
     }
   ],
-  defaultVariants: { size: 'md' as const }
+  defaultVariants: {
+    size: 'md' as const,
+    variant: 'soft' as const
+  }
 }
 const dialogOverlay = 'bg-overlay backdrop-blur-subtle'
 const dialogSlots = {
@@ -82,16 +91,43 @@ export default defineAppConfig({
           class: 'size-control-xl p-none'
         }
       ],
-      defaultVariants: { size: 'md' }
+      defaultVariants: {
+        size: 'md',
+        variant: 'solid'
+      }
     },
     input: field,
     inputNumber: field,
-    inputMenu: field,
-    select: field,
-    selectMenu: field,
+    inputMenu: {
+      ...field,
+      slots: {
+        ...field.slots,
+        content: 'rounded-lg ring ring-muted shadow-popover'
+      }
+    },
+    select: {
+      ...field,
+      slots: {
+        ...field.slots,
+        placeholder: 'text-muted',
+        content: 'rounded-lg ring ring-muted shadow-popover'
+      }
+    },
+    selectMenu: {
+      ...field,
+      slots: {
+        ...field.slots,
+        placeholder: 'text-muted',
+        content: 'rounded-lg ring ring-muted shadow-popover'
+      }
+    },
     textarea: {
       slots: { base: 'rounded-md text-sm leading-relaxed' },
-      defaultVariants: { size: 'md' }
+      variants: { variant: fieldVariants },
+      defaultVariants: {
+        size: 'md',
+        variant: 'soft'
+      }
     },
     formField: {
       slots: {
@@ -104,12 +140,22 @@ export default defineAppConfig({
       },
       defaultVariants: { size: 'md' }
     },
+    pinInput: {
+      variants: { variant: fieldVariants },
+      defaultVariants: { variant: 'soft' }
+    },
     card: {
+      defaultVariants: { variant: 'outline' },
+      variants: {
+        variant: {
+          outline: { root: 'bg-default dark:bg-elevated ring ring-muted divide-none shadow-card' }
+        }
+      },
       slots: {
-        root: 'rounded-sm bg-default shadow-none',
-        header: 'p-space-lg',
-        body: 'p-space-lg sm:p-space-lg',
-        footer: 'p-space-md sm:p-space-md',
+        root: 'rounded-xl',
+        header: 'p-space-lg sm:p-space-xl',
+        body: 'p-space-lg sm:p-space-xl',
+        footer: 'px-space-lg py-space-md sm:px-space-xl',
         title: 'font-heading text-heading font-semibold',
         description: 'text-sm text-muted'
       }
@@ -118,42 +164,58 @@ export default defineAppConfig({
       slots: {
         root: 'border-none py-space-sm',
         title: 'font-heading text-title sm:text-title font-semibold tracking-tight',
-        description: 'mt-space-sm text-sm sm:text-sm leading-relaxed text-muted',
+        description:
+          'mt-space-sm font-sans text-sm sm:text-sm font-normal leading-relaxed tracking-normal text-muted',
         links: 'flex flex-wrap items-center gap-space-sm'
       }
     },
     modal: {
       variants: {
-        fullscreen: { false: { content: 'divide-none' } },
+        fullscreen: { false: { content: 'divide-none ring ring-muted' } },
         overlay: { true: { overlay: dialogOverlay } }
       },
       slots: {
         ...dialogSlots,
-        content: 'rounded-xl shadow-xl'
+        content: 'rounded-xl shadow-dialog'
       }
     },
     slideover: {
       slots: {
         ...dialogSlots,
         overlay: dialogOverlay,
-        content: 'divide-none'
+        content: 'divide-none sm:ring sm:ring-muted sm:shadow-dialog'
       }
     },
     tabs: {
-      variants: { orientation: { horizontal: { list: 'w-full max-w-full' } } },
+      variants: { orientation: { horizontal: { list: 'w-fit max-w-full' } } },
       slots: {
         root: 'min-w-none max-w-full items-start',
-        list: 'w-full max-w-full rounded-none p-none',
-        trigger: 'rounded-none px-space-md py-space-sm text-sm font-medium sm:px-space-lg',
-        indicator: 'rounded-none'
+        list: 'w-fit max-w-full gap-space-xs overflow-x-auto rounded-lg bg-elevated p-space-xs',
+        trigger: 'h-control-sm shrink-none rounded-md px-space-md py-space-xs text-sm font-medium',
+        leadingIcon: 'size-icon-sm',
+        indicator: 'rounded-md shadow-card'
       },
+      compoundVariants: [
+        {
+          color: 'neutral',
+          variant: 'pill',
+          class: {
+            indicator: 'bg-default',
+            trigger: 'data-[state=active]:text-highlighted'
+          }
+        }
+      ],
       defaultVariants: {
-        size: 'md',
-        variant: 'link'
+        size: 'sm',
+        color: 'neutral',
+        variant: 'pill'
       }
     },
-    popover: { slots: { content: 'rounded-lg' } },
+    tooltip: { slots: { content: 'rounded-md shadow-card' } },
+    popover: { slots: { content: 'rounded-lg ring ring-muted shadow-popover' } },
+    dropdownMenu: { slots: { content: 'rounded-lg ring ring-muted shadow-popover' } },
     empty: {
+      defaultVariants: { variant: 'soft' },
       slots: {
         root: 'rounded-xl p-space-xxl',
         title: 'font-heading text-heading font-semibold',
@@ -162,7 +224,7 @@ export default defineAppConfig({
     },
     toast: {
       slots: {
-        root: 'rounded-lg border border-default bg-default p-space-lg shadow-lg ring-none gap-space-md',
+        root: 'rounded-lg bg-elevated p-space-lg shadow-popover ring-none gap-space-md',
         title: 'text-sm font-semibold leading-snug break-words text-highlighted',
         description: 'mt-space-xs text-xs leading-relaxed break-words text-muted',
         icon: 'size-icon-md shrink-none',
@@ -176,7 +238,10 @@ export default defineAppConfig({
         }
       }
     },
-    badge: { slots: { base: 'rounded-sm font-medium' } },
+    badge: {
+      slots: { base: 'rounded-sm font-medium' },
+      defaultVariants: { variant: 'soft' }
+    },
     table: {
       slots: {
         th: 'bg-muted px-space-lg py-space-md text-xs font-medium text-muted',

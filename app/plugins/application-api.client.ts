@@ -1,11 +1,11 @@
-import { ApplicationApi } from '~/core/http/application-api'
-import { SessionRenewal } from '~/core/http/session-renewal'
+import { ApplicationApi } from '~/shared/http/application-api'
+import { SessionRenewal } from '~/shared/http/session-renewal'
 
 export default defineNuxtPlugin<{ applicationApi: ApplicationApi }>((app) => {
   let expiring: Promise<void> | undefined
   const fetcher = <T>(
     path: string,
-    options?: import('~/core/http/application-api').RequestOptions
+    options?: import('~/shared/http/application-api').RequestOptions
   ) => $fetch<T>(path, options) as Promise<T>
   const renewal = new SessionRenewal(fetcher, action =>
     import.meta.client && navigator.locks

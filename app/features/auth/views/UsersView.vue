@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDateTime } from '~/core/utils/date-time'
+import { formatDateTime } from '~/shared/utils/date-time'
 
 import type { TableColumn } from '@nuxt/ui'
 import type { AuthUser } from '#shared/domain/auth'
@@ -80,7 +80,6 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
 
 <template>
   <ApplicationPage
-    compact
     title="Users"
     description="Manage team access and monitoring permissions."
     icon="i-lucide-users"
@@ -93,7 +92,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         @click="edit()"
       />
     </template>
-    <div class="toolbar">
+    <div class="flex min-w-none flex-wrap items-center gap-space-sm">
       <UInput
         v-model="search"
         placeholder="Search users"
@@ -112,8 +111,10 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
       variant="naked"
       icon="i-lucide-users"
       title="No users"
+      role="region"
+      aria-label="No users"
       description="Add users to manage access to your monitoring data."
-      class="surface py-space-lg"
+      class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
       size="sm"
       :actions="[{ label: 'Add user', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
     />
@@ -138,14 +139,14 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
           <UBadge
             :label="row.original.mfaEnabled ? 'Enabled' : 'Not enabled'"
             :color="row.original.mfaEnabled ? 'success' : 'neutral'"
-            variant="subtle"
+            variant="soft"
           />
         </template>
         <template #enabled-cell="{ row }">
           <UBadge
             :label="row.original.enabled ? 'Active' : 'Disabled'"
             :color="row.original.enabled ? 'success' : 'neutral'"
-            variant="subtle"
+            variant="soft"
           />
         </template>
         <template #lastSignInAt-cell="{ row }">

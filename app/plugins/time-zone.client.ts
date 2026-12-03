@@ -1,4 +1,4 @@
-import { configureTimeZone } from '~/core/utils/date-time'
+import { configureTimeZone } from '~/shared/utils/date-time'
 
 export default defineNuxtPlugin(() => {
   let initialized = false

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { defaultPanelOptions } from '#shared/domain/panel'
 import { chartLineWidth } from '~~/app/features/queries/utils/chart-line-width'
-import { formatAxisMetric, formatMetric } from '~~/app/features/queries/utils/visualization'
+import { formatAxisMetric, formatMetric } from '~~/app/features/queries/domain/metric-format'
 
 const bounds = {
   min: 0,

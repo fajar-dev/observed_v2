@@ -63,7 +63,7 @@ function assign(value: Panel | DashboardVariable, selection: string) {
       <div
         v-for="variable in variables.filter(item => ['datasource', 'query'].includes(item.type ?? ''))"
         :key="variable.name"
-        class="space-y-space-sm rounded-md border border-default p-space-md"
+        class="space-y-space-sm rounded-md bg-muted p-space-md"
       >
         <UFormField :label="'Source for variable ' + variable.name">
           <USelect

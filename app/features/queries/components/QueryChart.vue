@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { formatDateTime } from '~/core/utils/date-time'
+import { formatDateTime } from '~/shared/utils/date-time'
 
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
-import type { TimeSeries } from '~/features/queries/utils/visualization'
-import {
-  fieldAppearance,
-  fieldMetricOptions,
-  formatMetric,
-  reduceValues,
-  seriesColor
-} from '~/features/queries/utils/visualization'
+import type { TimeSeries } from '~/features/queries/domain/time-series'
+import { fieldAppearance, fieldMetricOptions } from '~/features/queries/domain/field-appearance'
+import { formatMetric } from '~/features/queries/domain/metric-format'
+import { reduceValues, seriesColor } from '~/features/queries/domain/time-series'
 import { buildChartDefinition, seriesKey } from '~/features/queries/utils/chart-definition'
 
 const props = defineProps<{
@@ -196,7 +192,7 @@ onBeforeUnmount(() => observer?.disconnect())
             v-for="item in legendSeries"
             :key="seriesKey(item)"
           >
-            <td class="max-w-none px-space-xs py-space-xxs">
+            <td class="max-w-full px-space-xs py-space-xxs">
               <button
                 type="button"
                 class="flex w-full min-w-none items-center gap-space-sm text-left text-muted hover:text-highlighted"

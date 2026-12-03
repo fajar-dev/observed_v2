@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PanelOptions } from '#shared/domain/panel'
-import { chartPalette } from '~/features/queries/utils/visualization'
+import { chartPalette } from '~/features/queries/domain/time-series'
 
 const options = defineModel<PanelOptions>({ required: true })
 
@@ -39,12 +39,12 @@ function add() {
         @click="options.palette?.splice(index, 1)"
       />
     </div>
-    <div class="toolbar">
+    <div class="flex min-w-none flex-wrap items-center gap-space-sm">
       <UButton
         :label="options.palette ? 'Add palette color' : 'Customize palette'"
         size="sm"
         color="neutral"
-        variant="outline"
+        variant="ghost"
         :disabled="(options.palette?.length ?? 0) >= 30"
         @click="add"
       />

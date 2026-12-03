@@ -83,8 +83,7 @@ export default withNuxt(
         'error',
         {
           ignore: [
-            '^(application-content|application-dashboard|application-management|toolbar|surface|query-code|content-panel|content-panel-header|content-panel-body|content-panel-list|content-row|content-row-main|content-row-details|content-row-actions|content-row-heading|content-panel-footer|content-toolbar|content-toolbar-actions|dashboard-variables|dashboard-variable|panel-editor-body|panel-surface|panel-heading|panel-body|panel-drag-handle|panel-menu|metric-value|stat-label|query-chart|chart-plot|chart-legend|query-visualization|visualization-table|stat-grid|gauge-grid)$',
-            '^(mobile-bottom-navigation|mobile-navigation-link|list-pagination|list-pagination-summary|list-pagination-controls|library-filters|library-filter-fields|library-sort|dashboard-time-controls|dashboard-primary-controls|dashboard-edit-control|dashboard-editing-controls)$',
+            '^(panel-surface|panel-heading|panel-body|panel-drag-handle|panel-menu|metric-value|stat-label|query-chart|chart-plot|chart-legend|query-visualization|visualization-table|stat-grid|gauge-grid)$',
             '^documentation-(article|shell)$',
             '^grid-stack(?:-item|-item-content)?$',
             '^auth-(layout|brand|theme|story|story-content|eyebrow|headline|story-description|illustration|diagram-soft|diagram-node|diagram-label|features|entry|form-container|form-content|form|form-setup|field-password|submit|providers|provider-prefix|form-heading|form-title|form-description)$'

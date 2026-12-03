@@ -118,7 +118,7 @@ watch(
       />
       <div
         v-if="filtered.length"
-        class="divide-y divide-default rounded-md border border-default"
+        class="divide-y divide-default rounded-md bg-muted"
         role="group"
         :aria-label="label + ' checklist'"
       >

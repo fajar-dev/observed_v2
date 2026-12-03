@@ -37,7 +37,7 @@ export function useAuthentication() {
         {
           label: 'Remind me later',
           color: 'neutral',
-          variant: 'outline',
+          variant: 'soft',
           onClick: clearMfaReminder
         },
         {

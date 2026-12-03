@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDate } from '~/core/utils/date-time'
+import { formatDate } from '~/shared/utils/date-time'
 
 import type { TableColumn } from '@nuxt/ui'
 import type { Dashboard } from '#shared/domain/dashboard'
@@ -64,7 +64,6 @@ useErrorToast(
 
 <template>
   <ApplicationPage
-    compact
     icon="i-lucide-panels-top-left"
     title="Dashboards"
     description="Build and organize custom dashboards."
@@ -76,7 +75,7 @@ useErrorToast(
         label="New folder"
         icon="i-lucide-folder-plus"
         color="neutral"
-        variant="outline"
+        variant="soft"
         @click="folderOpen = true"
       />
       <NewDashboardMenu
@@ -84,15 +83,17 @@ useErrorToast(
         :disabled="!hasDataSources"
       />
     </template>
-    <div class="library-filters">
-      <div class="library-filter-fields">
+    <div class="flex min-w-none flex-wrap items-center justify-between gap-space-sm">
+      <div
+        class="flex w-full min-w-none flex-col gap-space-sm sm:w-auto sm:flex-fill sm:flex-row sm:items-center"
+      >
         <UInput
           v-model="filter"
           size="sm"
           icon="i-lucide-search"
           placeholder="Search dashboards"
           aria-label="Search dashboards"
-          class="w-full"
+          class="w-full sm:max-w-search sm:flex-fill"
         />
         <USelect
           v-model="folder"
@@ -102,13 +103,14 @@ useErrorToast(
           aria-label="Filter folder"
         />
       </div>
-      <div class="library-sort">
+      <div class="flex w-full min-w-none items-center justify-between gap-space-sm sm:w-auto">
         <USelect
           v-model="sort"
           placeholder="Sort dashboards"
           size="sm"
           :items="[{ label: 'Recently updated', value: 'updated' }, { label: 'Name A–Z', value: 'name' }]"
           aria-label="Sort dashboards"
+          class="flex-fill sm:flex-initial"
         />
         <ViewToggle v-model="view" />
       </div>
@@ -122,7 +124,7 @@ useErrorToast(
       variant="naked"
       icon="i-lucide-panels-top-left"
       size="sm"
-      class="surface py-space-lg"
+      class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
       :title="dashboards.length ? 'No matching dashboards' : 'Create your first dashboard'"
       :description="dashboards.length ? 'Try a different search or filter.' : 'Visualize your data or import dashboard JSON.'"
       :actions="dashboards.length || !canWrite ? [] : [{ label: 'Create dashboard', disabled: !hasDataSources, to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
@@ -235,7 +237,7 @@ useErrorToast(
           size="sm"
           label="Cancel"
           color="neutral"
-          variant="outline"
+          variant="ghost"
           @click="folderOpen = false"
         /><UButton
           size="sm"

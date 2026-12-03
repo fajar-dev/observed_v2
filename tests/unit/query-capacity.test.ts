@@ -4,7 +4,7 @@ import { readQueryLimits } from '~~/server/bootstrap/query-limits'
 import { defaultQueryLimits } from '#shared/config/query-limits'
 import { InfluxClient } from '~~/server/features/queries/infrastructure/influx-client'
 import { readRemote } from '~~/server/platform/http/remote-transport'
-import { reduceValues } from '~~/app/features/queries/utils/visualization'
+import { reduceValues } from '~~/app/features/queries/domain/time-series'
 import { sampleChartSeries } from '~~/app/features/queries/utils/chart-sampling'
 import type { DataSourceInput } from '#shared/domain/data-source'
 

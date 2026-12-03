@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 import type { DashboardDefinition, DashboardSection } from '#shared/domain/dashboard'
 import type { Panel } from '#shared/domain/panel'
 import { DashboardLayout } from '#shared/utils/dashboard-layout'
-import { createUuid } from '~/core/utils/create-uuid'
+import { createUuid } from '~/shared/utils/create-uuid'
 
 export function useDashboardSections(draft: Ref<DashboardDefinition>, editing: Ref<boolean>) {
   const sectionOpen = ref(false)
