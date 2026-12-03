@@ -1,7 +1,7 @@
 import type { Resource, ResourceValues, StoredEntity } from './resources'
 
 export interface ResourceStore<Allowed extends Resource = Resource> {
-  list<K extends Allowed>(resource: K, ids?: string[]): Promise<StoredEntity<ResourceValues[K]>[]>
+  list<K extends Allowed>(resource: K): Promise<StoredEntity<ResourceValues[K]>[]>
   find<K extends Allowed>(
     resource: K,
     id: string
@@ -9,8 +9,7 @@ export interface ResourceStore<Allowed extends Resource = Resource> {
   get<K extends Allowed>(resource: K, id: string): Promise<StoredEntity<ResourceValues[K]>>
   create<K extends Allowed>(
     resource: K,
-    value: ResourceValues[K],
-    creatorId?: string
+    value: ResourceValues[K]
   ): Promise<StoredEntity<ResourceValues[K]>>
   update<K extends Allowed>(
     resource: K,

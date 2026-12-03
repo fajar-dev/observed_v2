@@ -1,4 +1,6 @@
-import type { Role } from '#shared/domain/auth'
+import type { AuthUser, Role } from '#shared/domain/auth'
+import { canEdit } from '../../shared/domain/auth'
+import { ApplicationError } from '../domain/application-error'
 
 export function isPublicAuthRoute(path: string, method: string) {
   return (
@@ -37,20 +39,25 @@ export function isAllowed(role: Role, path: string, method: string) {
       : ['auth/me', 'auth/profile', 'auth/providers', 'auth/sessions'].includes(path)
   }
 
-  if (path === 'notifications' || path === 'notifications/stream') {
-    return method === 'GET'
+  if (path === 'notifications' || path.startsWith('notifications/')) {
+    return method === 'GET' && ['notifications', 'notifications/stream'].includes(path)
   }
 
-  if (path === 'notifications/read') {
-    return method === 'POST'
+  if (path === 'users' || path.startsWith('users/')) {
+    return (
+      role === 'admin'
+      && (path === 'users'
+        ? ['GET', 'POST'].includes(method)
+        : /^users\/[^/]+$/.test(path) && ['GET', 'PUT', 'DELETE'].includes(method))
+    )
+  }
+
+  if (path === 'dashboard-folders' || path.startsWith('dashboard-folders/')) {
+    return method === 'GET' || role === 'admin'
   }
 
   if (role === 'admin') {
     return true
-  }
-
-  if (path === 'users' || path.startsWith('users/')) {
-    return false
   }
 
   if (path === 'smtp-accounts/options') {
@@ -74,9 +81,21 @@ export function isAllowed(role: Role, path: string, method: string) {
     return true
   }
 
-  if (role === 'viewer') {
+  if (!canEdit(role)) {
     return false
   }
 
   return /^(dashboards|dashboard-folders|dashboard-imports|alert-rules)(\/|$)/.test(path)
+}
+
+/** Enforce the same role capabilities for every authenticated HTTP request. */
+export class HttpAccessPolicy {
+  assertRoute(user: AuthUser, path: string, method: string) {
+    if (!isAllowed(user.role, path, method)) {
+      throw new ApplicationError({
+        statusCode: 403,
+        statusMessage: 'Your role does not allow this action'
+      })
+    }
+  }
 }

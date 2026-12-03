@@ -28,7 +28,7 @@ export class AlertService {
     return this.repository.get('alertRules', id)
   }
 
-  async saveAlert(input: AlertRuleInput, id?: string, creatorId?: string) {
+  async saveAlert(input: AlertRuleInput, id?: string) {
     alertQuery(input, this.clock.now().toISOString())
     await this.dataSources.validateSources([input.dataSourceId])
 
@@ -43,7 +43,7 @@ export class AlertService {
     }
 
     if (!id) {
-      return this.repository.create('alertRules', input, creatorId)
+      return this.repository.create('alertRules', input)
     }
 
     const result = await this.repository.withLock('alert:' + id, async () => {

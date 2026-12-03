@@ -58,5 +58,5 @@ export default defineApplicationHandler(async (event) => {
     })
   event.context.principal = principal
 
-  getApplication().httpPermissions.assertRoute(principal.user, path, method)
+  getApplication().httpAccess.assertRoute(principal.user, path, method)
 })

@@ -1,11 +1,10 @@
 import { notificationCursor } from '#shared/domain/notification'
 import { defineApplicationHandler } from '~~/server/http/application-handler'
-import { requirePrincipal, accessToken } from '~~/server/http/authentication'
+import { accessToken } from '~~/server/http/authentication'
 import { sendEventStream } from '~~/server/http/event-stream'
 import { getApplication } from '~~/server/bootstrap/application'
 
 export default defineApplicationHandler((event) => {
-  const userId = requirePrincipal(event).user.id
   const query = getQuery(event)
   const parsed = notificationCursor.safeParse(query.after ?? '0')
 
@@ -24,8 +23,8 @@ export default defineApplicationHandler((event) => {
     event,
     async () => {
       const principal = await services.auth.authenticate(token)
-      services.httpPermissions.assertRoute(principal.user, 'notifications/stream', 'GET')
-      const update = await services.notifications.update(userId, cursor)
+      services.httpAccess.assertRoute(principal.user, 'notifications/stream', 'GET')
+      const update = await services.notifications.update(cursor)
       cursor = update.cursor
 
       return update

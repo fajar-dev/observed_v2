@@ -102,7 +102,6 @@ export type DashboardDefinition = z.infer<typeof dashboardSchema>
 export type Dashboard = DashboardDefinition & {
   id: string
   updatedAt: string
-  createdBy?: string
 }
 
 export const folderSchema = z.object({ name })

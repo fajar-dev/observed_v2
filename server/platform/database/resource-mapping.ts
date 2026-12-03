@@ -119,7 +119,6 @@ export function decodeResource<T>(
 ): T & {
   id: string
   updatedAt: string
-  createdBy?: string
 } {
   const value: Record<string, unknown> = {
     ...(mapping.payload ? (row[mapping.payload] as object) : {}),
@@ -136,13 +135,11 @@ export function decodeResource<T>(
 
   return {
     ...value,
-    ...(typeof row.created_by === 'string' ? { createdBy: row.created_by } : {}),
     id: row.id,
     updatedAt: row.updated_at.toISOString()
   } as T & {
     id: string
     updatedAt: string
-    createdBy?: string
   }
 }
 
@@ -162,7 +159,6 @@ export function encodeResource(mapping: ResourceMapping, value: object) {
     'id',
     'updatedAt',
     'createdAt',
-    'createdBy',
     ...Object.keys(mapping.fields),
     ...(mapping.runtime ?? [])
   ])

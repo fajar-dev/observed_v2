@@ -1,12 +1,10 @@
-import { HttpPermissionPolicy } from '~~/server/http/permission-policy'
+import { HttpAccessPolicy } from '~~/server/http/access-policy'
 import { getApplicationLogger } from './logging'
 import { OAuthService } from '~~/server/features/auth/application/oauth.service'
 import { MfaService } from '~~/server/features/auth/application/mfa.service'
 import { PostgresMfaRepository } from '~~/server/features/auth/infrastructure/mfa.repository'
 import { TotpAuthenticator } from '~~/server/features/auth/infrastructure/totp-authenticator'
 import { HealthService } from '~~/server/features/health/application/health.service'
-import { PermissionService } from '~~/server/features/permissions/application/permission.service'
-import { PostgresPermissionRepository } from '~~/server/features/permissions/infrastructure/permission.repository'
 import { NotificationService } from '~~/server/features/notifications/application/notification.service'
 import { PostgresNotificationRepository } from '~~/server/features/notifications/infrastructure/notification.repository'
 import { readApplicationConfiguration } from './configuration'
@@ -68,7 +66,6 @@ export function createApplication(configuration: ApplicationConfiguration) {
     configuration.timeZone,
     logger
   )
-  const permissions = new PermissionService(new PostgresPermissionRepository(database), repository)
   const authenticationRepository = createAuthenticationRepository(database)
   const passwords = new ScryptPasswordHasher()
   const mfa = new MfaService(
@@ -84,7 +81,6 @@ export function createApplication(configuration: ApplicationConfiguration) {
     passwords,
     new JwtAccessTokens(configuration.secretKey),
     configuration.allowOAuthSignup,
-    permissions,
     mfa
   )
   const oauth = new OAuthService(auth, new OidcProviders(configuration.environment), vault, clock)
@@ -97,8 +93,7 @@ export function createApplication(configuration: ApplicationConfiguration) {
     dashboards,
     alerts,
     notifications,
-    permissions,
-    httpPermissions: new HttpPermissionPolicy(permissions),
+    httpAccess: new HttpAccessPolicy(),
     auth,
     mfa,
     oauth

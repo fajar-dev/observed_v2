@@ -1,10 +1,8 @@
-import type { UserPermissions } from './permissions'
 import { z } from 'zod'
 
 export const roles = ['admin', 'editor', 'viewer'] as const
 export type Role = (typeof roles)[number]
 export type AuthUser = {
-  permissions?: UserPermissions
   id: string
   email: string
   name: string
