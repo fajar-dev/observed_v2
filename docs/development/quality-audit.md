@@ -14,7 +14,7 @@ The architecture inventory checks local imports, frontend/backend separation, do
 
 ## Database baseline
 
-The complete schema is composed from identity, resources, and notification definitions. Historical development migrations, repairs, and backfills have been removed. Install this rewrite into a fresh database; old development schemas are not an upgrade contract. Initialization uses a transaction and advisory lock and is idempotent for the current schema. Version 3 retires resource grants, creator restrictions, and notification read tracking from versions 1 and 2 while preserving event history and accounts.
+The complete schema is composed from identity, resources, and notification definitions. Historical development migrations, repairs, and backfills have been removed. Fresh databases initialize directly; matching historical identity/monitoring schemas adopt the current baseline without resetting application records. Initialization uses a transaction and advisory lock and is idempotent for the current schema. Baseline `2026120301` uses an ordered migration catalog and a transaction-aware runner, avoiding collisions with earlier migration version numbers. It retires resource grants, creator restrictions, and notification read tracking while preserving historical ledger rows and application records.
 
 The baseline includes MFA, persistent sessions, per-user notification preferences, SMTP accounts, and dashboard revisions directly. Role capabilities, refresh replay protection, one-time setup, encrypted credentials, concurrent dashboard updates, notification history, and bigint string cursors remain enforced. Integration tests use disposable databases.
 
@@ -42,9 +42,9 @@ The rewrite was verified locally on December 3, 2026:
 
 | Check | Result |
 | --- | --- |
-| Architecture inventory | 329 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
+| Architecture inventory | 332 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
 | Unit tests | 149 passed across 34 files |
-| PostgreSQL integration | Seven passed across five files using an isolated fresh database |
+| PostgreSQL integration | Eight passed across five files using an isolated fresh database |
 | Browser coverage | 21 desktop/mobile fixture checks across ten files and three isolated live checks passed |
 | Live browser flows | Shared content across all roles, cross-creator editing/deletion, session revocation after role changes, source/SMTP forms, JSON import, firing/recovery, and inbox history |
 | Dependencies | No package changes in this access rewrite; the preceding architecture rewrite reported no vulnerabilities among 974 checked packages |

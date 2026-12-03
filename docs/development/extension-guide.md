@@ -32,3 +32,10 @@ Separate server configuration and identity flows from UI. Validate claims, expir
 ## Documentation and recovery
 
 Describe each new feature's purpose, steps, access, input/output, errors, limits, and verification in English. Define database recovery through backups or forward migrations; do not promise an automatic rollback that is not implemented.
+
+
+## Database migrations
+
+Append a versioned module to [the migration catalog](../../server/platform/database/migrations.ts) for a schema change. Use a new increasing identifier; never edit an applied migration or reuse historical version numbers. The baseline schema modules are part of the immutable initial migration. The migration runner executes pending SQL and records its version in the same locked transaction. Do not reset the ledger or application data to introduce a change.
+
+Cover fresh installation, concurrent initialization, restart/idempotence, existing-record preservation, and rollback/retry on failure using isolated PostgreSQL databases. Schema maintenance must not invoke alert evaluation or external delivery.

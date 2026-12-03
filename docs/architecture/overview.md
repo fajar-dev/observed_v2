@@ -103,7 +103,7 @@ AlertService delegates query-window selection and condition evaluation to the av
 
 ## Application shell
 
-The application layout composes the Nuxt UI dashboard group, desktop sidebar, rounded content frame, header, scrollable main region, and mobile bottom navigation. Sidebar state is owned by the existing Nuxt UI dashboard context and local-storage persistence; the header collapse button uses that same context. Navigation continues to derive from shared role access helpers. Kiosk removes the shell navigation and inset decoration while retaining the dashboard's own toolbar and controls. Public documentation and authentication keep their independent layouts.
+The application layout composes the Nuxt UI dashboard group, desktop sidebar, rounded content frame, header, scrollable main region, and mobile bottom navigation. The pinned header overlays scrolling content with a lightly translucent background and backdrop blur; the main region reserves its height and scroll padding outside kiosk mode. Sidebar state is owned by the existing Nuxt UI dashboard context and local-storage persistence; the header collapse button uses that same context. Navigation continues to derive from shared role access helpers. Kiosk removes the shell navigation and inset decoration while retaining the dashboard's own toolbar and controls. Public documentation and authentication keep their independent layouts.
 
 ## Rewrite boundaries
 
