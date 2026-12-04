@@ -5,15 +5,15 @@ export function useConfigurationNavigation() {
   const router = useRouter()
   usePageSeo(
     () => t('configuration.configuration'),
-    () => t('configuration.connectInfluxdbDataAndConfigureSmtpEmailAccountsInObserved')
+    () => t('configuration.configureDataSourcesAndAlertHooks')
   )
 
   return computed({
-    get: () => (route.query.section === 'smtp-accounts' ? 'smtp-accounts' : 'data-sources'),
+    get: () => (route.query.section === 'alert-hooks' ? 'alert-hooks' : 'data-sources'),
     set: (value: string) => {
       void router.replace({
         path: '/configuration',
-        query: value === 'smtp-accounts' ? { section: 'smtp-accounts' } : {}
+        query: value === 'alert-hooks' ? { section: 'alert-hooks' } : {}
       })
     }
   })

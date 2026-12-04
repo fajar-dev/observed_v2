@@ -1,13 +1,32 @@
 <script setup lang="ts">
+import type { AlertDelivery } from '#shared/domain/alert-hook'
+
 const { t, localizeChoices } = useLocalization()
+const { form, hookOptions } = useAlertRules()
 
-const { form, smtpAccountOptions } = useAlertRules()
+function setDelivery(method: AlertDelivery['method']) {
+  const previous = form.delivery
+  const emailHookId = 'emailHookId' in previous ? previous.emailHookId : ''
+  const telegramHookId = 'telegramHookId' in previous ? previous.telegramHookId : ''
 
-function setAccount(value: string) {
-  form.smtpAccountId = value === '@none' ? null : value
-
-  if (!form.smtpAccountId) {
-    form.emailRecipients = []
+  if (method === 'in-app') {
+    form.delivery = { method }
+  } else if (method === 'email') {
+    form.delivery = {
+      method,
+      emailHookId
+    }
+  } else if (method === 'telegram') {
+    form.delivery = {
+      method,
+      telegramHookId
+    }
+  } else {
+    form.delivery = {
+      method,
+      emailHookId,
+      telegramHookId
+    }
   }
 }
 </script>
@@ -92,37 +111,51 @@ function setAccount(value: string) {
           {{ t('alerts.notifications') }}
         </h2>
         <p class="text-xs text-muted">
-          {{ t('alerts.inAppAlertsAreAutomaticEmailIsOptional') }}
+          {{ t('alerts.hookDeliveryHelp') }}
         </p>
         <UFormField
-          name="smtpAccountId"
-          :label="t('alerts.smtpAccount')"
+          name="delivery.method"
+          :label="t('alerts.deliveryMethod')"
         >
           <USelect
-            :model-value="form.smtpAccountId ?? '@none'"
-            :items="[{ label: t('alerts.inAppOnly'), value: '@none' }, ...smtpAccountOptions]"
-            :placeholder="t('common.selectAnSmtpAccount')"
+            :model-value="form.delivery.method"
+            :items="[{ label: t('alerts.inAppOnly'), value: 'in-app' }, { label: 'Email', value: 'email' }, { label: 'Telegram', value: 'telegram' }, { label: 'Email + Telegram', value: 'both' }]"
             class="w-full"
-            @update:model-value="setAccount($event)"
+            @update:model-value="setDelivery($event as AlertDelivery['method'])"
           />
         </UFormField>
         <UFormField
-          v-if="form.smtpAccountId"
-          name="emailRecipients"
-          :label="t('alerts.recipients')"
-          help="Add up to 50 email addresses. Each recipient receives a separate email."
+          v-if="'emailHookId' in form.delivery"
+          name="delivery.emailHookId"
+          :label="t('alerts.emailHook')"
+          required
         >
-          <UInputTags
-            v-model="form.emailRecipients"
-            placeholder="alerts@example.com"
-            :aria-label="t('alerts.emailRecipients')"
+          <USelect
+            v-model="form.delivery.emailHookId"
+            :items="hookOptions('email')"
+            :placeholder="t('alerts.selectEmailHook')"
             class="w-full"
-            :max="50"
-            add-on-blur
-            add-on-paste
-            :delimiter="/[,;\s]+/"
           />
         </UFormField>
+        <UFormField
+          v-if="'telegramHookId' in form.delivery"
+          name="delivery.telegramHookId"
+          :label="t('alerts.telegramHook')"
+          required
+        >
+          <USelect
+            v-model="form.delivery.telegramHookId"
+            :items="hookOptions('telegram')"
+            :placeholder="t('alerts.selectTelegramHook')"
+            class="w-full"
+          />
+        </UFormField>
+        <p
+          v-if="form.delivery.method !== 'in-app'"
+          class="text-xs text-muted"
+        >
+          {{ t('alerts.manageHookRecipients') }}
+        </p>
       </section>
     </div>
   </aside>

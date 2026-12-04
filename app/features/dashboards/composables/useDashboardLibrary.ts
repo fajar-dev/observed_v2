@@ -145,7 +145,7 @@ function createDashboardLibrary() {
         ? [
             {
               get label() {
-                return t('smtpAccounts.remove')
+                return t('alertHooks.remove')
               },
               icon: 'i-lucide-trash-2',
               color: 'error' as const,

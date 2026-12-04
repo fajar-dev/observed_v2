@@ -11,10 +11,10 @@ export function useOverview() {
   } = useDashboards()
   const { data: alerts, error: alertsError, status: alertsStatus } = useAlertRuleRecords()
   const {
-    data: smtpAccounts,
-    error: smtpAccountsError,
-    status: smtpAccountsStatus
-  } = useSmtpAccountOptions()
+    data: alertHooks,
+    error: alertHooksError,
+    status: alertHooksStatus
+  } = useAlertHookOptions()
   const name = computed(() => user.value?.name.trim().split(/\s+/)[0])
   const greeting = computed(() =>
     name.value ? t('overview.welcomeBack', { value1: name.value }) : t('overview.welcomeToObserved')
@@ -51,15 +51,15 @@ export function useOverview() {
     },
     {
       get label() {
-        return t('overview.smtpAccounts')
+        return t('overview.alertHooks')
       },
-      value: smtpAccounts.value.length,
+      value: alertHooks.value.length,
       get hint() {
-        return t('overview.availableEmailSenderAccounts')
+        return t('overview.configuredAlertHooks')
       },
-      icon: 'i-lucide-mail',
-      loading: smtpAccountsStatus.value === 'pending',
-      failed: !!smtpAccountsError.value
+      icon: 'i-lucide-webhook',
+      loading: alertHooksStatus.value === 'pending',
+      failed: !!alertHooksError.value
     },
     ...(isAdmin.value
       ? [
@@ -79,8 +79,7 @@ export function useOverview() {
       : [])
   ])
   useErrorToast(
-    () =>
-      sourcesError.value || dashboardsError.value || alertsError.value || smtpAccountsError.value,
+    () => sourcesError.value || dashboardsError.value || alertsError.value || alertHooksError.value,
     () => t('overview.couldNotLoadHome')
   )
 

@@ -4,8 +4,7 @@ const { t, translate } = useLocalization()
 const props = withDefaults(
   defineProps<{
     label: string
-    resource?:
-      'item' | 'panel' | 'dashboard' | 'alert rule' | 'data source' | 'SMTP account' | 'user'
+    resource?: 'item' | 'panel' | 'dashboard' | 'alert rule' | 'data source' | 'Alert Hook' | 'user'
     loading?: boolean
     error?: string
   }>(),

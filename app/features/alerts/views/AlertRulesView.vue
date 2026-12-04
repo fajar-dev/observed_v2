@@ -15,7 +15,7 @@ const {
   status,
   sources,
   sourcesError,
-  smtpAccountsError,
+  alertHooksError,
   busy,
   error,
   search,
@@ -65,9 +65,9 @@ const columns: TableColumn<AlertRule>[] = [
     meta: { class: { td: 'whitespace-nowrap' } }
   },
   {
-    id: 'email',
+    id: 'delivery',
     get header() {
-      return t('alerts.email')
+      return t('alerts.deliveryMethod')
     },
     meta: { class: { td: 'min-w-field-sm' } }
   },
@@ -116,15 +116,23 @@ function duration(seconds: number) {
   return `${seconds}s`
 }
 
-function recipientLabels(rule: AlertRule) {
-  return rule.emailRecipients?.join(', ') ?? ''
+function deliveryLabel(rule: AlertRule) {
+  const selected = rule.delivery
+
+  return selected.method === 'in-app'
+    ? t('alerts.inAppOnly')
+    : selected.method === 'both'
+      ? 'Email + Telegram'
+      : selected.method === 'email'
+        ? 'Email'
+        : 'Telegram'
 }
 
 useErrorToast(
   () =>
     loadError.value
     || sourcesError.value
-    || smtpAccountsError.value
+    || alertHooksError.value
     || (!open.value && !removeOpen.value ? error.value : '')
 )
 
@@ -135,7 +143,7 @@ useDataSourceRequirement(canWrite)
   <ApplicationPage
     icon="i-lucide-bell"
     :title="t('alerts.alerts')"
-    :description="t('alerts.manageAlertRulesAndEmailNotifications')"
+    :description="t('alerts.manageAlertRules')"
   >
     <template #actions>
       <UButton
@@ -220,10 +228,10 @@ useDataSourceRequirement(canWrite)
             {{ row.original.pendingFor ? t('alerts.for') + duration(row.original.pendingFor) : t('alerts.immediate') }}
           </p>
         </template>
-        <template #email-cell="{ row }">
+        <template #delivery-cell="{ row }">
           <p
             class="flex items-center gap-space-sm text-sm text-muted"
-            :title="recipientLabels(row.original)"
+            :title="deliveryLabel(row.original)"
           >
             <UIcon
               name="i-lucide-mail"
@@ -231,7 +239,7 @@ useDataSourceRequirement(canWrite)
             />
             <span
               class="max-w-field-sm truncate"
-            >{{ recipientLabels(row.original) || t('alerts.inAppOnly') }}</span>
+            >{{ deliveryLabel(row.original) || t('alerts.inAppOnly') }}</span>
           </p>
           <p
             v-if="row.original.muteUntil && Date.parse(row.original.muteUntil) > Date.now()"
