@@ -92,8 +92,14 @@ const groups = computed(() => [
           class="lg:hidden"
         />
       </UTooltip>
-      <AppearanceMenu class="lg:hidden" />
-      <LanguageMenu class="lg:hidden" />
+      <AppearanceMenu
+        size="sm"
+        class="lg:hidden"
+      />
+      <LanguageMenu
+        size="sm"
+        class="lg:hidden"
+      />
       <AlertNotificationMenu />
       <div class="flex lg:hidden">
         <AccountMenu
