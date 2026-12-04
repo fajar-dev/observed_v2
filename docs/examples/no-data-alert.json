@@ -6,15 +6,16 @@
   "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\" and r.instance == \"sensor-01\")\n  |> last()",
   "range": "1h",
   "enabled": true,
-  "emailRecipients": [],
   "operator": "gte",
   "reducer": "last",
   "field": "_value",
   "threshold": 0,
   "interval": 60,
   "pendingFor": 0,
-  "smtpAccountId": null,
   "condition": "no_data",
   "noDataFor": 300,
-  "timestampField": "_time"
+  "timestampField": "_time",
+  "delivery": {
+    "method": "in-app"
+  }
 }

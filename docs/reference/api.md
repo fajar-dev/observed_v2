@@ -109,12 +109,12 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `GET /api/observe/notifications` | Signed-in | Snapshot/update with optional ?after=cursor | [handler](../../server/api/observe/notifications/index.get.ts) |
 | `GET /api/observe/notifications/stream` | Signed-in | SSE notifications events; optional ?after=cursor | [handler](../../server/api/observe/notifications/stream.get.ts) |
 | `POST /api/observe/queries` | Signed-in, all sources | querySchema; QueryResponse with default 50,000-row cap (configurable up to 250,000) | [handler](../../server/api/observe/queries/index.post.ts) |
-| `POST /api/observe/smtp-accounts/:id/test` | Admin | Verify SMTP connectivity/authentication without sending mail | [handler](../../server/api/observe/smtp-accounts/[id]/test.post.ts) |
-| `DELETE /api/observe/smtp-accounts/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/smtp-accounts/[id].delete.ts) |
-| `PUT /api/observe/smtp-accounts/:id` | Admin | smtpAccountSchema; omitted password preserves the saved password | [handler](../../server/api/observe/smtp-accounts/[id].put.ts) |
-| `GET /api/observe/smtp-accounts/options` | Signed-in | Sender account IDs and names only | [handler](../../server/api/observe/smtp-accounts/options.get.ts) |
-| `GET /api/observe/smtp-accounts` | Admin | Accounts with hasPassword; no saved password/ciphertext | [handler](../../server/api/observe/smtp-accounts/index.get.ts) |
-| `POST /api/observe/smtp-accounts` | Admin | smtpAccountSchema; password required when username is set | [handler](../../server/api/observe/smtp-accounts/index.post.ts) |
+| `POST /api/observe/alert-hooks/:id/test` | Admin | Verify Email/Telegram connection and access without sending notifications | [handler](../../server/api/observe/alert-hooks/[id]/test.post.ts) |
+| `DELETE /api/observe/alert-hooks/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/alert-hooks/[id].delete.ts) |
+| `PUT /api/observe/alert-hooks/:id` | Admin | alertHookSchema; omitted password/botToken preserves saved credentials; type is immutable | [handler](../../server/api/observe/alert-hooks/[id].put.ts) |
+| `GET /api/observe/alert-hooks/options` | Signed-in | Hook IDs, names, types, and recipient counts only | [handler](../../server/api/observe/alert-hooks/options.get.ts) |
+| `GET /api/observe/alert-hooks` | Admin | Email/Telegram hooks with recipients and hasSecret; no credentials/ciphertext | [handler](../../server/api/observe/alert-hooks/index.get.ts) |
+| `POST /api/observe/alert-hooks` | Admin | alertHookSchema; Email SMTP/recipients or Telegram bot token/chat IDs | [handler](../../server/api/observe/alert-hooks/index.post.ts) |
 | `DELETE /api/observe/users/:id` | Admin | Delete a user; self/last-Admin protections apply | [handler](../../server/api/observe/users/[id].delete.ts) |
 | `PUT /api/observe/users/:id` | Admin | userInputSchema; update a user | [handler](../../server/api/observe/users/[id].put.ts) |
 | `GET /api/observe/users` | Admin | List users | [handler](../../server/api/observe/users/index.get.ts) |

@@ -151,3 +151,9 @@ Notification regressions verify direct event delivery without read-state fields 
 ## Localization regressions
 
 Catalog tests compare English/Indonesian message keys and interpolation parameters and verify that the generated application-message lookup matches the English source. Run `bun run localization:generate` after editing source copy. Browser coverage checks English defaults on an Indonesian device, explicit language changes, browser persistence, unchanged user content and routes, Indonesian form feedback, mobile header bounds, and shared Appearance controls. Nuxt UI locale selection follows the i18n module.
+
+## Alert Hooks
+
+Hook coverage validates Email/Telegram inputs, encrypted credentials and blank-edit preservation, administrator-only management, limited signed-in options, immutable hook types, and per-channel rule selection. Telegram transport tests use a fake fetch adapter to exercise `getMe`, `getChat`, `sendMessage`, bounded text, timeouts, and sanitized failures without contacting Telegram. Multi-destination tests cover partial failures, independent retries, recovery, and in-app-only delivery.
+
+Isolated PostgreSQL tests exercise baseline adoption, upgrade from SMTP senders with different rule recipient lists, preserved ciphertext and delivery receipts, foreign-key restrictions for both hook types, and restart/rollback behavior. Fixture browser tests cover both hook forms and all four delivery choices on desktop/mobile. Live Email checks use a disposable database, simulated InfluxDB, and a local SMTP capture server; they never relay real email.

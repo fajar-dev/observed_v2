@@ -20,7 +20,7 @@ This is repository context, not an instruction to implement every idea mentioned
 | Queries/No data | `app/features/queries`, `server/features/queries`, DataSourceService |
 | Value mappings/images | `shared/domain/panel*`, `app/features/panels`, visualization helpers, Grafana appearance adapters |
 | JSON import | DashboardImportDialog, useDashboardImport, dashboard-json-importer, import-appearance |
-| Alerts/Email | `server/features/alerts`, `server/features/smtp-accounts`, `app/features/alerts` |
+| Alerts/Delivery | `server/features/alerts`, `server/features/alert-hooks`, `app/features/alerts` |
 | Inbox/toasts/SSE | `app/features/notifications`, `server/features/notifications`, notification schema |
 | Users/auth/OAuth/profile | `app/features/auth`, `server/features/auth`, authorization middleware |
 | Resource access | `shared/domain/auth.ts`, `server/http/access-policy.ts`, authentication middleware, collection handlers |

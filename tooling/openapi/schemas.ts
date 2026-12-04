@@ -13,7 +13,12 @@ import {
   mfaSignInSchema
 } from '../../shared/domain/mfa'
 import { dataSourceSchema } from '../../shared/domain/data-source'
-import { smtpAccountSchema, emailAddressSchema } from '../../shared/domain/smtp-account'
+import {
+  alertHookSchema,
+  emailHookSchema,
+  telegramHookSchema,
+  emailAddressSchema
+} from '../../shared/domain/alert-hook'
 import {
   dashboardSchema,
   dashboardSectionSchema,
@@ -121,7 +126,7 @@ export const inputSchemas = {
   MfaVerifyInput: mfaSignInSchema,
   SessionRevokeInput: z.object({ id: uuid.optional() }),
   DataSourceInput: dataSourceSchema,
-  SmtpAccountInput: smtpAccountSchema,
+  AlertHookInput: alertHookSchema,
   DashboardInput: dashboardSchema,
   FolderInput: folderSchema,
   ImportInput: importSchema,
@@ -194,19 +199,24 @@ const schemas = {
       hasSecret: z.boolean()
     })
     .omit({ secret: true }),
-  SmtpAccount: z
-    .object({
-      ...smtpAccountSchema.shape,
+  AlertHook: z.discriminatedUnion('type', [
+    emailHookSchema.omit({ password: true }).extend({
       ...stored,
-      hasPassword: z.boolean()
+      hasSecret: z.boolean()
+    }),
+    telegramHookSchema.omit({ botToken: true }).extend({
+      ...stored,
+      hasSecret: z.boolean()
     })
-    .omit({ password: true }),
-  SmtpAccountOption: z.object({
+  ]),
+  AlertHookOption: z.object({
     id: uuid,
-    name: z.string()
+    name: z.string(),
+    type: z.enum(['email', 'telegram']),
+    recipientCount: z.number().int().nonnegative()
   }),
   SourceTest: z.object({ duration: z.number().nonnegative() }),
-  SmtpTest: z.object({ connected: z.literal(true) }),
+  AlertHookTest: z.object({ connected: z.literal(true) }),
   Dashboard: dashboard,
   Folder: z.object({
     ...folderSchema.shape,
@@ -234,7 +244,6 @@ const schemas = {
     ...alertRuleSchema.shape,
     ...stored,
     evaluation: evaluation.optional(),
-    notifiedRecipients: z.array(z.string()).optional(),
     notificationFiring: z.boolean().optional(),
     pendingSince: instant.nullable().optional(),
     evaluationHistory: z.array(evaluation).optional()
@@ -267,8 +276,8 @@ const descriptions: Record<string, string> = {
     'Administrator-managed local account. A password is required when creating a user. Omit it on update to preserve the password. Role, enabled-state, and password changes revoke sessions. Self/last-administrator protections apply.',
   DataSourceInput:
     'InfluxDB base URL without URL credentials, query parameters, or fragments. Flux requires a non-empty organization. database is the Flux bucket or InfluxQL database. Omit secret on update to preserve it; an empty string clears it.',
-  SmtpAccountInput:
-    'SMTP connection. port 465 typically uses tls; port 587 typically uses starttls. A username requires a new or saved password. Omit password on update to preserve it; clearing username removes saved authentication. fromName must be a single line. Saving does not test or send mail.',
+  AlertHookInput:
+    'Email or Telegram delivery hook. Recipient lists are stored here, not in rules. Type is immutable. Telegram requires an encrypted bot token and up to 50 chat IDs. Email port 465 typically uses tls; port 587 typically uses starttls. A username requires a new or saved password. Omit password on update to preserve it; clearing username removes saved authentication. fromName must be a single line. Saving does not test or send mail.',
   DashboardInput:
     'Dashboard definition. Panel/row IDs and variable names must be unique. Resource references must resolve to available sources. Updates require the current revision (older dashboards use revision 1); conflicts return 409. Create accepts up to 100 panels and 100 rows.',
   Panel:
@@ -286,9 +295,9 @@ const descriptions: Record<string, string> = {
   QueryResponse:
     'Tabular result without a data envelope. duration is milliseconds. truncated means the row cap was reached; callers must not assume completeness. The server may supply resolved UTC timeRange.',
   AlertRuleInput:
-    'Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. Email recipients are unique after normalization; SMTP account and non-empty recipients must be supplied together. Notifications are shared by all signed-in users. Editing the query/condition resets its active evaluation state.',
+    'Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. delivery selects in-app, email, telegram, or both. External methods require matching hook IDs with configured recipients. Notifications are shared by all signed-in users. Editing the query/condition resets its active evaluation state.',
   AlertPreviewInput:
-    'Evaluate a draft without saving or sending email/in-app events. name, enabled, smtpAccountId and emailRecipients are not required. no_data requires noDataFor.',
+    'Evaluate a draft without saving or sending notifications. name, enabled, and delivery are excluded. no_data requires noDataFor.',
   AlertEvaluation:
     'Computed rule state. For threshold conditions value is the reduced reading. For no_data, value is sample age in seconds (or null), lastSeen is the last valid sample instant, and an expired empty window fires. Query errors stay error and never produce recovery. deliveryError describes a delivery failure without changing the evaluated condition.',
   AlertNotification:
@@ -394,29 +403,7 @@ export function buildSchemas() {
       }
     }
   }
-  exported.AlertRuleInput!.allOf = [
-    noData,
-    {
-      if: {
-        required: ['smtpAccountId'],
-        properties: { smtpAccountId: { type: 'string' } }
-      },
-      then: {
-        required: ['emailRecipients'],
-        properties: { emailRecipients: { minItems: 1 } }
-      }
-    },
-    {
-      if: {
-        required: ['emailRecipients'],
-        properties: { emailRecipients: { minItems: 1 } }
-      },
-      then: {
-        required: ['smtpAccountId'],
-        properties: { smtpAccountId: { type: 'string' } }
-      }
-    }
-  ]
+  exported.AlertRuleInput!.allOf = [noData]
   exported.AlertPreviewInput!.allOf = [noData]
 
   for (const schema of [exported.AlertRuleInput!, exported.AlertPreviewInput!]) {

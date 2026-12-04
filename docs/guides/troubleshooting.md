@@ -55,7 +55,7 @@ For the inbox, check the rule state and mute settings. Only firing and recovery 
 
 For on-screen pop-ups, check **Profile → Notifications → Alert pop-ups**. Turning this on affects future events, not a replay of old ones. For older history, scroll inside the inbox and use retry if loading failed.
 
-For email, check that the rule has an SMTP account and the correct recipient. Ask an Admin to review connection tests, sender restrictions, delivery errors, provider limits, and spam folders. SMTP acceptance does not guarantee inbox placement. See [email configuration](../configuration/email.md).
+For email, check that the rule selects an Email hook with the correct recipient list. Ask an Admin to review connection tests, sender restrictions, delivery errors, provider limits, and spam folders. SMTP acceptance does not guarantee inbox placement. For Telegram, verify the bot token, destination chat IDs, bot access, and posting permissions. See [Alert Hooks](../configuration/alert-hooks.md).
 
 ## Sign-in or MFA fails
 

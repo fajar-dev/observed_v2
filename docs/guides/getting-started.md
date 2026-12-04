@@ -9,7 +9,7 @@
 5. Add a panel, choose its source, build or write a query, run the preview, and configure its visualization and units.
 6. Apply the panel and **Save** the dashboard. Layout changes are not persistent until the dashboard is saved.
 7. Create a rule in **Alerts** using a verified numeric query, preview the condition, choose a threshold/schedule, and save.
-8. Optionally add an SMTP account in Configuration, then select it and add recipient email addresses on the rule.
+8. Optionally add an Alert Hook in Configuration, then select it and add recipient email addresses on the rule.
 9. Add accounts through **Users**, and select Admin, Editor, or Viewer roles.
 
 ## Existing users
@@ -50,7 +50,7 @@ Have the installation address and your sign-in details ready. You do not need to
 | Overview | Return to recent dashboards and review alert activity |
 | Dashboards | Search, organize, open, and create dashboards |
 | Alerts | Review conditions, current states, and evaluation history |
-| Configuration | Manage data sources and SMTP accounts as an Admin |
+| Configuration | Manage data sources and Alert Hooks as an Admin |
 | Users | Manage accounts and roles as an Admin |
 | Search in the header | Find available pages and dashboards |
 | Documentation in the desktop sidebar footer or mobile header | Open Docs in a new tab |

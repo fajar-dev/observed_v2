@@ -16,9 +16,9 @@ Admins and Editors can create rules when a data source is available. Admins and 
 4. Choose how to summarize the results, such as the latest value or average.
 5. Set the comparison and threshold.
 6. Choose how often to check and how long the condition must remain true before firing.
-7. Optionally select an SMTP account and add recipient email addresses, then save the rule.
+7. Choose In-app only, Email, Telegram, or both. Select a matching hook for each external method, then save.
 
-In-app notifications work automatically for users who can view the rule. Email is optional.
+In-app notifications work automatically for users who can view the rule. External Email/Telegram delivery is optional.
 
 ## Choose a useful condition
 
@@ -75,7 +75,7 @@ Use a short, identifiable rule name and a summary that explains where to investi
 
 ## Preview before saving
 
-Choose **Preview condition** to inspect the query result and evaluated value. Confirm the source, time range, selected field, calculation, comparison, and threshold. A preview does not save a rule, create an in-app event, or send an email. Preview again after changing the query or condition.
+Choose **Preview condition** to inspect the query result and evaluated value. Confirm the source, time range, selected field, calculation, comparison, and threshold. A preview does not save a rule or send notifications. Preview again after changing the query or condition.
 
 If the preview reports an error or No data, fix the selection before enabling the rule. A truncated query result is not safe for alert decisions: narrow or aggregate the query.
 
@@ -92,15 +92,15 @@ Use pause for a rule that should temporarily stop running. Use mute when the con
 
 ## Read evaluation history
 
-Open the rule's history from its action menu. Compare the state, evaluated value, time, and any error message. A delivery error means the metric check and email transport need separate attention: in-app state can still be saved when SMTP fails.
+Open the rule's history from its action menu. Compare the state, evaluated value, time, and any error message. A delivery error means the metric check and external transport need separate attention: in-app state can still be saved when Email or Telegram fails.
 
 A recovery follows an earlier firing transition when the condition becomes normal. Repeated Firing evaluations are not new incidents, and a rule that starts Normal does not generate a recovery event. Changing a query or condition resets evaluation of the updated rule; do not use edits to simulate real incidents on production rules.
 
 ## Delivery and access
 
-All signed-in users receive in-app firing/recovery events automatically, regardless of their role or who created the rule. Email recipients are configured separately and do not need an Observed account. Select one SMTP account and add up to 50 unique addresses; choose **In-app only** to omit email.
+All signed-in users receive in-app firing/recovery events automatically. Choose **In-app only**, **Email**, **Telegram**, or **Email + Telegram** in the rule's Notifications section. Select one matching hook for each external method. Administrators configure recipients in **Configuration → Alert Hooks**, with up to 50 email addresses per Email hook or 50 chat IDs per Telegram hook. Rules no longer contain recipient fields. External recipients do not need an Observed account.
 
-For a delivery test, use a dedicated test rule, controlled test readings, and an approved recipient. Preview first, then test a firing and a return to normal. See [email configuration](../configuration/email.md) and the [complete example](examples.md#test-an-alert-with-controlled-readings).
+For a delivery test, use a dedicated test rule, controlled test readings, and an approved recipient. Preview first, then test a firing and a return to normal. See [Alert Hooks](../configuration/alert-hooks.md) and the [complete example](examples.md#test-an-alert-with-controlled-readings).
 
 ## Alert when readings stop arriving
 
@@ -126,10 +126,10 @@ from(bucket: v.defaultBucket)
 
 Use original samples rather than window means, `fill(usePrevious: true)`, or generated heartbeat values. A combined query has recent data when any selected reading is recent; create separate rules for individual sensors when each must be monitored.
 
-Query failures, invalid/future timestamps, and truncated results produce **Error**, not Firing or recovery. They need a separate investigation. No-data rules reuse the same role capabilities, pause/mute behavior, in-app notifications, optional email, and firing/recovery deduplication as threshold rules. Their notifications show **Data age** and **No data for** rather than comparing the reading's numeric value. If no sample exists in the check window, the last reading is unknown; Observed does not invent a timestamp.
+Query failures, invalid/future timestamps, and truncated results produce **Error**, not Firing or recovery. They need a separate investigation. No-data rules reuse the same role capabilities, pause/mute behavior, in-app notifications, optional Email/Telegram, and firing/recovery deduplication as threshold rules. Their notifications show **Data age** and **No data for** rather than comparing the reading's numeric value. If no sample exists in the check window, the last reading is unknown; Observed does not invent a timestamp.
 
 
-SMTP accounts are managed under **Configuration → SMTP accounts**. Alert-rule settings select an existing sender account without a separate management shortcut.
+Alert Hooks are managed under **Configuration → Alert Hooks**. Alert-rule settings select existing Email/Telegram hooks without a separate management shortcut.
 
 
 ## SHMS interpretation

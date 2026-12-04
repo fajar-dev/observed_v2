@@ -10,7 +10,7 @@ info:
   contact:
     name: AMTI
     url: https://amti.co.id/
-  description: "HTTP contract for the Observed Structural Health Monitoring System (SHMS): sensor dashboards, configured monitoring alerts, and account administration. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/SMTP configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nRequests with validated bodies require application/json, optionally with charset; maximum 2 MiB. Resource IDs are UUIDs. Successful collections are arrays unless their operation defines an envelope. No generic page/limit contract exists. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api/observe return 204 without authentication. Access control still applies to actual requests. Cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver email. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract."
+  description: "HTTP contract for the Observed Structural Health Monitoring System (SHMS): sensor dashboards, configured monitoring alerts, and account administration. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/Alert Hook configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nRequests with validated bodies require application/json, optionally with charset; maximum 2 MiB. Resource IDs are UUIDs. Successful collections are arrays unless their operation defines an envelope. No generic page/limit contract exists. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api/observe return 204 without authentication. Access control still applies to actual requests. Cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver Email or Telegram notifications. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract."
 servers:
   - url: /
     description: Current Observed installation (same origin and protocol)
@@ -38,8 +38,8 @@ tags:
     description: Administrator folder management and visible folder lists.
   - name: Dashboard imports
     description: "JSON conversion, source mapping, diagnostics and repair."
-  - name: Email accounts
-    description: "SMTP settings, connection verification and selectable senders."
+  - name: Alert Hooks
+    description: "Email/Telegram delivery settings, recipients, verification, and selectable hooks."
   - name: Alert rules
     description: "Threshold and no-data conditions, previews and real evaluations."
   - name: Notifications
@@ -1531,17 +1531,17 @@ paths:
           $ref: "#/components/responses/Unavailable"
         "504":
           $ref: "#/components/responses/UpstreamTimeout"
-  /api/observe/smtp-accounts:
+  /api/observe/alert-hooks:
     get:
       tags:
-        - Email accounts
-      operationId: listSmtpAccounts
-      summary: List SMTP connection settings
-      description: "**Access:** Administrator only.\n\nReturns sanitized settings with hasPassword; never a saved password/ciphertext."
+        - Alert Hooks
+      operationId: listAlertHooks
+      summary: List Email and Telegram hooks
+      description: "**Access:** Administrator only.\n\nReturns administrator-visible settings and recipients with hasSecret. Passwords, bot tokens, and ciphertext are never returned."
       x-access: Administrator only.
       x-roles:
         - admin
-      x-handler: server/api/observe/smtp-accounts/index.get.ts
+      x-handler: server/api/observe/alert-hooks/index.get.ts
       responses:
         "200":
           description: Successful response.
@@ -1550,9 +1550,13 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/SmtpAccount"
+                  $ref: "#/components/schemas/AlertHook"
               example:
                 - &item1
+                  type: email
+                  recipients:
+                    &recipients
+                    - analyst@example.test
                   name: Email alerts
                   host: smtp.example.test
                   port: 587
@@ -1562,7 +1566,7 @@ paths:
                   fromName: Observed
                   id: 11111111-1111-4111-8111-111111111111
                   updatedAt: 2026-01-10T09:00:00Z
-                  hasPassword: true
+                  hasSecret: true
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -1573,26 +1577,38 @@ paths:
           $ref: "#/components/responses/Unavailable"
     post:
       tags:
-        - Email accounts
-      operationId: createSmtpAccount
-      summary: Add an SMTP account
-      description: "**Access:** Administrator only.\n\nA username requires a password. Stores encrypted credentials without sending a message or testing connectivity."
+        - Alert Hooks
+      operationId: createAlertHook
+      summary: Add an Alert Hook
+      description: "**Access:** Administrator only.\n\nEmail hooks require recipients and SMTP settings; Telegram hooks require chat IDs and a bot token. Secrets are encrypted. Saving does not verify connectivity or send notifications."
       x-access: Administrator only.
       x-roles:
         - admin
-      x-handler: server/api/observe/smtp-accounts/index.post.ts
+      x-handler: server/api/observe/alert-hooks/index.post.ts
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SmtpAccountInput"
+              $ref: "#/components/schemas/AlertHookInput"
             examples:
               &examples3
+              telegram:
+                summary: Telegram bot and multiple destinations
+                value:
+                  type: telegram
+                  name: Telegram monitoring
+                  botToken: 123456789:EXAMPLE_TOKEN_NOT_VALID_1234567890
+                  chatIds:
+                    - "-1001234567890"
+                    - "@example_channel"
               sender:
                 summary: STARTTLS sender (synthetic credentials)
                 value:
+                  type: email
+                  recipients:
+                    *recipients
                   name: Email alerts
                   host: smtp.example.test
                   port: 587
@@ -1607,7 +1623,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SmtpAccount"
+                $ref: "#/components/schemas/AlertHook"
               example:
                 *item1
         "400":
@@ -1628,17 +1644,17 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/Unavailable"
-  "/api/observe/smtp-accounts/{id}":
+  "/api/observe/alert-hooks/{id}":
     put:
       tags:
-        - Email accounts
-      operationId: updateSmtpAccount
-      summary: Update an SMTP account
-      description: "**Access:** Administrator only.\n\nOmit password to keep it. Empty username clears stored authentication. Password cannot be an empty string; there is no clear-password field."
+        - Alert Hooks
+      operationId: updateAlertHook
+      summary: Update an Alert Hook
+      description: "**Access:** Administrator only.\n\nType is immutable. Omit password or botToken to keep the saved secret. An empty Email username clears stored SMTP authentication."
       x-access: Administrator only.
       x-roles:
         - admin
-      x-handler: "server/api/observe/smtp-accounts/[id].put.ts"
+      x-handler: "server/api/observe/alert-hooks/[id].put.ts"
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       requestBody:
@@ -1647,7 +1663,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SmtpAccountInput"
+              $ref: "#/components/schemas/AlertHookInput"
             examples:
               *examples3
       responses:
@@ -1656,7 +1672,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SmtpAccount"
+                $ref: "#/components/schemas/AlertHook"
               example:
                 *item1
         "400":
@@ -1681,14 +1697,14 @@ paths:
           $ref: "#/components/responses/Unavailable"
     delete:
       tags:
-        - Email accounts
-      operationId: deleteSmtpAccount
-      summary: Remove an SMTP account
-      description: "**Access:** Administrator only.\n\nReturns 204 with no body. Accounts referenced by alert rules cannot be deleted."
+        - Alert Hooks
+      operationId: deleteAlertHook
+      summary: Remove an Alert Hook
+      description: "**Access:** Administrator only.\n\nReturns 204 with no body. Hooks referenced by alert rules cannot be deleted."
       x-access: Administrator only.
       x-roles:
         - admin
-      x-handler: "server/api/observe/smtp-accounts/[id].delete.ts"
+      x-handler: "server/api/observe/alert-hooks/[id].delete.ts"
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -1708,17 +1724,17 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/Unavailable"
-  "/api/observe/smtp-accounts/{id}/test":
+  "/api/observe/alert-hooks/{id}/test":
     post:
       tags:
-        - Email accounts
-      operationId: testSmtpAccount
-      summary: Verify SMTP connectivity
-      description: "**Access:** Administrator only.\n\nNo body. Verifies saved host/TLS/authentication settings without sending email. No public send-test-email endpoint exists."
+        - Alert Hooks
+      operationId: testAlertHook
+      summary: Verify hook connectivity and destination access
+      description: "**Access:** Administrator only.\n\nNo body. Email verifies SMTP host/TLS/authentication. Telegram verifies getMe and getChat access. No message or email is sent."
       x-access: Administrator only.
       x-roles:
         - admin
-      x-handler: "server/api/observe/smtp-accounts/[id]/test.post.ts"
+      x-handler: "server/api/observe/alert-hooks/[id]/test.post.ts"
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -1727,7 +1743,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SmtpTest"
+                $ref: "#/components/schemas/AlertHookTest"
               example:
                 connected: true
         "401":
@@ -1746,19 +1762,19 @@ paths:
           $ref: "#/components/responses/Unavailable"
         "504":
           $ref: "#/components/responses/UpstreamTimeout"
-  /api/observe/smtp-accounts/options:
+  /api/observe/alert-hooks/options:
     get:
       tags:
-        - Email accounts
-      operationId: listSmtpAccountOptions
-      summary: List selectable email senders
-      description: "**Access:** Any signed-in user.\n\nReturns IDs/names only for every signed-in role. Connection settings and saved credentials are never included."
+        - Alert Hooks
+      operationId: listAlertHookOptions
+      summary: List selectable alert hooks
+      description: "**Access:** Any signed-in user.\n\nReturns ID, name, type, and recipientCount for every signed-in role. Destinations, connection settings, and credentials are never included."
       x-access: Any signed-in user.
       x-roles:
         - admin
         - editor
         - viewer
-      x-handler: server/api/observe/smtp-accounts/options.get.ts
+      x-handler: server/api/observe/alert-hooks/options.get.ts
       responses:
         "200":
           description: Successful response.
@@ -1767,10 +1783,12 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/SmtpAccountOption"
+                  $ref: "#/components/schemas/AlertHookOption"
               example:
                 - id: 11111111-1111-4111-8111-111111111111
                   name: Email alerts
+                  type: email
+                  recipientCount: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2462,16 +2480,15 @@ paths:
                   query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
                   range: 1h
                   enabled: true
-                  emailRecipients:
-                    &emailRecipients
-                    []
                   operator: gt
                   reducer: last
                   field: _value
                   threshold: 2.5
                   interval: 60
                   pendingFor: 300
-                  smtpAccountId: null
+                  delivery:
+                    &delivery
+                    method: in-app
                   id: 11111111-1111-4111-8111-111111111111
                   updatedAt: 2026-01-10T09:00:00Z
                   evaluation:
@@ -2517,15 +2534,14 @@ paths:
                   query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
                   range: 1h
                   enabled: false
-                  emailRecipients:
-                    *emailRecipients
                   operator: gt
                   reducer: last
                   field: _value
                   threshold: 2.5
                   interval: 60
                   pendingFor: 300
-                  smtpAccountId: null
+                  delivery:
+                    *delivery
               noData:
                 summary: Paused no-data rule with a moving five-minute window
                 value:
@@ -2536,17 +2552,17 @@ paths:
                   query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\" and r.instance == \"sensor-01\")\n  |> last()"
                   range: 1h
                   enabled: false
-                  emailRecipients: []
                   operator: gte
                   reducer: last
                   field: _value
                   threshold: 0
                   interval: 60
                   pendingFor: 0
-                  smtpAccountId: null
                   condition: no_data
                   noDataFor: 300
                   timestampField: _time
+                  delivery:
+                    method: in-app
               email:
                 summary: Paused rule with multiple example recipients
                 value:
@@ -2557,16 +2573,15 @@ paths:
                   query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
                   range: 1h
                   enabled: false
-                  emailRecipients:
-                    - analyst@example.test
-                    - oncall@example.test
                   operator: gt
                   reducer: last
                   field: _value
                   threshold: 2.5
                   interval: 60
                   pendingFor: 300
-                  smtpAccountId: 11111111-1111-4111-8111-111111111111
+                  delivery:
+                    method: email
+                    emailHookId: 11111111-1111-4111-8111-111111111111
       responses:
         "200":
           description: Successful response.
@@ -3308,49 +3323,84 @@ components:
         - organization
         - database
       description: "InfluxDB base URL without URL credentials, query parameters, or fragments. Flux requires a non-empty organization. database is the Flux bucket or InfluxQL database. Omit secret on update to preserve it; an empty string clears it."
-    SmtpAccountInput:
-      type: object
-      properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 120
-        host:
-          type: string
-          minLength: 1
-          maxLength: 253
-        port:
-          type: integer
-          minimum: 1
-          maximum: 65535
-        security:
-          type: string
-          enum:
-            - starttls
-            - tls
-            - none
-        username:
-          default: ""
-          type: string
-          maxLength: 320
-        password:
-          type: string
-          minLength: 1
-          maxLength: 2000
-          writeOnly: true
-        fromAddress:
-          $ref: "#/components/schemas/EmailAddress"
-        fromName:
-          default: Observed
-          type: string
-          maxLength: 120
-      required:
-        - name
-        - host
-        - port
-        - security
-        - fromAddress
-      description: SMTP connection. port 465 typically uses tls; port 587 typically uses starttls. A username requires a new or saved password. Omit password on update to preserve it; clearing username removes saved authentication. fromName must be a single line. Saving does not test or send mail.
+    AlertHookInput:
+      oneOf:
+        - type: object
+          properties:
+            type:
+              type: string
+              const: email
+            name:
+              type: string
+              minLength: 1
+              maxLength: 120
+            recipients:
+              minItems: 1
+              maxItems: 50
+              type: array
+              items:
+                $ref: "#/components/schemas/EmailAddress"
+            host:
+              type: string
+              minLength: 1
+              maxLength: 253
+            port:
+              type: integer
+              minimum: 1
+              maximum: 65535
+            security:
+              type: string
+              enum:
+                - starttls
+                - tls
+                - none
+            username:
+              default: ""
+              type: string
+              maxLength: 320
+            password:
+              type: string
+              minLength: 1
+              maxLength: 2000
+            fromAddress:
+              $ref: "#/components/schemas/EmailAddress"
+            fromName:
+              default: Observed
+              type: string
+              maxLength: 120
+          required:
+            - type
+            - name
+            - recipients
+            - host
+            - port
+            - security
+            - fromAddress
+        - type: object
+          properties:
+            type:
+              type: string
+              const: telegram
+            name:
+              type: string
+              minLength: 1
+              maxLength: 120
+            chatIds:
+              minItems: 1
+              maxItems: 50
+              type: array
+              items:
+                type: string
+                maxLength: 100
+                pattern: "^(?:-?[1-9]\\d{0,19}|@[A-Za-z][A-Za-z0-9_]{4,31})$"
+            botToken:
+              type: string
+              pattern: "^\\d+:[A-Za-z0-9_-]{20,200}$"
+          required:
+            - type
+            - name
+            - chatIds
+      description: "Email or Telegram delivery hook. Recipient lists are stored here, not in rules. Type is immutable. Telegram requires an encrypted bot token and up to 50 chat IDs. Email port 465 typically uses tls; port 587 typically uses starttls. A username requires a new or saved password. Omit password on update to preserve it; clearing username removes saved authentication. fromName must be a single line. Saving does not test or send mail."
     DashboardInput:
       type: object
       properties:
@@ -3655,18 +3705,58 @@ components:
             - type: "null"
         enabled:
           type: boolean
-        smtpAccountId:
-          default: null
-          anyOf:
-            - type: string
-              format: uuid
-              pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            - type: "null"
-        emailRecipients:
-          maxItems: 50
-          type: array
-          items:
-            $ref: "#/components/schemas/EmailAddress"
+        delivery:
+          default:
+            method: in-app
+          oneOf:
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: in-app
+              required:
+                - method
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: email
+                emailHookId:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - method
+                - emailHookId
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: telegram
+                telegramHookId:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - method
+                - telegramHookId
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: both
+                emailHookId:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                telegramHookId:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - method
+                - emailHookId
+                - telegramHookId
         operator:
           type: string
           enum:
@@ -3701,7 +3791,7 @@ components:
         - reducer
         - threshold
         - interval
-      description: Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. Email recipients are unique after normalization; SMTP account and non-empty recipients must be supplied together. Notifications are shared by all signed-in users. Editing the query/condition resets its active evaluation state.
+      description: "Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. delivery selects in-app, email, telegram, or both. External methods require matching hook IDs with configured recipients. Notifications are shared by all signed-in users. Editing the query/condition resets its active evaluation state."
       allOf:
         - if:
             required:
@@ -3718,34 +3808,6 @@ components:
                 type: integer
                 minimum: 30
                 maximum: 2592000
-            additionalProperties: true
-        - if:
-            required:
-              - smtpAccountId
-            properties:
-              smtpAccountId:
-                type: string
-            additionalProperties: true
-          then:
-            required:
-              - emailRecipients
-            properties:
-              emailRecipients:
-                minItems: 1
-            additionalProperties: true
-        - if:
-            required:
-              - emailRecipients
-            properties:
-              emailRecipients:
-                minItems: 1
-            additionalProperties: true
-          then:
-            required:
-              - smtpAccountId
-            properties:
-              smtpAccountId:
-                type: string
             additionalProperties: true
     AlertPreviewInput:
       type: object
@@ -3858,7 +3920,7 @@ components:
         - reducer
         - threshold
         - interval
-      description: "Evaluate a draft without saving or sending email/in-app events. name, enabled, smtpAccountId and emailRecipients are not required. no_data requires noDataFor."
+      description: "Evaluate a draft without saving or sending notifications. name, enabled, and delivery are excluded. no_data requires noDataFor."
       allOf:
         - if:
             required:
@@ -4648,68 +4710,125 @@ components:
         - id
         - updatedAt
         - hasSecret
-    SmtpAccount:
+    AlertHook:
+      oneOf:
+        - type: object
+          properties:
+            type:
+              type: string
+              const: email
+            name:
+              type: string
+              minLength: 1
+              maxLength: 120
+            recipients:
+              minItems: 1
+              maxItems: 50
+              type: array
+              items:
+                $ref: "#/components/schemas/EmailAddress"
+            host:
+              type: string
+              minLength: 1
+              maxLength: 253
+            port:
+              type: integer
+              minimum: 1
+              maximum: 65535
+            security:
+              type: string
+              enum:
+                - starttls
+                - tls
+                - none
+            username:
+              default: ""
+              type: string
+              maxLength: 320
+            fromAddress:
+              $ref: "#/components/schemas/EmailAddress"
+            fromName:
+              default: Observed
+              type: string
+              maxLength: 120
+            id:
+              type: string
+              format: uuid
+              pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            updatedAt:
+              type: string
+              format: date-time
+              pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            hasSecret:
+              type: boolean
+          required:
+            - type
+            - name
+            - recipients
+            - host
+            - port
+            - security
+            - fromAddress
+            - id
+            - updatedAt
+            - hasSecret
+        - type: object
+          properties:
+            type:
+              type: string
+              const: telegram
+            name:
+              type: string
+              minLength: 1
+              maxLength: 120
+            chatIds:
+              minItems: 1
+              maxItems: 50
+              type: array
+              items:
+                type: string
+                maxLength: 100
+                pattern: "^(?:-?[1-9]\\d{0,19}|@[A-Za-z][A-Za-z0-9_]{4,31})$"
+            id:
+              type: string
+              format: uuid
+              pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            updatedAt:
+              type: string
+              format: date-time
+              pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            hasSecret:
+              type: boolean
+          required:
+            - type
+            - name
+            - chatIds
+            - id
+            - updatedAt
+            - hasSecret
+    AlertHookOption:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
         name:
           type: string
-          minLength: 1
-          maxLength: 120
-        host:
-          type: string
-          minLength: 1
-          maxLength: 253
-        port:
-          type: integer
-          minimum: 1
-          maximum: 65535
-        security:
+        type:
           type: string
           enum:
-            - starttls
-            - tls
-            - none
-        username:
-          default: ""
-          type: string
-          maxLength: 320
-        fromAddress:
-          $ref: "#/components/schemas/EmailAddress"
-        fromName:
-          default: Observed
-          type: string
-          maxLength: 120
-        id:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-        updatedAt:
-          type: string
-          format: date-time
-          pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        hasPassword:
-          type: boolean
-      required:
-        - name
-        - host
-        - port
-        - security
-        - fromAddress
-        - id
-        - updatedAt
-        - hasPassword
-    SmtpAccountOption:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-        name:
-          type: string
+            - email
+            - telegram
+        recipientCount:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
       required:
         - id
         - name
+        - type
+        - recipientCount
     SourceTest:
       type: object
       properties:
@@ -4718,7 +4837,7 @@ components:
           minimum: 0
       required:
         - duration
-    SmtpTest:
+    AlertHookTest:
       type: object
       properties:
         connected:
@@ -5162,18 +5281,58 @@ components:
             - type: "null"
         enabled:
           type: boolean
-        smtpAccountId:
-          default: null
-          anyOf:
-            - type: string
-              format: uuid
-              pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            - type: "null"
-        emailRecipients:
-          maxItems: 50
-          type: array
-          items:
-            $ref: "#/components/schemas/EmailAddress"
+        delivery:
+          default:
+            method: in-app
+          oneOf:
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: in-app
+              required:
+                - method
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: email
+                emailHookId:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - method
+                - emailHookId
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: telegram
+                telegramHookId:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - method
+                - telegramHookId
+            - type: object
+              properties:
+                method:
+                  type: string
+                  const: both
+                emailHookId:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                telegramHookId:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - method
+                - emailHookId
+                - telegramHookId
         operator:
           type: string
           enum:
@@ -5208,10 +5367,6 @@ components:
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
         evaluation:
           $ref: "#/components/schemas/AlertEvaluation"
-        notifiedRecipients:
-          type: array
-          items:
-            type: string
         notificationFiring:
           type: boolean
         pendingSince:

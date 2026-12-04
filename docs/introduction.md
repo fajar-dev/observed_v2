@@ -1,6 +1,6 @@
 # Introduction
 
-Observed is a **Structural Health Monitoring System (SHMS)** for visualizing sensor data and reviewing how structures respond over time. Use dashboards to inspect measurements such as displacement, strain, vibration, tilt, and temperature from your configured data sources. Monitoring rules provide in-app notifications and optional email alerts when a configured sensor condition is met or readings are missing.
+Observed is a **Structural Health Monitoring System (SHMS)** for visualizing sensor data and reviewing how structures respond over time. Use dashboards to inspect measurements such as displacement, strain, vibration, tilt, and temperature from your configured data sources. Monitoring rules provide in-app notifications and optional Email/Telegram alerts when a configured sensor condition is met or readings are missing.
 
 ## What you can do
 
@@ -8,7 +8,7 @@ Observed is a **Structural Health Monitoring System (SHMS)** for visualizing sen
 - **Organize monitoring views** by structure, sensor group, or location using folders, dashboard filters, and collapsible sections.
 - **Review structural response trends** using time ranges, refresh controls, and sensor filters.
 - **Monitor configured conditions** with threshold and missing-data rules, evaluation history, and notifications.
-- **Keep the monitoring team informed** through shared in-app notifications and optional email delivery.
+- **Keep the monitoring team informed** through shared in-app notifications and optional Email/Telegram delivery.
 - **Manage team access** with Admin, Editor, and Viewer roles.
 - **Reuse monitoring layouts** through dashboard JSON import and export.
 

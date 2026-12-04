@@ -22,7 +22,7 @@ New events appear automatically while you are signed in. Alert pop-ups are enabl
 
 Turning pop-ups back on shows future events rather than replaying old ones. Signing out clears the previous account's notification display.
 
-Disabling an account or revoking its session ends notification access until an enabled account signs in again. Email delivery is optional and separate from the inbox; see [Email configuration](../configuration/email.md).
+Disabling an account or revoking its session ends notification access until an enabled account signs in again. Email/Telegram delivery is optional and separate from the inbox; see [Alert Hooks](../configuration/alert-hooks.md).
 
 ## Load older notifications
 
@@ -42,16 +42,16 @@ Scroll down inside the inbox to load older notifications automatically, 25 at a 
 
 A notification is an event record. An older Firing item can remain in history after a later recovery. Open the alert list and its latest evaluation to check the current condition. Viewing an event does not silence the rule or change its state.
 
-## Inbox, pop-ups, and email are different
+## Inbox, pop-ups, and external delivery
 
 - The **inbox** is the signed-in user's available event history.
 - **Alert pop-ups** announce new firing/recovery events on screen when the profile preference is on.
-- **Email** goes to the addresses explicitly saved on a rule using its selected SMTP account.
+- **Email/Telegram** goes to the recipients configured on the hooks selected by the rule. Lists are managed in Configuration → Alert Hooks, not on individual rules.
 
-Disabling pop-ups does not unsubscribe from the inbox or email. Closing a pop-up does not delete its inbox event. The optional MFA setup reminder is an account-security notice, so the alert pop-up preference does not hide it.
+Disabling pop-ups does not unsubscribe from the inbox or external delivery. Closing a pop-up does not delete its inbox event. The optional MFA setup reminder is an account-security notice, so the alert pop-up preference does not hide it.
 
 ## When nothing arrives
 
 Check that the rule is enabled, unmuted, and actually reached Firing after any pending period. Confirm that you are signed in to an enabled account. A normal reading, a preview, missing data, or a query error does not create a new firing/recovery event by itself.
 
-For missing email, check the recipient list and delivery history separately. For missing realtime updates, check the connection and reload if necessary; loaded history and future updates must still require a valid signed-in session. See [troubleshooting](troubleshooting.md).
+For missing Email/Telegram messages, check the hook recipient list and delivery history separately. For missing realtime updates, check the connection and reload if necessary; loaded history and future updates must still require a valid signed-in session. See [troubleshooting](troubleshooting.md).

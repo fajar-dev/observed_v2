@@ -6,12 +6,13 @@
   "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
   "range": "1h",
   "enabled": true,
-  "emailRecipients": [],
   "operator": "gt",
   "reducer": "last",
   "field": "_value",
   "threshold": 2.5,
   "interval": 60,
   "pendingFor": 300,
-  "smtpAccountId": null
+  "delivery": {
+    "method": "in-app"
+  }
 }

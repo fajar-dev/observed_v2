@@ -24,7 +24,7 @@ Use the shared product description for default page metadata, social metadata, a
 | Account access | Sign in / Sign out; Sign-in methods as a section title |
 | External identity association | Link Google / Link Microsoft; Linked |
 
-Use short sentence-case labels. Use **New** for dashboards and alert rules and **Add** for users, data sources, and SMTP accounts. Errors should name the failed operation and explain the next step without claiming an action succeeded. Setup failures must not be labelled as sign-in failures. Preserve user-entered names, summaries, queries, and values verbatim; terminology changes do not rename API routes, environment variables, or stored identifiers.
+Use short sentence-case labels. Use **New** for dashboards and alert rules and **Add** for users, data sources, and Alert Hooks. Errors should name the failed operation and explain the next step without claiming an action succeeded. Setup failures must not be labelled as sign-in failures. Preserve user-entered names, summaries, queries, and values verbatim; terminology changes do not rename API routes, environment variables, or stored identifiers.
 
 ## Visual rules
 
@@ -90,3 +90,5 @@ The Language dropdown sits beside Appearance in the same sidebar/header location
 
 
 Standalone Appearance and Language icon buttons use the neutral soft variant and standard `md` button size. The mobile application header uses `sm` to match its adjacent controls. Sidebar utilities use ghost menu rows with the existing navigation sizing.
+
+Alert Hook recipient editors use the shared soft Nuxt UI InputTags variant, semantic spacing, and wrapping tags. Inner tag text inputs keep their intrinsic height while the complete control has the shared minimum control height.
