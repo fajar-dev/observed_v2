@@ -30,7 +30,7 @@ Continue with [dashboard editing](dashboards.md) or [import and export](json-imp
 
 Dashboard, alert, data source, SMTP account, and user lists share pagination. The Showing range reports the visible records and filtered total, for example “Showing 1–25 of 80 records”. **Rows per page** offers 10, 25, 50, or 100 items (25 by default); use the page controls to move through results. Searching, filtering, sorting, or changing the limit returns to the first page. Dashboard grid and list views use the same page. Pagination is hidden when the list or filtered results are empty.
 
-On small screens, tables keep their columns and scroll horizontally within their container. Bottom navigation gives access to the pages allowed by your account. The appearance toggle is in the mobile header. Desktop navigation remains in the sidebar. Kiosk mode hides both navigation areas.
+On small screens, tables keep their columns and scroll horizontally within their container. Bottom navigation gives access to the pages allowed by your account. The Appearance menu is in the mobile header and desktop sidebar footer. Choose Light, Dark, or System; System is the default and follows your device theme. Your choice is remembered in the browser. Desktop navigation remains in the sidebar. Kiosk mode hides both navigation areas.
 
 ## Understand the summary cards
 
@@ -62,3 +62,6 @@ Available actions depend only on your role. Admins and Editors can remove any da
 ## Pagination examples
 
 “Showing 26–50 of 80 records” means you are viewing the second page at 25 rows per page. Change **Rows per page** to fit your working screen, or use the first, previous, next, and last controls. On mobile, the page controls sit together below the summary. A single page still shows its range; an empty result hides pagination. Search and filters determine the total shown.
+
+
+Use Language beside Appearance to choose English or Bahasa Indonesia. English is the default, and the browser remembers your last choice across visits. Language changes do not alter saved dashboard names, descriptions, or queries.
