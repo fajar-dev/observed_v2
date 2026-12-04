@@ -15,7 +15,7 @@ flowchart LR
   Stream --> Browser
 ```
 
-Nuxt uses `ssr: false`; the UI renders in the browser. Nitro's Bun preset runs the API, scheduler, and SSE in the application server process. PostgreSQL stores application state; InfluxDB is external. No message broker, Redis instance, or metric ingestion service is bundled.
+Nuxt uses `ssr: false`; the UI renders in the browser. Nitro's Bun preset runs the API, scheduler, and SSE in the application server process. Drizzle ORM maps typed PostgreSQL tables and builds persistence queries; PostgreSQL stores application state; InfluxDB is external. No message broker, Redis instance, or metric ingestion service is bundled.
 
 ## Source structure
 
@@ -72,7 +72,7 @@ Notifications enter the inbox directly and have no read/unread status, count, or
 
 ## Dependency boundaries
 
-Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. Feature-owned dashboard and alert persistence ports live beside their application services, and their PostgreSQL adapters live in the same feature infrastructure folders. Generic persistence is restricted to the resource kinds each service needs. The architecture audit rejects domain imports of framework/adapters and application imports of transport, bootstrap, and persistence layers. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
+Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. Feature-owned dashboard and alert persistence ports live beside their application services, and their PostgreSQL adapters live in the same feature infrastructure folders. Generic persistence is restricted to the resource kinds each service needs. The PostgreSQL adapters use Drizzle builders over a shared connection/transaction wrapper; application ports and services remain ORM-independent. The architecture audit rejects domain imports of framework/adapters and application imports of transport, bootstrap, and persistence layers. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
 
 ## Application time zone
 

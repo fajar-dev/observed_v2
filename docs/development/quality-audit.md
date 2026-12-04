@@ -14,7 +14,7 @@ The architecture inventory checks local imports, frontend/backend separation, do
 
 ## Database baseline
 
-The complete schema is composed from identity, resources, and notification definitions. Historical development migrations, repairs, and backfills have been removed. Fresh databases initialize directly; matching historical identity/monitoring schemas adopt the current baseline without resetting application records. Initialization uses a transaction and advisory lock and is idempotent for the current schema. Baseline `2026120301` uses an ordered migration catalog and a transaction-aware runner, avoiding collisions with earlier migration version numbers. It retires resource grants, creator restrictions, and notification read tracking while preserving historical ledger rows and application records.
+Typed Drizzle tables define identity, resources, and notifications. Repositories use ORM builders; generated Drizzle Kit SQL and snapshots define migrations. A locked transaction runner applies pending SQL and standard hash/timestamp journal entries. Compatible existing schemas are validated and adopted with key names aligned, while historical version rows and application records remain intact. Incompatible shapes fail without reset. Release output carries the migration assets.
 
 The baseline includes MFA, persistent sessions, per-user notification preferences, SMTP accounts, and dashboard revisions directly. Role capabilities, refresh replay protection, one-time setup, encrypted credentials, concurrent dashboard updates, notification history, and bigint string cursors remain enforced. Integration tests use disposable databases.
 
@@ -32,27 +32,27 @@ Desktop retains its inset content frame, collapsible sidebar, solid active navig
 
 ## Contracts and verification
 
-Notification responses now expose event history and realtime updates without read-state fields or a mutation endpoint. Other `/api/observe` routes, documented configuration identifiers, native dashboard JSON, and shared monitoring visibility now follow role-based authorization. The generated OpenAPI specification covers 61 HTTP operations and 64 schemas. Documentation describes the rewritten structure and fresh-database requirement; synthetic screenshots illustrate the shared UI.
+Notification responses now expose event history and realtime updates without read-state fields or a mutation endpoint. Other `/api/observe` routes, documented configuration identifiers, native dashboard JSON, and shared monitoring visibility now follow role-based authorization. The generated OpenAPI specification covers 61 HTTP operations and 64 schemas. Documentation describes the rewritten structure and validated schema adoption; synthetic screenshots illustrate the shared UI.
 
 Run the commands in [Testing and quality checks](testing.md). Checks include formatting, lint, TypeScript, unit tests, architecture inventory, documentation/OpenAPI validation, advisory audit, compiled output, PostgreSQL integration, browser fixtures, and isolated live flows. Report observed results for the current revision rather than reusing historical counts.
 
 ## Observed verification
 
-The rewrite was verified locally on December 3, 2026:
+The Drizzle persistence rewrite was verified locally on December 4, 2026:
 
 | Check | Result |
 | --- | --- |
-| Architecture inventory | 332 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
+| Architecture inventory | 334 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
 | Unit tests | 149 passed across 34 files |
-| PostgreSQL integration | Eight passed across five files using an isolated fresh database |
-| Browser coverage | 21 desktop/mobile fixture checks across ten files and three isolated live checks passed |
+| PostgreSQL integration | Nine passed across five files using an isolated fresh database |
+| Browser coverage | Four isolated live checks passed against compiled production output: roles, MFA, notifications, and resource forms |
 | Live browser flows | Shared content across all roles, cross-creator editing/deletion, session revocation after role changes, source/SMTP forms, JSON import, firing/recovery, and inbox history |
-| Dependencies | No package changes in this access rewrite; the preceding architecture rewrite reported no vulnerabilities among 974 checked packages |
+| Dependencies | Drizzle ORM and Drizzle Kit added; advisory audit found no vulnerabilities among 980 checked packages |
 | Documentation and OpenAPI | Links/examples validated; 61 HTTP operations and 64 schemas checked |
 
 Browser regressions exposed stale CSS selectors, an obsolete desktop account-location assertion, and a sidebar measurement that ran before its transition finished. Tests now use semantic roles/data hooks and wait for actual animations. A calculated-style assertion compares page-description typography across routes. Real form saves, encrypted credential retention, and local SMTP delivery were exercised rather than inferred from screenshots.
 
-Formatting, lint, type checking, compiled build preparation, and release-output validation also completed. Screenshot fixtures contain synthetic data. No active installation database was reset, and no external email was sent.
+Formatting, lint, type checking, Drizzle journal validation, explicit migration execution, compiled build preparation, and release-output validation also completed. The compiled server initialized fresh isolated databases from a release directory without repository sources. Integration tests covered historical-schema adoption with account, connection, dashboard, alert, revision, notification, session, and MFA records preserved, as well as incompatible-schema rollback. Screenshot fixtures contain synthetic data. No active installation database was reset, and no external email was sent.
 
 ## Verification limits and retained decisions
 

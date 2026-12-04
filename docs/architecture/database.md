@@ -1,12 +1,12 @@
 # Database schema
 
-PostgreSQL stores application state in the `observe` schema. Time-series measurements remain in InfluxDB. The database combines relational metadata and foreign keys with JSONB for flexible panel/alert configuration.
+PostgreSQL stores application state in the `observe` schema. Time-series measurements remain in InfluxDB. Drizzle ORM defines typed tables and builds application queries over the node-postgres driver. Relational metadata and foreign keys enforce integrity; JSONB stores flexible panel/alert configuration.
 
 ## Active tables
 
 | Table | Main contents |
 | --- | --- |
-| `schema_migrations` | Applied schema versions |
+| `drizzle_migrations` | Applied Drizzle migration hashes and timestamps |
 | `data_sources` | InfluxDB connections and encrypted credentials |
 | `smtp_accounts` | SMTP connection, sender, and encrypted password settings |
 | `dashboard_folders` | Unique folder names with normalized-name constraints |
@@ -24,7 +24,9 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `auth_throttles` | Authentication attempt counters |
 | `alert_notifications` | Firing/recovery snapshots and bigint sequence |
 
-The immutable baseline DDL lives in [schema.ts](../../server/platform/database/schema.ts), composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Each file defines one cohesive part of the baseline. The ordered [migration catalog](../../server/platform/database/migrations.ts) references versioned SQL modules; [PostgresSchemaMigrator](../../server/platform/database/schema-migrator.ts) applies pending entries. There is no independent source or notification ACL.
+[schema.ts](../../server/platform/database/schema.ts) exports the typed Drizzle model, composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Edit these definitions for a new schema change and generate its SQL with Drizzle Kit. [drizzle.config.ts](../../drizzle.config.ts) scopes generation to `observe`; [migrations](../../server/platform/database/migrations) contain generated SQL, snapshots, and the Drizzle journal. There is no independent source or notification ACL.
+
+Existing `schema_migrations` tables remain as archived history after adoption. Fresh installations use only `observe.drizzle_migrations`; the old numeric ledger is never reset or reused.
 
 ## Relationships and deletion
 
@@ -38,11 +40,13 @@ Monitoring resources are shared across accounts. There are no creator columns or
 
 ## Transactions and concurrency
 
-- SQL uses parameters; resource table mappings are controlled by code, not user input.
+- Repositories use Drizzle select/insert/update/delete builders, typed columns, joins, and upserts. Values remain parameterized. PostgreSQL advisory locks, window expressions, and migration/catalog operations use Drizzle SQL expressions.
 - Resource creation and source-reference updates share a transaction.
 - Dashboard updates check revisions and atomically save previous-version snapshots.
 - Per-rule advisory locks prevent concurrent evaluations. A separate lock pool retains the connection throughout each operation. Connections are destroyed when advisory unlock or rollback fails, so uncertain session locks and failed transactions are never returned to the pool. A rollback failure does not replace the original application error.
 - Evaluation state and in-app events share a transaction. Event ordering prevents cursor replay from skipping late commits.
+
+The database wrapper binds Drizzle to the same connection for the complete transaction, preserving rollback and connection-discard behavior. Driver-level BEGIN/COMMIT/ROLLBACK remain inside that wrapper; repositories do not access pool clients directly.
 
 Each instance has a main pool of up to 12 connections and a lock pool of up to four, with a five-second connection timeout. Account for replica count when sizing PostgreSQL capacity.
 
@@ -50,11 +54,23 @@ Each instance has a main pool of up to 12 connections and a lock pool of up to f
 
 [PostgresDatabase.ready](../../server/platform/database/database.ts) initializes the complete current schema through one promise per process. A transaction and advisory lock serialize concurrent initializers. Failure rolls back and allows a later retry.
 
-The baseline migration uses version `2026120301`. Fresh installations record that version once. Existing migration rows are retained: the new identifier avoids collisions with earlier rewrite versions 1–3 and historical local versions 1–15. The baseline creates missing current tables/indexes and retires only resource-grant tables, notification read tracking, creator columns, and creator JSON metadata. It preserves accounts, MFA, sessions, setup completion, connections, dashboards, alerts, revisions, and notification history.
+The runner reads generated migrations through Drizzle's migration reader, obtains a schema advisory lock, and applies pending statements and their standard hash/timestamp journal entries in one transaction. Failures roll back DDL and the marker; a later call can retry. Applied SQL is immutable: modified hashes and unknown journal entries fail rather than silently changing history.
 
-An initializer obtains the schema advisory lock, reads the applied-version ledger, and executes only pending catalog entries. SQL and its ledger insert commit together. Failure rolls back DDL and the marker; a later call can retry. Applied baseline modules are immutable; future changes append a versioned migration in increasing order. Do not reuse a version number, delete historical migration rows, or remove setup markers to repair sign-in.
+A supported existing schema is adopted without recreating tables. The runner checks column types/nullability, primary/unique/foreign keys, expected checks and indexes, and foreign-key actions. Equivalent historical key/constraint names are aligned to the Drizzle model so future generated migrations can address them reliably. The initial SQL migration is then recorded as applied. Only retired grant/read-state tables and creator metadata are removed. Accounts, MFA, setup completion, identities, sessions, encrypted connections, dashboards, alerts, revisions, notification events, and archived migration rows remain intact. Incompatible schemas fail transactionally without recording a baseline or resetting data.
 
-Historical schemas must already contain the supported identity and monitoring structures. Incompatible layouts fail transactionally rather than silently resetting data. Local maintenance must target only this project's `observe` schema; databases and schemas belonging to other projects are outside its scope.
+## Migration workflow
+
+```sh
+bun run db:generate --name describe_the_change
+bun run db:check
+bun run db:migrate
+```
+
+Generate after editing the typed schema, inspect the SQL and snapshot, then test it against an isolated PostgreSQL database before applying it. `db:check` checks migration-history consistency, not the contents of a live installation. `db:migrate` uses the same adoption-aware locked runner as startup. Never edit an applied migration or use a schema-push operation to bypass reviewed migrations. Maintain the matching encryption key and a tested backup before operational changes.
+
+The build packages migration assets beside the server entry point. Runtime initialization works without the repository source tree. Application services receive repository ports and retain no dependency on Drizzle; dependency composition remains in `server/bootstrap`.
+
+See the [Drizzle PostgreSQL guide](https://orm.drizzle.team/docs/get-started/postgresql-existing) and [migration concepts](https://orm.drizzle.team/docs/migrations) for the underlying adapter and generated-file format.
 
 
 ## Retention and backup

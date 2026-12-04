@@ -71,7 +71,11 @@ In normal viewing mode, hover a panel to reveal its three-dot menu; keyboard foc
 
 ## Choose a time range carefully
 
-Use a relative range, such as the last hour, for a live view. Use an absolute start and end to revisit an event. The application time zone is displayed in the picker; it is controlled by the installation, not by changing the browser's device zone. Changing the dashboard range does not change an alert rule's query range.
+Use a relative range, such as the last hour, for a live view. Use an absolute start and end to revisit an event. Edit the date/time segments directly, or use each field's calendar button to open the application date/time picker. Choose a day and select Hour, Minute, and Second in 24-hour format, then choose **Done**. Choosing a different day preserves the time, and direct keyboard editing remains available. The application time zone is displayed in the picker; it is controlled by the installation, not by changing the browser's device zone. Changing the dashboard range does not change an alert rule's query range.
+
+![Application date and time picker with calendar and hour, minute, and second selectors](../assets/screenshots/time-range-picker.png)
+
+*Example screen using demonstration data. Select the image to open it at full size.*
 
 A short range can hide older readings. A very long range can make charts dense or reach query limits. If the source samples slowly, allow enough time to include several readings. A manual refresh repeats the query; it does not create or repair source data.
 
