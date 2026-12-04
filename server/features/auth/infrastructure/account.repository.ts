@@ -1,7 +1,10 @@
-import type { PostgresDatabase } from '~~/server/platform/database/database'
-import type { AuthenticationRepository, UserRecord } from '../domain/authentication.ports'
-import type pg from 'pg'
 import { randomUUID } from 'node:crypto'
+import {
+  and, count, eq, isNull, sql
+} from 'drizzle-orm'
+import type { PostgresDatabase, DatabaseSession } from '~~/server/platform/database/database'
+import { authSetup, authSessions, users } from '~~/server/platform/database/schema'
+import type { AuthenticationRepository, UserRecord } from '../domain/authentication.ports'
 import type { UserInput, NotificationPreferences } from '#shared/domain/auth'
 import { ApplicationError } from '~~/server/domain/application-error'
 import { mapUser, conflict } from './user-mapping'
@@ -20,76 +23,60 @@ export class PostgresAccountRepository implements Pick<
 > {
   constructor(private readonly database: PostgresDatabase) {}
 
-  async isSetupComplete() {
-    const { rows } = await this.database.query(
-      'SELECT EXISTS(SELECT 1 FROM observe.auth_setup) OR EXISTS(SELECT 1 FROM observe.users) AS found'
+  private async setupComplete(db: DatabaseSession) {
+    return (
+      !!(await db.select({ id: authSetup.singleton }).from(authSetup).limit(1)).length
+      || !!(await db.select({ id: users.id }).from(users).limit(1)).length
     )
-
-    return rows[0]?.found === true
   }
 
-  async findUser(email: string): Promise<UserRecord | undefined> {
-    const { rows } = await this.database.query<UserRow>(
-      'SELECT * FROM observe.users WHERE email = $1',
-      [email]
-    )
+  isSetupComplete() {
+    return this.database.read(db => this.setupComplete(db))
+  }
 
-    return rows[0]
+  private record(row: UserRow | undefined): UserRecord | undefined {
+    return row
       ? {
-          ...mapUser(rows[0]),
-          passwordHash: rows[0].password_hash
+          ...mapUser(row),
+          passwordHash: row.password_hash
         }
       : undefined
   }
 
-  async getUser(id: string): Promise<UserRecord | undefined> {
-    const { rows } = await this.database.query<UserRow>(
-      'SELECT * FROM observe.users WHERE id = $1',
-      [id]
+  findUser(email: string) {
+    return this.database.read(async db =>
+      this.record((await db.select().from(users).where(eq(users.email, email)).limit(1))[0])
     )
-
-    return rows[0]
-      ? {
-          ...mapUser(rows[0]),
-          passwordHash: rows[0].password_hash
-        }
-      : undefined
   }
 
-  async listUsers() {
-    const { rows } = await this.database.query<UserRow>(
-      'SELECT * FROM observe.users ORDER BY name, id'
+  getUser(id: string) {
+    return this.database.read(async db =>
+      this.record((await db.select().from(users).where(eq(users.id, id)).limit(1))[0])
     )
-
-    return rows.map(mapUser)
   }
 
-  async saveUser(
+  listUsers() {
+    return this.database.read(async db =>
+      (await db.select().from(users).orderBy(users.name, users.id)).map(mapUser)
+    )
+  }
+
+  saveUser(
     input: UserInput,
     passwordHash: string | null,
     id?: string,
     actorId?: string,
     first = false
   ) {
-    return this.database.transaction(async (client) => {
-      await client.query('SELECT pg_advisory_xact_lock(hashtextextended(\'observe:users\', 0))')
+    return this.database.transaction(async (db) => {
+      await db.execute(sql`select pg_advisory_xact_lock(hashtextextended('observe:users',0))`)
 
-      if (first) {
-        const { rows } = await client.query(
-          'SELECT EXISTS(SELECT 1 FROM observe.auth_setup) OR EXISTS(SELECT 1 FROM observe.users) AS complete'
-        )
-
-        if (rows[0].complete) {
-          throw conflict('Initial setup is already complete. Sign in with your account.')
-        }
+      if (first && (await this.setupComplete(db))) {
+        throw conflict('Initial setup is already complete. Sign in with your account.')
       }
 
       if (id) {
-        const { rows } = await client.query<UserRow>(
-          'SELECT * FROM observe.users WHERE id = $1 FOR UPDATE',
-          [id]
-        )
-        const previous = rows[0]
+        const [previous] = await db.select().from(users).where(eq(users.id, id)).for('update')
 
         if (!previous) {
           throw new ApplicationError({
@@ -102,11 +89,18 @@ export class PostgresAccountRepository implements Pick<
           throw conflict('You cannot disable your own account or change your own role')
         }
 
-        await this.protectAdmin(client, previous, input.role === 'admin' && input.enabled)
-        const result = await client.query<UserRow>(
-          'UPDATE observe.users SET email=$2, name=$3, role=$4, enabled=$5, password_hash=COALESCE($6,password_hash) WHERE id=$1 RETURNING *',
-          [id, input.email, input.name, input.role, input.enabled, passwordHash]
-        )
+        await this.protectAdmin(db, previous, input.role === 'admin' && input.enabled)
+        const [row] = await db
+          .update(users)
+          .set({
+            email: input.email,
+            name: input.name,
+            role: input.role,
+            enabled: input.enabled,
+            password_hash: passwordHash ?? previous.password_hash
+          })
+          .where(eq(users.id, id))
+          .returning()
 
         if (
           passwordHash
@@ -114,75 +108,90 @@ export class PostgresAccountRepository implements Pick<
           || previous.role !== input.role
           || previous.email !== input.email
         ) {
-          await client.query(
-            'UPDATE observe.auth_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL',
-            [id]
-          )
+          await db
+            .update(authSessions)
+            .set({ revoked_at: sql`now()` })
+            .where(and(eq(authSessions.user_id, id), isNull(authSessions.revoked_at)))
         }
 
-        return mapUser(result.rows[0]!)
+        return mapUser(row!)
       }
 
-      const { rows } = await client.query<UserRow>(
-        'INSERT INTO observe.users(id,email,name,role,enabled,password_hash) VALUES($1,$2,$3,$4,$5,$6) RETURNING *',
-        [randomUUID(), input.email, input.name, input.role, input.enabled, passwordHash]
-      )
+      const [row] = await db
+        .insert(users)
+        .values({
+          id: randomUUID(),
+          email: input.email,
+          name: input.name,
+          role: input.role,
+          enabled: input.enabled,
+          password_hash: passwordHash
+        })
+        .returning()
 
       if (first) {
-        await client.query('INSERT INTO observe.auth_setup(singleton) VALUES(true)')
+        await db.insert(authSetup).values({ singleton: true })
       }
 
-      return mapUser(rows[0]!)
+      return mapUser(row!)
     })
   }
 
-  private async protectAdmin(client: pg.PoolClient, user: UserRow, staysAdmin: boolean) {
+  private async protectAdmin(db: DatabaseSession, user: UserRow, staysAdmin: boolean) {
     if (user.role !== 'admin' || !user.enabled || staysAdmin) {
       return
     }
 
-    const { rows } = await client.query(
-      'SELECT count(*)::integer AS count FROM observe.users WHERE role=\'admin\' AND enabled'
-    )
+    const [row] = await db
+      .select({ count: count() })
+      .from(users)
+      .where(and(eq(users.role, 'admin'), eq(users.enabled, true)))
 
-    if (rows[0].count <= 1) {
+    if (row!.count <= 1) {
       throw conflict('Keep at least one active administrator')
     }
   }
 
   async deleteUser(id: string, actorId: string) {
-    await this.database.transaction(async (client) => {
-      await client.query('SELECT pg_advisory_xact_lock(hashtextextended(\'observe:users\', 0))')
+    await this.database.transaction(async (db) => {
+      await db.execute(sql`select pg_advisory_xact_lock(hashtextextended('observe:users',0))`)
 
       if (id === actorId) {
         throw conflict('You cannot delete your own account')
       }
 
-      const { rows } = await client.query<UserRow>(
-        'SELECT * FROM observe.users WHERE id=$1 FOR UPDATE',
-        [id]
-      )
+      const [row] = await db.select().from(users).where(eq(users.id, id)).for('update')
 
-      if (!rows[0]) {
+      if (!row) {
         throw new ApplicationError({
           statusCode: 404,
           statusMessage: 'User not found'
         })
       }
 
-      await this.protectAdmin(client, rows[0], false)
-      await client.query('DELETE FROM observe.users WHERE id=$1', [id])
+      await this.protectAdmin(db, row, false)
+      await db.delete(users).where(eq(users.id, id))
     })
   }
 
-  async updateProfile(id: string, name: string, passwordHash?: string, expectedHash?: string) {
-    return this.database.transaction(async (client) => {
-      const { rows } = await client.query<UserRow>(
-        'UPDATE observe.users SET name=$2, password_hash=COALESCE($3,password_hash) WHERE id=$1 AND enabled AND ($4::text IS NULL OR password_hash=$4) RETURNING *',
-        [id, name, passwordHash, expectedHash ?? null]
-      )
+  updateProfile(id: string, name: string, passwordHash?: string, expectedHash?: string) {
+    return this.database.transaction(async (db) => {
+      const [row] = await db
+        .update(users)
+        .set({
+          name,
+          ...(passwordHash ? { password_hash: passwordHash } : {})
+        })
+        .where(
+          and(
+            eq(users.id, id),
+            eq(users.enabled, true),
+            expectedHash === undefined ? undefined : eq(users.password_hash, expectedHash)
+          )
+        )
+        .returning()
 
-      if (!rows[0]) {
+      if (!row) {
         throw new ApplicationError({
           statusCode: 401,
           statusMessage: 'Your account changed. Sign in again.'
@@ -190,28 +199,32 @@ export class PostgresAccountRepository implements Pick<
       }
 
       if (passwordHash) {
-        await client.query('UPDATE observe.auth_sessions SET revoked_at=now() WHERE user_id=$1', [
-          id
-        ])
+        await db
+          .update(authSessions)
+          .set({ revoked_at: sql`now()` })
+          .where(eq(authSessions.user_id, id))
       }
 
-      return mapUser(rows[0]!)
+      return mapUser(row)
     })
   }
 
-  async updateNotificationPreferences(userId: string, input: NotificationPreferences) {
-    const { rows } = await this.database.query<UserRow>(
-      'UPDATE observe.users SET realtime_alert_toasts=$2 WHERE id=$1 AND enabled RETURNING *',
-      [userId, input.realtimeAlertToasts]
-    )
+  updateNotificationPreferences(userId: string, input: NotificationPreferences) {
+    return this.database.read(async (db) => {
+      const [row] = await db
+        .update(users)
+        .set({ realtime_alert_toasts: input.realtimeAlertToasts })
+        .where(and(eq(users.id, userId), eq(users.enabled, true)))
+        .returning()
 
-    if (!rows[0]) {
-      throw new ApplicationError({
-        statusCode: 401,
-        statusMessage: 'Account unavailable'
-      })
-    }
+      if (!row) {
+        throw new ApplicationError({
+          statusCode: 401,
+          statusMessage: 'Account unavailable'
+        })
+      }
 
-    return mapUser(rows[0])
+      return mapUser(row)
+    })
   }
 }

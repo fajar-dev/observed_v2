@@ -1,18 +1,10 @@
 import type { AuthUser } from '#shared/domain/auth'
 import { ApplicationError } from '~~/server/domain/application-error'
 
-export type UserRow = {
-  id: string
-  email: string
-  name: string
-  role: AuthUser['role']
-  enabled: boolean
-  realtime_alert_toasts: boolean
-  mfa_enabled: boolean
-  password_hash: string | null
-  created_at: Date
-  last_sign_in_at: Date | null
-}
+import type { users } from '~~/server/platform/database/schema'
+
+export type UserRow = typeof users.$inferSelect
+
 export const mapUser = (row: UserRow): AuthUser => ({
   id: row.id,
   email: row.email,

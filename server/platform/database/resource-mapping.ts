@@ -1,3 +1,4 @@
+import * as tables from './schema/resources'
 import type { Resource } from '~~/server/domain/resources'
 
 type Field = {
@@ -5,14 +6,25 @@ type Field = {
   fallback?: unknown
 }
 export type ResourceMapping = {
-  table: string
+  table: (typeof tables)[Resource]
   fields: Record<string, Field>
   payload?: string
   runtime?: readonly string[]
 }
-export const resourceMappings: Record<Resource, ResourceMapping> = {
+type ResourceMappingFor<K extends Resource> = Omit<
+  ResourceMapping,
+  'table' | 'fields' | 'payload'
+> & {
+  table: (typeof tables)[K]
+  fields: Record<
+    string,
+    Field & { column: Extract<keyof (typeof tables)[K]['$inferSelect'], string> }
+  >
+  payload?: Extract<keyof (typeof tables)[K]['$inferSelect'], string>
+}
+export const resourceMappings: { [K in Resource]: ResourceMappingFor<K> } = {
   dataSources: {
-    table: 'data_sources',
+    table: tables.dataSources,
     fields: {
       name: { column: 'name' },
       url: { column: 'url' },
@@ -31,7 +43,7 @@ export const resourceMappings: Record<Resource, ResourceMapping> = {
   },
 
   smtpAccounts: {
-    table: 'smtp_accounts',
+    table: tables.smtpAccounts,
     fields: {
       name: { column: 'name' },
       host: { column: 'host' },
@@ -50,11 +62,11 @@ export const resourceMappings: Record<Resource, ResourceMapping> = {
     }
   },
   dashboardFolders: {
-    table: 'dashboard_folders',
+    table: tables.dashboardFolders,
     fields: { name: { column: 'name' } }
   },
   dashboards: {
-    table: 'dashboards',
+    table: tables.dashboards,
     fields: {
       name: { column: 'name' },
       description: {
@@ -74,14 +86,14 @@ export const resourceMappings: Record<Resource, ResourceMapping> = {
   },
 
   dashboardVersions: {
-    table: 'dashboard_versions',
+    table: tables.dashboardVersions,
     fields: {
       dashboardId: { column: 'dashboard_id' },
       snapshot: { column: 'snapshot' }
     }
   },
   alertRules: {
-    table: 'alert_rules',
+    table: tables.alertRules,
     fields: {
       name: { column: 'name' },
       dataSourceId: { column: 'data_source_id' },

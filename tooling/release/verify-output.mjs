@@ -61,7 +61,17 @@ export function verifyOutput(directory) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { scripts } = verifyOutput(process.argv[2] || '.output')
+  const directory = process.argv[2] || '.output'
+  const { scripts } = verifyOutput(directory)
+  const folder = join(resolve(directory), 'server/migrations')
+  const journal = JSON.parse(readFileSync(join(folder, 'meta/_journal.json'), 'utf8'))
+
+  for (const entry of journal.entries) {
+    if (!existsSync(join(folder, entry.tag + '.sql'))) {
+      throw new Error('Missing database migration asset')
+    }
+  }
+
   console.log(
     `Release output verified: ${scripts} JavaScript files; no source map files or directives.`
   )

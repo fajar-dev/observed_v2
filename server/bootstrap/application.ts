@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { HttpAccessPolicy } from '~~/server/http/access-policy'
 import { getApplicationLogger } from './logging'
 import { OAuthService } from '~~/server/features/auth/application/oauth.service'
@@ -31,7 +32,7 @@ import { SmtpAccountService } from '~~/server/features/smtp-accounts/application
 export function createApplication(configuration: ApplicationConfiguration) {
   const logger = getApplicationLogger(configuration.environment)
   const database = new PostgresDatabase(configuration.databaseUrl, undefined, logger)
-  const health = new HealthService(() => database.query('SELECT 1'))
+  const health = new HealthService(() => database.read(db => db.execute(sql`select 1`)))
   const repository = createResourceRepository(database)
   const clock = new SystemClock()
   const vault = new CredentialVault(configuration.secretKey)

@@ -9,15 +9,11 @@ function harness() {
   const releases: boolean[] = []
   const calls: string[] = []
   let query: (sql: string) => Promise<unknown> = async () => ({
-    rows: [
-      {
-        locked: true,
-        unlocked: true
-      }
-    ]
+    rows: []
   })
   const client = {
-    query: async (sql: string) => {
+    query: async (statement: string | { text: string }) => {
+      const sql = typeof statement === 'string' ? statement : statement.text
       calls.push(sql)
 
       return query(sql)
@@ -110,6 +106,14 @@ test('database error mapping handles absent errors and never exposes driver mess
     code: '23505',
     message: 'private database detail'
   }) as ApplicationError
+  const wrapped = databaseFailure({
+    cause: {
+      code: '23503',
+      message: 'private SQL and parameters'
+    }
+  }) as ApplicationError
+  assert.equal(wrapped.statusCode, 409)
+  assert.doesNotMatch(wrapped.message, /private SQL|parameters/)
   assert.equal(mapped.statusCode, 409)
   assert.doesNotMatch(mapped.message, /private database detail/)
 })

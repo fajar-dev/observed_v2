@@ -1,66 +1,126 @@
-export const identitySchema = `
-CREATE TABLE IF NOT EXISTS observe.users (
-  id uuid PRIMARY KEY,
-  email text NOT NULL UNIQUE CHECK (email = lower(email)),
-  name text NOT NULL,
-  role text NOT NULL CHECK (role IN ('admin', 'editor', 'viewer')),
-  enabled boolean NOT NULL DEFAULT true,
-  password_hash text,
-  realtime_alert_toasts boolean NOT NULL DEFAULT true,
-  mfa_enabled boolean NOT NULL DEFAULT false,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  last_sign_in_at timestamptz
-);
-CREATE TABLE IF NOT EXISTS observe.auth_setup (
-  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
-  completed_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS observe.auth_identities (
-  provider text NOT NULL CHECK (provider IN ('google', 'microsoft')),
-  subject text NOT NULL,
-  user_id uuid NOT NULL REFERENCES observe.users(id) ON DELETE CASCADE,
-  PRIMARY KEY (provider, subject),
-  UNIQUE (provider, user_id)
-);
-CREATE TABLE IF NOT EXISTS observe.auth_sessions (
-  id uuid PRIMARY KEY,
-  user_id uuid NOT NULL REFERENCES observe.users(id) ON DELETE CASCADE,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  expires_at timestamptz NOT NULL,
-  revoked_at timestamptz,
-  user_agent text NOT NULL,
-  remember_me boolean NOT NULL DEFAULT true
-);
-CREATE INDEX IF NOT EXISTS auth_sessions_user ON observe.auth_sessions(user_id);
-CREATE TABLE IF NOT EXISTS observe.auth_refresh_tokens (
-  token_hash text PRIMARY KEY,
-  session_id uuid NOT NULL REFERENCES observe.auth_sessions(id) ON DELETE CASCADE,
-  consumed_at timestamptz
-);
-CREATE INDEX IF NOT EXISTS auth_refresh_session ON observe.auth_refresh_tokens(session_id);
-CREATE TABLE IF NOT EXISTS observe.auth_throttles (
-  key text PRIMARY KEY,
-  attempts integer NOT NULL,
-  resets_at timestamptz NOT NULL
-);
-CREATE TABLE IF NOT EXISTS observe.auth_mfa (
-  user_id uuid PRIMARY KEY REFERENCES observe.users(id) ON DELETE CASCADE,
-  version uuid NOT NULL,
-  secret_ciphertext text,
-  pending_ciphertext text,
-  pending_expires_at timestamptz,
-  pending_password_hash text,
-  last_totp_step bigint,
-  recovery_hashes text[] NOT NULL DEFAULT '{}'
-);
-CREATE TABLE IF NOT EXISTS observe.auth_mfa_challenges (
-  token_hash text PRIMARY KEY,
-  user_id uuid NOT NULL REFERENCES observe.users(id) ON DELETE CASCADE,
-  password_hash text NOT NULL,
-  mfa_version uuid NOT NULL,
-  expires_at timestamptz NOT NULL,
-  remember_me boolean NOT NULL DEFAULT false
-);
-CREATE INDEX IF NOT EXISTS auth_mfa_challenges_expiry ON observe.auth_mfa_challenges(expires_at);
-CREATE INDEX IF NOT EXISTS auth_mfa_challenges_user ON observe.auth_mfa_challenges(user_id);
-`
+import { sql } from 'drizzle-orm'
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid
+} from 'drizzle-orm/pg-core'
+import type { AuthProvider, Role } from '#shared/domain/auth'
+import { observe } from './namespace'
+
+const instant = (name: string) =>
+  timestamp(name, {
+    withTimezone: true,
+    mode: 'date'
+  })
+export const users = observe.table(
+  'users',
+  {
+    id: uuid().primaryKey(),
+    email: text().notNull().unique(),
+    name: text().notNull(),
+    role: text().$type<Role>().notNull(),
+    enabled: boolean().notNull().default(true),
+    password_hash: text(),
+    realtime_alert_toasts: boolean().notNull().default(true),
+    mfa_enabled: boolean().notNull().default(false),
+    created_at: instant('created_at').notNull().defaultNow(),
+    last_sign_in_at: instant('last_sign_in_at')
+  },
+  table => [
+    check('users_email_check', sql`${table.email} = lower(${table.email})`),
+    check('users_role_check', sql`${table.role} in ('admin','editor','viewer')`)
+  ]
+)
+export const authSetup = observe.table(
+  'auth_setup',
+  {
+    singleton: boolean().primaryKey().default(true),
+    completed_at: instant('completed_at').notNull().defaultNow()
+  },
+  table => [check('auth_setup_singleton_check', sql`${table.singleton}`)]
+)
+export const authIdentities = observe.table(
+  'auth_identities',
+  {
+    provider: text().$type<AuthProvider>().notNull(),
+    subject: text().notNull(),
+    user_id: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' })
+  },
+  table => [
+    primaryKey({ columns: [table.provider, table.subject] }),
+    unique().on(table.provider, table.user_id),
+    check('auth_identities_provider_check', sql`${table.provider} in ('google','microsoft')`)
+  ]
+)
+export const authSessions = observe.table(
+  'auth_sessions',
+  {
+    id: uuid().primaryKey(),
+    user_id: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    created_at: instant('created_at').notNull().defaultNow(),
+    expires_at: instant('expires_at').notNull(),
+    revoked_at: instant('revoked_at'),
+    user_agent: text().notNull(),
+    remember_me: boolean().notNull().default(true)
+  },
+  table => [index('auth_sessions_user').on(table.user_id)]
+)
+export const authRefreshTokens = observe.table(
+  'auth_refresh_tokens',
+  {
+    token_hash: text().primaryKey(),
+    session_id: uuid()
+      .notNull()
+      .references(() => authSessions.id, { onDelete: 'cascade' }),
+    consumed_at: instant('consumed_at')
+  },
+  table => [index('auth_refresh_session').on(table.session_id)]
+)
+export const authThrottles = observe.table('auth_throttles', {
+  key: text().primaryKey(),
+  attempts: integer().notNull(),
+  resets_at: instant('resets_at').notNull()
+})
+export const authMfa = observe.table('auth_mfa', {
+  user_id: uuid()
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  version: uuid().notNull(),
+  secret_ciphertext: text(),
+  pending_ciphertext: text(),
+  pending_expires_at: instant('pending_expires_at'),
+  pending_password_hash: text(),
+  last_totp_step: bigint({ mode: 'bigint' }),
+  recovery_hashes: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`)
+})
+export const authMfaChallenges = observe.table(
+  'auth_mfa_challenges',
+  {
+    token_hash: text().primaryKey(),
+    user_id: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    password_hash: text().notNull(),
+    mfa_version: uuid().notNull(),
+    expires_at: instant('expires_at').notNull(),
+    remember_me: boolean().notNull().default(false)
+  },
+  table => [
+    index('auth_mfa_challenges_expiry').on(table.expires_at),
+    index('auth_mfa_challenges_user').on(table.user_id)
+  ]
+)

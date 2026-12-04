@@ -1,9 +1,14 @@
 import { ApplicationError } from '~~/server/domain/application-error'
 import type { ApplicationLogger } from '~~/server/domain/logging'
 import pg from 'pg'
-import type { QueryResultRow } from 'pg'
+import { drizzle } from 'drizzle-orm/node-postgres'
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { sql } from 'drizzle-orm'
+import * as schema from './schema'
 import { databaseFailure } from './database-error'
 import { PostgresSchemaMigrator } from './schema-migrator'
+
+export type DatabaseSession = NodePgDatabase<typeof schema>
 
 export class PostgresDatabase {
   private readonly pool: pg.Pool
@@ -11,6 +16,8 @@ export class PostgresDatabase {
   private readonly lockPool: pg.Pool
 
   private initialization?: Promise<void>
+
+  private readonly orm: DatabaseSession
 
   constructor(
     connectionString: string,
@@ -28,6 +35,8 @@ export class PostgresDatabase {
       connectionTimeoutMillis: 5000,
       max: 4
     })
+
+    this.orm = drizzle(this.pool, { schema })
 
     for (const pool of [this.pool, this.lockPool]) {
       pool.on('error', (error) => {
@@ -57,11 +66,11 @@ export class PostgresDatabase {
     return this.initialization
   }
 
-  async query<T extends QueryResultRow = QueryResultRow>(sql: string, parameters: unknown[] = []) {
+  async read<T>(action: (db: DatabaseSession) => Promise<T>) {
     await this.ready()
 
     try {
-      return await this.pool.query<T>(sql, parameters)
+      return await action(this.orm)
     } catch (error) {
       this.reportError(error)
 
@@ -69,10 +78,7 @@ export class PostgresDatabase {
     }
   }
 
-  async transaction<T>(
-    action: (client: pg.PoolClient) => Promise<T>,
-    initialize = true
-  ): Promise<T> {
+  async transaction<T>(action: (db: DatabaseSession) => Promise<T>, initialize = true): Promise<T> {
     if (initialize) {
       await this.ready()
     }
@@ -82,7 +88,7 @@ export class PostgresDatabase {
 
     try {
       await client.query('BEGIN')
-      const value = await action(client)
+      const value = await action(drizzle(client, { schema }))
       await client.query('COMMIT')
 
       return value
@@ -108,9 +114,8 @@ export class PostgresDatabase {
     let locked = false
 
     try {
-      const { rows } = await client.query(
-        'SELECT pg_try_advisory_lock(hashtextextended($1,0)) AS locked',
-        [key]
+      const { rows } = await drizzle(client).execute<{ locked: boolean }>(
+        sql`select pg_try_advisory_lock(hashtextextended(${key},0)) as locked`
       )
       locked = rows[0]?.locked === true
 
@@ -129,9 +134,8 @@ export class PostgresDatabase {
     } finally {
       if (locked) {
         try {
-          const { rows } = await client.query(
-            'SELECT pg_advisory_unlock(hashtextextended($1,0)) AS unlocked',
-            [key]
+          const { rows } = await drizzle(client).execute<{ unlocked: boolean }>(
+            sql`select pg_advisory_unlock(hashtextextended(${key},0)) as unlocked`
           )
           discard = rows[0]?.unlocked !== true
         } catch {

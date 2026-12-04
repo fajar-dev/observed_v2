@@ -1,7 +1,10 @@
+import {
+  and, asc, eq, lte, sql
+} from 'drizzle-orm'
+import { alertRules, alertNotifications } from '~~/server/platform/database/schema'
 import { randomUUID } from 'node:crypto'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
 import { resourceMappings, decodeResource } from '~~/server/platform/database/resource-mapping'
-import type { DatabaseRow } from '~~/server/platform/database/resource-mapping'
 import { ApplicationError } from '~~/server/domain/application-error'
 import type { PostgresResourceStore } from '~~/server/platform/database/repositories/resource-store'
 import type { AlertNotificationInput } from '#shared/domain/notification'
@@ -20,10 +23,7 @@ export class PostgresAlertRepository implements AlertPersistence {
     notification?: AlertNotificationInput
   ) {
     await this.database.transaction(async (client) => {
-      const { rows } = await client.query<DatabaseRow>(
-        'SELECT * FROM observe.alert_rules WHERE id=$1 FOR UPDATE',
-        [id]
-      )
+      const rows = await client.select().from(alertRules).where(eq(alertRules.id, id)).for('update')
 
       if (!rows[0]) {
         throw new ApplicationError({
@@ -45,21 +45,26 @@ export class PostgresAlertRepository implements AlertPersistence {
 
       if (notification) {
         // Commit order must match sequence order so reconnect cursors cannot skip events.
-        await client.query(
-          'SELECT pg_advisory_xact_lock(hashtextextended(\'observe:notification-order\',0))'
+        await client.execute(
+          sql`select pg_advisory_xact_lock(hashtextextended('observe:notification-order',0))`
         )
-        await client.query(
-          'INSERT INTO observe.alert_notifications(id,alert_rule_id,occurred_at,payload) VALUES($1,$2,$3,$4::jsonb)',
-          [randomUUID(), id, notification.occurredAt, JSON.stringify(notification)]
-        )
+        await client.insert(alertNotifications).values({
+          id: randomUUID(),
+          alert_rule_id: id,
+          occurred_at: new Date(notification.occurredAt),
+          payload: notification
+        })
       }
     })
   }
 
   async dueAlerts(now: Date) {
-    const { rows } = await this.database.query<DatabaseRow>(
-      'SELECT * FROM observe.alert_rules WHERE enabled AND next_evaluation_at<=$1 ORDER BY next_evaluation_at,id',
-      [now]
+    const rows = await this.database.read(db =>
+      db
+        .select()
+        .from(alertRules)
+        .where(and(eq(alertRules.enabled, true), lte(alertRules.next_evaluation_at, now)))
+        .orderBy(asc(alertRules.next_evaluation_at), asc(alertRules.id))
     )
 
     return rows.map(row =>

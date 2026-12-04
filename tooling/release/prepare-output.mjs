@@ -1,4 +1,6 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync, existsSync, readFileSync, rmSync, writeFileSync
+} from 'node:fs'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { outputFiles, verifyOutput } from './verify-output.mjs'
@@ -44,7 +46,13 @@ export function prepareOutput(directory) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const result = prepareOutput(process.argv[2] || '.output')
+  const directory = process.argv[2] || '.output'
+  cpSync(
+    fileURLToPath(new URL('../../server/platform/database/migrations/', import.meta.url)),
+    join(resolve(directory), 'server/migrations'),
+    { recursive: true }
+  )
+  const result = prepareOutput(directory)
   console.log(
     `Release output prepared: ${result.scripts} JavaScript files; removed ${result.maps} maps and ${result.directives} debug comments.`
   )
