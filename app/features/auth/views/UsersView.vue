@@ -5,7 +5,12 @@ import type { TableColumn } from '@nuxt/ui'
 import type { AuthUser } from '#shared/domain/auth'
 import { userInputSchema } from '#shared/domain/auth'
 
-usePageSeo('Users', 'Manage user accounts and roles in Observed.')
+const { t } = useLocalization()
+
+usePageSeo(
+  () => t('auth.users'),
+  () => t('auth.manageUserAccountsAndRolesInObserved')
+)
 
 const {
   current,
@@ -30,15 +35,21 @@ const { page, limit, total, items: pageItems } = useListPagination(filtered, [se
 const columns: TableColumn<AuthUser>[] = [
   {
     accessorKey: 'name',
-    header: 'User'
+    get header() {
+      return t('auth.user')
+    }
   },
   {
     accessorKey: 'role',
-    header: 'Role'
+    get header() {
+      return t('auth.role')
+    }
   },
   {
     accessorKey: 'enabled',
-    header: 'Status'
+    get header() {
+      return t('auth.status')
+    }
   },
   {
     accessorKey: 'mfaEnabled',
@@ -46,11 +57,15 @@ const columns: TableColumn<AuthUser>[] = [
   },
   {
     accessorKey: 'lastSignInAt',
-    header: 'Last sign in'
+    get header() {
+      return t('auth.lastSignIn')
+    }
   },
   {
     id: 'actions',
-    header: 'Actions',
+    get header() {
+      return t('auth.actions')
+    },
     meta: {
       class: {
         th: 'w-compact text-right',
@@ -61,15 +76,21 @@ const columns: TableColumn<AuthUser>[] = [
 ]
 const roleOptions = [
   {
-    label: 'Admin',
+    get label() {
+      return t('auth.admin')
+    },
     value: 'admin'
   },
   {
-    label: 'Editor',
+    get label() {
+      return t('auth.editor')
+    },
     value: 'editor'
   },
   {
-    label: 'Viewer',
+    get label() {
+      return t('auth.viewer')
+    },
     value: 'viewer'
   }
 ]
@@ -78,13 +99,13 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
 
 <template>
   <ApplicationPage
-    title="Users"
-    description="Manage user accounts and roles."
+    :title="t('auth.users')"
+    :description="t('auth.manageUserAccountsAndRoles')"
     icon="i-lucide-users"
   >
     <template #actions>
       <UButton
-        label="Add user"
+        :label="t('auth.addUser')"
         size="sm"
         icon="i-lucide-plus"
         @click="edit()"
@@ -93,8 +114,8 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
     <div class="flex min-w-none flex-wrap items-center gap-space-sm">
       <UInput
         v-model="search"
-        placeholder="Search users"
-        aria-label="Search users"
+        :placeholder="t('auth.searchUsers')"
+        :aria-label="t('auth.searchUsers')"
         icon="i-lucide-search"
         size="sm"
         class="w-full sm:max-w-search"
@@ -108,10 +129,10 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
       v-else-if="!users.length && !loadError"
       variant="naked"
       icon="i-lucide-users"
-      title="No users"
+      :title="t('auth.noUsers')"
       role="region"
-      aria-label="No users"
-      description="Add users to manage access to your monitoring data."
+      :aria-label="t('auth.noUsers')"
+      :description="t('auth.addUsersToManageAccessToYourMonitoringData')"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
       size="sm"
       :actions="[{ label: 'Add user', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
@@ -135,14 +156,14 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         </template>
         <template #mfaEnabled-cell="{ row }">
           <UBadge
-            :label="row.original.mfaEnabled ? 'Enabled' : 'Not enabled'"
+            :label="row.original.mfaEnabled ? t('auth.enabled') : t('auth.notEnabled')"
             :color="row.original.mfaEnabled ? 'success' : 'neutral'"
             variant="soft"
           />
         </template>
         <template #enabled-cell="{ row }">
           <UBadge
-            :label="row.original.enabled ? 'Active' : 'Disabled'"
+            :label="row.original.enabled ? t('auth.active') : t('auth.disabled')"
             :color="row.original.enabled ? 'success' : 'neutral'"
             variant="soft"
           />
@@ -150,7 +171,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         <template #lastSignInAt-cell="{ row }">
           <span
             class="whitespace-nowrap text-xs text-muted"
-          >{{ row.original.lastSignInAt ? formatDateTime(row.original.lastSignInAt) : 'Never' }}</span>
+          >{{ row.original.lastSignInAt ? formatDateTime(row.original.lastSignInAt) : t('auth.never') }}</span>
         </template>
         <template #actions-cell="{ row }">
           <UDropdownMenu
@@ -159,7 +180,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
           >
             <UButton
               icon="i-lucide-ellipsis-vertical"
-              aria-label="User actions"
+              :aria-label="t('auth.userActions')"
               size="sm"
               color="neutral"
               variant="ghost"
@@ -175,28 +196,28 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
     />
     <FormDialog
       v-model:open="open"
-      :title="selected ? 'Edit user' : 'Add user'"
+      :title="selected ? t('auth.editUser') : t('auth.addUser')"
       :state="form"
       :schema="userInputSchema"
       :busy="busy"
-      save-label="Save user"
+      :save-label="t('common.saveUser')"
       @save="save"
     >
       <UFormField
         name="name"
-        label="Name"
+        :label="t('auth.name')"
         required
       >
         <UInput
           v-model="form.name"
-          placeholder="Full name"
+          :placeholder="t('auth.fullName')"
           autocomplete="name"
           class="w-full"
         />
       </UFormField>
       <UFormField
         name="email"
-        label="Email"
+        :label="t('auth.email')"
         required
       >
         <UInput
@@ -209,12 +230,12 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
       </UFormField>
       <UFormField
         name="role"
-        label="Role"
+        :label="t('auth.role')"
         required
       >
         <USelect
           v-model="form.role"
-          placeholder="Select a role"
+          :placeholder="t('common.selectARole')"
           :items="roleOptions"
           :disabled="selected?.id === current?.id"
           class="w-full"
@@ -222,20 +243,20 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
       </UFormField>
       <UFormField
         name="password"
-        :label="selected ? 'New password' : 'Password'"
+        :label="selected ? t('auth.newPassword') : t('auth.password')"
         :help="selected ? 'Password changes sign out all sessions.' : undefined"
         :required="!selected"
       >
         <PasswordInput
           v-model="password"
-          :placeholder="selected ? 'Leave blank to keep current password' : 'At least 12 characters'"
+          :placeholder="selected ? t('auth.leaveBlankToKeepCurrentPassword') : t('auth.atLeast12Characters')"
           autocomplete="new-password"
           class="w-full"
         />
       </UFormField>
       <USwitch
         v-model="form.enabled"
-        label="Active account"
+        :label="t('auth.activeAccount')"
         :disabled="selected?.id === current?.id"
       />
     </FormDialog>

@@ -4,6 +4,8 @@ import { allVariableValue } from '#shared/utils/dashboard-variables'
 import type { Dashboard, DashboardDefinition } from '#shared/domain/dashboard'
 
 function createDashboardEditor() {
+  const { t } = useLocalization()
+
   const router = useRouter()
   const apiRequest = useApiRequest()
   const { canWrite } = useAuthentication()
@@ -84,7 +86,11 @@ function createDashboardEditor() {
   const removeOpen = ref(false)
   useBreadcrumbTitle(
     computed(() =>
-      ready.value ? draft.value.name : error.value ? 'Unavailable dashboard' : undefined
+      ready.value
+        ? draft.value.name
+        : error.value
+          ? t('dashboards.unavailableDashboard')
+          : undefined
     )
   )
   const dirty = computed(
@@ -95,7 +101,8 @@ function createDashboardEditor() {
   )
   usePageSeo(
     () => draft.value.name,
-    () => draft.value.description || 'Explore time-series metrics in a custom Observed dashboard.'
+    () =>
+      draft.value.description || t('dashboards.exploreTimeSeriesMetricsInACustomObservedDashboard')
   )
 
   function persistedDashboard(value: DashboardDefinition) {
@@ -156,8 +163,12 @@ function createDashboardEditor() {
       editing.value = false
       settings.value = false
       toast.add({
-        title: 'Dashboard saved',
-        description: 'Your panels and layout have been saved.',
+        get title() {
+          return t('dashboards.dashboardSaved')
+        },
+        get description() {
+          return t('dashboards.yourPanelsAndLayoutHaveBeenSaved')
+        },
         color: 'success'
       })
       await refreshList()
@@ -169,7 +180,7 @@ function createDashboardEditor() {
   }
 
   function discard() {
-    if (dirty.value && !window.confirm('Discard unsaved dashboard changes?')) {
+    if (dirty.value && !window.confirm(t('dashboards.discardUnsavedDashboardChanges'))) {
       return
     }
 
@@ -199,7 +210,9 @@ function createDashboardEditor() {
     })
   }
 
-  onBeforeRouteLeave(() => !dirty.value || window.confirm('Leave with unsaved dashboard changes?'))
+  onBeforeRouteLeave(
+    () => !dirty.value || window.confirm(t('dashboards.leaveWithUnsavedDashboardChanges'))
+  )
   onMounted(() => {
     const unload = (event: BeforeUnloadEvent) => {
       if (dirty.value) {

@@ -11,6 +11,8 @@ export function useQueryBuilder(
   }>,
   query: Ref<string>
 ) {
+  const { t } = useLocalization()
+
   const executeQuery = useQueryExecution()
   const mode = ref(query.value.trim() ? 'code' : 'builder')
   const measurement = ref('')
@@ -150,7 +152,7 @@ export function useQueryBuilder(
       }
 
       if (!values.length) {
-        error.value = 'No values found in this time range. You can also enter a value manually.'
+        error.value = t('queries.noValuesFoundInThisTimeRangeYouCanAlsoEnterAValue')
       }
     } catch (failure) {
       if (request === discovery) {

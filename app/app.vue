@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { product } from '#shared/config/product'
 
+const { locale } = useLocalization()
+useHead(() => ({ htmlAttrs: { lang: locale.value } }))
 const image = new URL(product.logo, useRequestURL().origin).href
 useSeoMeta({
   ogImage: image,

@@ -24,13 +24,15 @@
     "openapi:check": "bun --no-env-file tooling/openapi/check.ts && REDOCLY_TELEMETRY=off redocly lint swagger.yml --format summary",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
-    "db:migrate": "bun --tsconfig-override .nuxt/tsconfig.server.json tooling/database/migrate.ts"
+    "db:migrate": "bun --tsconfig-override .nuxt/tsconfig.server.json tooling/database/migrate.ts",
+    "localization:generate": "node tooling/localization/generate.mjs"
   },
   "dependencies": {
     "@comark/vue": "^0.9.2",
     "@iconify-json/lucide": "^1.2.147",
     "@internationalized/date": "^3.12.4",
     "@nuxt/ui": "^4.12.0",
+    "@nuxtjs/i18n": "^10.8.0",
     "@tanstack/charts": "^1.5.0",
     "@vueuse/core": "^14.4.0",
     "beautiful-mermaid": "^1.1.3",

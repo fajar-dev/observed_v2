@@ -44,7 +44,7 @@ This is repository context, not an instruction to implement every idea mentioned
 - Alert pop-ups default on and persist per account. Turning them off affects alert toasts only; inbox updates and other notifications remain active.
 - Prefer Nuxt UI and semantic tokens. Toasts require a title and useful description, without progress. Do not add UAlert.
 - Do not restore Playground, Grafana ID import, stars/sharing, dashboard tags, per-resource grants, or notification read tracking without an explicit new feature request.
-- Use English for documentation, UI/notification copy, examples, and comments. Preserve proper names, public/persisted identifiers, and user-authored content.
+- Use English for documentation, source UI/notification copy, examples, and comments. Keep English and Indonesian application catalogs aligned when changing UI copy, and regenerate the application-message lookup. Preserve proper names, public/persisted identifiers, and user-authored content.
 
 ## Agent workflow
 

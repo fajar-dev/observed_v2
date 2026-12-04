@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 defineOptions({ inheritAttrs: false })
 defineProps<{
   src?: string
@@ -12,7 +14,7 @@ defineProps<{
     :href="src"
     target="_blank"
     rel="noopener noreferrer"
-    :aria-label="'Open full-size image: ' + (alt || 'Documentation screenshot')"
+    :aria-label="t('documentation.openFullSizeImage') + (alt || t('documentation.documentationScreenshot'))"
   >
     <img
       v-bind="$attrs"

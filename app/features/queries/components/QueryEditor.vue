@@ -2,6 +2,8 @@
 import type { QueryRequest } from '#shared/domain/query'
 import type { DataSource } from '#shared/domain/data-source'
 
+const { t, localizeChoices } = useLocalization()
+
 const props = defineProps<{
   source?: DataSource
   range: QueryRequest['range']
@@ -24,7 +26,7 @@ const {
   discover,
   useStarter
 } = useQueryBuilder(props, query)
-useErrorToast(error, 'Could not load query fields')
+useErrorToast(error, () => t('queries.couldNotLoadQueryFields'))
 </script>
 
 <template>
@@ -41,14 +43,14 @@ useErrorToast(error, 'Could not load query fields')
       </div>
       <UTabs
         v-model="mode"
-        :items="[{ label: 'Builder', value: 'builder' }, { label: 'Code', value: 'code' }]"
+        :items="[{ label: t('queries.builder'), value: 'builder' }, { label: t('queries.code'), value: 'code' }]"
         :content="false"
       />
     </div>
     <template v-if="mode === 'builder' && builder && source">
       <div class="flex flex-wrap gap-space-md">
         <UFormField
-          label="FROM"
+          :label="t('common.from')"
           class="min-w-field-sm flex-fill"
         >
           <div class="flex gap-space-xs">
@@ -57,14 +59,14 @@ useErrorToast(error, 'Could not load query fields')
               :items="measurements"
               create-item
               class="min-w-none flex-fill"
-              placeholder="Select measurement"
+              :placeholder="t('common.selectMeasurement')"
               :loading="busy"
               @create="measurement = $event"
             />
             <UButton
               size="sm"
               icon="i-lucide-refresh-cw"
-              aria-label="Discover measurements"
+              :aria-label="t('queries.discoverMeasurements')"
               color="neutral"
               variant="ghost"
               :disabled="busy"
@@ -73,7 +75,7 @@ useErrorToast(error, 'Could not load query fields')
           </div>
         </UFormField>
         <UFormField
-          label="SELECT"
+          :label="t('common.select')"
           class="min-w-field-sm flex-fill"
         >
           <div class="flex gap-space-xs">
@@ -82,14 +84,14 @@ useErrorToast(error, 'Could not load query fields')
               :items="fields"
               create-item
               class="min-w-none flex-fill"
-              placeholder="Select field"
+              :placeholder="t('common.selectField')"
               :disabled="!measurement"
               @create="field = $event"
             />
             <UButton
               size="sm"
               icon="i-lucide-refresh-cw"
-              aria-label="Discover fields"
+              :aria-label="t('queries.discoverFields')"
               color="neutral"
               variant="ghost"
               :disabled="!measurement || busy"
@@ -98,13 +100,13 @@ useErrorToast(error, 'Could not load query fields')
           </div>
         </UFormField>
         <UFormField
-          label="AGGREGATE"
+          :label="t('common.aggregate')"
           class="min-w-field-sm"
         >
           <USelect
             v-model="aggregation"
-            placeholder="Select aggregation"
-            :items="['raw', 'mean', 'min', 'max', 'sum', 'count', 'last']"
+            :placeholder="t('common.selectAggregation')"
+            :items="localizeChoices(['raw', 'mean', 'min', 'max', 'sum', 'count', 'last'])"
             class="w-full"
           />
         </UFormField>
@@ -120,8 +122,8 @@ useErrorToast(error, 'Could not load query fields')
           size="sm"
           :items="tagKeys"
           create-item
-          placeholder="Tag name"
-          aria-label="Tag name"
+          :placeholder="t('queries.tagName')"
+          :aria-label="t('queries.tagName')"
           class="w-field-sm"
           @create="tag.key = $event"
         />
@@ -129,14 +131,14 @@ useErrorToast(error, 'Could not load query fields')
         <UInput
           v-model="tag.value"
           size="sm"
-          placeholder="Tag value"
-          aria-label="Tag value"
+          :placeholder="t('queries.tagValue')"
+          :aria-label="t('queries.tagValue')"
           class="min-w-none flex-fill"
         />
         <UButton
           size="sm"
           icon="i-lucide-x"
-          aria-label="Remove filter"
+          :aria-label="t('queries.removeFilter')"
           color="neutral"
           variant="ghost"
           @click="tags.splice(index, 1)"
@@ -145,7 +147,7 @@ useErrorToast(error, 'Could not load query fields')
       <div class="flex flex-wrap items-center justify-between gap-space-sm">
         <UButton
           size="sm"
-          label="Add tag filter"
+          :label="t('queries.addTagFilter')"
           icon="i-lucide-plus"
           color="neutral"
           variant="ghost"
@@ -154,7 +156,7 @@ useErrorToast(error, 'Could not load query fields')
         />
         <UButton
           size="sm"
-          label="View generated query"
+          :label="t('queries.viewGeneratedQuery')"
           icon="i-lucide-code"
           color="neutral"
           variant="ghost"
@@ -163,7 +165,7 @@ useErrorToast(error, 'Could not load query fields')
         />
       </div>
       <p class="text-xs text-dimmed">
-        Choose a measurement and field.
+        {{ t('queries.chooseAMeasurementAndField') }}
       </p>
     </template>
     <div
@@ -183,12 +185,12 @@ useErrorToast(error, 'Could not load query fields')
       </div>
       <UTextarea
         v-model="query"
-        aria-label="Query"
+        :aria-label="t('queries.query')"
         class="min-w-none flex-fill"
         :ui="{ base: 'font-mono leading-code rounded-none ring-none focus-visible:ring-none border-none text-sm py-space-sm' }"
         :rows="Math.min(lines, 20)"
         spellcheck="false"
-        placeholder="Write a query or switch to Builder…"
+        :placeholder="t('queries.writeAQueryOrSwitchToBuilder')"
         @keydown.meta.enter.prevent="emit('run')"
         @keydown.ctrl.enter.prevent="emit('run')"
       />
@@ -199,14 +201,14 @@ useErrorToast(error, 'Could not load query fields')
     >
       <UButton
         v-if="!query.trim() && source"
-        label="Insert starter query"
+        :label="t('queries.insertStarterQuery')"
         color="neutral"
         variant="link"
         size="xs"
         @click="useStarter"
       />
-      <span v-else>{{ query.length.toLocaleString('en') }} characters</span>
-      <span>⌘ / Ctrl + Enter to run</span>
+      <span v-else>{{ query.length.toLocaleString(getFormattingLocale()) }} {{ t('common.characters') }}</span>
+      <span>{{ t('queries.ctrlEnterToRun') }}</span>
     </div>
   </div>
 </template>

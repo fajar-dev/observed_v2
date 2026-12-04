@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Dashboard, DashboardDiagnostic, DashboardDefinition } from '#shared/domain/dashboard'
 
+const { t } = useLocalization()
+
 const apiRequest = useApiRequest()
 const { canWrite } = useAuthentication()
 
@@ -66,12 +68,17 @@ watch(open, (value) => {
     void check()
   }
 })
-useErrorToast(() => (open.value ? error.value : ''), 'Dashboard check failed')
+useErrorToast(
+  () => (open.value ? error.value : ''),
+  () => t('dashboards.dashboardCheckFailed')
+)
 
 useNotice(() =>
   open.value && diagnostics.value && Object.keys(diagnostics.value.variables.errors).length
     ? {
-        title: 'Variable issues',
+        get title() {
+          return t('dashboards.variableIssues')
+        },
         description: Object.values(diagnostics.value.variables.errors).join(' '),
         color: 'warning'
       }
@@ -82,15 +89,15 @@ useNotice(() =>
 <template>
   <USlideover
     v-model:open="open"
-    title="Dashboard health"
+    :title="t('dashboards.dashboardHealth')"
     :ui="{ content: 'sm:max-w-modal' }"
   >
     <template #body>
       <div class="space-y-space-lg">
         <div class="flex items-center justify-between">
-          <span class="text-sm text-muted">{{ dashboard.panels.length }} panels</span><UButton
+          <span class="text-sm text-muted">{{ dashboard.panels.length }} {{ t('common.panels') }}</span><UButton
             size="sm"
-            label="Run checks"
+            :label="t('dashboards.runChecks')"
             icon="i-lucide-refresh-cw"
             color="neutral"
             variant="soft"
@@ -134,7 +141,7 @@ useNotice(() =>
               />
             </div>
             <p class="mt-space-xs text-xs text-muted">
-              {{ panel.message || panel.rows.toLocaleString('en') + ' rows returned' }}
+              {{ panel.message || panel.rows.toLocaleString(getFormattingLocale()) + ' rows returned' }}
             </p>
           </div>
         </template>
@@ -143,27 +150,27 @@ useNotice(() =>
           class="rounded-lg border border-muted bg-default shadow-card space-y-space-lg p-space-lg"
         >
           <h2 class="font-semibold text-highlighted">
-            Repair a Grafana import
+            {{ t('dashboards.repairAGrafanaImport') }}
           </h2>
           <p class="text-xs leading-normal text-muted">
-            Restore source mappings and variables as a new version.
+            {{ t('dashboards.restoreSourceMappingsAndVariablesAsANewVersion') }}
           </p>
-          <UFormField label="InfluxDB data source">
+          <UFormField :label="t('dashboards.influxdbDataSource')">
             <USelect
               v-model="dataSourceId"
               :items="sourceItems"
               class="w-full"
-              placeholder="Select a data source"
+              :placeholder="t('common.selectADataSource')"
             />
           </UFormField>
           <USwitch
             v-model="restorePanelOptions"
-            label="Restore original Grafana appearance"
-            description="Restore panel sizes, colors, units, and legends."
+            :label="t('dashboards.restoreOriginalGrafanaAppearance')"
+            :description="t('dashboards.restorePanelSizesColorsUnitsAndLegends')"
           />
           <UButton
             size="sm"
-            label="Repair import"
+            :label="t('dashboards.repairImport')"
             icon="i-lucide-wrench"
             :loading="busy"
             :disabled="!dataSourceId"

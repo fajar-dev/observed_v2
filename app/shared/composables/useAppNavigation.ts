@@ -1,36 +1,48 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 
 export function useAppNavigation() {
+  const { t } = useLocalization()
+
   const { isAdmin } = useAuthentication()
   const route = useRoute()
 
   return computed<NavigationMenuItem[]>(() =>
     [
       {
-        label: 'Overview',
+        get label() {
+          return t('common.overview')
+        },
         icon: 'i-lucide-house',
         to: '/',
         exact: true
       },
       {
-        label: 'Dashboards',
+        get label() {
+          return t('common.dashboards')
+        },
         icon: 'i-lucide-layout-dashboard',
         to: '/dashboards'
       },
       {
-        label: 'Alerts',
+        get label() {
+          return t('common.alerts')
+        },
         icon: 'i-lucide-bell',
         to: '/alerts'
       },
       ...(isAdmin.value
         ? [
             {
-              label: 'Configuration',
+              get label() {
+                return t('common.configuration')
+              },
               icon: 'i-lucide-settings-2',
               to: '/configuration'
             },
             {
-              label: 'Users',
+              get label() {
+                return t('common.users')
+              },
               icon: 'i-lucide-users',
               to: '/users'
             }

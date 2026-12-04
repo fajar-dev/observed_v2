@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t, translate } = useLocalization()
+
 defineOptions({ inheritAttrs: false })
 const model = defineModel<string>({ default: '' })
 const props = withDefaults(
@@ -22,7 +24,7 @@ const visible = ref(false)
     <template #trailing>
       <UButton
         :icon="visible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-        :aria-label="(visible ? 'Hide ' : 'Show ') + props.visibilityLabel"
+        :aria-label="t(visible ? 'common.hideField' : 'common.showField', { label: translate(props.visibilityLabel) })"
         :aria-pressed="visible"
         type="button"
         size="sm"

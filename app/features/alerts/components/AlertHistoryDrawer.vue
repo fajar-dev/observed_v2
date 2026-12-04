@@ -2,18 +2,20 @@
 import { durationLabel } from '#shared/utils/data-availability'
 import { formatDateTime } from '~/shared/utils/date-time'
 
+const { t } = useLocalization()
+
 const { historyOpen, editing } = useAlertRules()
 </script>
 
 <template>
   <USlideover
     v-model:open="historyOpen"
-    :title="editing?.name ?? 'Evaluation history'"
+    :title="editing?.name ?? t('alerts.evaluationHistory')"
   >
     <template #body>
       <UEmpty
         v-if="!editing?.evaluationHistory?.length"
-        title="No evaluation history yet"
+        :title="t('alerts.noEvaluationHistoryYet')"
         size="sm"
       /><div
         v-for="(evaluation, index) in editing?.evaluationHistory"
@@ -27,7 +29,7 @@ const { historyOpen, editing } = useAlertRules()
             v-if="evaluation.value !== null"
             class="mt-space-xs text-sm text-highlighted"
           >
-            {{ evaluation.condition === 'no_data' ? 'Data age ' + durationLabel(evaluation.value) : 'Value ' + evaluation.value.toLocaleString('en') }}
+            {{ evaluation.condition === 'no_data' ? t('alerts.dataAge') + durationLabel(evaluation.value) : t('alerts.value') + evaluation.value.toLocaleString(getFormattingLocale()) }}
           </p><p
             v-if="evaluation.message || evaluation.deliveryError"
             class="mt-space-xs text-xs text-error"

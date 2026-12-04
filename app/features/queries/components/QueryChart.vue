@@ -9,6 +9,8 @@ import { formatMetric } from '~/features/queries/domain/metric-format'
 import { reduceValues, seriesColor } from '~/features/queries/domain/time-series'
 import { buildChartDefinition, seriesKey } from '~/features/queries/utils/chart-definition'
 
+const { t } = useLocalization()
+
 const props = defineProps<{
   series: TimeSeries[]
   type: 'line' | 'area' | 'bar' | 'pie'
@@ -128,7 +130,7 @@ onBeforeUnmount(() => observer?.disconnect())
         :legend="false"
         :height="size.height"
         :format="value => formatMetric(value, options)"
-        aria-label="Pie chart of query results"
+        :aria-label="t('queries.pieChartOfQueryResults')"
       />
       <UChart
         v-else
@@ -168,7 +170,7 @@ onBeforeUnmount(() => observer?.disconnect())
       :class="rightLegend ? 'max-h-full' : 'max-h-legend'"
       :style="rightLegend ? { width: `min(40%, ${options.legendWidth ?? 240}px)` } : undefined"
       role="group"
-      aria-label="Chart series"
+      :aria-label="t('queries.chartSeries')"
     >
       <table
         v-if="options.legendMode === 'table'"
@@ -177,7 +179,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <thead class="sticky top-none bg-default text-dimmed">
           <tr>
             <th class="px-space-xs pb-space-xs text-left font-normal">
-              Name
+              {{ t('queries.name') }}
             </th><th
               v-for="calc in options.legendCalculations ?? []"
               :key="calc"

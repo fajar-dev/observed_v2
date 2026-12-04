@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const { t } = useLocalization()
+</script>
+
 <template>
   <svg
     class="auth-illustration"
@@ -158,25 +162,25 @@
         x="148"
         y="51"
       >
-        DASHBOARD
+        {{ t('common.dashboard') }}
       </text>
       <text
         x="112"
         y="107"
       >
-        REQUESTS
+        {{ t('common.requests') }}
       </text>
       <text
         x="256"
         y="107"
       >
-        RESPONSE TIME
+        {{ t('auth.responseTime') }}
       </text>
       <text
         x="400"
         y="107"
       >
-        AVAILABILITY
+        {{ t('common.availability') }}
       </text>
       <text
         x="112"
@@ -188,7 +192,7 @@
         x="256"
         y="132"
       >
-        42 ms
+        {{ t('common.42Ms') }}
       </text>
       <text
         x="400"
@@ -243,13 +247,13 @@
         x="500"
         y="36"
       >
-        EMAIL ALERTS
+        {{ t('auth.emailAlerts') }}
       </text>
       <text
         x="32"
         y="249"
       >
-        INFLUXDB
+        {{ t('common.influxdb') }}
       </text>
     </g>
   </svg>

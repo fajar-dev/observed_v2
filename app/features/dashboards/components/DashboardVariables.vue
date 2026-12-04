@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { allVariableValue } from '#shared/utils/dashboard-variables'
 
+const { t } = useLocalization()
+
 const {
   draft, sources, variables, variablesLoading, selectVariable
 } = useDashboardEditor()
@@ -24,7 +26,7 @@ const {
           size="sm"
           :placeholder="'Select ' + (variable.label || variable.name).toLowerCase()"
           :model-value="Array.isArray(variables[variable.name]) ? variables[variable.name] as string[] : [String(variables[variable.name] ?? variable.current)].filter(Boolean)"
-          :items="[{ label: 'All', value: allVariableValue }, ...variable.values.map(value => ({ label: value, value }))].filter(item => variable.includeAll || item.value !== allVariableValue)"
+          :items="[{ label: t('dashboards.all'), value: allVariableValue }, ...variable.values.map(value => ({ label: value, value }))].filter(item => variable.includeAll || item.value !== allVariableValue)"
           value-key="value"
           multiple
           :aria-label="variable.label || variable.name"
@@ -35,7 +37,7 @@ const {
         <UInput
           v-else-if="variable.type === 'textbox'"
           size="sm"
-          :placeholder="'Enter ' + (variable.label || variable.name).toLowerCase()"
+          :placeholder="t('dashboards.enter') + (variable.label || variable.name).toLowerCase()"
           :model-value="String(variables[variable.name] ?? variable.current)"
           :aria-label="variable.label || variable.name"
           class="w-field-sm max-w-full"

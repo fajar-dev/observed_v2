@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { PanelOptions } from '#shared/domain/panel'
 
+const { t } = useLocalization()
+
 defineProps<{ allowPalette?: boolean }>()
 const options = defineModel<PanelOptions>({ required: true })
 
@@ -20,44 +22,44 @@ function add() {
 <template>
   <section class="space-y-space-md border-t border-default pt-space-lg">
     <h3 class="text-sm font-semibold text-highlighted">
-      Colors and thresholds
+      {{ t('panels.colorsAndThresholds') }}
     </h3>
-    <UFormField label="Color mode">
+    <UFormField :label="t('panels.colorMode')">
       <USelect
         v-model="options.colorMode"
-        :items="[...(allowPalette ? [{ label: 'Palette', value: 'palette' }] : []), { label: 'Fixed color', value: 'fixed' }, { label: 'By thresholds', value: 'thresholds' }]"
-        placeholder="Automatic"
+        :items="[...(allowPalette ? [{ label: t('panels.palette'), value: 'palette' }] : []), { label: t('panels.fixedColor'), value: 'fixed' }, { label: t('panels.byThresholds'), value: 'thresholds' }]"
+        :placeholder="t('panels.automatic')"
         class="w-full"
       />
     </UFormField>
-    <UFormField :label="options.colorMode === 'thresholds' ? 'Base color' : 'Series color'">
+    <UFormField
+      :label="options.colorMode === 'thresholds' ? t('panels.baseColor') : t('panels.seriesColor')"
+    >
       <ColorField
         v-model="options.color"
-        label="Base color"
+        :label="t('panels.baseColor')"
       />
     </UFormField>
     <template v-if="options.colorMode === 'palette'">
       <PanelPaletteOptions v-model="options" />
     </template>
     <template v-if="options.colorMode === 'thresholds'">
-      <UFormField label="Threshold mode">
+      <UFormField :label="t('panels.thresholdMode')">
         <USelect
           v-model="options.thresholdMode"
-          :items="[{ label: 'Absolute value', value: 'absolute' }, { label: 'Percentage of range', value: 'percentage' }]"
-          placeholder="Absolute value"
+          :items="[{ label: t('panels.absoluteValue'), value: 'absolute' }, { label: t('panels.percentageOfRange'), value: 'percentage' }]"
+          :placeholder="t('panels.absoluteValue')"
           class="w-full"
         />
       </UFormField>
       <p class="text-xs text-muted">
-        The base color applies below the first threshold. Each threshold applies at or above its
-        value.
+        {{ t('panels.theBaseColorAppliesBelowTheFirstThresholdEachThresholdAppliesAtOr') }}
       </p>
       <p
         v-if="options.thresholdMode === 'percentage'"
         class="text-xs text-muted"
       >
-        Percentages use Min and Max. Set the range explicitly when your values are not between 0 and
-        100.
+        {{ t('panels.percentagesUseMinAndMaxSetTheRangeExplicitlyWhenYourValuesAre') }}
       </p>
       <div
         v-for="(threshold, index) in options.thresholds"
@@ -66,18 +68,18 @@ function add() {
       >
         <PanelNumberField
           v-model="threshold.value"
-          :label="'Threshold ' + (index + 1) + ' value'"
-          placeholder="Enter a starting value"
+          :label="t('panels.threshold') + (index + 1) + ' value'"
+          :placeholder="t('panels.enterAStartingValue')"
         />
         <div class="flex items-center justify-between gap-space-sm">
           <ColorField
             v-model="threshold.color"
-            :label="'Threshold ' + (index + 1) + ' color'"
+            :label="t('panels.threshold') + (index + 1) + ' color'"
           />
           <UButton
             size="sm"
             icon="i-lucide-x"
-            :aria-label="'Remove threshold ' + (index + 1)"
+            :aria-label="t('panels.removeThreshold') + (index + 1)"
             color="neutral"
             variant="ghost"
             @click="options.thresholds.splice(index, 1)"
@@ -86,7 +88,7 @@ function add() {
       </div>
       <UButton
         size="sm"
-        label="Add threshold"
+        :label="t('panels.addThreshold')"
         icon="i-lucide-plus"
         color="neutral"
         variant="soft"

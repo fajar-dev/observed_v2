@@ -6,6 +6,8 @@ import { queryWindow } from '#shared/utils/query-interpolation'
 import { ranges } from '#shared/domain/query'
 import type { QueryRequest } from '#shared/domain/query'
 
+const { t, translate } = useLocalization()
+
 const range = defineModel<QueryRequest['range']>({ required: true })
 const from = defineModel<string | undefined>('from')
 const to = defineModel<string | undefined>('to')
@@ -16,7 +18,7 @@ const error = ref('')
 const label = computed(() =>
   from.value && to.value
     ? formatDateTime(from.value) + ' — ' + formatDateTime(to.value)
-    : (ranges.find(item => item.value === range.value)?.label ?? 'Time range')
+    : translate(ranges.find(item => item.value === range.value)?.label ?? t('queries.timeRange'))
 )
 watch(open, (value) => {
   if (!value) {
@@ -46,13 +48,13 @@ function absolute() {
   const last = parseZonedDateTime(stop.value, getTimeZone())
 
   if (!Number.isFinite(first) || !Number.isFinite(last) || first >= last) {
-    error.value = 'Select valid times in the configured time zone, with the start before the end.'
+    error.value = t('queries.invalidTimeRange')
 
     return
   }
 
   if (last - first > 366 * 86400_000) {
-    error.value = 'Choose a range within 366 days.'
+    error.value = t('queries.chooseARangeWithin366Days')
 
     return
   }
@@ -73,27 +75,27 @@ function absolute() {
       trailing-icon="i-lucide-chevron-down"
       color="neutral"
       variant="soft"
-      aria-label="Time range"
+      :aria-label="t('queries.timeRange')"
       class="min-w-none max-w-field flex-fill truncate"
     />
     <template #content>
       <div class="grid w-time-picker gap-none sm:grid-cols-pair">
         <div class="border-b border-default p-space-lg sm:border-r sm:border-b-0">
           <p class="mb-space-md font-medium text-highlighted">
-            Absolute time range
+            {{ t('queries.absoluteTimeRange') }}
           </p>
           <div class="space-y-space-md">
-            <UFormField label="From">
+            <UFormField :label="t('queries.from')">
               <DateTimeInput
                 v-model="start"
-                label="From"
+                :label="t('queries.from')"
                 @escape="open = false"
               />
             </UFormField>
-            <UFormField label="To">
+            <UFormField :label="t('queries.to')">
               <DateTimeInput
                 v-model="stop"
-                label="To"
+                :label="t('queries.to')"
                 @escape="open = false"
               />
             </UFormField>
@@ -105,14 +107,14 @@ function absolute() {
             </p>
             <UButton
               size="sm"
-              label="Apply time range"
+              :label="t('queries.applyTimeRange')"
               @click="absolute"
             />
           </div>
         </div>
         <div class="p-space-sm">
           <p class="px-space-sm py-space-sm text-xs text-dimmed">
-            Relative time ranges
+            {{ t('queries.relativeTimeRanges') }}
           </p>
           <button
             v-for="option in [...ranges].sort((a, b) => a.seconds - b.seconds)"
@@ -121,7 +123,7 @@ function absolute() {
             :class="range === option.value && !from ? 'bg-primary-soft text-primary' : 'text-default'"
             @click="relative(option.value)"
           >
-            {{ option.label
+            {{ translate(option.label)
             }}<UIcon
               v-if="range === option.value && !from"
               name="i-lucide-check"
@@ -131,7 +133,7 @@ function absolute() {
           <p
             class="mt-space-xs border-t border-default px-space-md pt-space-sm text-xs text-dimmed"
           >
-            Time zone · {{ getTimeZone() }}
+            {{ t('queries.timeZone') }} {{ getTimeZone() }}
           </p>
         </div>
       </div>

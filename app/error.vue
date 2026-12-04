@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 
+const { t } = useLocalization()
+
 const props = defineProps<{ error: NuxtError }>()
 const documentation = isDocumentationRoute(useRequestURL().pathname)
 const missing = computed(() => props.error.statusCode === 404)
 const forbidden = computed(() => props.error.statusCode === 403)
 usePageSeo(() =>
-  missing.value ? 'Page not found' : forbidden.value ? 'Access denied' : 'Unable to load page'
+  missing.value
+    ? t('common.pageNotFound')
+    : forbidden.value
+      ? t('common.accessDenied')
+      : t('common.unableToLoadPage')
 )
 </script>
 
@@ -18,14 +24,14 @@ usePageSeo(() =>
           {{ error.statusCode || 500 }}
         </p>
         <h1 class="mt-space-sm text-title font-semibold tracking-tight text-highlighted">
-          {{ missing ? 'Page not found' : forbidden ? 'Access denied' : 'Unable to load this page' }}
+          {{ missing ? t('common.pageNotFound') : forbidden ? t('common.accessDenied') : t('common.unableToLoadThisPage') }}
         </h1>
         <p class="mt-space-sm text-sm text-muted">
-          {{ missing ? 'The page you are looking for does not exist.' : forbidden ? 'You do not have permission to view this page. Ask an administrator for access.' : 'Please try again or return to the overview.' }}
+          {{ missing ? t('common.thePageYouAreLookingForDoesNotExist') : forbidden ? t('common.youDoNotHavePermissionToViewThisPageAskAnAdministratorFor') : t('common.pleaseTryAgainOrReturnToTheOverview') }}
         </p>
         <UButton
           size="sm"
-          :label="documentation ? 'Back to documentation' : 'Back to overview'"
+          :label="documentation ? t('common.backToDocumentation') : t('common.backToOverview')"
           color="neutral"
           variant="ghost"
           class="mt-space-xl"

@@ -6,6 +6,8 @@ import type { QueryRequest } from '#shared/domain/query'
 import { DashboardLayout } from '#shared/utils/dashboard-layout'
 import type { PanelLayoutChange } from '#shared/utils/dashboard-layout'
 
+const { t } = useLocalization()
+
 const props = defineProps<{
   columns?: 12 | 24
   sections?: DashboardSection[]
@@ -59,25 +61,33 @@ function actions(section: DashboardSection) {
   return [
     [
       {
-        label: 'Add panel to row',
+        get label() {
+          return t('dashboards.addPanelToRow')
+        },
         icon: 'i-lucide-plus',
         onSelect: () => emit('add-panel', section.id)
       },
       {
-        label: 'Edit row',
+        get label() {
+          return t('dashboards.editRow')
+        },
         icon: 'i-lucide-pencil',
         onSelect: () => emit('edit-section', section)
       }
     ],
     [
       {
-        label: 'Move row up',
+        get label() {
+          return t('dashboards.moveRowUp')
+        },
         icon: 'i-lucide-arrow-up',
         disabled: index === 0,
         onSelect: () => emit('move-section', section, -1)
       },
       {
-        label: 'Move row down',
+        get label() {
+          return t('dashboards.moveRowDown')
+        },
         icon: 'i-lucide-arrow-down',
         disabled: index === (props.sections?.length ?? 0) - 1,
         onSelect: () => emit('move-section', section, 1)
@@ -85,7 +95,9 @@ function actions(section: DashboardSection) {
     ],
     [
       {
-        label: 'Remove row, keep panels',
+        get label() {
+          return t('dashboards.removeRowKeepPanels')
+        },
         icon: 'i-lucide-list-minus',
         onSelect: () => emit('remove-section', section)
       }
@@ -116,7 +128,7 @@ function actions(section: DashboardSection) {
           :icon="collapsed(group.section) ? 'i-lucide-chevron-right' : 'i-lucide-chevron-down'"
           :aria-expanded="!collapsed(group.section)"
           :aria-controls="'row-content-' + group.section.id"
-          :aria-label="(collapsed(group.section) ? 'Expand row ' : 'Collapse row ') + title(group.section)"
+          :aria-label="(collapsed(group.section) ? t('dashboards.expandRow') : t('dashboards.collapseRow')) + title(group.section)"
           class="min-w-none flex-fill justify-start text-highlighted"
           :ui="{ label: 'truncate' }"
           color="neutral"
@@ -131,7 +143,7 @@ function actions(section: DashboardSection) {
           :content="{ align: 'end' }"
         >
           <UButton
-            :aria-label="'Row actions ' + title(group.section)"
+            :aria-label="t('dashboards.rowActions') + title(group.section)"
             icon="i-lucide-ellipsis-vertical"
             color="neutral"
             variant="ghost"
@@ -169,7 +181,7 @@ function actions(section: DashboardSection) {
               class="flex items-center justify-center rounded-sm border border-dashed border-default p-space-xl"
             >
               <UButton
-                label="Add panel to row"
+                :label="t('dashboards.addPanelToRow')"
                 icon="i-lucide-plus"
                 color="neutral"
                 variant="ghost"

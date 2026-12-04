@@ -2,6 +2,8 @@ import type { SnapshotFormat } from '../infrastructure/dashboard-snapshot'
 import { renderDashboardSnapshot, snapshotFilename } from '../infrastructure/dashboard-snapshot'
 
 export function useDashboardSnapshot(target: () => HTMLElement | null, name: () => string) {
+  const { t } = useLocalization()
+
   const busy = useState('dashboard-snapshot-busy', () => false)
   const toast = useNotifications()
 
@@ -24,14 +26,22 @@ export function useDashboardSnapshot(target: () => HTMLElement | null, name: () 
       const blob = await renderDashboardSnapshot(element, format)
       downloadBlob(snapshotFilename(title, format, time), blob)
       toast.add({
-        title: 'Snapshot saved',
-        description: title + ' was downloaded as ' + format.toUpperCase() + '.',
+        get title() {
+          return t('dashboards.snapshotSaved')
+        },
+        description: t('dashboards.snapshotDownloaded', {
+          title,
+          format: format.toUpperCase()
+        }),
         color: 'success'
       })
     } catch (error) {
       toast.add({
-        title: 'Snapshot could not be saved',
-        description: error instanceof Error ? error.message : 'Try exporting a smaller panel.',
+        get title() {
+          return t('dashboards.snapshotCouldNotBeSaved')
+        },
+        description:
+          error instanceof Error ? error.message : t('dashboards.tryExportingASmallerPanel'),
         color: 'error'
       })
     } finally {
@@ -40,7 +50,9 @@ export function useDashboardSnapshot(target: () => HTMLElement | null, name: () 
   }
 
   const menu = computed(() => ({
-    label: 'Save as',
+    get label() {
+      return t('dashboards.saveAs')
+    },
     icon: 'i-lucide-image-down',
     disabled: busy.value,
     children: (['png', 'svg'] as const).map(format => ({

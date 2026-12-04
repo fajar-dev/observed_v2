@@ -3,12 +3,16 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 import { documentationSections } from '../domain/catalog'
 import { documentation } from '../infrastructure/documentation-catalog'
 
+const { t } = useLocalization()
+
 const emit = defineEmits<{ navigate: [] }>()
 const query = useDocumentationSearch()
 const groups = computed<NavigationMenuItem[][]>(() => [
   [
     {
-      label: 'Documentation',
+      get label() {
+        return t('documentation.documentation')
+      },
       icon: 'i-lucide-book-open',
       to: '/docs',
       exact: true,
@@ -45,12 +49,12 @@ const groups = computed<NavigationMenuItem[][]>(() => [
 </script>
 
 <template>
-  <nav aria-label="Documentation navigation">
+  <nav :aria-label="t('documentation.documentationNavigation')">
     <UInput
       v-model="query"
       icon="i-lucide-search"
-      placeholder="Search documentation"
-      aria-label="Search documentation"
+      :placeholder="t('documentation.searchDocumentation')"
+      :aria-label="t('documentation.searchDocumentation')"
       class="mb-space-lg w-full"
     />
     <UNavigationMenu
@@ -67,7 +71,7 @@ const groups = computed<NavigationMenuItem[][]>(() => [
       v-if="groups.length === 1 && query"
       class="p-space-md text-sm text-muted"
     >
-      No matching documents.
+      {{ t('documentation.noMatchingDocuments') }}
     </p>
   </nav>
 </template>

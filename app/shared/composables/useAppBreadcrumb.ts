@@ -21,26 +21,27 @@ export function useBreadcrumbTitle(title: MaybeRefOrGetter<string | undefined>) 
 }
 
 export function useAppBreadcrumb() {
+  const { t } = useLocalization()
   const route = useRoute()
   const titles = useBreadcrumbTitles()
   const { data: dashboards } = useDashboards()
 
   return computed<BreadcrumbItem[]>(() => {
     if (route.path === '/dashboards') {
-      return [{ label: 'Dashboards' }]
+      return [{ label: t('common.dashboards') }]
     }
 
     if (route.path.startsWith('/dashboards/') && route.params.id) {
       const title =
         route.params.id === 'new'
-          ? titles.value[route.path] || 'New dashboard'
+          ? titles.value[route.path] || t('common.newDashboard')
           : titles.value[route.path]
             || dashboards.value.find(dashboard => dashboard.id === route.params.id)?.name
-            || 'Loading dashboard…'
+            || t('common.loadingDashboard')
 
       return [
         {
-          label: 'Dashboards',
+          label: t('common.dashboards'),
           to: '/dashboards'
         },
         { label: title }
@@ -48,21 +49,21 @@ export function useAppBreadcrumb() {
     }
 
     if (route.path === '/alerts') {
-      return [{ label: 'Alerts' }]
+      return [{ label: t('common.alerts') }]
     }
 
     if (route.path === '/users') {
-      return [{ label: 'Users' }]
+      return [{ label: t('common.users') }]
     }
 
     if (route.path === '/profile') {
-      return [{ label: 'Profile' }]
+      return [{ label: t('common.profile') }]
     }
 
     if (route.path === '/configuration') {
-      return [{ label: 'Configuration' }]
+      return [{ label: t('common.configuration') }]
     }
 
-    return [{ label: 'Overview' }]
+    return [{ label: t('common.overview') }]
   })
 }

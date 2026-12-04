@@ -141,7 +141,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       assert.equal(
         await applicationHeader
           .getByRole('button', {
-            name: 'Change appearance',
+            name: 'Appearance',
             exact: true
           })
           .count(),
@@ -215,7 +215,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
         exact: true
       }),
       page.getByRole('button', {
-        name: 'Change appearance',
+        name: 'Appearance',
         exact: true
       }),
       header.getByRole('button', {

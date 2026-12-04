@@ -2,6 +2,20 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Localization — 2026-12-04
+
+Tracking issue: [#12 — Add English and Indonesian localization and appearance preferences](https://github.com/fajar-dev/observed_v2/issues/12).
+
+- Added English and Indonesian application localization with `@nuxtjs/i18n` and Nuxt UI's built-in locale integration, backed by matching feature-organized JSON catalogs.
+- Added a shared Language dropdown beside Appearance on desktop/mobile, authentication, and documentation headers. English is the default, and browser storage remembers the selected language.
+- Localized application controls, navigation, static options, validation, and notifications while preserving user-authored content, identifiers, routes, and application time-zone settings.
+- Verified 152 unit tests and 19 browser checks, including language persistence, Indonesian validation, mobile bounds, editor options, and date pickers. Production build/release checks and the dependency audit passed.
+
+## Appearance preferences — 2026-12-04
+
+- Replaced theme toggles with a shared Appearance dropdown offering Light, Dark, and System across desktop/mobile, authentication, documentation, and Swagger.
+- Defaulted new browser preferences to System, following operating-system changes while retaining saved explicit preferences. The trigger uses a sun/moon icon without a trailing arrow.
+
 ## Drizzle persistence — 2026-12-04
 
 Tracking issue: [#10 — Adopt Drizzle persistence and refine dashboard controls](https://github.com/fajar-dev/observed_v2/issues/10).

@@ -146,3 +146,8 @@ Query capacity tests cover configurable row/byte/time budgets, complete results 
 Unit coverage verifies superseded/cancelled request behavior, including stale errors, and OAuth orchestration with fake provider/account/vault/clock ports. Query batches retain their original query indices after partial failures. Alert previews and connection tests abort invalidated requests rather than applying stale results after an edit or dismissal.
 
 Notification regressions verify direct event delivery without read-state fields or mutation controls, retained history after reopening/reload, shared access for all roles, deduplicated reconnects, and adoption of historical schemas into the Drizzle journal without losing events or accounts.
+
+
+## Localization regressions
+
+Catalog tests compare English/Indonesian message keys and interpolation parameters and verify that the generated application-message lookup matches the English source. Run `bun run localization:generate` after editing source copy. Browser coverage checks English defaults on an Indonesian device, explicit language changes, browser persistence, unchanged user content and routes, Indonesian form feedback, mobile header bounds, and shared Appearance controls. Nuxt UI locale selection follows the i18n module.

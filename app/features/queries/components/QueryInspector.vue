@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { QueryResponse } from '#shared/domain/query'
 
+const { t } = useLocalization()
+
 defineProps<{
   results: QueryResponse[]
   queries: string[]
@@ -13,14 +15,14 @@ const tab = ref('stats')
 <template>
   <USlideover
     v-model:open="open"
-    title="Query inspector"
+    :title="t('queries.queryInspector')"
     :ui="{ content: 'sm:max-w-modal' }"
   >
     <template #body>
       <UTabs
         v-model="tab"
         :content="false"
-        :items="[{ label: 'Stats', value: 'stats' }, { label: 'Query', value: 'query' }, { label: 'JSON', value: 'json' }, { label: 'Data', value: 'data' }]"
+        :items="[{ label: t('queries.stats'), value: 'stats' }, { label: t('queries.query'), value: 'query' }, { label: 'JSON', value: 'json' }, { label: t('queries.data'), value: 'data' }]"
       />
       <div class="mt-space-lg">
         <dl
@@ -29,35 +31,40 @@ const tab = ref('stats')
         >
           <div class="flex justify-between border-b border-default pb-space-md">
             <dt class="text-muted">
-              Total query time
-            </dt><dd>{{ results.reduce((sum, result) => sum + result.duration, 0) }} ms</dd>
-          </div>
-          <div class="flex justify-between border-b border-default pb-space-md">
-            <dt class="text-muted">
-              Rows returned
+              {{ t('queries.totalQueryTime') }}
             </dt><dd>
-              {{ results.reduce((sum, result) => sum + result.rows.length, 0).toLocaleString('en') }}
+              {{ results.reduce((sum, result) => sum + result.duration, 0) }}
+              {{ t('common.ms') }}
             </dd>
           </div>
           <div class="flex justify-between border-b border-default pb-space-md">
             <dt class="text-muted">
-              Queries
+              {{ t('queries.rowsReturned') }}
+            </dt><dd>
+              {{ results.reduce((sum, result) => sum + result.rows.length, 0).toLocaleString(getFormattingLocale()) }}
+            </dd>
+          </div>
+          <div class="flex justify-between border-b border-default pb-space-md">
+            <dt class="text-muted">
+              {{ t('queries.queries') }}
             </dt><dd>{{ results.length }} / {{ queries.length }}</dd>
           </div>
           <div class="flex justify-between border-b border-default pb-space-md">
             <dt class="text-muted">
-              Partial result
-            </dt><dd>{{ results.some(result => result.truncated) ? 'Yes' : 'No' }}</dd>
+              {{ t('queries.partialResult') }}
+            </dt><dd>
+              {{ results.some(result => result.truncated) ? t('queries.yes') : t('queries.no') }}
+            </dd>
           </div>
           <div
             v-if="results.some(result => result.rowLimit)"
             class="flex justify-between border-b border-default pb-space-md"
           >
             <dt class="text-muted">
-              Row limit per query
+              {{ t('queries.rowLimitPerQuery') }}
             </dt>
             <dd>
-              {{ Math.max(...results.map(result => result.rowLimit ?? 0)).toLocaleString('en') }}
+              {{ Math.max(...results.map(result => result.rowLimit ?? 0)).toLocaleString(getFormattingLocale()) }}
             </dd>
           </div>
         </dl>
@@ -78,7 +85,7 @@ const tab = ref('stats')
         <template v-else>
           <UButton
             size="sm"
-            label="Download CSV"
+            :label="t('queries.downloadCsv')"
             icon="i-lucide-download"
             color="neutral"
             variant="soft"

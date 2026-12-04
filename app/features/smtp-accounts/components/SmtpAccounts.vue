@@ -2,6 +2,8 @@
 import type { TableColumn } from '@nuxt/ui'
 import type { SmtpAccount } from '#shared/domain/smtp-account'
 
+const { t } = useLocalization()
+
 const {
   accounts,
   loadError,
@@ -25,15 +27,21 @@ const { page, limit, total, items: pageItems } = useListPagination(filteredAccou
 const columns: TableColumn<SmtpAccount>[] = [
   {
     accessorKey: 'name',
-    header: 'SMTP account'
+    get header() {
+      return t('smtpAccounts.smtpAccount')
+    }
   },
   {
     id: 'connection',
-    header: 'Connection and sender'
+    get header() {
+      return t('smtpAccounts.connectionAndSender')
+    }
   },
   {
     id: 'actions',
-    header: 'Actions',
+    get header() {
+      return t('smtpAccounts.actions')
+    },
     meta: {
       class: {
         th: 'text-right',
@@ -53,8 +61,8 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         v-model="search"
         size="sm"
         icon="i-lucide-search"
-        placeholder="Search SMTP accounts"
-        aria-label="Search SMTP accounts"
+        :placeholder="t('smtpAccounts.searchSmtpAccounts')"
+        :aria-label="t('smtpAccounts.searchSmtpAccounts')"
         class="w-full sm:max-w-search"
       />
     </div>
@@ -66,10 +74,10 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
       v-else-if="!accounts.length && !loadError"
       variant="naked"
       icon="i-lucide-mail"
-      title="No SMTP accounts"
+      :title="t('smtpAccounts.noSmtpAccounts')"
       role="region"
-      aria-label="No SMTP accounts"
-      description="Add an SMTP account to send alert emails."
+      :aria-label="t('smtpAccounts.noSmtpAccounts')"
+      :description="t('smtpAccounts.addAnSmtpAccountToSendAlertEmails')"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
       size="sm"
       :actions="[{ label: 'Add SMTP account', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
@@ -101,7 +109,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
           <div class="min-w-field-sm text-xs text-muted">
             <p>
               {{ row.original.host }}:{{ row.original.port }} ·
-              {{ row.original.security === 'none' ? 'No encryption' : row.original.security.toUpperCase() }}
+              {{ row.original.security === 'none' ? t('smtpAccounts.noEncryption') : row.original.security.toUpperCase() }}
             </p>
             <p class="mt-space-xs text-dimmed">
               {{ row.original.fromAddress }}
@@ -110,11 +118,11 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         </template>
         <template #actions-cell="{ row }">
           <div class="flex items-center justify-end gap-space-sm">
-            <UTooltip text="Test connection">
+            <UTooltip :text="t('smtpAccounts.testConnection')">
               <UButton
                 size="sm"
                 icon="i-lucide-plug"
-                aria-label="Test SMTP connection"
+                :aria-label="t('smtpAccounts.testSmtpConnection')"
                 color="neutral"
                 variant="ghost"
                 :loading="testing === row.original.id"
@@ -129,7 +137,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
               <UButton
                 size="sm"
                 icon="i-lucide-ellipsis-vertical"
-                aria-label="SMTP account actions"
+                :aria-label="t('smtpAccounts.smtpAccountActions')"
                 color="neutral"
                 variant="ghost"
                 :disabled="busy"
@@ -138,7 +146,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
           </div>
         </template>
         <template #empty>
-          No SMTP accounts match your search.
+          {{ t('smtpAccounts.noSmtpAccountsMatchYourSearch') }}
         </template>
       </UTable>
     </ContentPanel>
@@ -159,7 +167,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
       resource="SMTP account"
-      :label="editing?.name ?? 'SMTP account'"
+      :label="editing?.name ?? t('smtpAccounts.smtpAccount')"
       :loading="busy"
       :error="error"
       @confirm="remove"

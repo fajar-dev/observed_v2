@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { profileFormSchema } from '#shared/domain/auth'
 
-usePageSeo('Profile', 'Manage your Observed account, sign-in methods, and active sessions.')
+const localizedSchema = useLocalizedSchema()
+const { t } = useLocalization()
+
+usePageSeo(
+  () => t('auth.profile'),
+  () => t('auth.manageYourObservedAccountSignInMethodsAndActiveSessions')
+)
 
 const {
   auth,
@@ -20,20 +26,30 @@ const {
   setRealtimeAlertToasts,
   sessionsStatus
 } = useProfile()
-useErrorToast(() => loadError.value || error.value, 'Account action failed')
+useErrorToast(
+  () => loadError.value || error.value,
+  () => t('auth.accountActionFailed')
+)
 
 useNotice(() =>
   route.query.error === 'oauth'
     ? {
-        title: 'The sign-in provider could not be connected',
-        description:
-          'Try again or ask an administrator to check the configuration. An identity already linked to another account cannot be connected.',
+        get title() {
+          return t('auth.theSignInProviderCouldNotBeConnected')
+        },
+        get description() {
+          return t('auth.tryAgainOrAskAnAdministratorToCheckTheConfigurationAnIdentityAlready')
+        },
         color: 'error'
       }
     : route.query.linked === '1'
       ? {
-          title: 'Sign-in provider connected',
-          description: 'You can now use this provider to sign in.',
+          get title() {
+            return t('auth.signInProviderConnected')
+          },
+          get description() {
+            return t('auth.youCanNowUseThisProviderToSignIn')
+          },
           color: 'success'
         }
       : undefined
@@ -42,22 +58,23 @@ useNotice(() =>
 
 <template>
   <ApplicationPage
-    title="Profile"
-    description="Your account, sign-in methods, and active sessions."
+    :title="t('auth.profile')"
+    :description="t('auth.yourAccountSignInMethodsAndActiveSessions')"
     icon="i-lucide-user"
   >
     <div class="space-y-space-lg">
-      <ContentPanel title="Account">
+      <ContentPanel :title="t('auth.account')">
         <UForm
-          :schema="profileFormSchema"
+          novalidate
+          :schema="localizedSchema(profileFormSchema)"
           :state="state"
           class="space-y-space-lg p-space-lg"
           @submit="save"
         >
           <div class="grid gap-space-lg sm:grid-cols-pair">
-            <UFormField label="Email">
+            <UFormField :label="t('auth.email')">
               <UInput
-                placeholder="Your email address"
+                :placeholder="t('auth.yourEmailAddress')"
                 :model-value="auth.user.value?.email"
                 disabled
                 class="w-full"
@@ -65,12 +82,12 @@ useNotice(() =>
             </UFormField>
             <UFormField
               name="name"
-              label="Name"
+              :label="t('auth.name')"
               required
             >
               <UInput
                 v-model="form.name"
-                placeholder="Your full name"
+                :placeholder="t('auth.yourFullName')"
                 autocomplete="name"
                 class="w-full"
               />
@@ -82,37 +99,37 @@ useNotice(() =>
           >
             <UFormField
               name="currentPassword"
-              label="Current password"
+              :label="t('auth.currentPassword')"
             >
               <PasswordInput
                 v-model="form.currentPassword"
                 visibility-label="current password"
-                placeholder="Enter your current password"
+                :placeholder="t('auth.enterYourCurrentPassword')"
                 autocomplete="current-password"
                 class="w-full"
               />
             </UFormField>
             <UFormField
               name="password"
-              label="New password"
+              :label="t('auth.newPassword')"
               help="Changing your password signs out all sessions."
             >
               <PasswordInput
                 v-model="form.password"
                 visibility-label="new password"
-                placeholder="At least 12 characters"
+                :placeholder="t('auth.atLeast12Characters')"
                 autocomplete="new-password"
                 class="w-full"
               />
             </UFormField>
             <UFormField
               name="repeatPassword"
-              label="Repeat new password"
+              :label="t('auth.repeatNewPassword')"
             >
               <PasswordInput
                 v-model="form.repeatPassword"
                 visibility-label="repeat new password"
-                placeholder="Re-enter your new password"
+                :placeholder="t('auth.reEnterYourNewPassword')"
                 autocomplete="new-password"
                 class="w-full"
               />
@@ -120,7 +137,7 @@ useNotice(() =>
           </div>
           <UButton
             type="submit"
-            label="Save changes"
+            :label="t('auth.saveChanges')"
             size="sm"
             :loading="busy"
             :disabled="preferencesBusy"
@@ -132,20 +149,20 @@ useNotice(() =>
         class="grid gap-space-lg"
         :class="configuration?.providers.length ? 'lg:grid-cols-pair' : undefined"
       >
-        <ContentPanel title="Notifications">
+        <ContentPanel :title="t('auth.notifications')">
           <div class="p-space-lg">
             <USwitch
               :model-value="auth.user.value?.realtimeAlertToasts !== false"
               :disabled="busy || preferencesBusy"
-              label="Alert pop-ups"
-              description="Show alert updates on screen. Your inbox stays active."
+              :label="t('auth.alertPopUps')"
+              :description="t('auth.showAlertUpdatesOnScreenYourInboxStaysActive')"
               @update:model-value="setRealtimeAlertToasts"
             />
           </div>
         </ContentPanel>
         <ContentPanel
           v-if="configuration?.providers.length"
-          title="Sign-in methods"
+          :title="t('auth.signInMethods')"
         >
           <div class="space-y-space-md p-space-lg">
             <div
@@ -156,7 +173,7 @@ useNotice(() =>
               <span class="text-sm capitalize">{{ provider }}</span>
               <UBadge
                 v-if="linked.includes(provider)"
-                label="Linked"
+                :label="t('auth.linked')"
                 color="success"
                 variant="soft"
               />
@@ -164,7 +181,7 @@ useNotice(() =>
                 v-else
                 :href="'/api/observe/auth/oauth/' + provider + '?link=1'"
                 external
-                :label="provider === 'google' ? 'Link Google' : 'Link Microsoft'"
+                :label="provider === 'google' ? t('auth.linkGoogle') : t('auth.linkMicrosoft')"
                 color="neutral"
                 variant="ghost"
                 size="sm"

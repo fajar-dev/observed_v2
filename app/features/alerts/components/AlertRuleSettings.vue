@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t, localizeChoices } = useLocalization()
+
 const { form, smtpAccountOptions } = useAlertRules()
 
 function setAccount(value: string) {
@@ -15,49 +17,49 @@ function setAccount(value: string) {
     <div class="space-y-space-lg p-space-lg">
       <section class="space-y-space-md">
         <h2 class="text-sm font-semibold text-highlighted">
-          Rule settings
+          {{ t('alerts.ruleSettings') }}
         </h2>
         <UFormField
           name="name"
-          label="Rule name"
+          :label="t('alerts.ruleName')"
           required
         >
           <UInput
             v-model="form.name"
-            placeholder="Response time above threshold"
+            :placeholder="t('alerts.responseTimeAboveThreshold')"
             class="w-full"
           />
         </UFormField>
         <UFormField
           name="summary"
-          label="Summary"
+          :label="t('alerts.summary')"
         >
           <UTextarea
             v-model="form.summary"
             :rows="3"
-            placeholder="Describe the condition and what to check."
+            :placeholder="t('alerts.describeTheConditionAndWhatToCheck')"
             class="w-full"
           />
         </UFormField>
         <UFormField
           name="severity"
-          label="Severity"
+          :label="t('alerts.severity')"
         >
           <USelect
             v-model="form.severity"
-            placeholder="Select severity"
-            :items="['critical', 'warning', 'info']"
+            :placeholder="t('common.selectSeverity')"
+            :items="localizeChoices(['critical', 'warning', 'info'])"
             class="w-full"
           />
         </UFormField>
       </section>
       <section class="space-y-space-md border-t border-default pt-space-lg">
         <h2 class="text-sm font-semibold text-highlighted">
-          Evaluation
+          {{ t('alerts.evaluation') }}
         </h2>
         <UFormField
           name="interval"
-          label="Evaluate every (seconds)"
+          :label="t('alerts.evaluateEverySeconds')"
         >
           <UInput
             v-model.number="form.interval"
@@ -69,7 +71,7 @@ function setAccount(value: string) {
         </UFormField>
         <UFormField
           name="pendingFor"
-          label="Pending period (seconds)"
+          :label="t('alerts.pendingPeriodSeconds')"
           help="Use 0 to fire immediately."
         >
           <UInput
@@ -82,24 +84,24 @@ function setAccount(value: string) {
         </UFormField>
         <USwitch
           v-model="form.enabled"
-          label="Enable scheduled evaluation"
+          :label="t('alerts.enableScheduledEvaluation')"
         />
       </section>
       <section class="space-y-space-md border-t border-default pt-space-lg">
         <h2 class="text-sm font-semibold text-highlighted">
-          Notifications
+          {{ t('alerts.notifications') }}
         </h2>
         <p class="text-xs text-muted">
-          In-app alerts are automatic. Email is optional.
+          {{ t('alerts.inAppAlertsAreAutomaticEmailIsOptional') }}
         </p>
         <UFormField
           name="smtpAccountId"
-          label="SMTP account"
+          :label="t('alerts.smtpAccount')"
         >
           <USelect
             :model-value="form.smtpAccountId ?? '@none'"
-            :items="[{ label: 'In-app only', value: '@none' }, ...smtpAccountOptions]"
-            placeholder="Select an SMTP account"
+            :items="[{ label: t('alerts.inAppOnly'), value: '@none' }, ...smtpAccountOptions]"
+            :placeholder="t('common.selectAnSmtpAccount')"
             class="w-full"
             @update:model-value="setAccount($event)"
           />
@@ -107,13 +109,13 @@ function setAccount(value: string) {
         <UFormField
           v-if="form.smtpAccountId"
           name="emailRecipients"
-          label="Recipients"
+          :label="t('alerts.recipients')"
           help="Add up to 50 email addresses. Each recipient receives a separate email."
         >
           <UInputTags
             v-model="form.emailRecipients"
             placeholder="alerts@example.com"
-            aria-label="Email recipients"
+            :aria-label="t('alerts.emailRecipients')"
             class="w-full"
             :max="50"
             add-on-blur

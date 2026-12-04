@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const props = withDefaults(
   defineProps<{
     collapsed?: boolean
@@ -19,7 +21,9 @@ async function leave() {
 
   if (error.value) {
     toast.add({
-      title: 'Sign out failed',
+      get title() {
+        return t('auth.signOutFailed')
+      },
       description: error.value,
       color: 'error'
     })
@@ -28,12 +32,16 @@ async function leave() {
 
 const items = computed(() => [
   {
-    label: 'Profile',
+    get label() {
+      return t('auth.profile')
+    },
     icon: 'i-lucide-circle-user-round',
     to: '/profile'
   },
   {
-    label: 'Sign out',
+    get label() {
+      return t('auth.signOut')
+    },
     icon: 'i-lucide-log-out',
     color: 'error' as const,
     onSelect: leave,
@@ -51,13 +59,13 @@ const items = computed(() => [
     <UButton
       class="min-w-none rounded-navigation"
       :class="props.collapsed ? 'w-sidebar-item justify-center p-space-xs' : 'w-full h-auto min-h-control-xl justify-start gap-space-md p-space-md'"
-      aria-label="Account menu"
+      :aria-label="t('auth.accountMenu')"
       color="neutral"
       :variant="props.variant"
       :square="props.collapsed"
     >
       <UAvatar
-        :alt="user?.name || 'Account'"
+        :alt="user?.name || t('auth.account')"
         :size="props.collapsed ? 'xs' : 'sm'"
         :ui="{ root: 'bg-primary-soft text-primary' }"
         class="shrink-none"
@@ -65,7 +73,7 @@ const items = computed(() => [
       <span
         v-if="!props.collapsed"
         class="min-w-none flex-fill truncate text-left text-sm font-medium text-highlighted"
-      >{{ user?.name || 'Account' }}</span>
+      >{{ user?.name || t('auth.account') }}</span>
       <UIcon
         v-if="!props.collapsed"
         name="i-lucide-chevrons-up-down"
@@ -75,14 +83,14 @@ const items = computed(() => [
     <template #content-top>
       <div class="flex min-w-none items-center gap-space-md border-b border-muted p-space-lg">
         <UAvatar
-          :alt="user?.name || 'Account'"
+          :alt="user?.name || t('auth.account')"
           size="md"
           :ui="{ root: 'bg-primary-soft text-primary' }"
           class="shrink-none"
         />
         <div class="min-w-none">
           <p class="truncate text-sm font-semibold text-highlighted">
-            {{ user?.name || 'Account' }}
+            {{ user?.name || t('auth.account') }}
           </p>
           <p class="truncate text-xs text-muted">
             {{ user?.email }}

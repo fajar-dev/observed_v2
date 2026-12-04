@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const model = defineModel<string>({ required: true })
 defineProps<{
   autofocus?: boolean
@@ -33,7 +35,7 @@ function update(value: (number | undefined)[]) {
     :autofocus="autofocus"
     :disabled="disabled"
     role="group"
-    aria-label="Authenticator code"
+    :aria-label="t('auth.authenticatorCode')"
     @update:model-value="update"
   />
 </template>

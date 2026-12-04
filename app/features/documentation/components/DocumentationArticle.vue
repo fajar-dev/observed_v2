@@ -30,10 +30,12 @@ import type { DocumentationPage, DocumentationHeading } from '../domain/catalog'
 import { resolveDocumentationLink, resolveDocumentationImage } from '../domain/catalog'
 import { documentation, documentationImages } from '../infrastructure/documentation-catalog'
 
+const { t } = useLocalization()
+
 const props = defineProps<{ page: DocumentationPage }>()
 const emit = defineEmits<{ headings: [DocumentationHeading[]] }>()
 const { document, headings, error, loading } = useDocumentationDocument(() => props.page.body)
-useErrorToast(error, 'Could not load documentation')
+useErrorToast(error, () => t('documentation.couldNotLoadDocumentation'))
 watch(headings, value => emit('headings', value), { flush: 'post' })
 const components = {
   h1: ProseH1,
@@ -88,13 +90,13 @@ const transformNode: NodeTransform = ({ tag, props: attributes }) => {
 <template>
   <article
     class="documentation-article min-w-none"
-    aria-label="Document content"
+    :aria-label="t('documentation.documentContent')"
   >
     <div
       v-if="loading"
       class="space-y-space-md"
       role="status"
-      aria-label="Loading documentation"
+      :aria-label="t('documentation.loadingDocumentation')"
     >
       <USkeleton class="h-control-md w-full" />
       <USkeleton class="h-control-md w-full" />

@@ -1,10 +1,12 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const navigation = useAppNavigation()
 </script>
 
 <template>
   <nav
-    aria-label="Mobile navigation"
+    :aria-label="t('common.mobileNavigation')"
     class="flex shrink-none border-t border-default bg-default px-space-sm pt-space-xs pb-safe lg:hidden"
   >
     <NuxtLink
@@ -19,7 +21,10 @@ const navigation = useAppNavigation()
         :name="item.icon"
         class="size-icon-md"
       />
-      <span>{{ item.label === 'Configuration' ? 'Settings' : item.label }}</span>
+      <span
+        class="block w-full truncate text-center"
+        :title="item.to === '/configuration' ? t('common.settings') : item.label"
+      >{{ item.to === '/configuration' ? t('common.settings') : item.label }}</span>
     </NuxtLink>
   </nav>
 </template>

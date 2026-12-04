@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const { canWrite } = useAuthentication()
 const { kiosk, exitKiosk } = useDashboardKiosk()
 
@@ -68,12 +70,16 @@ useErrorToast(() => sourcesError.value || (!removeOpen.value && !settings.value 
 useNotice(() =>
   Object.keys(variableErrors.value).length
     ? {
-        title: 'Review dashboard filters',
+        get title() {
+          return t('dashboards.reviewDashboardFilters')
+        },
         description: Object.values(variableErrors.value).join(' '),
         color: 'warning',
         actions: [
           {
-            label: 'Reload values',
+            get label() {
+              return t('dashboards.reloadValues')
+            },
             onClick: refreshVariables
           }
         ]
@@ -125,15 +131,15 @@ useNotice(() =>
       <UEmpty
         v-else-if="!draft.panels.length"
         icon="i-lucide-panels-top-left"
-        :title="kiosk ? 'No panels' : 'Add your first panel'"
-        description="Choose a data source, build a query, and select a visualization."
+        :title="kiosk ? t('dashboards.noPanels') : t('dashboards.addYourFirstPanel')"
+        :description="t('dashboards.chooseADataSourceBuildAQueryAndSelectAVisualization')"
         :actions="kiosk || !canWrite ? [] : [{ label: 'Add panel', disabled: !hasDataSources, icon: 'i-lucide-plus', onClick: () => editPanel() }]"
       />
       <UEmpty
         v-else
         icon="i-lucide-list-filter"
-        title="Choose filter values"
-        description="Resolve the filters above to load your panels."
+        :title="t('dashboards.chooseFilterValues')"
+        :description="t('dashboards.resolveTheFiltersAboveToLoadYourPanels')"
       />
     </template>
     <PanelEditor
@@ -153,7 +159,7 @@ useNotice(() =>
     <ConfirmDeleteDialog
       v-model:open="removePanelOpen"
       resource="panel"
-      :label="panelToRemove?.title || 'Panel'"
+      :label="panelToRemove?.title || t('dashboards.panelLabel')"
       @confirm="confirmRemovePanel"
     />
     <DashboardDiagnostics

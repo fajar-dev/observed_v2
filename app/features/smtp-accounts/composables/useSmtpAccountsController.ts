@@ -1,6 +1,8 @@
 import type { SmtpAccount, SmtpAccountInput } from '#shared/domain/smtp-account'
 
 export function useSmtpAccountsController() {
+  const { t } = useLocalization()
+
   const apiRequest = useApiRequest()
   const { data: accounts, error: loadError, refresh, status } = useSmtpAccounts()
   const { busy, error, perform } = useAsyncAction()
@@ -53,12 +55,16 @@ export function useSmtpAccountsController() {
   function menu(account: SmtpAccount) {
     return [
       {
-        label: 'Edit',
+        get label() {
+          return t('smtpAccounts.edit')
+        },
         icon: 'i-lucide-pencil',
         onSelect: () => edit(account)
       },
       {
-        label: 'Remove',
+        get label() {
+          return t('smtpAccounts.remove')
+        },
         icon: 'i-lucide-trash-2',
         color: 'error' as const,
         onSelect: () => {
@@ -82,8 +88,10 @@ export function useSmtpAccountsController() {
       await refresh()
       await refreshNuxtData('observe:smtp-accounts/options')
       toast.add({
-        title: 'SMTP account saved',
-        description: `You can select ${form.name} for alert email delivery.`,
+        get title() {
+          return t('smtpAccounts.smtpAccountSaved')
+        },
+        description: t('smtpAccounts.youCanSelectForAlertEmailDelivery', { value1: form.name }),
         color: 'success'
       })
     })
@@ -96,8 +104,12 @@ export function useSmtpAccountsController() {
       await perform(async () => {
         await apiRequest(`smtp-accounts/${account.id}/test`, { method: 'POST' })
         toast.add({
-          title: 'SMTP connection verified',
-          description: `Connection and authentication succeeded for ${account.name}. No email was sent.`,
+          get title() {
+            return t('smtpAccounts.smtpConnectionVerified')
+          },
+          description: t('smtpAccounts.connectionAndAuthenticationSucceededForNoEmailWasSent', {
+            value1: account.name
+          }),
           color: 'success'
         })
       })

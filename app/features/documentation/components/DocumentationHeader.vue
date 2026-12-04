@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const props = withDefaults(defineProps<{ api?: boolean }>(), { api: false })
 const open = ref(false)
 </script>
@@ -6,18 +8,18 @@ const open = ref(false)
 <template>
   <UHeader
     v-model:open="open"
-    :title="props.api ? 'Observed Swagger' : 'Observed documentation'"
+    :title="props.api ? t('documentation.observedSwagger') : t('documentation.observedDocumentation')"
     :to="props.api ? '/swagger' : '/docs'"
     mode="slideover"
     toggle-side="left"
     :toggle="false"
-    :menu="{ side: 'left', title: 'Documentation', description: 'Browse Observed guides and references.' }"
+    :menu="{ side: 'left', title: t('documentation.documentation'), description: t('documentation.browseObservedGuidesAndReferences') }"
     :ui="{ root: 'bg-default', container: 'gap-space-lg', left: 'gap-space-md', center: 'min-w-none', right: 'gap-space-sm' }"
   >
     <template #left>
       <NuxtLink
         :to="props.api ? '/swagger' : '/docs'"
-        :aria-label="props.api ? 'Observed Swagger' : 'Observed documentation'"
+        :aria-label="props.api ? t('documentation.observedSwagger') : t('documentation.observedDocumentation')"
         class="flex items-center gap-space-md rounded-md focus-visible:outline-primary"
       >
         <img
@@ -32,7 +34,7 @@ const open = ref(false)
         >
         <span
           class="hidden font-heading text-heading font-semibold text-highlighted sm:inline"
-        >{{ props.api ? 'Swagger' : 'Docs' }}</span>
+        >{{ props.api ? t('documentation.swagger') : t('documentation.docs') }}</span>
       </NuxtLink>
     </template>
     <template #toggle="{ toggle }">
@@ -40,7 +42,7 @@ const open = ref(false)
         icon="i-lucide-menu"
         color="neutral"
         variant="ghost"
-        aria-label="Open documentation navigation"
+        :aria-label="t('documentation.openDocumentationNavigation')"
         class="lg:hidden"
         @click="toggle"
       />
@@ -49,21 +51,20 @@ const open = ref(false)
       <UButton
         :to="props.api ? '/docs' : '/swagger'"
         :icon="props.api ? 'i-lucide-book-open' : 'i-lucide-braces'"
-        :aria-label="props.api ? 'Docs' : 'Swagger'"
+        :aria-label="props.api ? t('documentation.docs') : t('documentation.swagger')"
         color="neutral"
         variant="ghost"
         size="sm"
       >
-        <span class="hidden sm:inline">{{ props.api ? 'Docs' : 'Swagger' }}</span>
+        <span
+          class="hidden sm:inline"
+        >{{ props.api ? t('documentation.docs') : t('documentation.swagger') }}</span>
       </UButton>
-      <UColorModeButton
-        size="sm"
-        color="neutral"
-        variant="ghost"
-      />
+      <AppearanceMenu />
+      <LanguageMenu />
       <UButton
         to="/"
-        label="Open Observed"
+        :label="t('documentation.openObserved')"
         trailing-icon="i-lucide-arrow-up-right"
         color="neutral"
         variant="soft"
@@ -73,7 +74,7 @@ const open = ref(false)
       <UButton
         to="/"
         icon="i-lucide-arrow-up-right"
-        aria-label="Open Observed"
+        :aria-label="t('documentation.openObserved')"
         color="neutral"
         variant="ghost"
         size="sm"
@@ -83,10 +84,12 @@ const open = ref(false)
     <template #content>
       <div class="flex h-full flex-col gap-space-lg p-space-lg">
         <div class="flex items-center justify-between">
-          <span class="font-heading text-heading font-semibold">Documentation</span>
+          <span
+            class="font-heading text-heading font-semibold"
+          >{{ t('documentation.documentation') }}</span>
           <UButton
             icon="i-lucide-x"
-            aria-label="Close documentation navigation"
+            :aria-label="t('documentation.closeDocumentationNavigation')"
             color="neutral"
             variant="ghost"
             @click="open = false"

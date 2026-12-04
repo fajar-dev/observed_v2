@@ -2,6 +2,8 @@ import { LatestRequest } from '~/shared/application/latest-request'
 import type { DataSource, DataSourceInput } from '#shared/domain/data-source'
 
 function createDataSourceManagement() {
+  const { t } = useLocalization()
+
   const apiRequest = useApiRequest()
   const { data: sources, error: loadError, status, refresh } = useDataSources()
   const { busy, perform, error } = useAsyncAction()
@@ -88,8 +90,10 @@ function createDataSourceManagement() {
       open.value = false
       await refresh()
       toast.add({
-        title: 'Data source saved',
-        description: `Connection settings for ${form.name} have been saved.`,
+        get title() {
+          return t('dataSources.dataSourceSaved')
+        },
+        description: t('dataSources.connectionSettingsForHaveBeenSaved', { value1: form.name }),
         color: 'success'
       })
     })
@@ -112,7 +116,7 @@ function createDataSourceManagement() {
 
       connectionStatus[source.id] = {
         ok: true,
-        label: `Connected · ${result.duration} ms`
+        label: t('dataSources.connectedMs', { value1: result.duration })
       }
     } catch (failure) {
       connectionStatus[source.id] = {

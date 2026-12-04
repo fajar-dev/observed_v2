@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import type { ValueMapping } from '#shared/domain/value-mapping'
 
+const { t } = useLocalization()
+
 const mappings = defineModel<ValueMapping[] | undefined>()
 const types = [
   {
-    label: 'Value',
+    get label() {
+      return t('panels.value')
+    },
     value: 'value'
   },
   {
-    label: 'Range',
+    get label() {
+      return t('panels.range')
+    },
     value: 'range'
   },
   {
-    label: 'Null',
+    get label() {
+      return t('panels.null')
+    },
     value: 'null'
   }
 ]
@@ -70,10 +78,10 @@ const actions = types.map(item => ({
 <template>
   <section class="space-y-space-md border-t border-default pt-space-lg">
     <h3 class="text-sm font-semibold text-highlighted">
-      Value mappings
+      {{ t('panels.valueMappings') }}
     </h3>
     <p class="text-xs text-muted">
-      First match wins. Range limits are inclusive.
+      {{ t('panels.firstMatchWinsRangeLimitsAreInclusive') }}
     </p>
     <div
       v-for="(mapping, index) in mappings"
@@ -84,14 +92,14 @@ const actions = types.map(item => ({
         <USelect
           :model-value="mapping.type"
           :items="types"
-          placeholder="Mapping type"
-          :aria-label="'Mapping type ' + (index + 1)"
+          :placeholder="t('panels.mappingType')"
+          :aria-label="t('panels.mappingTypePrefix') + (index + 1)"
           class="min-w-none flex-fill"
           @update:model-value="change(index, $event)"
         />
         <UButton
           icon="i-lucide-arrow-up"
-          :aria-label="'Move mapping up ' + (index + 1)"
+          :aria-label="t('panels.moveMappingUp') + (index + 1)"
           :disabled="index === 0"
           color="neutral"
           variant="ghost"
@@ -100,7 +108,7 @@ const actions = types.map(item => ({
         />
         <UButton
           icon="i-lucide-arrow-down"
-          :aria-label="'Move mapping down ' + (index + 1)"
+          :aria-label="t('panels.moveMappingDown') + (index + 1)"
           :disabled="index === (mappings?.length ?? 0) - 1"
           color="neutral"
           variant="ghost"
@@ -109,7 +117,7 @@ const actions = types.map(item => ({
         />
         <UButton
           icon="i-lucide-x"
-          :aria-label="'Remove mapping ' + (index + 1)"
+          :aria-label="t('panels.removeMapping') + (index + 1)"
           color="neutral"
           variant="ghost"
           size="xs"
@@ -118,12 +126,12 @@ const actions = types.map(item => ({
       </div>
       <UFormField
         v-if="mapping.type === 'value'"
-        label="Value"
+        :label="t('panels.value')"
       >
         <UInput
           :model-value="String(mapping.value)"
-          placeholder="0, true, or a status"
-          :aria-label="'Mapping value ' + (index + 1)"
+          :placeholder="t('common.0TrueOrAStatus')"
+          :aria-label="t('panels.mappingValue') + (index + 1)"
           class="w-full"
           @update:model-value="mapping.value = String($event)"
         />
@@ -134,14 +142,14 @@ const actions = types.map(item => ({
       >
         <PanelNumberField
           :model-value="mapping.from ?? undefined"
-          label="From"
-          placeholder="No lower limit"
+          :label="t('panels.from')"
+          :placeholder="t('panels.noLowerLimit')"
           @update:model-value="mapping.from = $event ?? null"
         />
         <PanelNumberField
           :model-value="mapping.to ?? undefined"
-          label="To"
-          placeholder="No upper limit"
+          :label="t('panels.to')"
+          :placeholder="t('panels.noUpperLimit')"
           @update:model-value="mapping.to = $event ?? null"
         />
       </div>
@@ -149,33 +157,33 @@ const actions = types.map(item => ({
         v-if="mapping.type === 'range' && mapping.from !== null && mapping.to !== null && mapping.from > mapping.to"
         class="text-xs text-error"
       >
-        From must not exceed To.
+        {{ t('panels.fromMustNotExceedTo') }}
       </p>
-      <UFormField label="Display text">
+      <UFormField :label="t('panels.displayText')">
         <UInput
           v-model="mapping.text"
-          placeholder="Keep original value"
-          :aria-label="'Mapping text ' + (index + 1)"
+          :placeholder="t('panels.keepOriginalValue')"
+          :aria-label="t('panels.mappingText') + (index + 1)"
           class="w-full"
         />
       </UFormField>
       <div class="flex flex-wrap items-center justify-between gap-space-sm">
         <USwitch
           :model-value="!!mapping.color"
-          label="Custom color"
+          :label="t('panels.customColor')"
           size="sm"
           @update:model-value="mapping.color = $event ? '#73bf69' : undefined"
         />
         <ColorField
           v-if="mapping.color"
           v-model="mapping.color"
-          :label="'Mapping color ' + (index + 1)"
+          :label="t('panels.mappingColor') + (index + 1)"
         />
       </div>
     </div>
     <UDropdownMenu :items="actions">
       <UButton
-        label="Add mapping"
+        :label="t('panels.addMapping')"
         icon="i-lucide-plus"
         color="neutral"
         variant="soft"

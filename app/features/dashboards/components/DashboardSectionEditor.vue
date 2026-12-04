@@ -3,6 +3,9 @@ import { z } from 'zod'
 import { name } from '#shared/domain/common'
 import { rowWidths, rowWidthItems } from '#shared/domain/dashboard'
 
+const localizedSchema = useLocalizedSchema()
+const { t, localizeOptions } = useLocalization()
+
 const { sectionOpen, sectionId, sectionForm, saveSection } = useDashboardEditor()
 const schema = z.object({
   title: name,
@@ -13,17 +16,18 @@ const schema = z.object({
 <template>
   <UModal
     v-model:open="sectionOpen"
-    :title="sectionId ? 'Edit row' : 'Add row'"
+    :title="sectionId ? t('dashboards.editRow') : t('dashboards.addRow')"
   >
     <template #body>
       <UForm
-        :schema="schema"
+        novalidate
+        :schema="localizedSchema(schema)"
         :state="sectionForm"
         class="flex flex-col gap-space-lg"
         @submit="saveSection"
       >
         <UFormField
-          label="Row title"
+          :label="t('dashboards.rowTitle')"
           name="title"
           required
         >
@@ -31,32 +35,32 @@ const schema = z.object({
             v-model="sectionForm.title"
             class="w-full"
             autofocus
-            placeholder="Overview metrics"
+            :placeholder="t('dashboards.overviewMetrics')"
           />
         </UFormField>
         <UFormField
-          label="Row width"
+          :label="t('dashboards.rowWidth')"
           name="width"
           required
         >
           <USelect
             v-model="sectionForm.width"
-            aria-label="Row width"
-            :items="rowWidthItems"
-            placeholder="Select row width"
+            :aria-label="t('dashboards.rowWidth')"
+            :items="localizeOptions(rowWidthItems)"
+            :placeholder="t('common.selectRowWidth')"
             class="w-full"
           />
         </UFormField>
         <div class="flex justify-end gap-space-sm">
           <UButton
-            label="Cancel"
+            :label="t('dashboards.cancel')"
             size="sm"
             color="neutral"
             variant="ghost"
             @click="sectionOpen = false"
           />
           <UButton
-            :label="sectionId ? 'Save row' : 'Add row'"
+            :label="sectionId ? t('dashboards.saveRow') : t('dashboards.addRow')"
             size="sm"
             type="submit"
           />

@@ -4,6 +4,8 @@ import { formatDateTime } from '~/shared/utils/date-time'
 import type { TableColumn } from '@nuxt/ui'
 import type { AuthSession } from '#shared/domain/auth'
 
+const { t } = useLocalization()
+
 const props = defineProps<{
   sessions: AuthSession[]
   busy?: boolean
@@ -13,15 +15,21 @@ defineEmits<{ revoke: [session: AuthSession] }>()
 const columns: TableColumn<AuthSession>[] = [
   {
     accessorKey: 'userAgent',
-    header: 'Session'
+    get header() {
+      return t('auth.session')
+    }
   },
   {
     accessorKey: 'createdAt',
-    header: 'Started'
+    get header() {
+      return t('auth.started')
+    }
   },
   {
     id: 'actions',
-    header: 'Actions',
+    get header() {
+      return t('auth.actions')
+    },
     meta: {
       class: {
         th: 'text-right',
@@ -50,9 +58,9 @@ watch(
 
 <template>
   <ContentPanel
-    title="Active sessions"
+    :title="t('auth.activeSessions')"
     role="region"
-    aria-label="Active sessions"
+    :aria-label="t('auth.activeSessions')"
   >
     <USkeleton
       v-if="loading"
@@ -60,8 +68,8 @@ watch(
     />
     <UEmpty
       v-else-if="!sessions.length"
-      title="No active sessions"
-      description="Your signed-in browsers appear here."
+      :title="t('auth.noActiveSessions')"
+      :description="t('auth.yourSignedInBrowsersAppearHere')"
       icon="i-lucide-monitor"
       variant="naked"
       class="p-space-lg"
@@ -74,7 +82,7 @@ watch(
       <template #userAgent-cell="{ row }">
         <div class="min-w-field-sm">
           <p class="text-sm font-medium">
-            {{ row.original.current ? 'This session' : 'Browser session' }}
+            {{ row.original.current ? t('auth.thisSession') : t('auth.browserSession') }}
           </p>
           <p
             :title="row.original.userAgent"
@@ -89,7 +97,7 @@ watch(
       </template>
       <template #actions-cell="{ row }">
         <UButton
-          label="Revoke"
+          :label="t('auth.revoke')"
           size="sm"
           color="neutral"
           variant="soft"
@@ -104,8 +112,8 @@ watch(
     >
       <div class="flex flex-wrap items-center justify-between gap-space-md">
         <p class="text-xs text-muted">
-          {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, sessions.length) }} of
-          {{ sessions.length }} sessions
+          {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, sessions.length) }}
+          {{ t('common.of') }} {{ sessions.length }} {{ t('common.sessions') }}
         </p>
         <UPagination
           v-model:page="page"
@@ -117,7 +125,7 @@ watch(
           size="xs"
           variant="ghost"
           active-variant="solid"
-          aria-label="Session pages"
+          :aria-label="t('auth.sessionPages')"
         />
       </div>
     </template>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { AuthProvider } from '#shared/domain/auth'
 
+const { t } = useLocalization()
+
 defineProps<{ provider: AuthProvider }>()
 const labels = {
   google: 'Google',
@@ -12,7 +14,7 @@ const labels = {
   <UButton
     :href="'/api/observe/auth/oauth/' + provider"
     external
-    :aria-label="'Continue with ' + labels[provider]"
+    :aria-label="t('auth.continueWith') + labels[provider]"
     size="md"
     color="neutral"
     variant="soft"
@@ -66,6 +68,6 @@ const labels = {
         />
       </svg>
     </template>
-    <span><span class="auth-provider-prefix">Continue with </span>{{ labels[provider] }}</span>
+    <span><span class="auth-provider-prefix">{{ t('auth.continueWithLabel') }} </span>{{ labels[provider] }}</span>
   </UButton>
 </template>

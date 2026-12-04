@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { z } from 'zod'
 
+const localizedSchema = useLocalizedSchema()
+const { t } = useLocalization()
+
 defineProps<{
   title: string
   saveLabel: string
@@ -24,7 +27,8 @@ defineEmits<{ save: [] }>()
     <template #body>
       <UForm
         ref="form"
-        :schema="schema"
+        novalidate
+        :schema="localizedSchema(schema)"
         :state="state"
         class="space-y-space-lg"
         @submit="$emit('save')"
@@ -35,7 +39,7 @@ defineEmits<{ save: [] }>()
     <template #footer>
       <UButton
         size="sm"
-        label="Cancel"
+        :label="t('common.cancel')"
         color="neutral"
         variant="ghost"
         :disabled="busy"

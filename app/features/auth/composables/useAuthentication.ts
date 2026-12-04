@@ -3,6 +3,8 @@ import type { AuthUser, AuthConfiguration } from '#shared/domain/auth'
 import { canEdit } from '#shared/domain/auth'
 
 export function useAuthentication() {
+  const { t } = useLocalization()
+
   const router = useRouter()
   const apiRequest = useApiRequest()
   const api = useNuxtApp().$applicationApi
@@ -28,20 +30,28 @@ export function useAuthentication() {
     }
 
     mfaReminder.value = toast.add({
-      title: 'MFA is not enabled',
-      description: 'Set up an authenticator in Profile for extra sign-in protection.',
+      get title() {
+        return t('auth.mfaIsNotEnabled')
+      },
+      get description() {
+        return t('auth.setUpAnAuthenticatorInProfileForExtraSignInProtection')
+      },
       color: 'warning',
       icon: 'i-lucide-shield-alert',
       persistent: true,
       actions: [
         {
-          label: 'Remind me later',
+          get label() {
+            return t('auth.remindMeLater')
+          },
           color: 'neutral',
           variant: 'soft',
           onClick: clearMfaReminder
         },
         {
-          label: 'Activate MFA',
+          get label() {
+            return t('auth.activateMfa')
+          },
           closeOnClick: false,
           color: 'primary',
           variant: 'solid',

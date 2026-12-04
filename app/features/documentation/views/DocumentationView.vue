@@ -5,6 +5,8 @@ import type { DocumentationHeading } from '../domain/catalog'
 import { documentationSections, flattenDocumentationHeadings } from '../domain/catalog'
 import { documentation, findDocumentationPage } from '../infrastructure/documentation-catalog'
 
+const { t } = useLocalization()
+
 const route = useRoute()
 const page = findDocumentationPage(route.path)!
 let disposed = false
@@ -32,7 +34,7 @@ const previous = siblings[position - 1]
 const next = siblings[position + 1]
 const { copy, copied } = useClipboard({ legacy: true })
 const { add } = useNotifications()
-usePageSeo(page.title, page.description || 'Observed documentation')
+usePageSeo(page.title, page.description || t('documentation.observedDocumentation'))
 
 async function acceptHeadings(value: DocumentationHeading[]) {
   headings.value = value
@@ -54,8 +56,12 @@ async function copyPage() {
     await copy('# ' + page.title + '\n\n' + page.body)
   } catch {
     add({
-      title: 'Could not copy page',
-      description: 'Allow clipboard access in your browser and try again.',
+      get title() {
+        return t('documentation.couldNotCopyPage')
+      },
+      get description() {
+        return t('documentation.allowClipboardAccessInYourBrowserAndTryAgain')
+      },
       color: 'error'
     })
   }
@@ -76,7 +82,7 @@ async function copyPage() {
       >
         <template #links>
           <UButton
-            :label="copied ? 'Copied' : 'Copy page'"
+            :label="copied ? t('documentation.copied') : t('documentation.copyPage')"
             :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
             color="neutral"
             variant="ghost"
@@ -94,7 +100,7 @@ async function copyPage() {
       <USeparator class="my-space-xxl" />
       <div
         class="flex flex-wrap justify-between gap-space-md"
-        aria-label="Adjacent documentation pages"
+        :aria-label="t('documentation.adjacentDocumentationPages')"
       >
         <UButton
           v-if="previous"
@@ -120,10 +126,10 @@ async function copyPage() {
       <UPageAside :ui="{ root: 'py-space-xl' }">
         <nav
           v-if="toc.length"
-          aria-label="On this page"
+          :aria-label="t('documentation.onThisPage')"
         >
           <p class="mb-space-md text-sm font-semibold text-highlighted">
-            On this page
+            {{ t('documentation.onThisPage') }}
           </p>
           <UPageAnchors
             as="div"

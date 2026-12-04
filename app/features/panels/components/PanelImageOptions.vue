@@ -2,6 +2,8 @@
 import type { PanelOptions } from '#shared/domain/panel'
 import { readPanelImage } from '~/features/panels/infrastructure/panel-image-file'
 
+const { t } = useLocalization()
+
 const options = defineModel<PanelOptions>({ required: true })
 const mode = ref(options.value.imageSource?.startsWith('data:') ? 'upload' : 'url')
 const url = ref(mode.value === 'url' ? (options.value.imageSource ?? '') : '')
@@ -53,7 +55,7 @@ watch(file, async (value) => {
     }
   } catch (cause) {
     if (current === generation) {
-      error.value = cause instanceof Error ? cause.message : 'The image could not be uploaded.'
+      error.value = cause instanceof Error ? cause.message : t('panels.theImageCouldNotBeUploaded')
     }
   } finally {
     if (current === generation) {
@@ -64,7 +66,7 @@ watch(file, async (value) => {
 onBeforeUnmount(() => {
   generation++
 })
-useErrorToast(error, 'Image needs attention')
+useErrorToast(error, () => t('panels.imageNeedsAttention'))
 
 function remove() {
   file.value = null
@@ -76,19 +78,19 @@ function remove() {
 <template>
   <section class="space-y-space-md border-t border-default pt-space-lg">
     <h3 class="text-sm font-semibold text-highlighted">
-      Image
+      {{ t('panels.image') }}
     </h3>
-    <UFormField label="Image source">
+    <UFormField :label="t('panels.imageSource')">
       <USelect
         v-model="mode"
-        :items="[{ label: 'Image URL', value: 'url' }, { label: 'Upload image', value: 'upload' }]"
-        placeholder="Choose an image source"
+        :items="[{ label: t('panels.imageUrl'), value: 'url' }, { label: t('panels.uploadImage'), value: 'upload' }]"
+        :placeholder="t('panels.chooseAnImageSource')"
         class="w-full"
       />
     </UFormField>
     <UFormField
       v-if="mode === 'url'"
-      label="Image URL"
+      :label="t('panels.imageUrl')"
     >
       <UInput
         v-model="url"
@@ -98,12 +100,12 @@ function remove() {
       />
     </UFormField>
     <template v-else>
-      <UFormField label="Image file">
+      <UFormField :label="t('panels.imageFile')">
         <UFileUpload
           v-model="file"
           accept="image/png,image/jpeg,image/webp,image/gif"
-          label="Choose or drop an image"
-          description="PNG, JPEG, WebP, or GIF · up to 512 KB"
+          :label="t('panels.chooseOrDropAnImage')"
+          :description="t('panels.pngJpegWebpOrGifUpTo512Kb')"
           icon="i-lucide-image"
           :disabled="busy"
           class="w-full"
@@ -113,11 +115,11 @@ function remove() {
         v-if="busy"
         class="text-xs text-muted"
       >
-        Preparing image…
+        {{ t('panels.preparingImage') }}
       </p>
       <UButton
         v-if="embedded && !file"
-        label="Remove image"
+        :label="t('panels.removeImage')"
         icon="i-lucide-x"
         color="neutral"
         variant="ghost"
@@ -125,21 +127,21 @@ function remove() {
         @click="remove"
       />
       <p class="text-xs text-muted">
-        Uploaded images are saved with the dashboard.
+        {{ t('panels.uploadedImagesAreSavedWithTheDashboard') }}
       </p>
     </template>
-    <UFormField label="Alternative text">
+    <UFormField :label="t('panels.alternativeText')">
       <UInput
         v-model="options.imageAlt"
-        placeholder="Describe the image"
+        :placeholder="t('panels.describeTheImage')"
         class="w-full"
       />
     </UFormField>
-    <UFormField label="Image fit">
+    <UFormField :label="t('panels.imageFit')">
       <USelect
         v-model="options.imageFit"
-        :items="[{ label: 'Fit inside panel', value: 'contain' }, { label: 'Fill panel', value: 'cover' }]"
-        placeholder="Fit inside panel"
+        :items="[{ label: t('panels.fitInsidePanel'), value: 'contain' }, { label: t('panels.fillPanel'), value: 'cover' }]"
+        :placeholder="t('panels.fitInsidePanel')"
         class="w-full"
       />
     </UFormField>
