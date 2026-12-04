@@ -148,6 +148,7 @@ const schemas = {
   DashboardRow: dashboardSectionSchema,
   AuthUser: user,
   AuthConfiguration: z.object({
+    company: z.string(),
     setupRequired: z.boolean(),
     providers: z.array(z.enum(['google', 'microsoft']))
   }),

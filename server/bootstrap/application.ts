@@ -87,6 +87,7 @@ export function createApplication(configuration: ApplicationConfiguration) {
   const oauth = new OAuthService(auth, new OidcProviders(configuration.environment), vault, clock)
 
   return {
+    company: configuration.company,
     database,
     health,
     dataSources,

@@ -23,6 +23,7 @@ export type AuthSession = {
 }
 export type AuthProvider = 'google' | 'microsoft'
 export type AuthConfiguration = {
+  company: string
   setupRequired: boolean
   providers: AuthProvider[]
 }

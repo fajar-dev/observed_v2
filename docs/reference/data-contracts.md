@@ -76,7 +76,7 @@ Response:
 ```json
 {
   "columns": ["_time", "_value", "instance"],
-  "rows": [{"_time": "2026-01-01T00:00:00Z", "_value": 0.12, "instance": "api-02"}],
+  "rows": [{"_time": "2026-01-01T00:00:00Z", "_value": 0.12, "instance": "sensor-02"}],
   "duration": 24,
   "truncated": false,
   "timeRange": {"from": "2025-12-31T23:00:00.000Z", "to": "2026-01-01T00:00:00.000Z"}
@@ -133,3 +133,7 @@ Panel IDs must be unique within a dashboard, and row IDs must be unique within i
 Password sign-in accepts `rememberMe: boolean`, defaulting to false. It controls cookie persistence, not JWT lifetime or permissions. The MFA verification input remains `{challengeToken, code}`; persistence comes from the stored password challenge.
 
 `profileFormSchema` adds client-side `repeatPassword` confirmation and requires the current password when entering a new password. The profile API continues to accept only name, currentPassword and password; confirmation is never persisted or transmitted by the form.
+
+## Public authentication configuration
+
+`GET /api/observe/auth/config` returns `setupRequired`, enabled `providers`, and the public `company` label sourced from `APP_COMPANY`. It exposes no credentials. The company name is plain text and is not localized; unset or blank values default to AMTI. Restart the server after changing this environment value; no rebuild is required.

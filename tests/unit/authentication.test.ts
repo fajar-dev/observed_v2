@@ -6,6 +6,7 @@ import { ScryptPasswordHasher } from '~~/server/features/auth/infrastructure/scr
 import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-access-tokens'
 import { OidcProviders } from '~~/server/features/auth/infrastructure/oidc-providers'
 import { isAllowed, isPublicAuthRoute } from '~~/server/http/access-policy'
+import { readApplicationConfiguration } from '~~/server/bootstrap/configuration'
 import {
   notificationPreferencesSchema,
   setupSchema,
@@ -13,6 +14,28 @@ import {
   signInSchema,
   profileFormSchema
 } from '#shared/domain/auth'
+
+test('public company configuration trims its runtime value and defaults blank values', () => {
+  const environment = {
+    DATABASE_URL: 'postgresql://fixture:fixture@127.0.0.1/observed_test',
+    OBSERVE_SECRET_KEY: Buffer.alloc(32, 1).toString('base64')
+  }
+  assert.equal(readApplicationConfiguration(environment).company, 'AMTI')
+  assert.equal(
+    readApplicationConfiguration({
+      ...environment,
+      APP_COMPANY: '   '
+    }).company,
+    'AMTI'
+  )
+  assert.equal(
+    readApplicationConfiguration({
+      ...environment,
+      APP_COMPANY: '  Structure Lab  '
+    }).company,
+    'Structure Lab'
+  )
+})
 
 test('authorization separates viewer, editor and administrator capabilities', () => {
   for (const role of ['viewer', 'editor', 'admin'] as const) {
