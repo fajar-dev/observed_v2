@@ -106,8 +106,8 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
         'dashboards': dashboards,
         'data-sources': sources,
         'alert-rules': alerts,
-        'smtp-accounts': accounts,
-        'smtp-accounts/options': accounts,
+        'alert-hooks': accounts,
+        'alert-hooks/options': accounts,
         'users': users,
         'dashboard-folders': [],
         'notifications': snapshot
@@ -123,7 +123,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       ['/dashboards', 'Search dashboards'],
       ['/alerts', 'Search alert rules'],
       ['/configuration', 'Search data sources'],
-      ['/configuration?section=smtp-accounts', 'Search SMTP accounts'],
+      ['/configuration?section=alert-hooks', 'Search alert hooks'],
       ['/users', 'Search users']
     ]) {
       await page.goto(baseUrl + path)

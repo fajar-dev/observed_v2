@@ -269,8 +269,8 @@ test(
       await editor.waitFor({ state: 'hidden' })
       const rules = await (await context.request.get(baseUrl + '/api/observe/alert-rules')).json()
       assert.deepEqual(
-        rules.find(rule => rule.name === ruleName).emailRecipients,
-        [],
+        rules.find(rule => rule.name === ruleName).delivery,
+        { method: 'in-app' },
         'UI saves an alert without any Email configuration'
       )
       await event('Before sign out', 'firing')

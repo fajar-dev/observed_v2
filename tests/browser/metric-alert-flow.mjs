@@ -74,8 +74,7 @@ export async function exerciseMetricAlertFlow(browser) {
       reducer: 'last',
       field: '_value',
       threshold: 0.5,
-      smtpAccountId: null,
-      emailRecipients: []
+      delivery: { method: 'in-app' }
     })
     // Establish a baseline before enabling the rule so the scheduler cannot race manual samples.
     await api('alert-rules/' + rule.id + '/evaluate')
@@ -170,7 +169,7 @@ export async function exerciseMetricAlertFlow(browser) {
           passed: true,
           metric: 'Service instance P2 latency',
           queryExecutions: queryCount,
-          createdRuleWithoutEmail: rule.emailRecipients.length === 0,
+          createdRuleWithoutEmail: rule.delivery.method === 'in-app',
           samples: evidence,
           firingToast: true,
           recoveryToast: true,

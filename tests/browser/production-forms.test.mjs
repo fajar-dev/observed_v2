@@ -10,7 +10,7 @@ import { baseUrl, launchOptions } from './environment.mjs'
 const connection = process.env.ROLE_TEST_DATABASE_URL
 
 test(
-  'production forms save sources, SMTP accounts, imports and multi-recipient alert emails through the API',
+  'production forms save sources, Alert Hooks, imports and multi-recipient alert emails through the API',
   {
     skip: !connection,
     timeout: 120000
@@ -173,23 +173,30 @@ test(
       assert.equal((await tested).status(), 200)
       await page
         .getByRole('tab', {
-          name: 'SMTP accounts',
+          name: 'Alert Hooks',
           exact: true
         })
         .click()
       await page
         .getByRole('button', {
-          name: 'Add SMTP account',
+          name: 'Add alert hook',
           exact: true
         })
         .first()
         .click()
       const accountDialog = page.getByRole('dialog', {
-        name: 'Add SMTP account',
+        name: 'Add alert hook',
         exact: true
       })
-      const accountName = 'QA SMTP account ' + randomUUID().slice(0, 8)
+      const accountName = 'QA Alert Hook ' + randomUUID().slice(0, 8)
       await accountDialog.getByRole('textbox', { name: /^Name/ }).fill(accountName)
+      const hookRecipients = accountDialog.getByRole('textbox', { name: /^Email recipients/ })
+
+      for (const address of ['analyst@example.test', 'owner@example.test']) {
+        await hookRecipients.fill(address)
+        await hookRecipients.press('Enter')
+      }
+
       await accountDialog.getByRole('textbox', { name: /^SMTP host/ }).fill('127.0.0.1')
       await accountDialog.getByRole('combobox', { name: /^Encryption/ }).click()
       await page
@@ -207,25 +214,25 @@ test(
         .getByRole('textbox', { name: /^Sender email/ })
         .fill('alerts@example.test')
       await page.screenshot({
-        path: '/tmp/observed-smtp-account.png',
+        path: '/tmp/observed-alert-hook.png',
         fullPage: true
       })
       await accountDialog
         .getByRole('button', {
-          name: 'Save account',
+          name: 'Save',
           exact: true
         })
         .click()
       await accountDialog.waitFor({ state: 'hidden' })
-      const account = (await api('smtp-accounts')).find(item => item.name === accountName)
-      assert.ok(account?.hasPassword)
+      const account = (await api('alert-hooks')).find(item => item.name === accountName)
+      assert.ok(account?.hasSecret)
       assert.equal('password' in account, false)
       assert.equal('ciphertext' in account, false)
-      cleanup.push('smtp-accounts/' + account.id)
+      cleanup.push('alert-hooks/' + account.id)
       const accountRow = page.getByRole('row').filter({ hasText: accountName })
       await accountRow
         .getByRole('button', {
-          name: 'SMTP account actions',
+          name: 'Alert hook actions',
           exact: true
         })
         .click()
@@ -236,24 +243,24 @@ test(
         })
         .click()
       const editAccount = page.getByRole('dialog', {
-        name: 'Edit SMTP account',
+        name: 'Edit alert hook',
         exact: true
       })
       await editAccount.getByRole('textbox', { name: /^Name/ }).fill(accountName + ' edited')
       await editAccount
         .getByRole('button', {
-          name: 'Save account',
+          name: 'Save',
           exact: true
         })
         .click()
       await editAccount.waitFor({ state: 'hidden' })
-      assert.ok((await api('smtp-accounts')).find(item => item.id === account.id)?.hasPassword)
+      assert.ok((await api('alert-hooks')).find(item => item.id === account.id)?.hasSecret)
       const verified = page.waitForResponse(response =>
-        response.url().endsWith('/smtp-accounts/' + account.id + '/test')
+        response.url().endsWith('/alert-hooks/' + account.id + '/test')
       )
       await accountRow
         .getByRole('button', {
-          name: 'Test SMTP connection',
+          name: 'Test connection',
           exact: true
         })
         .click()
@@ -512,8 +519,19 @@ test(
         .fill(query)
       await alertEditor
         .getByRole('combobox', {
-          name: 'SMTP account',
+          name: 'Delivery method',
           exact: true
+        })
+        .click()
+      await page
+        .getByRole('option', {
+          name: 'Email',
+          exact: true
+        })
+        .click()
+      await alertEditor
+        .getByRole('combobox', {
+          name: /^Email hook/
         })
         .click()
       await page
@@ -522,14 +540,6 @@ test(
           exact: true
         })
         .click()
-      const recipients = alertEditor.getByRole('textbox', {
-        name: 'Email recipients',
-        exact: true
-      })
-      await recipients.fill('analyst@example.test')
-      await recipients.press('Enter')
-      await recipients.fill('owner@example.test')
-      await recipients.press('Enter')
       await page.screenshot({
         path: '/tmp/observed-alert-email-recipients.png',
         fullPage: true
@@ -564,13 +574,18 @@ test(
       const rule = (await api('alert-rules')).find(item => item.name === alertName)
       assert.ok(rule)
       assert.equal(rule.enabled, false)
-      assert.equal(rule.smtpAccountId, account.id)
-      assert.deepEqual(rule.emailRecipients, ['analyst@example.test', 'owner@example.test'])
+      assert.deepEqual(rule.delivery, {
+        method: 'email',
+        emailHookId: account.id
+      })
+      assert.equal('emailRecipients' in rule, false)
+      assert.deepEqual((await api('alert-hooks')).find(item => item.id === account.id).recipients, [
+        'analyst@example.test',
+        'owner@example.test'
+      ])
       assert.equal(messages.length, 0, 'Preview and a paused rule must not send mail')
       assert.equal(
-        (
-          await context.request.delete(baseUrl + '/api/observe/smtp-accounts/' + account.id)
-        ).status(),
+        (await context.request.delete(baseUrl + '/api/observe/alert-hooks/' + account.id)).status(),
         409
       )
       await api('alert-rules/' + rule.id, 'PUT', {

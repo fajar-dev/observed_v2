@@ -86,8 +86,7 @@ test(
         name: 'Shared alert ' + randomUUID(),
         dataSourceId: source.id,
         enabled: false,
-        smtpAccountId: null,
-        emailRecipients: []
+        delivery: { method: 'in-app' }
       })
       cleanup.push(['alert-rules/' + rule.id])
       const addEvent = async (name) => {
@@ -200,7 +199,7 @@ test(
         ['users', 'GET'],
         ['users', 'POST', {}],
         ['data-sources', 'POST', {}],
-        ['smtp-accounts', 'GET'],
+        ['alert-hooks', 'GET'],
         ['dashboard-folders', 'POST', { name: 'Restricted' }]
       ]) {
         assert.equal((await request(editor.context, path, method, data)).status(), 403, path)

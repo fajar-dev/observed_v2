@@ -140,7 +140,7 @@ test(
         }
 
         return route.fulfill({
-          json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? []
+          json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
         })
       })
       const page = await context.newPage()

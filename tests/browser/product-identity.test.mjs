@@ -91,7 +91,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
         })
       }
 
-      if (path === 'smtp-accounts' || path === 'smtp-accounts/options') {
+      if (path === 'alert-hooks' || path === 'alert-hooks/options') {
         return route.fulfill({ json: [state.first] })
       }
 
@@ -201,7 +201,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       ['/configuration', 'Configuration'],
       ['/users', 'Users'],
       ['/profile', 'Profile'],
-      ['/configuration?section=smtp-accounts', 'Configuration'],
+      ['/configuration?section=alert-hooks', 'Configuration'],
       ['/dashboards/new', 'New dashboard']
     ]) {
       await page.goto(baseUrl + path)
@@ -337,19 +337,19 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
             })
             .click()
         })
-      } else if (path.includes('smtp-accounts')) {
-        await inspectDialog(page, 'Add SMTP account', () =>
+      } else if (path.includes('alert-hooks')) {
+        await inspectDialog(page, 'Add alert hook', () =>
           page
             .getByRole('button', {
-              name: 'Add SMTP account',
+              name: 'Add alert hook',
               exact: true
             })
             .click()
         )
-        await inspectDialog(page, 'Edit SMTP account', async () => {
+        await inspectDialog(page, 'Edit alert hook', async () => {
           await page
             .getByRole('button', {
-              name: 'SMTP account actions',
+              name: 'Alert hook actions',
               exact: true
             })
             .first()

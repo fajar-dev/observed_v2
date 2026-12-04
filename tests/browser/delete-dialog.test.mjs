@@ -56,7 +56,7 @@ test(
             canRefresh: false
           },
           'data-sources': [state.source],
-          'smtp-accounts/options': [state.first],
+          'alert-hooks/options': [state.first],
           'dashboards': [dashboard],
           'dashboard-folders': [],
           'alert-rules': [state.alert],
@@ -69,7 +69,7 @@ test(
         }
 
         return route.fulfill({
-          json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? []
+          json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
         })
       })
       const page = await context.newPage()
@@ -81,10 +81,10 @@ test(
         ['/alerts', 'Alert actions', state.alert.name, 'alert rule'],
         ['/configuration', 'Data source actions', state.source.name, 'data source'],
         [
-          '/configuration?section=smtp-accounts',
-          'SMTP account actions',
+          '/configuration?section=alert-hooks',
+          'Alert hook actions',
           state.first.name,
-          'SMTP account'
+          'Alert Hook'
         ],
         ['/users', 'User actions', user.name, 'user']
       ]) {
