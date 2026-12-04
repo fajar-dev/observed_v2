@@ -44,7 +44,7 @@ Use InfluxDB credentials with minimum read privileges. The InfluxQL read-only ch
 
 Check a known measurement with a short time range after the connection test. Give the source a name that users can distinguish in selectors. Confirm that its read permissions cover the measurements users need, without using a database administrator credential just to make discovery work.
 
-All signed-in users can query this connection. Dashboard and alert permissions protect saved resources, not the underlying source data. Use an appropriate deployment boundary if different groups must not query the same data.
+All signed-in users can query this connection. Role capabilities control changes to saved monitoring resources; they do not partition source data. Use an appropriate deployment boundary if different groups must not query the same data.
 
 ## Common setup mistakes
 

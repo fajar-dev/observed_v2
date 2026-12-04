@@ -165,3 +165,8 @@ If the panel shows **No data**, start with the range and filters. If it shows an
 ## Large results
 
 Charts adapt the number of drawn points to the panel width while retaining peaks. They do not replace the received data used for calculations. Zoom into a shorter time range for individual sample detail. Large tables let you scroll through all returned rows, loading visible rows into the interface as needed. If a result is partial, the panel says so; Query inspector shows the active row limit. An administrator can adjust [query capacity](../configuration/environment.md#query-capacity) for larger installations.
+
+
+## Sensor measurement context
+
+For SHMS panels, include the sensor or sensor group in the title and choose a display unit that matches the stored quantity. For example, use a custom millimetre suffix for a field stored in millimetres. Display formatting does not calibrate sensors or convert the source measurement. Use explicit structure/sensor filters and verify their results before comparing series.

@@ -2,6 +2,18 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-04 (SHMS interface and authentication)
+
+Tracking issue: [#14 — Refresh SHMS identity and authentication experience](https://github.com/fajar-dev/observed_v2/issues/14).
+
+- Positioned Observed as a Structural Health Monitoring System (SHMS) for visualizing sensor readings, reviewing structural response trends, and receiving configured alerts. Updated English/Indonesian copy, metadata, alert emails, guides, OpenAPI examples, and demonstration screenshots while preserving AMTI branding.
+- Rewrote authentication into focused credential, verification, layout, and banner components. The full-viewport layout places the form on the left and an inset SHMS banner on the right, with a continuous gradient/dot background and subtle decorative rings.
+- Added glass sensor cards combining Strain Gauge and Accelerometer charts with Temperature, Tilt Meter, and Laser Distance Meter metrics. Readings are illustrative and do not represent a live installation or a safety assessment.
+- Added the runtime `APP_COMPANY` banner label without an icon. Enlarged the authentication logo to 52 px and retained its full light/dark version on mobile. Removed the adjacent wordmark, footer list/divider, and authentication Appearance/Language controls while retaining saved browser preferences.
+- Balanced responsive typography, shared input styling without leading icons, loading/retry states, provider sign-in, first-administrator setup, remembered sessions, and authenticator/recovery verification. Standalone preference buttons use the shared soft style; sidebar menus retain their ghost style.
+- Kept monitoring data, identifiers, queries, role permissions, session protection, and sensor acquisition boundaries unchanged.
+- Verified 153 unit tests, five fixture browser checks for authentication/layout/localization/identity, and full mobile-logo selection in light/dark modes. Formatting, lint, type checking, dependency audit, documentation/OpenAPI validation, architecture inventory, and production build/release-output preparation passed.
+
 ## Localization — 2026-12-04
 
 Tracking issue: [#12 — Add English and Indonesian localization and appearance preferences](https://github.com/fajar-dev/observed_v2/issues/12).

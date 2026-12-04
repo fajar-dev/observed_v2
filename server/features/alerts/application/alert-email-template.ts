@@ -132,7 +132,7 @@ export function renderAlertEmail(view: AlertEmailView): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="footer" style="width:100%;max-width:${theme.cardMaxWidth}px;table-layout:fixed;border-collapse:collapse;">
         <tr><td align="center" style="padding:${theme.spacing.md}px ${theme.spacing.sm}px 0;${label}${wrap}">
           <p style="margin:0;">${escapeHtml(delivery)}</p>
-          <p style="margin:${theme.spacing.sm}px 0 0;">This is an automated alert notification. Please do not reply to this email.</p>
+          <p style="margin:${theme.spacing.sm}px 0 0;">This is an automated SHMS monitoring notification. Please do not reply to this email.</p>
         </td></tr>
       </table>
     </td></tr>

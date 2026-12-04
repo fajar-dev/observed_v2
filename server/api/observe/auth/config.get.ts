@@ -1,9 +1,12 @@
 import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { getApplication } from '~~/server/bootstrap/application'
 
-export default defineApplicationHandler((event) => {
+export default defineApplicationHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
-  const { auth, oauth } = getApplication()
+  const { auth, oauth, company } = getApplication()
 
-  return auth.configuration(oauth.enabled())
+  return {
+    ...(await auth.configuration(oauth.enabled())),
+    company
+  }
 })

@@ -7,11 +7,11 @@ export default defineNuxtPlugin<{ applicationApi: ApplicationApi }>((app) => {
     path: string,
     options?: import('~/shared/http/application-api').RequestOptions
   ) => $fetch<T>(path, options) as Promise<T>
-  const renewal = new SessionRenewal(fetcher, action =>
-    import.meta.client && navigator.locks
+  const renewal = new SessionRenewal(fetcher, async (action) => {
+    await (import.meta.client && navigator.locks
       ? navigator.locks.request('observe-refresh', action)
-      : action()
-  )
+      : action())
+  })
 
   function expired(): Promise<void> {
     expiring ??= app

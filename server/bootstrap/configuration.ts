@@ -4,6 +4,7 @@ import { readTimeZone } from './time-zone'
 import { ApplicationError } from '~~/server/domain/application-error'
 
 export type ApplicationConfiguration = {
+  company: string
   databaseUrl: string
   secretKey: string
   environment: NodeJS.ProcessEnv
@@ -43,6 +44,7 @@ export function readApplicationConfiguration(
   }
 
   return {
+    company: environment.APP_COMPANY?.trim() || 'AMTI',
     timeZone: readTimeZone(environment),
     queryLimits: readQueryLimits(environment),
     databaseUrl,

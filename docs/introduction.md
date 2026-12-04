@@ -1,21 +1,25 @@
 # Introduction
 
-Observed is a custom dashboard application for InfluxDB time-series data. Build charts, tables, and summary panels, define alert rules, and receive email alerts through SMTP. In-app notifications also keep alert activity available inside the application.
+Observed is a **Structural Health Monitoring System (SHMS)** for visualizing sensor data and reviewing how structures respond over time. Use dashboards to inspect measurements such as displacement, strain, vibration, tilt, and temperature from your configured data sources. Monitoring rules provide in-app notifications and optional email alerts when a configured sensor condition is met or readings are missing.
 
 ## What you can do
 
-- **Visualize your data** with charts, tables, gauges, and summary values.
-- **Organize dashboards** with folders, filters, and collapsible sections.
-- **Explore changes over time** using time ranges, refresh controls, and dashboard variables.
-- **Monitor conditions** with alert rules and review their activity.
-- **Stay informed** through in-app notifications and optional email messages.
-- **Control access** with user roles for dashboards and alerts.
-- **Reuse dashboards** through JSON import and export.
+- **Visualize sensor readings** with time-series charts, tables, gauges, and summary values.
+- **Organize monitoring views** by structure, sensor group, or location using folders, dashboard filters, and collapsible sections.
+- **Review structural response trends** using time ranges, refresh controls, and sensor filters.
+- **Monitor configured conditions** with threshold and missing-data rules, evaluation history, and notifications.
+- **Keep the monitoring team informed** through shared in-app notifications and optional email delivery.
+- **Manage team access** with Admin, Editor, and Viewer roles.
+- **Reuse monitoring layouts** through dashboard JSON import and export.
+
+## Sensor data and interpretation
+
+Observed reads sensor measurements already stored in InfluxDB. Data acquisition, sensor calibration, and ingestion are managed outside this application. A connection does not collect readings or create example measurements. Display units, query aggregation, and monitoring limits must match your sensor data and monitoring plan.
+
+A dashboard shows the query results for its selected period. An alert records whether its configured condition is met; it does not independently determine a structure's safety or diagnose damage. Review the readings, their timestamps, and the monitoring context when interpreting a change.
 
 ## Getting started
 
-Sign in, open a dashboard, and choose the time range or filters you need. If you can create dashboards, add panels and save your changes. Administrators manage data connections and user access.
-
-Observed uses data from configured sources. Connecting a source does not collect new measurements or populate example data. All signed-in roles see the same monitoring content; role controls write actions.
+Sign in, open a sensor dashboard, and select the time range and filters you need. Admins and Editors can build dashboards and manage alert rules. Administrators configure data connections and team accounts. All signed-in roles see the same dashboards, alerts, and notification history.
 
 Continue with [getting started](guides/getting-started.md). Administrators and developers can find setup and technical details in the [documentation index](README.md).

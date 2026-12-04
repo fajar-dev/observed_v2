@@ -2,6 +2,8 @@
 
 ## Sign in
 
+On desktop, the sign-in form is on the left and a SHMS sensor-dashboard banner is on the right. The same layout supports first-administrator setup and MFA verification. Mobile keeps the form full-width. A larger AMTI logo sits at the far left of the form area, without an adjacent wordmark or divider. Authentication pages omit Appearance and Language controls while retaining the saved browser preferences.
+
 Use your email and password, or an enabled Google or Microsoft sign-in option. If you do not have access, ask an administrator to create an account.
 
 **Remember me** is off by default for email/password sign-in. Leave it off to use browser-session cookies, or turn it on to keep the sign-in for up to 30 days. The choice is retained through MFA verification and token refresh. Signing out or revoking the session ends it earlier. Browser session-restore settings can restore session cookies; sign out when you need to explicitly end access.

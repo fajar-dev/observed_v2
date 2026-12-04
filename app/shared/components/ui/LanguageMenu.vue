@@ -7,11 +7,13 @@ const props = withDefaults(
     collapsed?: boolean
     side?: 'top' | 'right' | 'bottom'
     size?: 'sm' | 'md'
+    variant?: 'soft' | 'ghost'
   }>(),
   {
     collapsed: true,
     side: 'bottom',
-    size: 'sm'
+    size: 'md',
+    variant: 'soft'
   }
 )
 const { t, locale, setLocale } = useLocalization()
@@ -44,7 +46,7 @@ const items = computed<DropdownMenuItem[]>(() => [
       :square="props.collapsed"
       :size="props.size"
       color="neutral"
-      variant="ghost"
+      :variant="props.variant"
     />
   </UDropdownMenu>
 </template>

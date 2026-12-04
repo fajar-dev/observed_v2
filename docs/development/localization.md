@@ -2,7 +2,7 @@
 
 Observed supports English (`en`, the default) and Indonesian (`id`) using `@nuxtjs/i18n`. Nuxt UI follows the selected module locale automatically through `UApp`, including built-in component labels and calendar behavior. Routes use `no_prefix`: changing language never changes resource URLs, route identifiers, or API contracts.
 
-The shared Language menu appears beside Appearance in the desktop sidebar footer, mobile header, authentication controls, and documentation/Swagger header. It offers English and Bahasa Indonesia. Browser storage under `observed-language` remembers the last choice across reloads, sign-out, and later visits. Fresh browsers always start in English, independent of their device language. An unsupported stored value falls back to English.
+The shared Language menu appears beside Appearance in the desktop sidebar footer, mobile header and documentation/Swagger header. Authentication has no preference controls and continues to use the last saved language and appearance. It offers English and Bahasa Indonesia. Browser storage under `observed-language` remembers the last choice across reloads, sign-out, and later visits. Fresh browsers always start in English, independent of their device language. An unsupported stored value falls back to English.
 
 ## Catalogs and application code
 

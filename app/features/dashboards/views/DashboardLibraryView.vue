@@ -236,7 +236,7 @@ useErrorToast(
         <UFormField :label="t('dashboards.folderName')">
           <UInput
             v-model="folderName"
-            :placeholder="t('dashboards.applicationMetrics')"
+            :placeholder="t('dashboards.structureMonitoringExample')"
             class="w-full"
             @keydown.enter="createFolder"
           />

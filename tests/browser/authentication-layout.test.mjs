@@ -56,6 +56,7 @@ test('authentication controls fit all supported viewport sizes', async () => {
         if (path === 'auth/config') {
           return route.fulfill({
             json: {
+              company: 'AMTI',
               setupRequired: scenario === 'setup',
               providers: scenario === 'providers' ? ['google', 'microsoft'] : []
             }
@@ -85,36 +86,24 @@ test('authentication controls fit all supported viewport sizes', async () => {
       await page.evaluate(() => document.fonts.ready)
 
       if (scenario === 'local') {
-        await page
-          .locator('[data-signal]')
-          .evaluateAll(elements =>
-            Promise.all(
-              elements.flatMap(element =>
-                element.getAnimations().map(animation => animation.finished)
-              )
-            )
-          )
+        const formBounds = await page.locator('.auth-entry').boundingBox()
+        const bannerBounds = await page.locator('.auth-story').boundingBox()
+        assert.ok(formBounds.x + formBounds.width <= bannerBounds.x)
+        assert.ok(bannerBounds.y > 0 && bannerBounds.x + bannerBounds.width < 1600)
+        assert.equal(await page.locator('.auth-story').getByRole('list').count(), 0)
+        assert.equal(await page.locator('.auth-sensor-charts svg').count(), 5)
 
         for (const width of [1440, 390]) {
           await page.setViewportSize({
             width,
             height: 900
           })
+          await page.evaluate(
+            () =>
+              new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+          )
           await page.screenshot({ path: '/tmp/observed-auth-redesign-' + width + '.png' })
         }
-
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        const signals = await page.locator('[data-signal]').evaluateAll(elements =>
-          elements.map(element => ({
-            animation: getComputedStyle(element).animationName,
-            offset: getComputedStyle(element).strokeDashoffset
-          }))
-        )
-        assert.ok(
-          signals.length > 0
-          && signals.every(signal => signal.animation === 'none' && signal.offset === '0px')
-        )
-        await page.emulateMedia({ reducedMotion: 'no-preference' })
       }
 
       for (const [width, height] of viewports) {

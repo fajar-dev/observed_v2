@@ -1,5 +1,7 @@
 # Application architecture
 
+Observed provides the SHMS presentation and monitoring layer for sensor measurements already stored in InfluxDB. Acquisition and sensor calibration remain outside the application.
+
 ## Runtime components
 
 ```mermaid
@@ -114,3 +116,8 @@ The query application layer owns cancellation-aware query batches. Shared `Lates
 OAuth orchestration lives in `OAuthService`, behind identity-provider, account, encryption, and clock ports. HTTP routes only extract cookies/request metadata, invoke the service, write sessions, and redirect. Linking revalidates the original session; malformed, expired, or cross-provider flow state cannot issue a session.
 
 Authentication persistence is composed in [authentication.ts](../../server/bootstrap/authentication.ts) from focused account, session, provider-identity, and attempt repositories. Row decoding is shared inside that feature infrastructure. Account protection, refresh rotation, session guards, and identity binding retain their transactional locks.
+
+
+## Authentication presentation
+
+`SignInView` coordinates the existing `useSignIn` flow. `AuthCredentialsForm` handles sign-in/setup fields and validation; `AuthVerificationForm` handles authenticator and recovery-code entry. `AuthLayout` owns the full-viewport form/banner split, and `AuthBanner` owns the decorative SHMS preview. Form state types live in the feature domain. Authentication services, HTTP contracts, session rotation, and MFA proof validation remain in their existing layers.

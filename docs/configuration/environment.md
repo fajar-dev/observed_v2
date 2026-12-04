@@ -1,11 +1,12 @@
 # Environment reference
 
-Server environment is read by [configuration.ts](../../server/bootstrap/configuration.ts), authentication modules. Never expose credentials in frontend payloads. The configured display time zone is public. `OBSERVE_` is the technical configuration prefix retained for the Observed product.
+Server environment is read by [configuration.ts](../../server/bootstrap/configuration.ts), authentication modules. Never expose credentials in frontend payloads. The configured company label and display time zone are public. `OBSERVE_` is the technical configuration prefix retained for the Observed product.
 
 ## Application
 
 | Variable | Default/behavior | Purpose |
 | --- | --- | --- |
+| `APP_COMPANY` | `AMTI` when omitted or blank | Public company label on the authentication banner; whitespace is trimmed, served through auth configuration, and rendered as plain text |
 | `DATABASE_URL` | Required | Application database URL using `postgresql://` or `postgres://` |
 | `OBSERVE_TIMEZONE` | `UTC` when omitted or empty | IANA display time zone shared by dashboards, date inputs, history, notifications, and alert emails, for example `Asia/Jakarta` |
 | `OBSERVE_SECRET_KEY` | Required | Base64 decoding to exactly 32 bytes; credential/MFA-secret encryption and JWT signing-key derivation |

@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 340,
+  "runtimeModules": 344,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -40,7 +40,7 @@
     },
     {
       "path": "app/assets/styles/auth.css",
-      "lines": 302,
+      "lines": 267,
       "reachable": null
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "path": "app/assets/styles/tokens.css",
-      "lines": 250,
+      "lines": 252,
       "reachable": null
     },
     {
@@ -124,18 +124,33 @@
       "reachable": true
     },
     {
-      "path": "app/features/auth/components/AuthIllustration.vue",
-      "lines": 260,
+      "path": "app/features/auth/components/AuthBanner.vue",
+      "lines": 28,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/AuthCredentialsForm.vue",
+      "lines": 91,
       "reachable": true
     },
     {
       "path": "app/features/auth/components/AuthLayout.vue",
-      "lines": 65,
+      "lines": 23,
       "reachable": true
     },
     {
       "path": "app/features/auth/components/AuthProviderButton.vue",
       "lines": 73,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/AuthSensorCharts.vue",
+      "lines": 225,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/AuthVerificationForm.vue",
+      "lines": 83,
       "reachable": true
     },
     {
@@ -170,12 +185,17 @@
     },
     {
       "path": "app/features/auth/composables/useSignIn.ts",
-      "lines": 104,
+      "lines": 106,
       "reachable": true
     },
     {
       "path": "app/features/auth/composables/useUsers.ts",
       "lines": 131,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/domain/auth-form.ts",
+      "lines": 10,
       "reachable": true
     },
     {
@@ -185,7 +205,7 @@
     },
     {
       "path": "app/features/auth/views/SignInView.vue",
-      "lines": 204,
+      "lines": 115,
       "reachable": true
     },
     {
@@ -720,22 +740,22 @@
     },
     {
       "path": "app/shared/components/layout/ApplicationBrand.vue",
-      "lines": 63,
+      "lines": 75,
       "reachable": true
     },
     {
       "path": "app/shared/components/layout/ApplicationHeader.vue",
-      "lines": 113,
+      "lines": 119,
       "reachable": true
     },
     {
       "path": "app/shared/components/layout/ApplicationSidebar.vue",
-      "lines": 87,
+      "lines": 89,
       "reachable": true
     },
     {
       "path": "app/shared/components/ui/AppearanceMenu.vue",
-      "lines": 72,
+      "lines": 74,
       "reachable": true
     },
     {
@@ -775,7 +795,7 @@
     },
     {
       "path": "app/shared/components/ui/LanguageMenu.vue",
-      "lines": 50,
+      "lines": 52,
       "reachable": true
     },
     {
@@ -935,7 +955,7 @@
     },
     {
       "path": "server/api/observe/auth/config.get.ts",
-      "lines": 9,
+      "lines": 12,
       "reachable": true
     },
     {
@@ -1200,7 +1220,7 @@
     },
     {
       "path": "server/bootstrap/application.ts",
-      "lines": 117,
+      "lines": 118,
       "reachable": true
     },
     {
@@ -1210,7 +1230,7 @@
     },
     {
       "path": "server/bootstrap/configuration.ts",
-      "lines": 53,
+      "lines": 55,
       "reachable": true
     },
     {
@@ -1295,7 +1315,7 @@
     },
     {
       "path": "server/features/alerts/application/format-alert-notification.ts",
-      "lines": 128,
+      "lines": 134,
       "reachable": true
     },
     {
@@ -1650,7 +1670,7 @@
     },
     {
       "path": "shared/domain/auth.ts",
-      "lines": 83,
+      "lines": 84,
       "reachable": true
     },
     {

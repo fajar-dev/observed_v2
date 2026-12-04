@@ -1,13 +1,13 @@
 # Observed
 
-Observed is a custom dashboard application for InfluxDB time-series data, with charts, tables, threshold/no-data alerts, SMTP email delivery, and in-app notifications. This checkout is for local development.
+Observed is a Structural Health Monitoring System (SHMS) for visualizing sensor data, reviewing structural response trends, and tracking configured sensor conditions. It provides dashboards, threshold/missing-data alerts, SMTP email delivery, and in-app notifications. This checkout is for local development.
 
 ## Requirements
 
 - Bun 1.4.4, as declared in `package.json`.
 - Node.js compatible with the Nuxt tooling.
 - A local PostgreSQL server and a dedicated application database.
-- An InfluxDB source containing measurements for data-dependent features.
+- An InfluxDB source containing sensor measurements for data-dependent features.
 
 ## Start locally
 

@@ -22,9 +22,9 @@ On desktop, the sidebar starts expanded on the first visit. Use the sidebar butt
 
 ## Example workflow
 
-For temperature measurements, build a time-series panel using your temperature field and a device filter. Choose units matching the stored values. Create an alert with the value to check, a suitable summary method, and a threshold suited to the monitored metric. Test the preview and empty-data behavior before enabling delivery.
+For displacement measurements, build a time-series panel using your displacement field and filters for the structure and sensor. Choose units matching the stored values, such as millimetres when the source stores millimetres. Create an alert using the monitoring condition defined for that sensor, then check its preview, time range, and missing-data behavior before enabling delivery.
 
-Use the measurements and device names available in your own data. Connecting a source does not create example data.
+Use the structure identifiers, sensor names, and fields available in your own data. Connecting a source does not create example data.
 
 ## Before you begin
 
@@ -41,7 +41,7 @@ Have the installation address and your sign-in details ready. You do not need to
 
 ## Find your way around
 
-![Overview with summary cards, recent dashboards, and alert activity](../assets/screenshots/overview.png)
+![SHMS overview with sensor dashboard summaries and recent dashboards](../assets/screenshots/overview.png)
 
 *Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 

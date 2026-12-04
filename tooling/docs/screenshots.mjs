@@ -25,32 +25,32 @@ const user = {
 }
 const source = {
   ...state.source,
-  name: 'InfluxDB metrics'
+  name: 'SHMS sensor data'
 }
 const panel = {
   ...state.dashboard.panels[0],
-  title: 'Response time trend',
+  title: 'Displacement trend',
   span: 8,
   height: 6,
   query:
-    'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == "request_metrics" and r._field == "value")',
+    'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == "structural_sensors" and r._field == "displacement_mm")',
   options: {
     ...state.dashboard.panels[0].options,
-    unit: 'milliseconds',
+    unit: 'suffix:mm',
     decimals: 1
   }
 }
 const dashboard = {
   ...state.dashboard,
-  name: 'Application performance',
-  description: 'Request trends and service availability',
-  folder: 'Operations',
+  name: 'Structure A monitoring',
+  description: 'Displacement readings and sensor monitoring',
+  folder: 'Structure A',
   panels: [
     panel,
     {
       ...panel,
       id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-      title: 'Latest response time',
+      title: 'Latest displacement',
       type: 'stat',
       span: 4,
       options: {
@@ -62,18 +62,18 @@ const dashboard = {
 }
 const alert = {
   ...state.alert,
-  name: 'Response time above limit',
+  name: 'Displacement above configured limit',
   query:
-    'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == "request_metrics" and r._field == "value")',
-  threshold: 35,
-  summary: 'Review application response times and request processing.',
+    'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == "structural_sensors" and r._field == "displacement_mm")',
+  threshold: 2.5,
+  summary: 'Review displacement readings and timestamps for Structure A.',
   severity: 'warning',
   pendingFor: 300,
   reducer: 'last',
-  field: 'value',
+  field: '_value',
   evaluation: {
     state: 'normal',
-    value: 24.8,
+    value: 1.8,
     time: new Date().toISOString()
   }
 }
@@ -84,8 +84,8 @@ const event = {
   alertName: alert.name,
   sourceName: source.name,
   state: 'recovered',
-  value: 24.8,
-  threshold: 35,
+  value: 1.8,
+  threshold: 2.5,
   operator: 'gt',
   summary: alert.summary,
   occurredAt: new Date().toISOString()
@@ -97,11 +97,12 @@ const notifications = {
 }
 const readings = Array.from({ length: 30 }, (_, index) => ({
   _time: new Date(Date.now() - (29 - index) * 120000).toISOString(),
-  value: 24 + Math.sin(index / 3) * 2 + index / 40,
-  instance: 'Instance A'
+  _value: 1.5 + Math.sin(index / 3) * 0.2 + index / 400,
+  _field: 'displacement_mm',
+  instance: 'Sensor-01'
 }))
 const query = {
-  columns: ['_time', 'value', 'instance'],
+  columns: ['_time', '_value', '_field', 'instance'],
   rows: readings,
   duration: 12,
   truncated: false
@@ -137,7 +138,7 @@ const records = {
   'smtp-accounts/options': [
     {
       id: state.first.id,
-      name: 'Operations'
+      name: 'Structure A'
     }
   ],
   'dashboard-folders': [],
@@ -200,8 +201,8 @@ try {
     if (path.startsWith('data-sources/') && path.endsWith('/schema')) {
       return route.fulfill({
         json: {
-          measurements: ['request_metrics'],
-          fields: ['value'],
+          measurements: ['structural_sensors'],
+          fields: ['displacement_mm'],
           tags: ['instance']
         }
       })
@@ -211,7 +212,7 @@ try {
       return route.fulfill({
         json: {
           columns: ['_value'],
-          rows: [{ _value: 'request_metrics' }],
+          rows: [{ _value: 'structural_sensors' }],
           duration: 1,
           truncated: false
         }
@@ -261,7 +262,7 @@ try {
   }
 
   await page.goto(baseUrl + '/configuration?section=smtp-accounts')
-  await page.getByText('Operations', { exact: true }).waitFor()
+  await page.getByText(state.first.name, { exact: true }).waitFor()
   await capture('smtp-accounts')
   await page.goto(baseUrl + '/dashboards?import=1')
   await page
@@ -387,7 +388,7 @@ try {
       exact: true
     })
     .click()
-  await editor.getByText('normal · 24.8', { exact: true }).waitFor()
+  await editor.getByText('normal · 1.8', { exact: true }).waitFor()
   await capture('alert-editor')
   await page
     .getByRole('button', {

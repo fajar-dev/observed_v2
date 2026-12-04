@@ -44,6 +44,7 @@ const navigation = useAppNavigation()
           :disabled="!isCollapsed"
         >
           <AppearanceMenu
+            variant="ghost"
             :collapsed="isCollapsed"
             :size="isCollapsed ? 'md' : 'sm'"
             side="top"
@@ -55,6 +56,7 @@ const navigation = useAppNavigation()
           :disabled="!isCollapsed"
         >
           <LanguageMenu
+            variant="ghost"
             :collapsed="isCollapsed"
             :size="isCollapsed ? 'md' : 'sm'"
             side="top"

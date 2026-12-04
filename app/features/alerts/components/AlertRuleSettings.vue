@@ -26,7 +26,7 @@ function setAccount(value: string) {
         >
           <UInput
             v-model="form.name"
-            :placeholder="t('alerts.responseTimeAboveThreshold')"
+            :placeholder="t('alerts.displacementLimitExample')"
             class="w-full"
           />
         </UFormField>
