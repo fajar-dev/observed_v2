@@ -39,7 +39,7 @@ for (const [, namespace, name] of readFileSync(
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@comark/vue', '@nuxt/eslint', '@nuxt/ui'],
+  modules: ['@comark/vue', '@nuxt/eslint', '@nuxt/ui', '@nuxtjs/i18n'],
   ssr: false,
 
   components: [
@@ -134,6 +134,10 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+  colorMode: {
+    preference: 'system',
+    fallback: 'light'
+  },
   appConfig: {
     ui: {
       tv: { twMergeConfig: { extend: { theme: semanticTheme } } }
@@ -148,6 +152,7 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'bun',
+    externals: { inline: ['devalue'] },
     minify: true,
     sourceMap: false
   },
@@ -181,6 +186,25 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
+  },
+  i18n: {
+    defaultLocale: 'en',
+    strategy: 'no_prefix',
+    detectBrowserLanguage: false,
+    locales: [
+      {
+        code: 'en',
+        language: 'en',
+        name: 'English',
+        file: 'en.json'
+      },
+      {
+        code: 'id',
+        language: 'id',
+        name: 'Bahasa Indonesia',
+        file: 'id.json'
+      }
+    ]
   },
   icon: {
     provider: 'server',
