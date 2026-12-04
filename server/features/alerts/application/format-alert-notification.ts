@@ -30,8 +30,14 @@ export function formatAlertNotification(
   const firing = evaluation.state === 'firing'
   const status = firing ? 'Firing' : 'Recovered'
   const title = singleLine(rule.name)
-  const description = firing ? 'The alert condition is active.' : 'The alert condition has cleared.'
   const noData = rule.condition === 'no_data'
+  const description = noData
+    ? firing
+      ? 'Sensor readings are missing for the configured monitoring window.'
+      : 'Sensor readings are available again for this monitoring rule.'
+    : firing
+      ? 'The configured sensor alert condition is active.'
+      : 'The configured sensor alert condition is no longer met.'
   const valueLabel = noData ? 'Data age' : 'Current value'
   const conditionLabel = noData ? 'No data for' : 'Threshold'
   const value = noData
@@ -105,7 +111,7 @@ export function formatAlertNotification(
       ...(summary ? ['', 'Summary:', summary] : []),
       '',
       delivery,
-      'This is an automated alert notification. Please do not reply to this email.'
+      'This is an automated SHMS monitoring notification. Please do not reply to this email.'
     ].join('\n'),
     html: renderAlertEmail({
       brand: product.name,

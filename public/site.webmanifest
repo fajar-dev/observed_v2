@@ -1,14 +1,22 @@
 {
   "name": "Observed",
   "short_name": "Observed",
-  "description": "Build custom dashboards with InfluxDB data, explore time-series metrics, and receive email alerts.",
+  "description": "Observed is a Structural Health Monitoring System (SHMS) for visualizing sensor data, reviewing structural response trends, and receiving monitoring alerts.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2D4E6F",
   "icons": [
-    { "src": "/icons/icon_192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon_512x512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "/icons/icon_192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon_512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }

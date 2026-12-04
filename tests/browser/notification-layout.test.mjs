@@ -247,7 +247,7 @@ test('notification inbox delivers event history without read controls or mobile 
           exact: true
         })
         .click()
-      await page.getByText('No notifications yet.', { exact: true }).waitFor()
+      await page.getByText('No sensor monitoring notifications yet.', { exact: true }).waitFor()
       assert.equal(await indicator.count(), 0, 'Empty inbox never displays a dot')
       assert.ok(notificationRequests.length > 0)
       assert.ok(notificationRequests.every(method => method === 'GET'))

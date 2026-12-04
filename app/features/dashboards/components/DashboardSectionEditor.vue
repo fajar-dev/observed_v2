@@ -35,7 +35,7 @@ const schema = z.object({
             v-model="sectionForm.title"
             class="w-full"
             autofocus
-            :placeholder="t('dashboards.overviewMetrics')"
+            :placeholder="t('dashboards.sensorOverviewExample')"
           />
         </UFormField>
         <UFormField

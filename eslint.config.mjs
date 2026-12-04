@@ -86,7 +86,7 @@ export default withNuxt(
             '^(panel-surface|panel-heading|panel-body|panel-drag-handle|panel-menu|metric-value|stat-label|query-chart|chart-plot|chart-legend|query-visualization|visualization-table|stat-grid|gauge-grid)$',
             '^documentation-(article|shell)$',
             '^grid-stack(?:-item|-item-content)?$',
-            '^auth-(layout|brand|theme|story|story-content|eyebrow|headline|story-description|illustration|diagram-soft|diagram-node|diagram-label|features|entry|form-container|form-content|form|form-setup|field-password|submit|providers|provider-prefix|form-heading|form-title|form-description)$'
+            '^auth-(layout|brand|theme|story|story-content|eyebrow|headline|story-description|sensor-charts|signal-plot|signal-indicator|chart-note|entry|form-container|form-content|form|form-setup|field-password|submit|providers|provider-prefix|form-heading|form-title|form-description)$'
           ]
         }
       ]

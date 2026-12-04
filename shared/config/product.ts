@@ -1,10 +1,10 @@
 /** Public product identity. Connection settings and persisted monitoring data have independent contracts. */
 export const product = {
   name: 'Observed',
-  title: 'Observed · Custom Dashboards',
+  title: 'Observed · Structural Health Monitoring System',
   description:
-    'Build custom dashboards with InfluxDB data, explore time-series metrics, and receive email alerts.',
-  tagline: 'Your data, your dashboards.',
+    'Observed is a Structural Health Monitoring System (SHMS) for visualizing sensor data, reviewing structural response trends, and receiving monitoring alerts.',
+  tagline: 'Sensor data. Structural insight.',
   themeColor: '#2D4E6F',
   language: 'en',
   locale: 'en_US',

@@ -14,7 +14,7 @@ const labels = {
   <UButton
     :href="'/api/observe/auth/oauth/' + provider"
     external
-    :aria-label="t('auth.continueWith') + labels[provider]"
+    :aria-label="t('auth.continueWithProvider', { provider: labels[provider] })"
     size="md"
     color="neutral"
     variant="soft"
@@ -68,6 +68,6 @@ const labels = {
         />
       </svg>
     </template>
-    <span><span class="auth-provider-prefix">{{ t('auth.continueWithLabel') }} </span>{{ labels[provider] }}</span>
+    <span><span class="auth-provider-prefix">{{ t('auth.continueWithLabel') + ' ' }}</span>{{ labels[provider] }}</span>
   </UButton>
 </template>

@@ -36,7 +36,7 @@ useErrorToast(() => (open.value ? error.value : ''))
       <UInput
         v-model="form.name"
         class="w-full"
-        :placeholder="t('dataSources.applicationMetrics')"
+        :placeholder="t('dataSources.sensorDataExample')"
       />
     </UFormField>
     <UFormField

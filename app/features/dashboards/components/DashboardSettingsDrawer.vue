@@ -86,7 +86,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           >
             <UInput
               v-model="draft.name"
-              :placeholder="t('dashboards.applicationMetrics')"
+              :placeholder="t('dashboards.structureMonitoringExample')"
               class="w-full"
             />
           </UFormField>

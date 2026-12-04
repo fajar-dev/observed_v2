@@ -22,7 +22,7 @@ async function assertProductCopy(page) {
   )
   assert.doesNotMatch(
     copy,
-    /\bworkspace\b|\bObserve\b|AMTI Observe|structural|structure monitoring|civil engineers?|contractors?|\bsensors?\b|\bbridges?\b/i,
+    /\bworkspace\b|\bObserve\b|AMTI Observe|Custom dashboards|Your data, your dashboards\./i,
     page.url()
   )
 }
@@ -85,6 +85,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
         return route.fulfill({
           json: {
             setupRequired: false,
+            company: 'AMTI',
             providers: []
           }
         })
@@ -151,9 +152,13 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       .waitFor()
     await assertProductCopy(page)
     assert.equal(await page.title(), 'Sign in · Observed')
-    assert.match(await page.locator('.auth-story').innerText(), /Custom dashboards/i)
-    assert.match(await page.locator('.auth-story').innerText(), /email alerts/i)
-    assert.match(await page.locator('.auth-story').innerText(), /InfluxDB data/)
+    assert.match(await page.locator('.auth-story').innerText(), /AMTI/)
+    assert.match(await page.locator('.auth-story').innerText(), /receive alerts/i)
+    assert.match(await page.locator('.auth-story').innerText(), /Structure Health/)
+    assert.match(
+      await page.locator('meta[name="description"]').getAttribute('content'),
+      /Structural Health Monitoring System \(SHMS\)/
+    )
     assert.equal(
       await page.locator('meta[name="application-name"]').getAttribute('content'),
       'Observed'

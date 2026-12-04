@@ -1,16 +1,17 @@
+import type { SignInFormState, VerificationFormState } from '../domain/auth-form'
 import type { MfaChallenge } from '#shared/domain/mfa'
 
 export function useSignIn() {
   const router = useRouter()
   const auth = useAuthentication()
   const route = useRoute()
-  const { data: configuration, error: loadError } = useAsyncData(
-    'auth-config',
-    auth.configuration,
-    { server: false }
-  )
+  const {
+    data: configuration,
+    error: loadError,
+    refresh: refreshConfiguration
+  } = useAsyncData('auth-config', auth.configuration, { server: false })
   const { busy, error, perform } = useAsyncAction()
-  const form = reactive({
+  const form = reactive<SignInFormState>({
     email: '',
     password: '',
     name: '',
@@ -18,7 +19,7 @@ export function useSignIn() {
   })
   const settingUp = computed(() => configuration.value?.setupRequired)
   const challenge = ref<MfaChallenge>()
-  const verification = reactive({ code: '' })
+  const verification = reactive<VerificationFormState>({ code: '' })
   const recovery = ref(false)
 
   async function submit() {
@@ -89,6 +90,7 @@ export function useSignIn() {
   return {
     route,
     configuration,
+    refreshConfiguration,
     loadError,
     busy,
     error,

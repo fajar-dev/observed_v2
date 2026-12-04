@@ -29,6 +29,8 @@
   --spacing-sidebar-item: calc(var(--spacing-sidebar-rail) - 2 * var(--spacing-space-sm));
   --spacing-sidebar-brand: 4rem;
   --spacing-sidebar-logo-height: 2.5rem;
+  --spacing-auth-logo-height: 3.25rem;
+  --spacing-auth-logo: calc(var(--spacing-auth-logo-height) * 1024 / 421);
   --spacing-sidebar-logo: calc(var(--spacing-sidebar-logo-height) * 1024 / 421);
   --spacing-logo: calc(var(--spacing-logo-height) * 1024 / 421);
   --spacing-logo-height: 2.125rem;

@@ -169,7 +169,7 @@ test('email logo and recipient footer are escaped and present in HTML and plain 
       assert.ok(content.includes('Sent to johndoe@example.com by Observed.'))
       assert.ok(
         content.includes(
-          'This is an automated alert notification. Please do not reply to this email.'
+          'This is an automated SHMS monitoring notification. Please do not reply to this email.'
         )
       )
     }

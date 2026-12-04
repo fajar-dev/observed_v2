@@ -212,21 +212,37 @@ test(
         })
         .click()
       await page.getByText('Masukkan kata sandi Anda.', { exact: true }).waitFor()
-      await selectLanguage('Bahasa', 'English')
       await page
-        .getByRole('heading', {
-          name: 'Welcome back.',
+        .getByText('Masuk ke dashboard pemantauan sensor Anda.', {
           exact: true
         })
         .waitFor()
       await page.reload()
       await page
-        .getByRole('button', {
-          name: 'Language',
+        .getByRole('heading', {
+          name: 'Selamat datang kembali.',
           exact: true
         })
         .waitFor()
-      assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+      assert.equal(
+        await page
+          .getByRole('button', {
+            name: 'Bahasa',
+            exact: true
+          })
+          .count(),
+        0
+      )
+      assert.equal(
+        await page
+          .getByRole('button', {
+            name: 'Appearance',
+            exact: true
+          })
+          .count(),
+        0
+      )
+      assert.equal(await page.locator('html').getAttribute('lang'), 'id')
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()

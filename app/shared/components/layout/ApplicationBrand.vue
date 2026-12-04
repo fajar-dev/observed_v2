@@ -4,22 +4,34 @@ const { t } = useLocalization()
 const props = withDefaults(
   defineProps<{
     compact?: boolean
-    size?: 'sm' | 'lg'
+    full?: boolean
+    size?: 'sm' | 'lg' | 'xl'
   }>(),
   {
     compact: false,
+    full: false,
     size: 'sm'
   }
 )
 
 const dimensions = computed(() => {
   if (props.compact) {
+    if (props.size === 'xl') {
+      return 'size-control-xl'
+    }
+
     return props.size === 'lg' ? 'size-control-md' : 'size-control-sm'
+  }
+
+  if (props.size === 'xl') {
+    return 'h-auth-logo-height w-auth-logo'
   }
 
   return props.size === 'lg'
     ? 'h-sidebar-logo-height w-sidebar-logo'
-    : 'h-control-sm w-control-sm lg:h-logo-height lg:w-logo'
+    : props.full
+      ? 'h-logo-height w-logo'
+      : 'h-control-sm w-control-sm lg:h-logo-height lg:w-logo'
 })
 </script>
 
@@ -35,7 +47,7 @@ const dimensions = computed(() => {
     >
       <source
         v-if="!props.compact"
-        media="(min-width: 64rem)"
+        :media="props.full ? undefined : '(min-width: 64rem)'"
         srcset="/logo-full.png"
       >
       <img
@@ -50,7 +62,7 @@ const dimensions = computed(() => {
     >
       <source
         v-if="!props.compact"
-        media="(min-width: 64rem)"
+        :media="props.full ? undefined : '(min-width: 64rem)'"
         srcset="/logo-full-light.png"
       >
       <img
