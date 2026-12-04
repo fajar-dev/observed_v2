@@ -8,39 +8,33 @@ import type {
   AlertRulePreview
 } from '#shared/domain/alert-rule'
 
-import type { DataSourceAccess, EmailAccess, Clock } from '~~/server/domain/ports'
+import type { DataSourceAccess, AlertDeliveryAccess, Clock } from '~~/server/domain/ports'
 import type { ResourceStore } from '~~/server/domain/resource-repository'
 import type { AlertPersistence } from '../domain/alert.repository'
 import { alertQuery, evaluateAlertCondition } from './evaluate-data-availability'
-import { deliverAlertEmails } from './alert-email-delivery'
+import { deliverAlertNotifications } from './alert-delivery'
 
 export class AlertService {
   constructor(
     private readonly repository: ResourceStore<'alertRules'> & AlertPersistence,
     private readonly dataSources: DataSourceAccess,
-    private readonly email: EmailAccess,
+    private readonly hooks: AlertDeliveryAccess,
     private readonly clock: Clock,
     private readonly timeZone = 'UTC',
     private readonly logger?: ApplicationLogger
   ) {}
 
-  get(id: string) {
-    return this.repository.get('alertRules', id)
+  async get(id: string) {
+    const { notifiedTargets: _receipts, ...rule } = await this.repository.get('alertRules', id)
+
+    return rule
   }
 
   async saveAlert(input: AlertRuleInput, id?: string) {
     alertQuery(input, this.clock.now().toISOString())
     await this.dataSources.validateSources([input.dataSourceId])
 
-    if (
-      input.smtpAccountId
-      && !(await this.email.list()).some(account => account.id === input.smtpAccountId)
-    ) {
-      throw new ApplicationError({
-        statusCode: 422,
-        statusMessage: 'Select an existing SMTP account'
-      })
-    }
+    await this.hooks.validate(input.delivery)
 
     if (!id) {
       return this.repository.create('alertRules', input)
@@ -69,7 +63,6 @@ export class AlertService {
         id,
         {
           ...input,
-          ...(previous.smtpAccountId !== input.smtpAccountId ? { notifiedRecipients: [] } : {}),
           ...(changed || previous.enabled !== input.enabled ? { pendingSince: null } : {})
         },
         changed ? ['evaluation'] : []
@@ -83,11 +76,13 @@ export class AlertService {
       })
     }
 
-    return result
+    const { notifiedTargets: _receipts, ...saved } = result
+
+    return saved
   }
 
   async previewAlert(
-    input: Omit<AlertRuleInput, 'name' | 'enabled' | 'emailRecipients' | 'smtpAccountId'>
+    input: Omit<AlertRuleInput, 'name' | 'enabled' | 'delivery'>
   ): Promise<AlertRulePreview> {
     const time = this.clock.now().toISOString()
     const queryResult = await this.dataSources.query(alertQuery(input, time))
@@ -138,7 +133,7 @@ export class AlertService {
         pendingSince = null
       }
 
-      let notifiedRecipients = rule.notifiedRecipients ?? []
+      let notifiedTargets = rule.notifiedTargets ?? []
       const firing = evaluation.state === 'firing'
       let notification: AlertNotificationInput | undefined
       let notificationFiring = rule.notificationFiring ?? false
@@ -148,10 +143,12 @@ export class AlertService {
         && (!rule.muteUntil || Date.parse(rule.muteUntil) <= this.clock.now().getTime())
         && (firing || evaluation.state === 'normal')
       ) {
+        const source =
+          firing !== notificationFiring || rule.delivery.method !== 'in-app'
+            ? (await this.dataSources.listSources()).find(source => source.id === rule.dataSourceId)
+            : undefined
+
         if (firing !== notificationFiring) {
-          const source = (await this.dataSources.listSources()).find(
-            source => source.id === rule.dataSourceId
-          )
           notification = {
             alertRuleId: id,
             alertName: rule.name,
@@ -169,24 +166,17 @@ export class AlertService {
           notificationFiring = firing
         }
 
-        if (rule.smtpAccountId && rule.emailRecipients?.length) {
-          const source = (await this.dataSources.listSources()).find(
-            source => source.id === rule.dataSourceId
-          )
-          const delivery = await deliverAlertEmails(
-            rule,
-            evaluation,
-            source?.name ?? rule.dataSourceId,
-            this.email,
-            this.timeZone
-          )
-          notifiedRecipients = delivery.notifiedRecipients
+        const delivery = await deliverAlertNotifications(
+          rule,
+          evaluation,
+          source?.name ?? rule.dataSourceId,
+          this.hooks,
+          this.timeZone
+        )
+        notifiedTargets = delivery.notifiedTargets
 
-          if (delivery.deliveryError) {
-            evaluation.deliveryError = delivery.deliveryError
-          }
-        } else {
-          notifiedRecipients = []
+        if (delivery.deliveryError) {
+          evaluation.deliveryError = delivery.deliveryError
         }
       }
 
@@ -197,7 +187,7 @@ export class AlertService {
           evaluation,
           pendingSince,
           evaluationHistory: [evaluation, ...(rule.evaluationHistory ?? [])].slice(0, 50),
-          notifiedRecipients
+          notifiedTargets
         },
         notification
       )
@@ -215,7 +205,7 @@ export class AlertService {
           lastSeen: evaluation.lastSeen,
           scheduled,
           deliveryFailed: Boolean(evaluation.deliveryError),
-          deliveredRecipients: notifiedRecipients.length
+          deliveredRecipients: notifiedTargets.length
         }
       )
 
@@ -282,7 +272,9 @@ export class AlertService {
     }
   }
 
-  list() {
-    return this.repository.list('alertRules')
+  async list() {
+    return (await this.repository.list('alertRules')).map(
+      ({ notifiedTargets: _receipts, ...rule }) => rule
+    )
   }
 }

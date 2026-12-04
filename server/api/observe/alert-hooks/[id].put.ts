@@ -1,11 +1,8 @@
 import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { getApplication } from '~~/server/bootstrap/application'
 import { resourceId, validateBody } from '~~/server/http/request-validation'
-import { smtpAccountSchema } from '#shared/domain/smtp-account'
+import { alertHookSchema } from '#shared/domain/alert-hook'
 
 export default defineApplicationHandler(async event =>
-  getApplication().smtpAccounts.save(
-    await validateBody(event, smtpAccountSchema),
-    resourceId(event)
-  )
+  getApplication().alertHooks.save(await validateBody(event, alertHookSchema), resourceId(event))
 )

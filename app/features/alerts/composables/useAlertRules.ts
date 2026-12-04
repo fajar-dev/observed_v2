@@ -6,12 +6,16 @@ import { ranges } from '#shared/domain/query'
 import type { AlertRuleInput, AlertRule } from '#shared/domain/alert-rule'
 
 function createAlertRules() {
+  const { t } = useLocalization()
   const apiRequest = useApiRequest()
   const { canWrite } = useAuthentication()
-  usePageSeo('Alerts', 'Manage alert rules and email notifications in Observed.')
+  usePageSeo(
+    () => t('alerts.alerts'),
+    () => t('alerts.manageAlertRulesInObserved')
+  )
   const { data: alerts, error: loadError, status, refresh } = useAlertRuleRecords()
   const { data: sources, error: sourcesError } = useDataSources()
-  const { data: smtpAccounts, error: smtpAccountsError } = useSmtpAccountOptions()
+  const { data: alertHooks, error: alertHooksError } = useAlertHookOptions()
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
   const route = useRoute()
@@ -35,12 +39,13 @@ function createAlertRules() {
       value: item.id
     }))
   )
-  const smtpAccountOptions = computed(() =>
-    smtpAccounts.value.map(item => ({
-      label: item.name,
-      value: item.id
-    }))
-  )
+  const hookOptions = (type: 'email' | 'telegram') =>
+    alertHooks.value
+      .filter(hook => hook.type === type && hook.recipientCount > 0)
+      .map(item => ({
+        label: item.name,
+        value: item.id
+      }))
   const operators = [
     {
       label: 'Is above',
@@ -76,8 +81,7 @@ function createAlertRules() {
         ? cloneValue(rule)
         : {
             dataSourceId: sources.value[0]?.id ?? '',
-            smtpAccountId: null,
-            emailRecipients: []
+            delivery: { method: 'in-app' }
           }
     )
     error.value = ''
@@ -222,7 +226,7 @@ function createAlertRules() {
   })
   let openedFromRoute = false
   watch(
-    () => [route.query.new, sources.value.length, smtpAccounts.value.length],
+    () => [route.query.new, sources.value.length, alertHooks.value.length],
     () => {
       if (!route.query.new) {
         openedFromRoute = false
@@ -255,7 +259,7 @@ function createAlertRules() {
     status,
     sources,
     sourcesError,
-    smtpAccountsError,
+    alertHooksError,
     busy,
     error,
     search,
@@ -270,7 +274,7 @@ function createAlertRules() {
     form,
     source,
     sourceOptions,
-    smtpAccountOptions,
+    hookOptions,
     operators,
     filtered,
     edit,

@@ -4,7 +4,7 @@ import type { DataSource } from '#shared/domain/data-source'
 
 const { t } = useLocalization()
 
-const smtpAccounts = useTemplateRef('smtpAccounts')
+const alertHooks = useTemplateRef('alertHooks')
 const tab = useConfigurationNavigation()
 const {
   sources,
@@ -83,7 +83,7 @@ useErrorToast(loadError, () => t('configuration.couldNotLoadConfiguration'))
   <ApplicationPage
     icon="i-lucide-settings-2"
     :title="t('configuration.configuration')"
-    :description="t('configuration.connectInfluxdbAndManageSmtpAccounts')"
+    :description="t('configuration.connectInfluxdbAndManageAlertHooks')"
   >
     <template #actions>
       <UButton
@@ -96,14 +96,14 @@ useErrorToast(loadError, () => t('configuration.couldNotLoadConfiguration'))
       <UButton
         v-else
         size="sm"
-        :label="t('configuration.addSmtpAccount')"
+        :label="t('configuration.addAlertHook')"
         icon="i-lucide-plus"
-        @click="smtpAccounts?.create()"
+        @click="alertHooks?.create()"
       />
     </template>
     <UTabs
       v-model="tab"
-      :items="[{ label: t('configuration.dataSources'), value: 'data-sources', icon: 'i-lucide-database' }, { label: t('configuration.smtpAccounts'), value: 'smtp-accounts', icon: 'i-lucide-mail' }]"
+      :items="[{ label: t('configuration.dataSources'), value: 'data-sources', icon: 'i-lucide-database' }, { label: t('configuration.alertHooks'), value: 'alert-hooks', icon: 'i-lucide-webhook' }]"
       :content="false"
     />
     <template v-if="tab === 'data-sources'">
@@ -218,9 +218,9 @@ useErrorToast(loadError, () => t('configuration.couldNotLoadConfiguration'))
         :total="total"
       />
     </template>
-    <SmtpAccounts
+    <AlertHooks
       v-else
-      ref="smtpAccounts"
+      ref="alertHooks"
     />
     <DataSourceEditor />
     <ConfirmDeleteDialog

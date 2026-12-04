@@ -86,7 +86,7 @@ for (const publicOrigin of [
               canRefresh: false
             },
             'data-sources': [state.source],
-            'smtp-accounts/options': [],
+            'alert-hooks/options': [],
             'dashboards': [saved],
             'dashboard-folders': [],
             'alert-rules': [],
@@ -115,7 +115,7 @@ for (const publicOrigin of [
           }
 
           return route.fulfill({
-            json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? []
+            json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
           })
         })
         const page = await context.newPage()

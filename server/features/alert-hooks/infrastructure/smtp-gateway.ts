@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
-import type { SmtpAccountInput } from '#shared/domain/smtp-account'
-import type { EmailMessage, EmailTransport } from '~~/server/domain/ports'
+import type { EmailHookInput } from '#shared/domain/alert-hook'
+import type { AlertMessage, EmailTransport } from '~~/server/domain/ports'
 import { ApplicationError } from '~~/server/domain/application-error'
 
 export class SmtpGateway implements EmailTransport {
@@ -8,7 +8,7 @@ export class SmtpGateway implements EmailTransport {
     private readonly createTransport: typeof nodemailer.createTransport = nodemailer.createTransport
   ) {}
 
-  private transport(account: SmtpAccountInput) {
+  private transport(account: EmailHookInput) {
     return this.createTransport({
       host: account.host,
       port: account.port,
@@ -34,7 +34,7 @@ export class SmtpGateway implements EmailTransport {
     })
   }
 
-  async verify(account: SmtpAccountInput) {
+  async verify(account: EmailHookInput) {
     const transport = this.transport(account)
 
     try {
@@ -50,7 +50,7 @@ export class SmtpGateway implements EmailTransport {
     }
   }
 
-  async send(account: SmtpAccountInput, recipient: string, message: EmailMessage) {
+  async send(account: EmailHookInput, recipient: string, message: AlertMessage) {
     const transport = this.transport(account)
 
     try {

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import type { SmtpAccount } from '#shared/domain/smtp-account'
+import type { AlertHook } from '#shared/domain/alert-hook'
 
 const { t } = useLocalization()
 
 const {
-  accounts,
+  hooks,
   loadError,
   status,
   busy,
@@ -15,32 +15,33 @@ const {
   editing,
   testing,
   search,
-  filteredAccounts,
+  filteredHooks,
   form,
   edit,
   save,
   test,
   remove,
-  menu
-} = useSmtpAccountsController()
-const { page, limit, total, items: pageItems } = useListPagination(filteredAccounts, [search])
-const columns: TableColumn<SmtpAccount>[] = [
+  menu,
+  change
+} = useAlertHooksController()
+const { page, limit, total, items: pageItems } = useListPagination(filteredHooks, [search])
+const columns: TableColumn<AlertHook>[] = [
   {
     accessorKey: 'name',
     get header() {
-      return t('smtpAccounts.smtpAccount')
+      return t('alertHooks.alertHook')
     }
   },
   {
     id: 'connection',
     get header() {
-      return t('smtpAccounts.connectionAndSender')
+      return t('alertHooks.destinations')
     }
   },
   {
     id: 'actions',
     get header() {
-      return t('smtpAccounts.actions')
+      return t('alertHooks.actions')
     },
     meta: {
       class: {
@@ -61,26 +62,26 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         v-model="search"
         size="sm"
         icon="i-lucide-search"
-        :placeholder="t('smtpAccounts.searchSmtpAccounts')"
-        :aria-label="t('smtpAccounts.searchSmtpAccounts')"
+        :placeholder="t('alertHooks.searchAlertHooks')"
+        :aria-label="t('alertHooks.searchAlertHooks')"
         class="w-full sm:max-w-search"
       />
     </div>
     <USkeleton
-      v-if="status === 'pending' && !accounts.length"
+      v-if="status === 'pending' && !hooks.length"
       class="h-compact"
     />
     <UEmpty
-      v-else-if="!accounts.length && !loadError"
+      v-else-if="!hooks.length && !loadError"
       variant="naked"
-      icon="i-lucide-mail"
-      :title="t('smtpAccounts.noSmtpAccounts')"
+      icon="i-lucide-webhook"
+      :title="t('alertHooks.noAlertHooks')"
       role="region"
-      :aria-label="t('smtpAccounts.noSmtpAccounts')"
-      :description="t('smtpAccounts.addAnSmtpAccountToSendAlertEmails')"
+      :aria-label="t('alertHooks.noAlertHooks')"
+      :description="t('alertHooks.addAnAlertHookToSendAlertEmails')"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
       size="sm"
-      :actions="[{ label: 'Add SMTP account', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
+      :actions="[{ label: t('alertHooks.addHook'), icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
     />
     <ContentPanel v-else>
       <UTable
@@ -93,7 +94,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
               class="grid size-control-md shrink-none place-items-center rounded-md bg-muted text-primary"
             >
               <UIcon
-                name="i-lucide-mail"
+                :name="row.original.type === 'email' ? 'i-lucide-mail' : 'i-lucide-send'"
                 class="size-icon-md"
               />
             </div>
@@ -107,22 +108,19 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         </template>
         <template #connection-cell="{ row }">
           <div class="min-w-field-sm text-xs text-muted">
-            <p>
-              {{ row.original.host }}:{{ row.original.port }} ·
-              {{ row.original.security === 'none' ? t('smtpAccounts.noEncryption') : row.original.security.toUpperCase() }}
-            </p>
-            <p class="mt-space-xs text-dimmed">
-              {{ row.original.fromAddress }}
+            <p>{{ row.original.type === 'email' ? 'Email' : 'Telegram' }}</p>
+            <p class="mt-space-xs break-words text-dimmed">
+              {{ row.original.type === 'email' ? row.original.recipients.join(', ') || t('alertHooks.needsRecipients') : row.original.chatIds.join(', ') }}
             </p>
           </div>
         </template>
         <template #actions-cell="{ row }">
           <div class="flex items-center justify-end gap-space-sm">
-            <UTooltip :text="t('smtpAccounts.testConnection')">
+            <UTooltip :text="t('alertHooks.testConnection')">
               <UButton
                 size="sm"
                 icon="i-lucide-plug"
-                :aria-label="t('smtpAccounts.testSmtpConnection')"
+                :aria-label="t('alertHooks.testConnection')"
                 color="neutral"
                 variant="ghost"
                 :loading="testing === row.original.id"
@@ -137,7 +135,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
               <UButton
                 size="sm"
                 icon="i-lucide-ellipsis-vertical"
-                :aria-label="t('smtpAccounts.smtpAccountActions')"
+                :aria-label="t('alertHooks.alertHookActions')"
                 color="neutral"
                 variant="ghost"
                 :disabled="busy"
@@ -146,7 +144,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
           </div>
         </template>
         <template #empty>
-          {{ t('smtpAccounts.noSmtpAccountsMatchYourSearch') }}
+          {{ t('alertHooks.noAlertHooksMatchYourSearch') }}
         </template>
       </UTable>
     </ContentPanel>
@@ -155,19 +153,19 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
       v-model:limit="limit"
       :total="total"
     />
-    <SmtpAccountEditor
+    <AlertHookEditor
       v-model:open="open"
-      :account="editing"
+      :hook="editing"
       :state="form"
       :busy="busy"
       :error="error"
       @save="save"
-      @change="Object.assign(form, $event)"
+      @change="change"
     />
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
-      resource="SMTP account"
-      :label="editing?.name ?? t('smtpAccounts.smtpAccount')"
+      resource="Alert Hook"
+      :label="editing?.name ?? t('alertHooks.alertHook')"
       :loading="busy"
       :error="error"
       @confirm="remove"

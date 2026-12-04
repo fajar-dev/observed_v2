@@ -6,7 +6,7 @@ Zod schemas in [shared/domain](../../shared/domain) are the source of truth. Typ
 
 - [dashboard.json](../examples/dashboard.json): a native dashboard with one row, a time-series panel, a table, and an image.
 - [query.json](../examples/query.json): a Flux query request.
-- [alert-rule.json](../examples/alert-rule.json): a threshold rule with no SMTP accounts and automatic in-app events.
+- [alert-rule.json](../examples/alert-rule.json): a threshold rule with no Alert Hooks and automatic in-app events.
 - [user.json](../examples/user.json): An Editor account input.
 
 All example IDs and metric names are placeholders. Replace `dataSourceId` with an existing source ID. Any example credentials are synthetic and do not create measurements.
@@ -89,29 +89,27 @@ Dashboard refresh is `"auto"` or seconds: 0 means Off; other valid values are 5â
 
 ## Alerts and permissions
 
-Alerts extend QueryRequest with name, enabled, operator, reducer, field, threshold, interval, an optional SMTP account, and recipient email addresses. Summary/severity/folder/pending/mute are optional. Thresholds must be finite. Preview omits name, enabled, smtpAccountId, and emailRecipients from the rule contract.
+Alerts extend QueryRequest with name, enabled, operator, reducer, field, threshold, interval, and a delivery method with selected hook IDs. Summary/severity/folder/pending/mute are optional. Thresholds must be finite. Preview omits name, enabled, and delivery from the rule contract.
 
 Accounts expose one role: `admin`, `editor`, or `viewer`. All roles view every dashboard, alert, and notification. Admin and Editor can change all monitoring content; account and connection administration are Admin-only. No per-resource permission payload or creator ownership metadata is exposed.
 
-## SMTP and alert email contract
+## Alert Hooks and rule delivery
 
-[smtp-account.ts](../../shared/domain/smtp-account.ts) defines account name, SMTP host (without URL scheme), port 1â€“65535, `security: starttls|tls|none`, username, optional password, sender email, and sender name. Public administrator responses omit credentials and include `hasPassword`. An omitted password preserves the saved password on edit. Removing username clears stored credentials and disables authentication. Accounts with a username require a password on creation.
+`AlertHookInput` is discriminated by `type`: Email contains SMTP sender settings and `recipients`; Telegram contains `botToken` and `chatIds`. A hook supports up to 50 unique recipients. Omit a secret while editing to preserve it. Public administrator records use `hasSecret` and omit all plaintext/ciphertext credentials. The signed-in options endpoint exposes only ID, name, type, and recipient count.
 
-Alert rules use `smtpAccountId: UUID|null` (default null) and `emailRecipients: string[]` (default empty). Email addresses are trimmed, lowercased, validated, unique after normalization, and capped at 50. A sender requires at least one recipient; recipients require a sender. Preview strips both fields and never sends notifications. The SMTP account reference is a relational foreign key, and its deletion is restricted while in use. Account settings are Admin-only; `/smtp-accounts/options` exposes only allowed account IDs/names for alert selection and overview counts.
-
-Runtime `notifiedRecipients` tracks successful firing addresses for retry/recovery. Changing sender clears this tracking; changing recipient lists retains matching successful entries. Each SMTP envelope contains exactly one recipient. Application delivery uses bounded concurrency of four and saves per-recipient results alongside evaluation state; in-app event persistence remains independent of email success. SMTP connection verification does not send mail. HTML/text formatting and SMTP transport are separate application/infrastructure concerns behind injected ports. The formatter produces a shared view model for firing/recovery; the pure email template owns layout and escapes user content. Severity labels use title case, and the optional summary is labelled Summary in both formats. Programmatic examples pass `{ example: true }` as the formatter's fourth argument to add a `[TEST]` subject marker and an integrated example note; callers must not splice separate banners into the HTML. Formatting alone never sends mail. The SMTP adapter enforces certificate validation for TLS/STARTTLS, has bounded network timeouts, and disables arbitrary attachment file/URL loading and protocol logging.
+`AlertRuleInput.delivery` is one of `{method: "in-app"}`, `{method: "email", emailHookId}`, `{method: "telegram", telegramHookId}`, or `{method: "both", emailHookId, telegramHookId}`. Rule payloads have no recipient fields. Hook IDs must resolve to matching, configured types. Preview excludes delivery entirely. Internal hashed delivery receipts are not returned in rule API responses.
 
 ## Notifications
 
 Events include ID, string sequence, alert ID/name, source name, `state: firing|recovered`, value, threshold, operator, occurredAt, and optional metadata. Snapshot is `{items, cursor}`; updates add `events`. Cursors are digit strings limited to PostgreSQL bigint (`9223372036854775807`), never Number.
 
-API bodies are limited to 2 MiB. Source credentials and SMTP passwords are accepted only by configuration endpoints; responses expose `hasSecret`/`hasPassword`, not saved plaintext.
+API bodies are limited to 2 MiB. Source credentials, SMTP passwords, and Telegram bot tokens are accepted only by configuration endpoints; responses expose `hasSecret`, not saved plaintext.
 
 ## Credential update semantics
 
 For source updates, omitting `secret` preserves it, `secret: ""` removes it, and a nonempty value replaces it. The UI turns an empty edit field into an omitted property and Remove saved credential into an empty string. An empty UI field and an empty API string have different meanings.
 
-For email, omitting `token` preserves it; an empty string fails token validation. Creating a user through Users requires a password even though the input schema makes it optional for updates. OAuth-only accounts are created through the provider flow, not by omitting a local-create password.
+For hooks, omitting `password` or `botToken` preserves the saved secret; an empty string fails validation. Clearing an Email hook username removes its saved SMTP password. Creating a user through Users requires a password even though the input schema makes it optional for updates. OAuth-only accounts are created through the provider flow, not by omitting a local-create password.
 
 ## Alert pop-up preference
 

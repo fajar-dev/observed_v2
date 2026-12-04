@@ -79,7 +79,7 @@ useNotice(() =>
     v-model:open="open"
     fullscreen
     :title="editing ? t('alerts.editAlertRule') : t('alerts.newAlertRule')"
-    :description="t('alerts.queryInfluxdbDataAndPreviewAnAlertConditionInAppAlertsAreAutomatic')"
+    :description="t('alerts.previewAlertCondition')"
     :close="false"
     :dismissible="!busy"
     :ui="{ content: 'rounded-none', header: 'hidden', body: 'flex min-h-none flex-col p-none sm:p-none' }"

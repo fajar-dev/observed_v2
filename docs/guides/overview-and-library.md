@@ -28,13 +28,13 @@ Continue with [dashboard editing](dashboards.md) or [import and export](json-imp
 
 ## Browse longer lists
 
-Dashboard, alert, data source, SMTP account, and user lists share pagination. The Showing range reports the visible records and filtered total, for example “Showing 1–25 of 80 records”. **Rows per page** offers 10, 25, 50, or 100 items (25 by default); use the page controls to move through results. Searching, filtering, sorting, or changing the limit returns to the first page. Dashboard grid and list views use the same page. Pagination is hidden when the list or filtered results are empty.
+Dashboard, alert, data source, Alert Hook, and user lists share pagination. The Showing range reports the visible records and filtered total, for example “Showing 1–25 of 80 records”. **Rows per page** offers 10, 25, 50, or 100 items (25 by default); use the page controls to move through results. Searching, filtering, sorting, or changing the limit returns to the first page. Dashboard grid and list views use the same page. Pagination is hidden when the list or filtered results are empty.
 
 On small screens, tables keep their columns and scroll horizontally within their container. Bottom navigation gives access to the pages allowed by your account. The Appearance menu is in the mobile header and desktop sidebar footer. Choose Light, Dark, or System; System is the default and follows your device theme. Your choice is remembered in the browser. Desktop navigation remains in the sidebar. Kiosk mode hides both navigation areas.
 
 ## Understand the summary cards
 
-Dashboard and alert information is limited to resources your account can access. Data sources are shared with signed-in users; account administration and connection settings still require an Admin. A count is a resource count, not a health or freshness guarantee. The SMTP account card describes configured email senders, not email recipients.
+Dashboard and alert information is limited to resources your account can access. Data sources are shared with signed-in users; account administration and connection settings still require an Admin. A count is a resource count, not a health or freshness guarantee. The Alert Hooks card counts reusable Email/Telegram hooks, not recipients or sensor health.
 
 **Dashboards** is a shortcut to recently updated dashboards, rather than a second dashboard library. Use **Browse all** for the complete list. Alert conditions and event history are available from Alerts and the notification bell.
 

@@ -41,22 +41,18 @@ export const dataSources = observe.table(
     check('data_sources_query_language_check', sql`${table.query_language} in ('flux','influxql')`)
   ]
 )
-export const smtpAccounts = observe.table(
-  'smtp_accounts',
+export const alertHooks = observe.table(
+  'alert_hooks',
   {
     ...metadata(),
     name: text().notNull(),
-    host: text().notNull(),
-    port: integer().notNull(),
-    security: text().$type<'starttls' | 'tls' | 'none'>().notNull(),
-    username: text().notNull().default(''),
-    password_ciphertext: text(),
-    from_address: text().notNull(),
-    from_name: text().notNull().default('Observed')
+    type: text().$type<'email' | 'telegram'>().notNull(),
+    configuration: jsonb().$type<Record<string, unknown>>().notNull(),
+    credential_ciphertext: text()
   },
   table => [
-    check('smtp_accounts_port_check', sql`${table.port} between 1 and 65535`),
-    check('smtp_accounts_security_check', sql`${table.security} in ('starttls','tls','none')`)
+    check('alert_hooks_type_check', sql`${table.type} in ('email','telegram')`),
+    check('alert_hooks_configuration_check', sql`jsonb_typeof(${table.configuration}) = 'object'`)
   ]
 )
 export const dashboardFolders = observe.table(
@@ -124,7 +120,8 @@ export const alertRules = observe.table(
       onUpdate: 'cascade',
       onDelete: 'restrict'
     }),
-    smtp_account_id: uuid().references(() => smtpAccounts.id, { onDelete: 'restrict' }),
+    email_hook_id: uuid().references(() => alertHooks.id, { onDelete: 'restrict' }),
+    telegram_hook_id: uuid().references(() => alertHooks.id, { onDelete: 'restrict' }),
     enabled: boolean().notNull(),
     next_evaluation_at: instant('next_evaluation_at'),
     evaluation_interval: integer().notNull(),
@@ -141,8 +138,11 @@ export const alertRules = observe.table(
     index('alert_rules_next_evaluation')
       .on(table.next_evaluation_at)
       .where(sql`${table.enabled}`),
-    index('alert_rules_smtp_account')
-      .on(table.smtp_account_id)
-      .where(sql`${table.smtp_account_id} is not null`)
+    index('alert_rules_email_hook')
+      .on(table.email_hook_id)
+      .where(sql`${table.email_hook_id} is not null`),
+    index('alert_rules_telegram_hook')
+      .on(table.telegram_hook_id)
+      .where(sql`${table.telegram_hook_id} is not null`)
   ]
 )

@@ -8,12 +8,12 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | --- | --- |
 | `drizzle_migrations` | Applied Drizzle migration hashes and timestamps |
 | `data_sources` | InfluxDB connections and encrypted credentials |
-| `smtp_accounts` | SMTP connection, sender, and encrypted password settings |
+| `alert_hooks` | Email/Telegram type, recipient/configuration JSONB, and encrypted SMTP password or bot token |
 | `dashboard_folders` | Unique folder names with normalized-name constraints |
 | `dashboards` | Name, description, folder, JSONB definition, revision |
 | `dashboard_versions` | Previous snapshots |
 | `dashboard_data_sources` | Source references enforcing dashboard integrity |
-| `alert_rules` | JSONB configuration/runtime, SMTP account reference, recipient list, enabled state, next evaluation |
+| `alert_rules` | JSONB configuration/runtime, Alert Hook reference, recipient list, enabled state, next evaluation |
 | `users` | Account identity, role, enabled state, optional password hash, MFA status, alert pop-up preference |
 | `auth_setup` | Durable singleton setup-completion marker |
 | `auth_identities` | Provider + subject bindings to users |
@@ -30,7 +30,7 @@ Existing `schema_migrations` tables remain as archived history after adoption. F
 
 ## Relationships and deletion
 
-Monitoring resources are shared across accounts. There are no creator columns or per-resource grants. Deleting a user does not remove dashboards, alerts, versions, or notification history. Referenced sources and SMTP accounts cannot be deleted while in use.
+Monitoring resources are shared across accounts. There are no creator columns or per-resource grants. Deleting a user does not remove dashboards, alerts, versions, or notification history. Referenced sources and Alert Hooks cannot be deleted while in use.
 
 `alert_notifications.alert_rule_id` deliberately has no rule foreign key so historical snapshots survive rule deletion. Every signed-in user can view historical events. Notification history has no per-user read-state records.
 
@@ -56,7 +56,7 @@ Each instance has a main pool of up to 12 connections and a lock pool of up to f
 
 The runner reads generated migrations through Drizzle's migration reader, obtains a schema advisory lock, and applies pending statements and their standard hash/timestamp journal entries in one transaction. Failures roll back DDL and the marker; a later call can retry. Applied SQL is immutable: modified hashes and unknown journal entries fail rather than silently changing history.
 
-A supported existing schema is adopted without recreating tables. The runner checks column types/nullability, primary/unique/foreign keys, expected checks and indexes, and foreign-key actions. Equivalent historical key/constraint names are aligned to the Drizzle model so future generated migrations can address them reliably. The initial SQL migration is then recorded as applied. Only retired grant/read-state tables and creator metadata are removed. Accounts, MFA, setup completion, identities, sessions, encrypted connections, dashboards, alerts, revisions, notification events, and archived migration rows remain intact. Incompatible schemas fail transactionally without recording a baseline or resetting data.
+A supported existing schema is adopted without recreating tables. The runner checks column types/nullability, primary/unique/foreign keys, expected checks and indexes, and foreign-key actions. Equivalent historical key/constraint names are aligned to the Drizzle model so future generated migrations can address them reliably. The initial SQL migration is then recorded as applied. Adoption validates the immutable first migration snapshot before applying later migrations. The Alert Hooks migration moves SMTP senders and rule recipients into typed hooks, preserves separate audiences and delivery receipts, and retires the old SMTP table/column. Retired grant/read-state tables and creator metadata are removed. Accounts, MFA, setup completion, identities, sessions, encrypted connections, dashboards, alerts, revisions, notification events, and archived migration rows remain intact. Incompatible schemas fail transactionally without recording a baseline or resetting data.
 
 ## Migration workflow
 

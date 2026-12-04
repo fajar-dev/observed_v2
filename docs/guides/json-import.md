@@ -77,4 +77,4 @@ A successful query check proves that the tested configuration returned a respons
 
 ## Export responsibilities
 
-Exported JSON is configuration, not an access-controlled backup of the whole installation. It does not transfer users, SMTP accounts, or the historical metric database. It may include query text, labels, image URLs, and uploaded image content. Review it before sharing. On another installation, import and remap its sources, then verify its dashboard using each required role.
+Exported JSON is configuration, not an access-controlled backup of the whole installation. It does not transfer users, Alert Hooks, or the historical metric database. It may include query text, labels, image URLs, and uploaded image content. Review it before sharing. On another installation, import and remap its sources, then verify its dashboard using each required role.

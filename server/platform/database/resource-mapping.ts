@@ -42,24 +42,14 @@ export const resourceMappings: { [K in Resource]: ResourceMappingFor<K> } = {
     }
   },
 
-  smtpAccounts: {
-    table: tables.smtpAccounts,
+  alertHooks: {
+    table: tables.alertHooks,
     fields: {
       name: { column: 'name' },
-      host: { column: 'host' },
-      port: { column: 'port' },
-      security: { column: 'security' },
-      username: {
-        column: 'username',
-        fallback: ''
-      },
-      ciphertext: { column: 'password_ciphertext' },
-      fromAddress: { column: 'from_address' },
-      fromName: {
-        column: 'from_name',
-        fallback: 'Observed'
-      }
-    }
+      type: { column: 'type' },
+      ciphertext: { column: 'credential_ciphertext' }
+    },
+    payload: 'configuration'
   },
   dashboardFolders: {
     table: tables.dashboardFolders,
@@ -101,10 +91,6 @@ export const resourceMappings: { [K in Resource]: ResourceMappingFor<K> } = {
         column: 'folder_name',
         fallback: ''
       },
-      smtpAccountId: {
-        column: 'smtp_account_id',
-        fallback: null
-      },
       enabled: { column: 'enabled' },
       interval: { column: 'evaluation_interval' }
     },
@@ -113,7 +99,7 @@ export const resourceMappings: { [K in Resource]: ResourceMappingFor<K> } = {
       'evaluation',
       'evaluationHistory',
       'pendingSince',
-      'notifiedRecipients',
+      'notifiedTargets',
       'notificationFiring'
     ]
   }
@@ -140,7 +126,7 @@ export function decodeResource<T>(
   for (const [property, field] of Object.entries(mapping.fields)) {
     const stored = row[field.column] ?? field.fallback
 
-    if (stored !== undefined && (stored !== null || property === 'smtpAccountId')) {
+    if (stored !== undefined && stored !== null) {
       value[property] = stored
     }
   }

@@ -1,6 +1,6 @@
 # Observed
 
-Observed is a Structural Health Monitoring System (SHMS) for visualizing sensor data, reviewing structural response trends, and tracking configured sensor conditions. It provides dashboards, threshold/missing-data alerts, SMTP email delivery, and in-app notifications. This checkout is for local development.
+Observed is a Structural Health Monitoring System (SHMS) for visualizing sensor data, reviewing structural response trends, and tracking configured sensor conditions. It provides dashboards, threshold/missing-data alerts, Email/Telegram delivery hooks, and in-app notifications. This checkout is for local development.
 
 ## Requirements
 
@@ -23,7 +23,7 @@ Configure `DATABASE_URL` and `OBSERVE_SECRET_KEY` in your private `.env`. The ke
 bun run dev
 ```
 
-Open [Observed](http://localhost:3000). Create the first administrator at `/sign-in`, then configure data sources and optional SMTP accounts through Configuration. Setup runs once per application database. Connecting a source does not create sample measurements.
+Open [Observed](http://localhost:3000). Create the first administrator at `/sign-in`, then configure data sources and optional Alert Hooks through Configuration. Setup runs once per application database. Connecting a source does not create sample measurements.
 
 Use `PORT` in `.env` to choose a different local port. Restart the development process after changing environment settings. Stop it with Ctrl+C.
 
@@ -57,7 +57,7 @@ Open `/docs` for bundled guides or `/swagger` for the local API reference. Docum
 - [Architecture](docs/architecture/overview.md)
 - [Environment settings](docs/configuration/environment.md)
 - [Data sources](docs/configuration/data-sources.md)
-- [Email](docs/configuration/email.md)
+- [Email](docs/configuration/alert-hooks.md)
 - [Contributing](docs/development/contributing.md)
 - [Security](docs/security.md)
 

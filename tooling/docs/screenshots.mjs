@@ -134,10 +134,12 @@ const records = {
     }
   ],
   'data-sources': [source],
-  'smtp-accounts': [state.first],
-  'smtp-accounts/options': [
+  'alert-hooks': [state.first],
+  'alert-hooks/options': [
     {
       id: state.first.id,
+      type: 'email',
+      recipientCount: 1,
       name: 'Structure A'
     }
   ],
@@ -261,9 +263,41 @@ try {
     await capture(name)
   }
 
-  await page.goto(baseUrl + '/configuration?section=smtp-accounts')
+  await page.goto(baseUrl + '/configuration?section=alert-hooks')
   await page.getByText(state.first.name, { exact: true }).waitFor()
-  await capture('smtp-accounts')
+  await capture('alert-hooks')
+  await page
+    .getByRole('button', {
+      name: 'Add alert hook',
+      exact: true
+    })
+    .click()
+  const hookDialog = page.getByRole('dialog', {
+    name: 'Add alert hook',
+    exact: true
+  })
+  await hookDialog.getByRole('textbox', { name: /^Name/ }).fill('Monitoring Telegram')
+  await hookDialog.getByRole('combobox', { name: /^Delivery type/ }).click()
+  await page
+    .getByRole('option', {
+      name: 'Telegram',
+      exact: true
+    })
+    .click()
+  const chats = hookDialog.getByRole('textbox', { name: /^Chat IDs/ })
+
+  for (const destination of ['-1001234567890', '@example_channel']) {
+    await chats.fill(destination)
+    await chats.press('Enter')
+  }
+
+  await capture('telegram-hook')
+  await hookDialog
+    .getByRole('button', {
+      name: 'Cancel',
+      exact: true
+    })
+    .click()
   await page.goto(baseUrl + '/dashboards?import=1')
   await page
     .getByRole('dialog', {

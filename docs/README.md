@@ -21,7 +21,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 - [Local installation and production builds](installation/local.md)
 - [Environment reference](configuration/environment.md)
 - [Configuration: InfluxDB](configuration/data-sources.md)
-- [Configuration: Email](configuration/email.md)
+- [Configuration: Email](configuration/alert-hooks.md)
 
 ## User guides
 
@@ -48,7 +48,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 | Choose chart colors, units, mappings, or table fields | [Panel editor](guides/panels-and-queries.md) |
 | Switch devices or sources using a filter | [Variables](guides/variables.md) |
 | Bring a dashboard from another installation | [JSON import](guides/json-import.md) |
-| Monitor a condition and receive email | [Alerts](guides/alerts.md), [email](configuration/email.md) |
+| Monitor a condition and receive alerts | [Alerts](guides/alerts.md), [Alert Hooks](configuration/alert-hooks.md) |
 | Read events or turn off pop-ups | [Notifications](guides/notifications.md) |
 | Manage account access | [Users and roles](guides/users-and-roles.md) |
 | Set up an authenticator or change my password | [Sign-in and Profile](guides/authentication.md) |

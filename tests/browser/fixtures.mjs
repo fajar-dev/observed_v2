@@ -10,6 +10,10 @@ const source = {
   hasSecret: true
 }
 const first = {
+  recipientCount: 1,
+  type: 'email',
+  recipients: ['analyst@example.test'],
+
   id: randomUUID(),
   name: 'Operations',
   host: 'smtp.example.test',
@@ -18,7 +22,7 @@ const first = {
   username: 'alerts@example.test',
   fromAddress: 'alerts@example.test',
   fromName: 'Observed',
-  hasPassword: true
+  hasSecret: true
 }
 const second = {
   ...first,
@@ -76,8 +80,10 @@ const alert = {
   operator: 'gt',
   reducer: 'last',
   field: '',
-  smtpAccountId: first.id,
-  emailRecipients: ['analyst@example.test']
+  delivery: {
+    method: 'email',
+    emailHookId: first.id
+  }
 }
 export const state = {
   source,

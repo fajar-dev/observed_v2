@@ -60,11 +60,11 @@ export function isAllowed(role: Role, path: string, method: string) {
     return true
   }
 
-  if (path === 'smtp-accounts/options') {
+  if (path === 'alert-hooks/options') {
     return method === 'GET'
   }
 
-  if (path === 'smtp-accounts' || path.startsWith('smtp-accounts/')) {
+  if (path === 'alert-hooks' || path.startsWith('alert-hooks/')) {
     return false
   }
 

@@ -2,6 +2,17 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-04 (Alert Hooks)
+
+Tracking issue: [#16 — Replace SMTP accounts with Email and Telegram Alert Hooks](https://github.com/fajar-dev/observed_v2/issues/16).
+
+- Replaced SMTP accounts with reusable Email and Telegram Alert Hooks. Each hook owns its encrypted credentials and up to 50 destinations; alert rules select In-app only, Email, Telegram, or both.
+- Added isolated per-destination delivery tracking, partial-failure retries, and recovery delivery only to destinations that received firing. In-app transitions remain independent of external delivery.
+- Migrated SMTP connections and rule recipient lists into Email hooks without merging different audiences, losing encrypted credentials, or replaying successful firing deliveries. Historical schema adoption now validates the immutable baseline snapshot before later migrations.
+- Updated administration, rule editors, overview counts, English/Indonesian copy, API contracts, examples, documentation, and fixture tests around Alert Hooks. Connection tests do not send notifications.
+- Applied the reviewed migration to the local application database after creating a private PostgreSQL backup and verifying retained records and encrypted credentials. No database reset was performed.
+- Verified 156 unit tests, 10 isolated PostgreSQL migration/authentication/role/notification/MFA tests, desktop/mobile hook editing, four-method rule selection, and live Email delivery through a local SMTP capture server. Telegram uses simulated HTTP responses in tests; no real notifications were sent.
+
 ## Unreleased — 2026-12-04 (SHMS interface and authentication)
 
 Tracking issue: [#14 — Refresh SHMS identity and authentication experience](https://github.com/fajar-dev/observed_v2/issues/14).

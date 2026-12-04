@@ -1,11 +1,52 @@
 import { sql } from 'drizzle-orm'
-import { getTableConfig } from 'drizzle-orm/pg-core'
 import type { MigrationMeta } from 'drizzle-orm/migrator'
 import { ApplicationError } from '~~/server/domain/application-error'
 import type { DatabaseSession } from './database'
 import { migrationJournal } from './migration-journal'
 import { migrationFiles } from './migration-files'
-import * as schema from './schema'
+import baseline from './migrations/meta/0000_snapshot.json'
+
+type BaselineTable = {
+  name: string
+  columns: Record<
+    string,
+    {
+      name: string
+      type: string
+      notNull: boolean
+      primaryKey: boolean
+    }
+  >
+  compositePrimaryKeys: Record<
+    string,
+    {
+      name: string
+      columns: string[]
+    }
+  >
+  uniqueConstraints: Record<
+    string,
+    {
+      name: string
+      columns: string[]
+    }
+  >
+  foreignKeys: Record<
+    string,
+    {
+      name: string
+      tableTo: string
+      columnsFrom: string[]
+      columnsTo: string[]
+      onDelete: string
+      onUpdate: string
+    }
+  >
+  checkConstraints: Record<string, { name: string }>
+  indexes: Record<string, { name: string }>
+}
+// Adoption validates the immutable first migration, not the latest application model.
+const baselineTables = Object.values(baseline.tables) as BaselineTable[]
 
 const mismatch = () =>
   new ApplicationError({
@@ -85,15 +126,13 @@ export class PostgresSchemaMigrator {
       from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace
       where n.nspname='observe' and a.attnum>0 and not a.attisdropped`)
 
-    for (const table of Object.values(schema)) {
-      const config = getTableConfig(table)
-
-      for (const column of config.columns) {
+    for (const config of baselineTables) {
+      for (const column of Object.values(config.columns)) {
         const stored = result.rows.find(
           row => row.table_name === config.name && row.column_name === column.name
         )
 
-        if (!stored || stored.type !== column.getSQLType() || stored.not_null !== column.notNull) {
+        if (!stored || stored.type !== column.type || stored.not_null !== column.notNull) {
           throw mismatch()
         }
       }
@@ -133,33 +172,24 @@ export class PostgresSchemaMigrator {
       'set default': 'd'
     }
 
-    for (const table of Object.values(schema)) {
-      const config = getTableConfig(table)
+    for (const config of baselineTables) {
+      const table = sql`"observe".${sql.identifier(config.name)}`
       const expected = [
-        ...config.primaryKeys.map(key => ({
-          kind: 'p',
-          name: key.getName(),
-          columns: key.columns.map(column => column.name)
+        ...Object.values(config.compositePrimaryKeys).map(key => ({
+          ...key,
+          kind: 'p'
         })),
-        ...config.columns
-          .filter(column => column.primary)
+        ...Object.values(config.columns)
+          .filter(column => column.primaryKey)
           .map(column => ({
             kind: 'p',
             name: config.name + '_pkey',
             columns: [column.name]
           })),
-        ...config.uniqueConstraints.map(key => ({
-          kind: 'u',
-          name: key.getName()!,
-          columns: key.columns.map(column => column.name)
-        })),
-        ...config.columns
-          .filter(column => column.isUnique)
-          .map(column => ({
-            kind: 'u',
-            name: column.uniqueName!,
-            columns: [column.name]
-          }))
+        ...Object.values(config.uniqueConstraints).map(key => ({
+          ...key,
+          kind: 'u'
+        }))
       ]
 
       for (const key of expected) {
@@ -181,17 +211,14 @@ export class PostgresSchemaMigrator {
         }
       }
 
-      for (const key of config.foreignKeys) {
-        const ref = key.reference()
+      for (const key of Object.values(config.foreignKeys)) {
         const current = rows.find(
           row =>
             row.table_name === config.name
             && row.kind === 'f'
-            && JSON.stringify(row.columns)
-            === JSON.stringify(ref.columns.map(column => column.name))
-            && row.foreign_table === getTableConfig(ref.foreignTable).name
-            && JSON.stringify(row.foreign_columns)
-            === JSON.stringify(ref.foreignColumns.map(column => column.name))
+            && JSON.stringify(row.columns) === JSON.stringify(key.columnsFrom)
+            && row.foreign_table === key.tableTo
+            && JSON.stringify(row.foreign_columns) === JSON.stringify(key.columnsTo)
         )
 
         if (
@@ -202,14 +229,14 @@ export class PostgresSchemaMigrator {
           throw mismatch()
         }
 
-        if (current.name !== key.getName()) {
+        if (current.name !== key.name) {
           await db.execute(
-            sql`alter table ${table} rename constraint ${sql.identifier(current.name)} to ${sql.identifier(key.getName())}`
+            sql`alter table ${table} rename constraint ${sql.identifier(current.name)} to ${sql.identifier(key.name)}`
           )
         }
       }
 
-      for (const check of config.checks) {
+      for (const check of Object.values(config.checkConstraints)) {
         if (
           !rows.some(
             row => row.table_name === config.name && row.kind === 'c' && row.name === check.name
@@ -227,15 +254,9 @@ export class PostgresSchemaMigrator {
       sql`select tablename as table_name,indexname as name from pg_indexes where schemaname='observe'`
     )
 
-    for (const table of Object.values(schema)) {
-      const config = getTableConfig(table)
-
-      for (const index of config.indexes) {
-        if (
-          !indexes.rows.some(
-            row => row.table_name === config.name && row.name === index.config.name
-          )
-        ) {
+    for (const config of baselineTables) {
+      for (const index of Object.values(config.indexes)) {
+        if (!indexes.rows.some(row => row.table_name === config.name && row.name === index.name)) {
           throw mismatch()
         }
       }

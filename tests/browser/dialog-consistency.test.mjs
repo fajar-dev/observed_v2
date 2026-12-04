@@ -44,7 +44,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
         'auth/providers': [],
         'auth/sessions': [],
         'data-sources': [state.source],
-        'smtp-accounts/options': [state.first],
+        'alert-hooks/options': [state.first],
         'dashboards': [state.dashboard],
         ['dashboards/' + state.dashboard.id]: state.dashboard,
         'dashboard-folders': [],
@@ -64,7 +64,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
       }
 
       return route.fulfill({
-        json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? []
+        json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
       })
     })
     const page = await context.newPage()
@@ -117,7 +117,8 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
             placeholder: element.getAttribute('placeholder'),
             height: element.getBoundingClientRect().height,
             tag: element.tagName,
-            type: element.type
+            type: element.type,
+            tagEditor: element.dataset.slot === 'input'
           }))
         )
       assert.ok(
@@ -126,7 +127,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
       )
       assert.ok(
         prompts
-          .filter(field => field.tag === 'INPUT' && field.type !== 'file')
+          .filter(field => field.tag === 'INPUT' && field.type !== 'file' && !field.tagEditor)
           .every(field => field.height === 36),
         JSON.stringify(prompts)
       )
@@ -206,17 +207,17 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
         .click()
       await page
         .getByRole('tab', {
-          name: 'SMTP accounts',
+          name: 'Alert Hooks',
           exact: true
         })
         .click()
       await page
         .getByRole('button', {
-          name: 'Add SMTP account',
+          name: 'Add alert hook',
           exact: true
         })
         .click()
-      dialog = await inspect('Add SMTP account')
+      dialog = await inspect('Add alert hook')
       await dialog
         .getByRole('button', {
           name: 'Cancel',
@@ -295,7 +296,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
   }
 })
 
-test('empty SMTP account and user lists open their creation forms on desktop and mobile', async () => {
+test('empty Alert Hook and user lists open their creation forms on desktop and mobile', async () => {
   const browser = await chromium.launch(launchOptions)
 
   try {
@@ -335,7 +336,7 @@ test('empty SMTP account and user lists open their creation forms on desktop and
       }
 
       return route.fulfill({
-        json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? []
+        json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
       })
     })
     const page = await context.newPage()
@@ -350,10 +351,10 @@ test('empty SMTP account and user lists open their creation forms on desktop and
 
       for (const [path, title, action, dialogTitle] of [
         [
-          '/configuration?section=smtp-accounts',
-          'No SMTP accounts',
-          'Add SMTP account',
-          'Add SMTP account'
+          '/configuration?section=alert-hooks',
+          'No alert hooks',
+          'Add alert hook',
+          'Add alert hook'
         ],
         ['/users', 'No users', 'Add user', 'Add user']
       ]) {

@@ -26,7 +26,7 @@ Use this glossary when a control or guide refers to an unfamiliar term.
 | Value mapping | Display text/color for an exact value, numeric range, or returned null |
 | Null | A missing value in a returned result; different from an entirely empty result |
 | Field override | Display settings applied to one field instead of inherited panel defaults |
-| Alert rule | A saved query, numeric condition, evaluation schedule, and optional email delivery |
+| Alert rule | A saved query, numeric condition, evaluation schedule, and optional Email/Telegram delivery |
 | Pending period | Time a true alert condition must persist before Firing |
 | Firing | An alert condition that has triggered after its pending period |
 | Recovery | A return to Normal after Firing, producing a recovery event |
@@ -34,7 +34,7 @@ Use this glossary when a control or guide refers to an unfamiliar term.
 | Mute | Continue evaluation while suppressing notification delivery during a period |
 | Inbox | Shared firing/recovery history for all signed-in users |
 | Alert pop-up / toast | An on-screen notification, separate from inbox history and email |
-| SMTP account | An administrator-configured sender connection for alert email |
+| Alert Hook | An administrator-managed Email/Telegram connection and reusable destination list |
 | Role | Admin, Editor, or Viewer; defines the kinds of actions an account can perform |
 | Role | Admin, Editor, or Viewer capabilities shared across all monitoring resources |
 | MFA | Optional extra local sign-in verification using an authenticator |

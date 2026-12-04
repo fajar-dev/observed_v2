@@ -13,6 +13,7 @@ flowchart LR
   Services --> Influx[(InfluxDB: metrics)]
   Scheduler[Alert scheduler] --> Services
   Services --> SMTP[SMTP server]
+  Services --> Telegram[Telegram Bot API]
   PG --> Stream[Notification SSE]
   Stream --> Browser
 ```
@@ -44,9 +45,9 @@ Aliases: `~` refers to `app`, `~~` to the repository root, and `#shared` to shar
 
 ## Dependency injection
 
-[createApplication](../../server/bootstrap/application.ts) composes the database, repositories, vault, InfluxClient, SMTP gateway, clock, and services. `getApplication()` retains one container per process.
+[createApplication](../../server/bootstrap/application.ts) composes the database, repositories, vault, InfluxClient, SMTP/Telegram gateways, clock, and services. `getApplication()` retains one container per process.
 
-Application services use constructor-injected gateway ports from [ports.ts](../../server/domain/ports.ts) and focused persistence contracts from [resource-repository.ts](../../server/domain/resource-repository.ts). [Resource composition](../../server/bootstrap/resources.ts) assembles the generic record store, dashboard snapshot repository, and alert evaluation repository; each service receives only the persistence capabilities it needs. AlertService, for example, receives repositories, source access, email access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
+Application services use constructor-injected gateway ports from [ports.ts](../../server/domain/ports.ts) and focused persistence contracts from [resource-repository.ts](../../server/domain/resource-repository.ts). [Resource composition](../../server/bootstrap/resources.ts) assembles the generic record store, dashboard snapshot repository, and alert evaluation repository; each service receives only the persistence capabilities it needs. AlertService, for example, receives repositories, source access, alert-hook delivery access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
 
 ## Password sign-in and optional MFA
 
@@ -66,11 +67,11 @@ All authenticated users can query every source. There are no per-resource access
 
 ## Alerts and notifications
 
-The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required email messages. Evaluation state and in-app notification events are committed atomically through the repository. Email delivery state is tracked per recipient; external delivery is not part of the SQL transaction.
+The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required Email/Telegram messages. Evaluation state and in-app notification events are committed atomically through the repository. External delivery state is tracked per hook and destination; external delivery is not part of the SQL transaction.
 
 Persistent notification events use a global sequence. The server stream checks database changes, sends the shared history through SSE. The HTTP event-stream adapter owns timers, backpressure, and disconnect cleanup; the thin controller rechecks authentication and role capabilities before each read. The client resumes with a cursor and falls back to polling, including when streaming is unsupported or malformed. There is no process-local-only pub/sub source of truth.
 
-Notifications enter the inbox directly and have no read/unread status, count, or acknowledgement endpoint. The bell uses an in-memory dismissed cursor to hide its red dot after a click until a newer event arrives. Reloading or changing the signed-in account resets this cursor; it is not stored in browser storage or sent to the API. Schema initialization retires the old read-state table without deleting events. The per-user alert pop-up preference affects client toast presentation only. It does not stop streaming, inbox updates, server evaluation, or email delivery.
+Notifications enter the inbox directly and have no read/unread status, count, or acknowledgement endpoint. The bell uses an in-memory dismissed cursor to hide its red dot after a click until a newer event arrives. Reloading or changing the signed-in account resets this cursor; it is not stored in browser storage or sent to the API. Schema initialization retires the old read-state table without deleting events. The per-user alert pop-up preference affects client toast presentation only. It does not stop streaming, inbox updates, server evaluation, or external delivery.
 
 ## Dependency boundaries
 
@@ -109,7 +110,7 @@ The application layout composes the Nuxt UI dashboard group, desktop sidebar, ro
 
 ## Rewrite boundaries
 
-Frontend Data sources and SMTP accounts own their components, controllers, and collection access. Configuration only composes their page navigation. Shared components use Nuxt UI slots and Tailwind utilities; custom CSS is reserved for GridStack geometry, chart/container behavior, documentation prose, and the authentication illustration.
+Frontend Data sources and Alert Hooks own their components, controllers, and collection access. Configuration only composes their page navigation. Shared components use Nuxt UI slots and Tailwind utilities; custom CSS is reserved for GridStack geometry, chart/container behavior, documentation prose, and the authentication illustration.
 
 The query application layer owns cancellation-aware query batches. Shared `LatestRequest` coordination aborts superseded requests and suppresses stale successes and failures; query batches, alert previews, and data-source connection tests reuse it. Visualization domain modules separate time-series construction/reduction, metric formatting, and field appearance.
 

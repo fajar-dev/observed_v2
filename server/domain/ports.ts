@@ -2,7 +2,7 @@ import type { VariableResolution, VariableResolutionInput } from '#shared/domain
 import type { DashboardDiagnostic, DashboardDefinition } from '#shared/domain/dashboard'
 import type { DataSource, DataSourceInput } from '#shared/domain/data-source'
 import type { QueryRequest, QueryResponse } from '#shared/domain/query'
-import type { SmtpAccountOption, SmtpAccountInput } from '#shared/domain/smtp-account'
+import type { AlertDelivery, EmailHookInput } from '#shared/domain/alert-hook'
 
 export interface SecretVault {
   encrypt(value: string): string
@@ -16,14 +16,25 @@ export interface DataSourceAccess {
   query(input: QueryRequest): Promise<QueryResponse>
   validateSources(ids: string[]): Promise<void>
 }
-export type EmailMessage = {
+export type AlertMessage = {
   subject: string
   text: string
   html: string
 }
-export interface EmailAccess {
-  list(): Promise<SmtpAccountOption[]>
-  send(id: string, recipient: string, message: EmailMessage): Promise<void>
+export type AlertDeliveryTarget = {
+  key: string
+  hookId: string
+  type: 'email' | 'telegram'
+  recipient: string
+}
+export interface AlertDeliveryAccess {
+  validate(delivery: AlertDelivery): Promise<void>
+  targets(delivery: AlertDelivery): Promise<AlertDeliveryTarget[]>
+  send(target: AlertDeliveryTarget, message: AlertMessage): Promise<void>
+}
+export interface TelegramTransport {
+  send(token: string, chatId: string, text: string): Promise<void>
+  verify(token: string, chatIds: string[]): Promise<void>
 }
 export interface DashboardImporter {
   convert(
@@ -35,8 +46,8 @@ export interface DashboardImporter {
   }
 }
 export interface EmailTransport {
-  send(account: SmtpAccountInput, recipient: string, message: EmailMessage): Promise<void>
-  verify(account: SmtpAccountInput): Promise<void>
+  send(account: EmailHookInput, recipient: string, message: AlertMessage): Promise<void>
+  verify(account: EmailHookInput): Promise<void>
 }
 export interface Clock {
   now(): Date

@@ -64,14 +64,14 @@ Removing a row keeps its panels. Removing a panel changes the draft until the da
 3. Select a numeric field and preview the result.
 4. Choose a threshold that the controlled test readings can cross. Confirm the query's scale.
 5. Set an appropriate interval and pending period; a zero pending period can simplify a controlled test.
-6. Leave **In-app only**, or choose a test SMTP account and the approved recipient.
+6. Leave **In-app only**, or choose Email, Telegram, or both and select a test hook whose recipients have been approved.
 7. Save and enable the rule. Confirm that the test account has access to it.
 8. Supply a known condition that meets the threshold. Wait for evaluation and any pending period.
 9. Check the rule state, evaluation history, inbox event, and email if enabled.
 10. Return the test reading to normal and verify a recovery.
 11. Pause or remove the test rule when finished.
 
-**Preview condition** never sends notifications. **Evaluate now** can send real notifications. Do not replace live limits just to produce a screenshot or delivery test. Missing data and query errors are not recovery. See [alerts](alerts.md) and [email delivery](../configuration/email.md).
+**Preview condition** never sends notifications. **Evaluate now** can send real notifications. Do not replace live limits just to produce a screenshot or delivery test. Missing data and query errors are not recovery. See [alerts](alerts.md) and [alert delivery](../configuration/alert-hooks.md).
 
 ## Move a dashboard to another installation
 
@@ -83,7 +83,7 @@ Removing a row keeps its panels. Removing a panel changes the draft until the da
 6. Verify that signed-in Viewer and Editor accounts can see the imported dashboard.
 7. Configure alert rules and delivery separately if they are needed there.
 
-The dashboard export does not transfer users, roles, SMTP accounts, or historical readings. See [JSON import and export](json-import.md).
+The dashboard export does not transfer users, roles, Alert Hooks, or historical readings. See [JSON import and export](json-import.md).
 
 ## Give a colleague read-only access
 

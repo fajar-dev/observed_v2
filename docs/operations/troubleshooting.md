@@ -17,7 +17,7 @@
 | Clipped chart/legend/table | Increase panel height/width, shorten labels, reposition legends, reduce series, and check local scrolling. Reproduce bugs with sanitized fixtures. |
 | Truncated data | The configured row cap was exceeded (50,000 by default): filter/aggregate, narrow the range, or raise query capacity within the documented bounds. Alert evaluation treats truncation as an error. |
 | Dashboard save conflict 409 | A newer revision exists. Preserve a separate draft if needed, reload, and merge changes. |
-| Source/SMTP account cannot be deleted | Remove dashboard/alert references first. |
+| Source/Alert Hook cannot be deleted | Remove dashboard/alert references first. |
 | Alert not firing | Check enabled state, numeric field, threshold units, reducer, pending period, interval, query, and server time. |
 | Alert evaluation stops | Check the running server, database readiness, due state, and in-progress evaluation/locks. Scheduling is always active. |
 | No recovery | Recovery requires a previously notified firing episode followed by normal. no_data/error/pending is not recovery. Mute suppresses delivery. |

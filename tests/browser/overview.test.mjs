@@ -65,7 +65,7 @@ async function home(browser, options = {}) {
         providers: []
       },
       'data-sources': configuration.sources,
-      'smtp-accounts/options': configuration.accounts ?? [],
+      'alert-hooks/options': configuration.accounts ?? [],
       'dashboards': configuration.dashboards,
       'alert-rules': configuration.alerts,
       'notifications': notification,
@@ -85,7 +85,7 @@ async function home(browser, options = {}) {
     }
 
     return route.fulfill({
-      json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? []
+      json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
     })
   })
   const page = await context.newPage()
@@ -134,7 +134,7 @@ test('overview shows summary counts and recent dashboards without alert or activ
     })
     await assertCount(page, 'Dashboards', 6)
     await assertCount(page, 'Active rules', 1)
-    await assertCount(page, 'SMTP accounts', 2)
+    await assertCount(page, 'Alert Hooks', 2)
     await assertCount(page, 'Data sources', 1)
     const panel = page.getByRole('region', {
       name: 'Dashboards',
@@ -439,7 +439,7 @@ test(
       })
       await assertCount(viewer.page, 'Dashboards', 1)
       await assertCount(viewer.page, 'Active rules', 1)
-      await assertCount(viewer.page, 'SMTP accounts', 1)
+      await assertCount(viewer.page, 'Alert Hooks', 1)
       assert.equal(
         await viewer.page
           .getByRole('region', { name: 'Monitoring summary' })
@@ -472,7 +472,7 @@ test(
       })
       await assertCount(editor.page, 'Dashboards', 0)
       await assertCount(editor.page, 'Active rules', 0)
-      await assertCount(editor.page, 'SMTP accounts', 2)
+      await assertCount(editor.page, 'Alert Hooks', 2)
       await editor.page
         .getByRole('button', {
           name: 'Quick access',

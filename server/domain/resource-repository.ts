@@ -19,7 +19,7 @@ export interface ResourceStore<Allowed extends Resource = Resource> {
   ): Promise<StoredEntity<ResourceValues[K]>>
   delete(resource: Allowed, id: string): Promise<void>
   isReferenced(
-    resource: Extract<Allowed, 'dataSources' | 'smtpAccounts' | 'dashboardFolders'>,
+    resource: Extract<Allowed, 'dataSources' | 'alertHooks' | 'dashboardFolders'>,
     id: string
   ): Promise<boolean>
 }

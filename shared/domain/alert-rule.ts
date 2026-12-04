@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { emailAddressSchema } from './smtp-account'
+import { alertDeliverySchema } from './alert-hook'
 import { name } from './common'
 import { querySchema } from './query'
 import type { QueryResponse } from './query'
@@ -15,12 +15,7 @@ const alertRuleFields = querySchema.extend({
   pendingFor: z.number().int().min(0).max(86400).optional(),
   muteUntil: z.iso.datetime().nullable().optional(),
   enabled: z.boolean(),
-  smtpAccountId: z.uuid().nullable().default(null),
-  emailRecipients: z
-    .array(emailAddressSchema)
-    .max(50)
-    .default([])
-    .refine(values => new Set(values).size === values.length, 'Use each email address only once.'),
+  delivery: alertDeliverySchema.default({ method: 'in-app' }),
   operator: z.enum(['gt', 'lt', 'gte', 'lte']),
   reducer: z.enum(['last', 'mean', 'min', 'max']),
   field: z.string().trim().max(200).default(''),
@@ -37,30 +32,13 @@ export const alertRuleSchema = alertRuleFields.superRefine((value, context) => {
       message: 'Set the duration without data.'
     })
   }
-
-  if (value.emailRecipients.length && !value.smtpAccountId) {
-    context.addIssue({
-      code: 'custom',
-      path: ['smtpAccountId'],
-      message: 'Select an SMTP account to send email notifications.'
-    })
-  }
-
-  if (value.smtpAccountId && !value.emailRecipients.length) {
-    context.addIssue({
-      code: 'custom',
-      path: ['emailRecipients'],
-      message: 'Add at least one recipient or turn off email delivery.'
-    })
-  }
 })
 
 export const alertPreviewSchema = alertRuleFields
   .omit({
     name: true,
     enabled: true,
-    emailRecipients: true,
-    smtpAccountId: true
+    delivery: true
   })
   .superRefine((value, context) => {
     if (value.condition === 'no_data' && !value.noDataFor) {
@@ -91,7 +69,6 @@ export type AlertRulePreview = AlertEvaluation & { queryResult: QueryResponse }
 export type AlertRule = AlertRuleInput & {
   id: string
   evaluation?: AlertEvaluation
-  notifiedRecipients?: string[]
   notificationFiring?: boolean
   pendingSince?: string | null
   evaluationHistory?: AlertEvaluation[]

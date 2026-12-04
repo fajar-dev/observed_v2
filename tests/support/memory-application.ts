@@ -1,3 +1,4 @@
+import { selectedAlertHooks } from '#shared/domain/alert-hook'
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import { randomUUID } from 'node:crypto'
 import { ApplicationError } from '~~/server/domain/application-error'
@@ -86,7 +87,7 @@ export class MemoryStore implements ResourceStore, DashboardPersistence, AlertPe
     return this.update('dashboards', id, value)
   }
 
-  async isReferenced(resource: 'dataSources' | 'smtpAccounts' | 'dashboardFolders', id: string) {
+  async isReferenced(resource: 'dataSources' | 'alertHooks' | 'dashboardFolders', id: string) {
     const dashboards = await this.list('dashboards')
     const alerts = await this.list('alertRules')
 
@@ -100,8 +101,8 @@ export class MemoryStore implements ResourceStore, DashboardPersistence, AlertPe
       )
     }
 
-    if (resource === 'smtpAccounts') {
-      return alerts.some(rule => rule.smtpAccountId === id)
+    if (resource === 'alertHooks') {
+      return alerts.some(rule => selectedAlertHooks(rule.delivery).some(hook => hook.id === id))
     }
 
     const folder = await this.get('dashboardFolders', id)

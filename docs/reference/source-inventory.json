@@ -1,7 +1,8 @@
 {
-  "runtimeModules": 344,
+  "runtimeModules": 346,
   "styleSheets": 7,
   "featureModules": [
+    "alert-hooks",
     "alerts",
     "api-documentation",
     "auth",
@@ -13,14 +14,13 @@
     "notifications",
     "overview",
     "panels",
-    "queries",
-    "smtp-accounts"
+    "queries"
   ],
   "unresolvedOrInvalid": [],
   "files": [
     {
       "path": "app/app.config.ts",
-      "lines": 259,
+      "lines": 276,
       "reachable": true
     },
     {
@@ -69,6 +69,31 @@
       "reachable": true
     },
     {
+      "path": "app/features/alert-hooks/components/AlertHookEditor.vue",
+      "lines": 129,
+      "reachable": true
+    },
+    {
+      "path": "app/features/alert-hooks/components/AlertHooks.vue",
+      "lines": 174,
+      "reachable": true
+    },
+    {
+      "path": "app/features/alert-hooks/components/EmailHookFields.vue",
+      "lines": 119,
+      "reachable": true
+    },
+    {
+      "path": "app/features/alert-hooks/composables/useAlertHookResources.ts",
+      "lines": 5,
+      "reachable": true
+    },
+    {
+      "path": "app/features/alert-hooks/composables/useAlertHooksController.ts",
+      "lines": 158,
+      "reachable": true
+    },
+    {
       "path": "app/features/alerts/components/AlertHistoryDrawer.vue",
       "lines": 48,
       "reachable": true
@@ -80,7 +105,7 @@
     },
     {
       "path": "app/features/alerts/components/AlertRuleSettings.vue",
-      "lines": 129,
+      "lines": 162,
       "reachable": true
     },
     {
@@ -95,12 +120,12 @@
     },
     {
       "path": "app/features/alerts/composables/useAlertRules.ts",
-      "lines": 290,
+      "lines": 294,
       "reachable": true
     },
     {
       "path": "app/features/alerts/domain/alert-editor.ts",
-      "lines": 26,
+      "lines": 25,
       "reachable": true
     },
     {
@@ -110,7 +135,7 @@
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 321,
+      "lines": 329,
       "reachable": true
     },
     {
@@ -440,7 +465,7 @@
     },
     {
       "path": "app/features/overview/composables/useOverview.ts",
-      "lines": 97,
+      "lines": 96,
       "reachable": true
     },
     {
@@ -619,26 +644,6 @@
       "reachable": true
     },
     {
-      "path": "app/features/smtp-accounts/components/SmtpAccountEditor.vue",
-      "lines": 161,
-      "reachable": true
-    },
-    {
-      "path": "app/features/smtp-accounts/components/SmtpAccounts.vue",
-      "lines": 176,
-      "reachable": true
-    },
-    {
-      "path": "app/features/smtp-accounts/composables/useSmtpAccountResources.ts",
-      "lines": 5,
-      "reachable": true
-    },
-    {
-      "path": "app/features/smtp-accounts/composables/useSmtpAccountsController.ts",
-      "lines": 154,
-      "reachable": true
-    },
-    {
       "path": "app/layouts/application.vue",
       "lines": 37,
       "reachable": true
@@ -770,7 +775,7 @@
     },
     {
       "path": "app/shared/components/ui/ConfirmDeleteDialog.vue",
-      "lines": 86,
+      "lines": 85,
       "reachable": true
     },
     {
@@ -916,6 +921,36 @@
     {
       "path": "server/api/health.get.ts",
       "lines": 19,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/alert-hooks/[id].delete.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/alert-hooks/[id].put.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/alert-hooks/[id]/test.post.ts",
+      "lines": 9,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/alert-hooks/index.get.ts",
+      "lines": 4,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/alert-hooks/index.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/alert-hooks/options.get.ts",
+      "lines": 4,
       "reachable": true
     },
     {
@@ -1164,36 +1199,6 @@
       "reachable": true
     },
     {
-      "path": "server/api/observe/smtp-accounts/[id].delete.ts",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/smtp-accounts/[id].put.ts",
-      "lines": 11,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/smtp-accounts/[id]/test.post.ts",
-      "lines": 9,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/smtp-accounts/index.get.ts",
-      "lines": 4,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/smtp-accounts/index.post.ts",
-      "lines": 8,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/smtp-accounts/options.get.ts",
-      "lines": 9,
-      "reachable": true
-    },
-    {
       "path": "server/api/observe/users/[id].delete.ts",
       "lines": 10,
       "reachable": true
@@ -1220,7 +1225,7 @@
     },
     {
       "path": "server/bootstrap/application.ts",
-      "lines": 118,
+      "lines": 124,
       "reachable": true
     },
     {
@@ -1270,7 +1275,7 @@
     },
     {
       "path": "server/domain/ports.ts",
-      "lines": 49,
+      "lines": 60,
       "reachable": true
     },
     {
@@ -1284,8 +1289,23 @@
       "reachable": true
     },
     {
-      "path": "server/features/alerts/application/alert-email-delivery.ts",
-      "lines": 63,
+      "path": "server/features/alert-hooks/application/alert-hook.service.ts",
+      "lines": 190,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alert-hooks/infrastructure/smtp-gateway.ts",
+      "lines": 80,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alert-hooks/infrastructure/telegram-gateway.ts",
+      "lines": 47,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/alert-delivery.ts",
+      "lines": 89,
       "reachable": true
     },
     {
@@ -1300,7 +1320,7 @@
     },
     {
       "path": "server/features/alerts/application/alert.service.ts",
-      "lines": 288,
+      "lines": 280,
       "reachable": true
     },
     {
@@ -1315,7 +1335,7 @@
     },
     {
       "path": "server/features/alerts/application/format-alert-notification.ts",
-      "lines": 134,
+      "lines": 140,
       "reachable": true
     },
     {
@@ -1489,16 +1509,6 @@
       "reachable": true
     },
     {
-      "path": "server/features/smtp-accounts/application/smtp-account.service.ts",
-      "lines": 85,
-      "reachable": true
-    },
-    {
-      "path": "server/features/smtp-accounts/infrastructure/smtp-gateway.ts",
-      "lines": 80,
-      "reachable": true
-    },
-    {
       "path": "server/http/access-policy.ts",
       "lines": 101,
       "reachable": true
@@ -1559,28 +1569,38 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/0001_alert_hooks.sql",
+      "lines": 71,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/0000_snapshot.json",
       "lines": 1308,
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/meta/0001_snapshot.json",
+      "lines": 1318,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/_journal.json",
-      "lines": 12,
+      "lines": 19,
       "reachable": null
     },
     {
       "path": "server/platform/database/repositories/resource-store.ts",
-      "lines": 234,
+      "lines": 239,
       "reachable": true
     },
     {
       "path": "server/platform/database/resource-mapping.ts",
-      "lines": 191,
+      "lines": 177,
       "reachable": true
     },
     {
       "path": "server/platform/database/schema-migrator.ts",
-      "lines": 244,
+      "lines": 265,
       "reachable": true
     },
     {
@@ -1664,8 +1684,13 @@
       "reachable": true
     },
     {
+      "path": "shared/domain/alert-hook.ts",
+      "lines": 120,
+      "reachable": true
+    },
+    {
       "path": "shared/domain/alert-rule.ts",
-      "lines": 98,
+      "lines": 75,
       "reachable": true
     },
     {
@@ -1721,11 +1746,6 @@
     {
       "path": "shared/domain/query.ts",
       "lines": 85,
-      "reachable": true
-    },
-    {
-      "path": "shared/domain/smtp-account.ts",
-      "lines": 40,
       "reachable": true
     },
     {

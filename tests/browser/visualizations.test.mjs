@@ -141,7 +141,7 @@ test('application pages, nine visualizations and panel editor fit their containe
         })
       }
 
-      if (path === 'smtp-accounts' || path === 'smtp-accounts/options') {
+      if (path === 'alert-hooks' || path === 'alert-hooks/options') {
         return route.fulfill({ json: [state.first, state.second] })
       }
 

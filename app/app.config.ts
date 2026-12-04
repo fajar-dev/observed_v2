@@ -97,6 +97,23 @@ export default defineAppConfig({
       }
     },
     input: field,
+    inputTags: {
+      slots: {
+        base: 'rounded-md min-h-control-md',
+        input: 'text-sm placeholder:text-muted',
+        item: 'rounded-sm bg-primary/10 text-primary ring-none px-space-sm py-space-xxs'
+      },
+      variants: {
+        variant: fieldVariants,
+        size: {
+          md: { base: 'min-h-control-md px-space-md py-space-sm gap-space-xs text-sm' }
+        }
+      },
+      defaultVariants: {
+        size: 'md',
+        variant: 'soft'
+      }
+    },
     inputDate: field,
     inputNumber: field,
     inputMenu: {

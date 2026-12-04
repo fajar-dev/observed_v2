@@ -65,7 +65,7 @@ async function open(browser, path, options = {}) {
       'dashboards': [],
       'dashboard-folders': [],
       'alert-rules': [],
-      'smtp-accounts/options': [],
+      'alert-hooks/options': [],
       'notifications': notification,
       'variables/resolve': {
         variables: [],
