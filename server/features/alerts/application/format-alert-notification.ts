@@ -2,7 +2,7 @@ import { durationLabel } from '#shared/utils/data-availability'
 import { renderAlertEmail } from './alert-email-template'
 import { product } from '#shared/config/product'
 import type { AlertEvaluation, AlertRuleInput } from '#shared/domain/alert-rule'
-import type { EmailMessage } from '~~/server/domain/ports'
+import type { AlertMessage } from '~~/server/domain/ports'
 
 const operators = {
   gt: '>',
@@ -13,7 +13,7 @@ const operators = {
 const numbers = new Intl.NumberFormat('en', { maximumSignificantDigits: 6 })
 const singleLine = (value: string) => value.replace(/\s+/g, ' ').trim()
 
-/** Multipart email content. User-controlled values are never inserted as raw HTML or headers. */
+/** Channel-specific alert content. User-controlled values are never inserted as raw HTML or headers. */
 export function formatAlertNotification(
   rule: Pick<
     AlertRuleInput,
@@ -25,8 +25,9 @@ export function formatAlertNotification(
     example?: boolean
     timeZone?: string
     recipient?: string
+    channel?: 'email' | 'telegram'
   } = {}
-): EmailMessage {
+): AlertMessage {
   const firing = evaluation.state === 'firing'
   const status = firing ? 'Firing' : 'Recovered'
   const title = singleLine(rule.name)
@@ -111,24 +112,29 @@ export function formatAlertNotification(
       ...(summary ? ['', 'Summary:', summary] : []),
       '',
       delivery,
-      'This is an automated SHMS monitoring notification. Please do not reply to this email.'
+      options.channel === 'telegram'
+        ? 'Automated SHMS monitoring notification.'
+        : 'This is an automated SHMS monitoring notification. Please do not reply to this email.'
     ].join('\n'),
-    html: renderAlertEmail({
-      brand: product.name,
-      logoUrl: product.emailLogo,
-      recipient,
-      status,
-      title,
-      description,
-      value,
-      valueLabel,
-      conditionLabel,
-      threshold,
-      source,
-      eventTime,
-      severity,
-      summary,
-      example
-    })
+    html:
+      options.channel === 'telegram'
+        ? ''
+        : renderAlertEmail({
+            brand: product.name,
+            logoUrl: product.emailLogo,
+            recipient,
+            status,
+            title,
+            description,
+            value,
+            valueLabel,
+            conditionLabel,
+            threshold,
+            source,
+            eventTime,
+            severity,
+            summary,
+            example
+          })
   }
 }

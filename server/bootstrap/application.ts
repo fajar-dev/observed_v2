@@ -20,14 +20,15 @@ import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-acce
 import { OidcProviders } from '~~/server/features/auth/infrastructure/oidc-providers'
 import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { SystemClock } from '~~/server/platform/time/system-clock'
-import { SmtpGateway } from '~~/server/features/smtp-accounts/infrastructure/smtp-gateway'
+import { TelegramGateway } from '~~/server/features/alert-hooks/infrastructure/telegram-gateway'
+import { SmtpGateway } from '~~/server/features/alert-hooks/infrastructure/smtp-gateway'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
 import { InfluxClient } from '~~/server/features/queries/infrastructure/influx-client'
 import { DashboardJsonImporter } from '~~/server/features/dashboards/infrastructure/dashboard-json-importer'
 import { DataSourceService } from '~~/server/features/data-sources/application/data-source.service'
 import { DashboardService } from '~~/server/features/dashboards/application/dashboard.service'
 import { AlertService } from '~~/server/features/alerts/application/alert.service'
-import { SmtpAccountService } from '~~/server/features/smtp-accounts/application/smtp-account.service'
+import { AlertHookService } from '~~/server/features/alert-hooks/application/alert-hook.service'
 
 export function createApplication(configuration: ApplicationConfiguration) {
   const logger = getApplicationLogger(configuration.environment)
@@ -42,7 +43,12 @@ export function createApplication(configuration: ApplicationConfiguration) {
     new InfluxClient(undefined, configuration.queryLimits),
     logger
   )
-  const smtpAccounts = new SmtpAccountService(repository, vault, new SmtpGateway())
+  const alertHooks = new AlertHookService(
+    repository,
+    vault,
+    new SmtpGateway(),
+    new TelegramGateway()
+  )
   const variables = new VariableResolver(
     input => dataSources.query(input),
     () => dataSources.listSources()
@@ -62,7 +68,7 @@ export function createApplication(configuration: ApplicationConfiguration) {
   const alerts = new AlertService(
     repository,
     dataSources,
-    smtpAccounts,
+    alertHooks,
     clock,
     configuration.timeZone,
     logger
@@ -91,7 +97,7 @@ export function createApplication(configuration: ApplicationConfiguration) {
     database,
     health,
     dataSources,
-    smtpAccounts,
+    alertHooks,
     dashboards,
     alerts,
     notifications,

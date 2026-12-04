@@ -19,8 +19,13 @@ test('OpenAPI preserves auth distinctions, sensitive-output boundaries and bigin
   assert.equal(schemas.Cursor.type, 'string')
   assert.ok(schemas.Cursor.examples.includes('9007199254740993'))
   assert.equal(schemas.DataSource.properties.secret, undefined)
-  assert.equal(schemas.SmtpAccount.properties.password, undefined)
-  assert.equal(schemas.SmtpAccount.properties.ciphertext, undefined)
+
+  for (const hook of schemas.AlertHook.oneOf ?? schemas.AlertHook.anyOf) {
+    assert.equal(hook.properties.password, undefined)
+    assert.equal(hook.properties.botToken, undefined)
+    assert.equal(hook.properties.ciphertext, undefined)
+  }
+
   assert.equal(schemas.AuthUser.properties.passwordHash, undefined)
   assert.equal(schemas.MfaStatus.properties.secret, undefined)
   assert.ok(
@@ -32,7 +37,7 @@ test('OpenAPI preserves auth distinctions, sensitive-output boundaries and bigin
     'editor',
     'viewer'
   ])
-  assert.deepEqual(paths['/api/observe/smtp-accounts'].get['x-roles'], ['admin'])
+  assert.deepEqual(paths['/api/observe/alert-hooks'].get['x-roles'], ['admin'])
   assert.deepEqual(
     schemas.SignInResult.oneOf.map(item => item.$ref),
     ['#/components/schemas/AuthCredentials', '#/components/schemas/MfaChallenge']

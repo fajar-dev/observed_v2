@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { desc, eq, sql } from 'drizzle-orm'
+import { desc, eq, or, sql } from 'drizzle-orm'
 import { dashboardSourceIds } from '#shared/utils/dashboard-source-mapping'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { Resource, ResourceValues } from '~~/server/domain/resources'
@@ -86,6 +86,11 @@ export class PostgresResourceStore implements ResourceStore {
     }
 
     if (resource === 'alertRules') {
+      const delivery = record.delivery as import('#shared/domain/alert-hook').AlertDelivery
+      Object.assign(row, {
+        email_hook_id: 'emailHookId' in delivery ? delivery.emailHookId : null,
+        telegram_hook_id: 'telegramHookId' in delivery ? delivery.telegramHookId : null
+      })
       const evaluation = record.evaluation as { time: string } | undefined
       Object.assign(row, {
         next_evaluation_at: evaluation
@@ -174,7 +179,7 @@ export class PostgresResourceStore implements ResourceStore {
     }
   }
 
-  isReferenced(resource: 'dataSources' | 'smtpAccounts' | 'dashboardFolders', id: string) {
+  isReferenced(resource: 'dataSources' | 'alertHooks' | 'dashboardFolders', id: string) {
     return this.database.read(async (db) => {
       if (resource === 'dataSources') {
         const refs = await db
@@ -196,12 +201,12 @@ export class PostgresResourceStore implements ResourceStore {
         ).length
       }
 
-      if (resource === 'smtpAccounts') {
+      if (resource === 'alertHooks') {
         return !!(
           await db
             .select({ id: alertRules.id })
             .from(alertRules)
-            .where(eq(alertRules.smtp_account_id, id))
+            .where(or(eq(alertRules.email_hook_id, id), eq(alertRules.telegram_hook_id, id)))
             .limit(1)
         ).length
       }

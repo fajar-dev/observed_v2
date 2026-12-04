@@ -74,8 +74,8 @@ test('account and configuration administration remain restricted to administrato
       ['users/example', 'DELETE'],
       ['data-sources', 'POST'],
       ['data-sources/example', 'PUT'],
-      ['smtp-accounts', 'GET'],
-      ['smtp-accounts', 'POST'],
+      ['alert-hooks', 'GET'],
+      ['alert-hooks', 'POST'],
       ['dashboard-folders', 'POST'],
       ['dashboard-folders/example', 'DELETE']
     ]) {
@@ -84,7 +84,7 @@ test('account and configuration administration remain restricted to administrato
 
     assert.ok(isAllowed(role, 'data-sources', 'GET'))
     assert.ok(isAllowed(role, 'dashboard-folders', 'GET'))
-    assert.ok(isAllowed(role, 'smtp-accounts/options', 'GET'))
+    assert.ok(isAllowed(role, 'alert-hooks/options', 'GET'))
     assert.equal(isAllowed(role, 'users/example/permissions', 'GET'), false)
     assert.equal(isAllowed(role, 'users/example/permissions', 'PUT'), false)
   }

@@ -1,3 +1,4 @@
+import { fakeAlertDelivery } from '../support/fake-alert-delivery'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import pg from 'pg'
@@ -49,10 +50,7 @@ test('PostgreSQL notifications persist transitions atomically with immediate inb
     const alerts = new AlertService(
       store,
       sources,
-      {
-        list: async () => [],
-        send: async () => assert.fail('Email is optional')
-      },
+      fakeAlertDelivery([], async () => assert.fail('Email is optional')),
       { now: () => new Date() }
     )
     const notifications = new NotificationService(new PostgresNotificationRepository(database))
@@ -62,8 +60,8 @@ test('PostgreSQL notifications persist transitions atomically with immediate inb
       query: 'latency',
       range: '1h',
       enabled: true,
-      smtpAccountId: null,
-      emailRecipients: [],
+      delivery: { method: 'in-app' },
+
       operator: 'gt',
       reducer: 'last',
       field: '_value',

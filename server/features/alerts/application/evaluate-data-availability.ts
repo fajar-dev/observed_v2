@@ -6,7 +6,7 @@ import { evaluateThreshold } from './evaluate-threshold'
 
 /** The availability check always queries the timeout window ending at evaluation time. */
 export function alertQuery(
-  input: Omit<AlertRuleInput, 'name' | 'enabled' | 'emailRecipients' | 'smtpAccountId'>,
+  input: Omit<AlertRuleInput, 'name' | 'enabled' | 'delivery'>,
   time: string
 ): QueryRequest {
   if (input.condition !== 'no_data') {
@@ -41,7 +41,7 @@ export function alertQuery(
 }
 
 export function evaluateAlertCondition(
-  rule: Omit<AlertRuleInput, 'name' | 'enabled' | 'emailRecipients' | 'smtpAccountId'>,
+  rule: Omit<AlertRuleInput, 'name' | 'enabled' | 'delivery'>,
   result: QueryResponse,
   time: string
 ): AlertEvaluation {

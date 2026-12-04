@@ -1,3 +1,4 @@
+import { fakeAlertDelivery } from '../support/fake-alert-delivery'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -259,30 +260,17 @@ test('no-data episodes preview without delivery, deduplicate firing and recover 
         return response
       }
     },
-    {
-      list: async () => [
-        {
-          id: accountId,
-          name: 'Test SMTP',
-          host: 'smtp.example.test',
-          port: 587,
-          security: 'starttls',
-          username: '',
-          fromEmail: 'observed@example.test',
-          fromName: 'Observed',
-          hasPassword: false
-        }
-      ],
-      send: async (_account, _recipient, message) => {
-        sent.push(message.subject)
-      }
-    },
+    fakeAlertDelivery(['reader@example.test'], async (_account, _recipient, message) => {
+      sent.push(message.subject)
+    }),
     { now: () => new Date(now) }
   )
   const input = {
     ...rule,
-    smtpAccountId: accountId,
-    emailRecipients: ['reader@example.test']
+    delivery: {
+      method: 'email',
+      emailHookId: accountId
+    }
   }
   const saved = await service.saveAlert(input)
   assert.equal((await service.previewAlert(input)).state, 'firing')
@@ -321,10 +309,7 @@ test('cosmetic edits of older threshold rules preserve evaluation while availabi
       validateSources: async () => {},
       query: async () => result(0)
     },
-    {
-      list: async () => [],
-      send: async () => {}
-    },
+    fakeAlertDelivery(['reader@example.test'], async () => {}),
     { now: () => new Date(now) }
   )
   const input = {

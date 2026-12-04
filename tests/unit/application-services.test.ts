@@ -1,8 +1,9 @@
+import { fakeAlertDelivery } from '../support/fake-alert-delivery'
 import { MemoryStore } from '../support/memory-application'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
-import type { DataSourceAccess, EmailAccess } from '~~/server/domain/ports'
+import type { DataSourceAccess, AlertDeliveryAccess } from '~~/server/domain/ports'
 import type { QueryResponse } from '#shared/domain/query'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
 import { DataSourceService } from '~~/server/features/data-sources/application/data-source.service'
@@ -120,14 +121,9 @@ test('alert delivery retries individual recipients and emits recovery only after
     validateSources: async () => {},
     query: async () => response()
   }
-  const email: EmailAccess = {
-    list: async () => [
-      {
-        id: accountId,
-        name: 'Operations'
-      }
-    ],
-    send: async (id, recipient, message) => {
+  const email: AlertDeliveryAccess = fakeAlertDelivery(
+    [first, second],
+    async (id, recipient, message) => {
       assert.equal(id, accountId)
       assert.ok(message.text.includes(`Sent to ${recipient} by Observed.`))
       assert.ok(message.html.includes(`Sent to ${recipient} by Observed.`))
@@ -147,15 +143,18 @@ test('alert delivery retries individual recipients and emits recovery only after
         throw new Error('temporary failure')
       }
     }
-  }
+  )
   const alerts = new AlertService(store, sources, email, { now: () => new Date() })
   const rule = await alerts.saveAlert({
     name: 'CPU',
     dataSourceId: sourceId,
     query: 'cpu',
     range: '1h',
-    smtpAccountId: accountId,
-    emailRecipients: [first, second],
+    delivery: {
+      method: 'email',
+      emailHookId: accountId
+    },
+
     enabled: true,
     operator: 'gt',
     reducer: 'last',
@@ -166,7 +165,7 @@ test('alert delivery retries individual recipients and emits recovery only after
   })
   const initial = await alerts.evaluateAlert(rule.id)
   assert.equal(initial?.state, 'firing')
-  assert.match(initial?.deliveryError ?? '', /1 recipient/)
+  assert.match(initial?.deliveryError ?? '', /Some alert deliveries failed/)
   await alerts.evaluateAlert(rule.id)
   assert.equal(deliveries.filter(message => message === first + ':firing').length, 1)
   assert.equal(deliveries.filter(message => message === second + ':firing').length, 2)
@@ -175,6 +174,8 @@ test('alert delivery retries individual recipients and emits recovery only after
   assert.equal(deliveries.filter(message => message.endsWith(':recovery')).length, 2)
   await alerts.evaluateAlert(rule.id)
   assert.equal(deliveries.filter(message => message.endsWith(':recovery')).length, 2)
+  assert.equal('notifiedTargets' in (await alerts.get(rule.id)), false)
+  assert.equal('notifiedTargets' in (await alerts.list())[0]!, false)
 })
 
 test('alert preview returns its query data from one execution without sending notifications', async () => {
@@ -200,10 +201,9 @@ test('alert preview returns its query data from one execution without sending no
       return queryResult
     }
   }
-  const email: EmailAccess = {
-    list: async () => [],
-    send: async () => assert.fail('A preview must never send Email notifications')
-  }
+  const email: AlertDeliveryAccess = fakeAlertDelivery([], async () =>
+    assert.fail('A preview must never send Email notifications')
+  )
   const service = new AlertService(store, sources, email, {
     now: () => new Date('2026-11-19T00:00:00Z')
   })
@@ -259,10 +259,7 @@ test('in-app alerts work without Email, deduplicate episodes and honor pending, 
   const service = new AlertService(
     store,
     sources,
-    {
-      list: async () => [],
-      send: async () => assert.fail('No SMTP accounts')
-    },
+    fakeAlertDelivery([], async () => assert.fail('No Alert Hooks')),
     { now: () => now }
   )
   const input = {
@@ -270,8 +267,8 @@ test('in-app alerts work without Email, deduplicate episodes and honor pending, 
     dataSourceId: sourceId,
     query: 'latency',
     range: '1h' as const,
-    smtpAccountId: null,
-    emailRecipients: [],
+    delivery: { method: 'in-app' },
+
     enabled: true,
     operator: 'gt' as const,
     reducer: 'last' as const,
