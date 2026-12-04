@@ -1,6 +1,6 @@
 # Observed documentation
 
-Observed is a custom dashboard application for InfluxDB time-series data, with charts, tables, alert rules, and email notifications through SMTP. These guides cover using, running locally, and developing the application. Documentation and application-owned text use English.
+Observed is a Structural Health Monitoring System (SHMS) for visualizing sensor readings, reviewing structural response trends, and managing monitoring alerts. These guides cover sensor dashboards, alert rules, team access, local setup, and development. The application supports English and Indonesian; technical guides use English.
 
 ## Read in the application
 

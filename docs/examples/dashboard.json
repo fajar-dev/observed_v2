@@ -1,13 +1,13 @@
 {
-  "name": "Service metric monitoring",
-  "description": "Example dashboard; replace the source UUID and metric schema before importing.",
+  "name": "Structure A sensor monitoring",
+  "description": "Synthetic SHMS dashboard; replace the source UUID, sensor filters, and measurement schema before importing.",
   "range": "1h",
   "refresh": "auto",
   "columns": 24,
   "sections": [
     {
       "id": "33333333-3333-4333-8333-333333333333",
-      "title": "Instance api-02 metrics",
+      "title": "Structure A displacement sensors",
       "y": 0,
       "collapsed": false,
       "width": "full"
@@ -16,7 +16,7 @@
   "panels": [
     {
       "id": "22222222-2222-4222-8222-222222222222",
-      "title": "Instance api-02 latency",
+      "title": "Sensor-02 displacement",
       "type": "line",
       "span": 12,
       "height": 8,
@@ -25,10 +25,10 @@
       "sectionId": "33333333-3333-4333-8333-333333333333",
       "dataSourceId": "11111111-1111-4111-8111-111111111111",
       "queryLanguage": "flux",
-      "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"metrics\" and r._field == \"latency\")\n  |> filter(fn: (r) => r.instance == \"api-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
+      "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
       "additionalQueries": [],
       "options": {
-        "unit": "seconds",
+        "unit": "suffix:mm",
         "decimals": 3,
         "color": "#356f9f",
         "legend": true,
@@ -37,7 +37,7 @@
     },
     {
       "id": "44444444-4444-4444-8444-444444444444",
-      "title": "Latency readings",
+      "title": "Displacement readings",
       "type": "table",
       "span": 12,
       "height": 8,
@@ -46,7 +46,7 @@
       "sectionId": "33333333-3333-4333-8333-333333333333",
       "dataSourceId": "11111111-1111-4111-8111-111111111111",
       "queryLanguage": "flux",
-      "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"metrics\" and r._field == \"latency\")\n  |> filter(fn: (r) => r.instance == \"api-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
+      "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
       "additionalQueries": [],
       "options": {
         "unit": "none",
@@ -54,7 +54,7 @@
         "tableShowHeader": true,
         "tableCellHeight": "sm",
         "fieldUnits": {
-          "_value": "seconds"
+          "_value": "suffix:mm"
         },
         "valueMappings": [
           {

@@ -4,6 +4,9 @@ Use this glossary when a control or guide refers to an unfamiliar term.
 
 | Term | Meaning in Observed |
 | --- | --- |
+| SHMS | Structural Health Monitoring System; Observed visualizes sensor readings and evaluates configured monitoring conditions |
+| Structure | The monitored structure identified by your dashboard names, source tags, or filters; not a separate managed resource in Observed |
+| Sensor reading | A timestamped measurement supplied by your acquisition and ingestion system |
 | Dashboard | A saved collection of panels, variables, and layout settings |
 | Panel | One visualization or content block within a dashboard |
 | Row | A collapsible group of panels with its own desktop width |

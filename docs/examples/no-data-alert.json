@@ -1,9 +1,9 @@
 {
-  "name": "No data received",
-  "summary": "Check the upstream data feed and query selection.",
+  "name": "Sensor-01 readings missing",
+  "summary": "Review sensor-01 acquisition, connectivity, and incoming measurement timestamps.",
   "severity": "warning",
   "dataSourceId": "11111111-1111-4111-8111-111111111111",
-  "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"readings\" and r._field == \"value\" and r.instance == \"api-01\")\n  |> last()",
+  "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\" and r.instance == \"sensor-01\")\n  |> last()",
   "range": "1h",
   "enabled": true,
   "emailRecipients": [],

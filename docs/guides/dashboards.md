@@ -112,3 +112,8 @@ A snapshot freezes the displayed values, colors, units, legends, tables, current
 PNG is a raster image. SVG is a self-contained browser-renderable snapshot containing embedded HTML, fonts, and images; it is not a live dashboard or a chart-only vector/data export. Some document editors do not support SVG `foreignObject`; use PNG in those applications. Filenames include the capture time. Neither format updates when readings change. Use JSON export to reuse configuration or CSV from the inspector for query values.
 
 Wait for queries to finish before exporting. Very large dashboards may exceed browser image limits; export individual panels or reduce the layout. Uploaded images are included. Linked images must permit browser cross-origin access to be embedded; if one cannot be included, the export reports an error instead of silently omitting it. Review snapshots before sharing because they contain the values and labels visible to your account.
+
+
+## Organizing SHMS dashboards
+
+Use recognizable structure and sensor names in dashboard titles and descriptions. Group related displacement, strain, vibration, tilt, or temperature panels in rows, and use filters supported by your stored sensor tags. Keep measurement units visible and use the query inspector to check the source readings and timestamps. Folders organize dashboards; they do not create separate structure records or access boundaries.

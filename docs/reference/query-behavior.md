@@ -7,8 +7,8 @@ This reference describes implementation details for developers and advanced quer
 ```flux
 from(bucket: v.defaultBucket)
   |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
-  |> filter(fn: (r) => r._measurement == "metrics")
-  |> filter(fn: (r) => r._field == "latency" and r.instance == "api-02")
+  |> filter(fn: (r) => r._measurement == "structural_sensors")
+  |> filter(fn: (r) => r._field == "displacement_mm" and r.instance == "sensor-02")
   |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
 ```
 
@@ -17,9 +17,9 @@ The server provides `v.defaultBucket`, `v.timeRangeStart`, `v.timeRangeStop`, an
 ## InfluxQL example
 
 ```sql
-SELECT mean("latency") AS "latency"
-FROM "metrics"
-WHERE $timeFilter AND "instance" = 'api-02'
+SELECT mean("displacement_mm") AS "displacement_mm"
+FROM "structural_sensors"
+WHERE $timeFilter AND "instance" = 'sensor-02'
 GROUP BY time($__interval), "instance" fill(null)
 ```
 
@@ -29,7 +29,7 @@ The server substitutes `$timeFilter` and `$__interval`. Metadata queries such as
 
 ## Examples
 
-Create `instance` with values `api-01`, `api-02`, and `api-03`. Use it in Flux:
+Create `instance` with values `sensor-01`, `sensor-02`, and `sensor-03`. Use it in Flux:
 
 ```flux
 |> filter(fn: (r) => r.instance == "$instance")

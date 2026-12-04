@@ -1,23 +1,23 @@
 # Step-by-step examples
 
-These workflows use illustrative names and readings. Replace them with measurements from your installation. They do not create sample data, send email automatically, or prescribe limits for your application.
+These SHMS workflows use illustrative structures, sensor names, and readings. Replace them with measurements from your installation. They do not create sample data, send email automatically, or prescribe limits for your application.
 
 ## Build a trend dashboard
 
-**Goal:** compare recent readings from two devices.
+**Goal:** compare displacement readings from two sensors on the same structure.
 
 1. Confirm that an Admin has configured and tested a data source.
 2. Open **Dashboards → New dashboard → Create new**.
 3. Give the dashboard a recognizable name in its settings.
 4. Add a Time series panel and select the source.
-5. Use the query builder to choose the measurement and value field, then filter to the first device.
+5. Use the query builder to choose the measurement and value field, then filter to the first sensor.
 6. Run the query with a range containing known readings. Check the result in the inspector.
-7. Give the query a readable display name. Add a second query for the other device if needed.
+7. Give the query a readable display name. Add a second query for the other sensor if needed.
 8. Choose the appropriate unit and turn on a legend.
 9. Apply the panel and save the dashboard.
-10. Reopen it, change the range, and confirm that both series still represent the intended devices.
+10. Reopen it, change the range, and confirm that both series still represent the intended sensors.
 
-If both devices are already returned as separate series by one query, a second query may be unnecessary. Compare like units on the same axis. See [panels and queries](panels-and-queries.md).
+If both sensors are already returned as separate series by one query, a second query may be unnecessary. Compare like units on the same axis. See [panels and queries](panels-and-queries.md).
 
 ## Add a summary value beside a trend
 
@@ -37,7 +37,7 @@ The summary is calculated from returned readings in the selected range. It is no
 
 **Goal:** make a status easy to recognize without changing the source data.
 
-For high values, choose a green base color, a yellow absolute threshold at `60`, and a red one at `80`. For low values, choose a red base and a green threshold at the minimum acceptable reading. Select a Metric color display that shows the value or background, then preview values around each boundary.
+Use display boundaries from the monitoring plan for that sensor and quantity. For a demonstration, choose distinct base and threshold colors and synthetic values on either side of each boundary. These examples do not define structural acceptance limits. Select a Metric color display that shows the value or background, then preview values around each boundary.
 
 To display words, add value mappings such as `0 → Offline` and `1 → Online`, with optional colors. Add a Null mapping only for returned missing values. Keep text labels as well as color so readers do not need to distinguish colors alone. [Display thresholds and mappings](panels-and-queries.md#color-thresholds) do not send alerts.
 
@@ -46,7 +46,7 @@ To display words, add value mappings such as `0 → Offline` and `1 → Online`,
 **Goal:** organize related panels without one long vertical section.
 
 1. Enter dashboard edit mode and add two rows.
-2. Give each row a short group name.
+2. Give each row a short sensor-group name, such as Displacement or Strain.
 3. Edit each row and choose **Half width**.
 4. Move the intended panels into each row through their panel action menus.
 5. Arrange and resize panels within each group on desktop.

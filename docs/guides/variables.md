@@ -1,6 +1,6 @@
 # Dashboard variables
 
-Variables are reusable dashboard filters. They let you switch between devices, locations, metrics, or data sources without creating a separate dashboard for each choice.
+Variables are reusable dashboard filters. They let you switch between structures, sensors, measurement types, or data sources without creating a separate dashboard for each choice.
 
 ## Add a variable
 
@@ -10,7 +10,7 @@ Variables are reusable dashboard filters. They let you switch between devices, l
 4. Set a default choice. Allow multiple selections or an All option when appropriate.
 5. Use the variable in the relevant panel queries and save the dashboard.
 
-For example, a Device variable could offer Device A, Device B, and Device C. Selecting another device updates panels that use that variable.
+For example, a Sensor variable could offer Sensor-01, Sensor-02, and Sensor-03. Selecting another sensor updates panels that use that variable.
 
 ## Use dashboard filters
 
@@ -26,7 +26,7 @@ For query syntax and supported formats, see the [query reference](../reference/q
 
 | Type | Suitable use |
 | --- | --- |
-| Custom | A fixed list of choices such as device names |
+| Custom | A fixed list of choices such as sensor names |
 | Constant | A fixed value shared by queries |
 | Query | Choices loaded from the selected data source |
 | Data source | Switch compatible panels between available connections |
@@ -44,7 +44,7 @@ Data source variables select one connection at a time. They are useful when the 
 ## Connect variables to queries
 
 1. Add the variable in dashboard settings.
-2. Reference it in the panel query using the supported variable syntax, such as `$device` or `${device}`.
+2. Reference it in the panel query using the supported variable syntax, such as `$sensor` or `${sensor}`.
 3. For a source variable, select that variable in the panel's source selector.
 4. Run the panel with at least two different choices.
 5. Test multiple selection and All separately if they are enabled.

@@ -1,4 +1,4 @@
-# Alerts
+# Sensor monitoring alerts
 
 Alert rules monitor a metric against a condition and notify you when it fires or recovers.
 
@@ -120,13 +120,18 @@ Example Flux query, with the bucket and field adjusted to your source:
 from(bucket: v.defaultBucket)
   |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
   |> filter(fn: (r) => r._measurement == "readings" and r._field == "value")
-  |> filter(fn: (r) => r.device == "metric-a")
+  |> filter(fn: (r) => r.sensor == "sensor-01")
   |> last()
 ```
 
-Use original samples rather than window means, `fill(usePrevious: true)`, or generated heartbeat values. A combined query is healthy when any selected reading is recent; create separate rules for individual metrics when each must be monitored.
+Use original samples rather than window means, `fill(usePrevious: true)`, or generated heartbeat values. A combined query has recent data when any selected reading is recent; create separate rules for individual sensors when each must be monitored.
 
 Query failures, invalid/future timestamps, and truncated results produce **Error**, not Firing or recovery. They need a separate investigation. No-data rules reuse the same role capabilities, pause/mute behavior, in-app notifications, optional email, and firing/recovery deduplication as threshold rules. Their notifications show **Data age** and **No data for** rather than comparing the reading's numeric value. If no sample exists in the check window, the last reading is unknown; Observed does not invent a timestamp.
 
 
 SMTP accounts are managed under **Configuration → SMTP accounts**. Alert-rule settings select an existing sender account without a separate management shortcut.
+
+
+## SHMS interpretation
+
+Use rules to track the sensor conditions and data-availability windows defined by your monitoring plan. Confirm the sensor identity, units, aggregation, and timestamps before enabling a rule. Firing and recovery describe this rule's condition; they are not independent assessments of structural safety. Missing data identifies an absence of readings in the query window, not its physical cause.

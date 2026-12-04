@@ -6,7 +6,7 @@ Documentation is part of the shipped product. User guides explain tasks and visi
 
 Start with the task and prerequisites. Use the exact visible control labels, numbered steps for workflows, field tables for choices, and a clear explanation of what Save, Apply, Cancel, and Preview do. Include likely empty/error states and the next useful troubleshooting step. Explain permissions where they change available actions.
 
-Keep user guides in plain English. Use illustrative names and values, rather than hard-coding one customer's industry or prescribing operational limits. Keep database internals, transport limits, and API contracts in their technical references. Do not claim unsupported integrations or perfect Grafana compatibility.
+Keep user guides in plain English. Use illustrative structures, sensors, and readings rather than real installation data or prescribed engineering limits. Keep SHMS positioning consistent and distinguish sensor visualization from engineering interpretation. Keep database internals, transport limits, and API contracts in their technical references. Do not claim unsupported integrations or perfect Grafana compatibility.
 
 The main reading paths and guide links live in [the documentation index](../README.md). Add new task guides there. Markdown documents are discovered automatically; no entry is added to the application sidebar or bottom navigation. Documentation in the desktop sidebar opens Docs in a new tab. On mobile, the book icon remains in the application header.
 
