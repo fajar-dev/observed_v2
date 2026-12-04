@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const { canWrite } = useAuthentication()
 const { kiosk, enterKiosk, exitKiosk } = useDashboardKiosk()
 const {
@@ -28,13 +30,17 @@ const snapshot = useDashboardSnapshot(
 )
 const addItems = computed(() => [
   {
-    label: 'Add panel',
+    get label() {
+      return t('dashboards.addPanel')
+    },
     icon: 'i-lucide-panel-top',
     disabled: !hasDataSources.value || draft.value.panels.length >= 100,
     onSelect: () => editPanel()
   },
   {
-    label: 'Add row',
+    get label() {
+      return t('dashboards.addRow')
+    },
     icon: 'i-lucide-rows-3',
     disabled: (draft.value.sections?.length ?? 0) >= 100,
     onSelect: () => editSection()
@@ -44,14 +50,18 @@ const editItems = computed(() => [
   [snapshot.menu.value],
   [
     {
-      label: 'Compact layout',
+      get label() {
+        return t('dashboards.compactLayout')
+      },
       icon: 'i-lucide-panels-top-left',
       onSelect: compactLayout
     }
   ],
   [
     {
-      label: 'Dashboard settings',
+      get label() {
+        return t('dashboards.dashboardSettings')
+      },
       icon: 'i-lucide-settings',
       onSelect: openSettings
     }
@@ -69,8 +79,8 @@ const editItems = computed(() => [
     <template #status>
       <UBadge
         v-if="editing && !kiosk"
-        :label="dirty ? 'Unsaved' : 'Editing'"
-        :title="dirty ? 'Unsaved changes' : 'Editing dashboard'"
+        :label="dirty ? t('dashboards.unsaved') : t('dashboards.editing')"
+        :title="dirty ? t('dashboards.unsavedChanges') : t('dashboards.editingDashboard')"
         color="warning"
         variant="soft"
         class="shrink-none"
@@ -87,10 +97,10 @@ const editItems = computed(() => [
       >
         <UButton
           size="sm"
-          label="Add"
+          :label="t('dashboards.add')"
           icon="i-lucide-plus"
           trailing-icon="i-lucide-chevron-down"
-          aria-label="Add to dashboard"
+          :aria-label="t('dashboards.addToDashboard')"
           color="neutral"
           variant="soft"
         />
@@ -102,16 +112,16 @@ const editItems = computed(() => [
         <UButton
           size="sm"
           icon="i-lucide-ellipsis-vertical"
-          aria-label="Dashboard actions"
+          :aria-label="t('dashboards.dashboardActions')"
           color="neutral"
           variant="ghost"
         />
       </UDropdownMenu>
       <UButton
         size="sm"
-        label="Discard"
+        :label="t('dashboards.discard')"
         icon="i-lucide-x"
-        aria-label="Discard changes"
+        :aria-label="t('dashboards.discardChanges')"
         :ui="{ label: 'hidden sm:inline', leadingIcon: 'sm:hidden' }"
         color="neutral"
         variant="ghost"
@@ -119,8 +129,8 @@ const editItems = computed(() => [
       />
       <UButton
         size="sm"
-        label="Save"
-        aria-label="Save dashboard"
+        :label="t('dashboards.save')"
+        :aria-label="t('dashboards.saveDashboard')"
         :disabled="isNew && !hasDataSources"
         icon="i-lucide-save"
         :loading="busy"
@@ -134,8 +144,8 @@ const editItems = computed(() => [
     >
       <UButton
         size="sm"
-        :label="kiosk ? 'Exit kiosk' : 'Kiosk mode'"
-        :aria-label="kiosk ? 'Exit kiosk' : 'Kiosk mode'"
+        :label="kiosk ? t('dashboards.exitKiosk') : t('dashboards.kioskMode')"
+        :aria-label="kiosk ? t('dashboards.exitKiosk') : t('dashboards.kioskMode')"
         :ui="{ label: kiosk || !canWrite ? '' : 'hidden sm:inline' }"
         :class="kiosk || !canWrite ? 'flex-fill justify-center sm:flex-initial' : undefined"
         :icon="kiosk ? 'i-lucide-minimize' : 'i-lucide-maximize'"
@@ -147,7 +157,7 @@ const editItems = computed(() => [
       <UButton
         v-if="canWrite && !kiosk"
         size="sm"
-        label="Edit dashboard"
+        :label="t('dashboards.editDashboard')"
         class="flex-fill justify-center sm:flex-initial"
         icon="i-lucide-pencil"
         color="neutral"
@@ -157,12 +167,12 @@ const editItems = computed(() => [
       <UDropdownMenu
         v-if="!kiosk"
         :content="{ align: 'end' }"
-        :items="[...(canWrite ? [{ label: 'Dashboard settings', icon: 'i-lucide-settings', onSelect: openSettings }] : []), { label: 'Check panel data', icon: 'i-lucide-stethoscope', onSelect: () => healthOpen = true }, { label: 'Export JSON', icon: 'i-lucide-download', onSelect: exportDashboard }, snapshot.menu.value]"
+        :items="[...(canWrite ? [{ label: t('dashboards.dashboardSettings'), icon: 'i-lucide-settings', onSelect: openSettings }] : []), { label: t('dashboards.checkPanelData'), icon: 'i-lucide-stethoscope', onSelect: () => healthOpen = true }, { label: t('dashboards.exportJson'), icon: 'i-lucide-download', onSelect: exportDashboard }, snapshot.menu.value]"
       >
         <UButton
           size="sm"
           icon="i-lucide-ellipsis-vertical"
-          aria-label="Dashboard actions"
+          :aria-label="t('dashboards.dashboardActions')"
           color="neutral"
           variant="ghost"
         />
@@ -183,17 +193,17 @@ const editItems = computed(() => [
       <UButton
         size="sm"
         icon="i-lucide-refresh-cw"
-        aria-label="Refresh panels"
+        :aria-label="t('dashboards.refreshPanels')"
         color="neutral"
         variant="ghost"
         @click="refreshKey++"
       />
       <USelect
         v-model="draft.refresh"
-        placeholder="Refresh interval"
+        :placeholder="t('dashboards.refreshInterval')"
         size="sm"
         :items="refreshOptions"
-        aria-label="Auto refresh"
+        :aria-label="t('dashboards.autoRefresh')"
       />
     </div>
   </ContentToolbar>

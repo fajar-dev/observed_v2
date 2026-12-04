@@ -29,6 +29,8 @@ export function usePanelEditor(
   open: Ref<boolean>,
   onApply: (panel: Panel) => void
 ) {
+  const { t } = useLocalization()
+
   const { data: sources } = useDataSources()
   const draft = ref<Panel>(cloneValue(props.panel))
   draft.value.options ??= defaultPanelOptions()
@@ -71,7 +73,7 @@ export function usePanelEditor(
       value: item.id
     })),
     ...(props.sourceVariables ?? []).map(item => ({
-      label: 'Variable: ' + (item.label || item.name),
+      label: t('panels.variable') + (item.label || item.name),
       value: 'variable:' + item.name
     }))
   ])
@@ -160,7 +162,7 @@ export function usePanelEditor(
 
   function apply() {
     if (!draft.value.title.trim()) {
-      error.value = 'Enter a panel title.'
+      error.value = t('panels.enterAPanelTitle')
 
       return
     }
@@ -168,13 +170,13 @@ export function usePanelEditor(
     const staticPanel = !panelUsesQueries(draft.value.type)
 
     if (draft.value.span > (props.columns ?? 12)) {
-      error.value = `Panel width cannot exceed ${props.columns ?? 12} columns.`
+      error.value = t('panels.panelWidthCannotExceedColumns', { value1: props.columns ?? 12 })
 
       return
     }
 
     if (draft.value.type === 'image' && !options.value.imageSource?.trim()) {
-      error.value = 'Enter an image URL or upload an image.'
+      error.value = t('panels.enterAnImageUrlOrUploadAnImage')
 
       return
     }
@@ -209,7 +211,10 @@ export function usePanelEditor(
     onApply(cloneValue(validated.data))
   }
 
-  useErrorToast(() => (open.value ? error.value : ''), 'Panel needs attention')
+  useErrorToast(
+    () => (open.value ? error.value : ''),
+    () => t('panels.panelNeedsAttention')
+  )
 
   return {
     sources,

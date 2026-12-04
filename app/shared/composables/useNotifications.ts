@@ -21,6 +21,7 @@ const icons = {
 
 export function useNotifications() {
   const toast = useToast()
+  const { translate } = useLocalization()
 
   function add(notice: Notice) {
     const { persistent = false, ...content } = notice
@@ -28,6 +29,8 @@ export function useNotifications() {
 
     return toast.add({
       ...content,
+      title: translate(content.title),
+      description: translate(content.description),
       color,
       icon: notice.icon || icons[color],
       progress: false,
@@ -82,13 +85,16 @@ export function useNotice(source: MaybeRefOrGetter<Notice | undefined>) {
   })
 }
 
-export function useErrorToast(source: MaybeRefOrGetter<unknown>, title = 'Request failed') {
+export function useErrorToast(
+  source: MaybeRefOrGetter<unknown>,
+  title: MaybeRefOrGetter<string> = 'Request failed'
+) {
   useNotice(() => {
     const message = toValue(source)
 
     return message
       ? {
-          title,
+          title: toValue(title),
           description: typeof message === 'string' ? message : apiErrorMessage(message),
           color: 'error'
         }

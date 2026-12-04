@@ -6,6 +6,8 @@ import { cloneValue } from '#shared/utils/clone'
 import { dashboardSourceIssues } from '#shared/utils/dashboard-source-mapping'
 
 export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Promise<unknown>) {
+  const { t } = useLocalization()
+
   const router = useRouter()
   const apiRequest = useApiRequest()
   const { busy, perform, error } = useAsyncAction()
@@ -75,7 +77,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
       json.value = await file.text()
       error.value = ''
     } catch {
-      error.value = 'The file could not be read. Select it again or paste its JSON contents.'
+      error.value = t('dashboards.theFileCouldNotBeReadSelectItAgainOrPasteItsJson')
     }
   }
 
@@ -90,7 +92,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
         document = JSON.parse(json.value.replace(/^\uFEFF/, ''))
       } catch {
         throw new Error(
-          'The dashboard JSON is invalid. Check its commas, brackets, and quoted strings, then try again.'
+          t('dashboards.theDashboardJsonIsInvalidCheckItsCommasBracketsAndQuotedStringsThen')
         )
       }
 
@@ -98,7 +100,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
         dataSourceId.value !== '@none'
         && !sources.value.some(source => source.id === dataSourceId.value)
       ) {
-        throw new Error('The selected default source is unavailable. Choose another source.')
+        throw new Error(t('dashboards.theSelectedDefaultSourceIsUnavailableChooseAnotherSource'))
       }
 
       try {
@@ -136,10 +138,12 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
 
     if (missing.length) {
       throw new Error(
-        `Add a query for: ${missing
-          .slice(0, 5)
-          .map(panel => '"' + panel.title + '"')
-          .join(', ')}.`
+        t('dashboards.addAQueryFor', {
+          value1: missing
+            .slice(0, 5)
+            .map(panel => '"' + panel.title + '"')
+            .join(', ')
+        })
       )
     }
 
@@ -195,7 +199,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
 
       if (signature !== fingerprint.value) {
         throw new Error(
-          'The dashboard changed during validation. Review the changes and import again.'
+          t('dashboards.theDashboardChangedDuringValidationReviewTheChangesAndImportAgain')
         )
       }
 
@@ -203,8 +207,11 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
         fingerprint: signature,
         result: validation
       }
-      const variableErrors = Object.entries(validation.variables.errors).map(
-        ([name, message]) => `Variable "${name}": ${message}`
+      const variableErrors = Object.entries(validation.variables.errors).map(([name, message]) =>
+        t('dashboards.variableError', {
+          value1: name,
+          value2: message
+        })
       )
 
       if (variableErrors.length) {
@@ -219,8 +226,11 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
         throw new Error(
           failures
             .slice(0, 5)
-            .map(
-              panel => `Panel "${panel.title}": ${panel.message || 'Review the query and source.'}`
+            .map(panel =>
+              t('dashboards.panel', {
+                value1: panel.title,
+                value2: panel.message || 'Review the query and source.'
+              })
             )
             .join('\n')
         )

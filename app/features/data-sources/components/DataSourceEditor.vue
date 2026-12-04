@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { languages, dataSourceSchema } from '#shared/domain/data-source'
 
+const { t } = useLocalization()
+
 const management = useDataSourceManagement()
 const form = toRef(management, 'form')
 const {
@@ -8,7 +10,8 @@ const {
 } = management
 const languageOptions = computed(() =>
   languages.map(value => ({
-    label: value === 'flux' ? 'Flux · InfluxDB 2.x' : 'InfluxQL · Compatible API',
+    label:
+      value === 'flux' ? t('dataSources.fluxInfluxdb2X') : t('dataSources.influxqlCompatibleApi'),
     value
   }))
 )
@@ -18,8 +21,8 @@ useErrorToast(() => (open.value ? error.value : ''))
 <template>
   <FormDialog
     v-model:open="open"
-    :title="editing ? 'Edit data source' : 'Add data source'"
-    save-label="Save data source"
+    :title="editing ? t('dataSources.editDataSource') : t('dataSources.addDataSource')"
+    :save-label="t('common.saveDataSource')"
     :schema="dataSourceSchema"
     :state="form"
     :busy="busy"
@@ -27,13 +30,13 @@ useErrorToast(() => (open.value ? error.value : ''))
   >
     <UFormField
       name="name"
-      label="Name"
+      :label="t('dataSources.name')"
       required
     >
       <UInput
         v-model="form.name"
         class="w-full"
-        placeholder="Application metrics"
+        :placeholder="t('dataSources.applicationMetrics')"
       />
     </UFormField>
     <UFormField
@@ -49,11 +52,11 @@ useErrorToast(() => (open.value ? error.value : ''))
     </UFormField>
     <UFormField
       name="queryLanguage"
-      label="Query language"
+      :label="t('dataSources.queryLanguage')"
     >
       <USelect
         v-model="form.queryLanguage"
-        placeholder="Select query language"
+        :placeholder="t('common.selectQueryLanguage')"
         :items="languageOptions"
         class="w-full"
       />
@@ -65,52 +68,52 @@ useErrorToast(() => (open.value ? error.value : ''))
       <UFormField
         v-if="form.queryLanguage === 'flux'"
         name="organization"
-        label="Organization"
+        :label="t('dataSources.organization')"
         required
       >
         <UInput
           v-model="form.organization"
-          placeholder="Your InfluxDB organization"
+          :placeholder="t('dataSources.yourInfluxdbOrganization')"
           class="w-full"
         />
       </UFormField>
       <UFormField
         name="database"
-        :label="form.queryLanguage === 'flux' ? 'Default bucket' : 'Database'"
+        :label="form.queryLanguage === 'flux' ? t('dataSources.defaultBucket') : t('dataSources.database')"
         required
       >
         <UInput
           v-model="form.database"
-          placeholder="metrics"
+          :placeholder="t('common.metrics')"
           class="w-full"
         />
       </UFormField>
     </div>
     <section class="space-y-space-md border-t border-default pt-space-lg">
       <h2 class="text-sm font-semibold text-highlighted">
-        Authentication
+        {{ t('dataSources.authentication') }}
       </h2>
       <UFormField
         v-if="form.queryLanguage === 'influxql'"
         name="username"
-        label="Username"
+        :label="t('dataSources.username')"
         help="Leave blank to use token authentication."
       >
         <UInput
           v-model="form.username"
-          placeholder="InfluxDB username"
+          :placeholder="t('dataSources.influxdbUsername')"
           class="w-full"
           autocomplete="off"
         />
       </UFormField>
       <UFormField
         name="secret"
-        :label="form.queryLanguage === 'influxql' && form.username ? 'Password' : 'API token'"
+        :label="form.queryLanguage === 'influxql' && form.username ? t('dataSources.password') : t('dataSources.apiToken')"
         :hint="editing?.hasSecret ? 'Saved credential' : undefined"
       >
         <PasswordInput
           v-model="form.secret"
-          :placeholder="editing?.hasSecret ? 'Leave blank to keep saved credential' : 'Enter API token or password'"
+          :placeholder="editing?.hasSecret ? t('dataSources.leaveBlankToKeepSavedCredential') : t('dataSources.enterApiTokenOrPassword')"
           class="w-full"
           autocomplete="new-password"
           :disabled="clearSecret"
@@ -119,7 +122,7 @@ useErrorToast(() => (open.value ? error.value : ''))
       <UCheckbox
         v-if="editing?.hasSecret"
         v-model="clearSecret"
-        label="Remove saved credential"
+        :label="t('dataSources.removeSavedCredential')"
       />
     </section>
   </FormDialog>

@@ -2,6 +2,8 @@
 import type { Panel } from '#shared/domain/panel'
 import { visualizationCatalog, panelUsesQueries } from '#shared/domain/panel'
 
+const { t, translate } = useLocalization()
+
 defineProps<{ columns: 12 | 24 }>()
 const draft = defineModel<Panel>({ required: true })
 const options = computed({
@@ -16,45 +18,45 @@ const chart = computed(() => ['line', 'area', 'bar', 'pie'].includes(draft.value
 <template>
   <aside
     class="min-w-none border-l border-default bg-default lg:min-h-none lg:overflow-y-auto"
-    aria-label="Panel appearance"
+    :aria-label="t('panels.panelAppearance')"
   >
     <div class="space-y-space-lg p-space-lg">
-      <UFormField label="Visualization">
+      <UFormField :label="t('panels.visualization')">
         <USelect
           v-model="draft.type"
-          :items="visualizationCatalog.map(item => ({ label: item.label, value: item.value, icon: item.icon }))"
-          placeholder="Select a visualization"
-          aria-label="Select visualization"
+          :items="visualizationCatalog.map(item => ({ label: translate(item.label), value: item.value, icon: item.icon }))"
+          :placeholder="t('common.selectAVisualization')"
+          :aria-label="t('common.selectVisualization')"
           class="w-full"
         />
       </UFormField>
       <section class="space-y-space-md border-t border-default pt-space-lg">
         <h3 class="text-sm font-semibold text-highlighted">
-          Panel options
+          {{ t('panels.panelOptions') }}
         </h3>
-        <UFormField label="Title">
+        <UFormField :label="t('panels.title')">
           <UInput
             v-model="draft.title"
-            placeholder="Measurements"
-            aria-label="Panel title"
+            :placeholder="t('panels.measurements')"
+            :aria-label="t('panels.panelTitle')"
             class="w-full"
           />
         </UFormField>
-        <UFormField label="Description">
+        <UFormField :label="t('panels.description')">
           <UTextarea
             v-model="draft.note"
-            placeholder="Describe this panel"
+            :placeholder="t('panels.describeThisPanel')"
             class="w-full"
             :rows="2"
           />
         </UFormField>
         <UFormField
           v-if="draft.type === 'text'"
-          label="Text content"
+          :label="t('panels.textContent')"
         >
           <UTextarea
             v-model="options.text"
-            placeholder="Add notes or context"
+            :placeholder="t('panels.addNotesOrContext')"
             :rows="8"
             class="w-full"
           />
@@ -62,20 +64,20 @@ const chart = computed(() => ['line', 'area', 'bar', 'pie'].includes(draft.value
       </section>
       <section class="space-y-space-md border-t border-default pt-space-lg">
         <h3 class="text-sm font-semibold text-highlighted">
-          Panel layout
+          {{ t('panels.panelLayout') }}
         </h3>
         <div class="grid grid-cols-pair gap-space-sm">
           <PanelNumberField
             v-model="draft.span"
-            label="Width"
-            placeholder="Grid columns"
+            :label="t('panels.width')"
+            :placeholder="t('panels.gridColumns')"
             :min="1"
             :max="columns"
             :step="1"
           />
           <PanelNumberField
             v-model="draft.height"
-            label="Height"
+            :label="t('panels.height')"
             placeholder="5"
             :min="2"
             :max="100"

@@ -4,6 +4,8 @@ import type { CalendarDateTime, DateValue } from '@internationalized/date'
 import { getTimeZone } from '~/shared/utils/date-time'
 import { zonedDateTimeInput } from '#shared/utils/time-zone'
 
+const { t } = useLocalization()
+
 const model = defineModel<string>({ required: true })
 defineProps<{ label: string }>()
 const emit = defineEmits<{ escape: [] }>()
@@ -38,17 +40,23 @@ const timeParts = (
   [
     {
       key: 'hour',
-      label: 'Hour',
+      get label() {
+        return t('common.hour')
+      },
       count: 24
     },
     {
       key: 'minute',
-      label: 'Minute',
+      get label() {
+        return t('common.minute')
+      },
       count: 60
     },
     {
       key: 'second',
-      label: 'Second',
+      get label() {
+        return t('common.second')
+      },
       count: 60
     }
   ] as const
@@ -93,7 +101,7 @@ function selectDate(value: DateValue | undefined) {
   <UInputDate
     v-model="dateTime"
     :aria-label="label"
-    locale="en-GB"
+    :locale="getFormattingLocale() === 'id' ? 'id-ID' : 'en-GB'"
     granularity="second"
     :hour-cycle="24"
     class="w-full"
@@ -107,7 +115,7 @@ function selectDate(value: DateValue | undefined) {
       >
         <UButton
           icon="i-lucide-calendar-days"
-          :aria-label="'Choose ' + label.toLowerCase() + ' date and time'"
+          :aria-label="t('common.chooseDateTime', { label: label.toLowerCase() })"
           type="button"
           size="sm"
           color="neutral"
@@ -115,13 +123,13 @@ function selectDate(value: DateValue | undefined) {
           square
         />
         <template #content>
-          <section :aria-label="label + ' date and time'">
+          <section :aria-label="t('common.dateTimeFor', { label })">
             <UCalendar
               :model-value="calendarDate"
               :default-placeholder="calendarPlaceholder"
               :range="false"
               :multiple="false"
-              locale="en-GB"
+              :locale="getFormattingLocale() === 'id' ? 'id-ID' : 'en-GB'"
               prevent-deselect
               class="p-space-sm"
               @update:model-value="selectDate"
@@ -144,7 +152,7 @@ function selectDate(value: DateValue | undefined) {
                 </UFormField>
               </div>
               <UButton
-                label="Done"
+                :label="t('common.done')"
                 size="sm"
                 block
                 @click="calendarOpen = false"

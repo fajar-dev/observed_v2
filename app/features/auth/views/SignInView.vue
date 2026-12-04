@@ -3,6 +3,9 @@ import { authenticatorCodeSchema, mfaProofSchema } from '#shared/domain/mfa'
 import { z } from 'zod'
 import { signInSchema, setupSchema } from '#shared/domain/auth'
 
+const localizedSchema = useLocalizedSchema()
+const { t } = useLocalization()
+
 const {
   route,
   configuration,
@@ -18,17 +21,17 @@ const {
   verify,
   back
 } = useSignIn()
-usePageSeo(() => (settingUp.value ? 'Initial setup' : 'Sign in'))
+usePageSeo(() => (settingUp.value ? t('auth.initialSetup') : t('auth.signIn')))
 useNotice(() => {
   const message = loadError.value || error.value
 
   return message
     ? {
         title: loadError.value
-          ? 'Could not load sign-in options'
+          ? t('auth.couldNotLoadSignInOptions')
           : settingUp.value
-            ? 'Setup failed'
-            : 'Sign-in failed',
+            ? t('auth.setupFailed')
+            : t('auth.signInFailed'),
         description: typeof message === 'string' ? message : apiErrorMessage(message),
         color: 'error'
       }
@@ -38,9 +41,12 @@ useNotice(() => {
 useNotice(() =>
   route.query.error === 'oauth'
     ? {
-        title: 'Could not sign in',
-        description:
-          'Try again or contact an administrator. To use an existing account, link this sign-in method from Profile first.',
+        get title() {
+          return t('auth.couldNotSignIn')
+        },
+        get description() {
+          return t('auth.tryAgainOrContactAnAdministratorToUseAnExistingAccountLinkThis')
+        },
         color: 'error'
       }
     : undefined
@@ -59,28 +65,29 @@ useNotice(() =>
           id="auth-title"
           class="auth-form-title"
         >
-          {{ challenge ? 'Verify your sign-in' : settingUp ? 'Set up Observed' : 'Welcome back.' }}
+          {{ challenge ? t('auth.verifyYourSignIn') : settingUp ? t('auth.setUpObserved') : t('auth.welcomeBack') }}
         </h1>
         <p class="auth-form-description">
-          {{ challenge ? recovery ? 'Use one of your saved recovery codes.' : 'Enter the code from your authenticator app.' : settingUp ? 'Create the first administrator account for Observed.' : 'Sign in to access your dashboards.' }}
+          {{ challenge ? recovery ? t('auth.useOneOfYourSavedRecoveryCodes') : t('auth.enterTheCodeFromYourAuthenticatorApp') : settingUp ? t('auth.createTheFirstAdministratorAccountForObserved') : t('auth.signInToAccessYourDashboards') }}
         </p>
       </div>
       <UForm
         v-if="challenge"
-        :schema="z.object({ code: recovery ? mfaProofSchema : authenticatorCodeSchema })"
+        novalidate
+        :schema="localizedSchema(z.object({ code: recovery ? mfaProofSchema : authenticatorCodeSchema }))"
         :state="verification"
         class="auth-form"
         @submit="verify"
       >
         <UFormField
           name="code"
-          :label="recovery ? 'Recovery code' : 'Authenticator code'"
+          :label="recovery ? t('auth.recoveryCode') : t('auth.authenticatorCode')"
           required
         >
           <UInput
             v-if="recovery"
             v-model="verification.code"
-            placeholder="xxxxx-xxxxx-xxxxx-xxxxx"
+            :placeholder="t('common.xxxxxXxxxxXxxxxXxxxx')"
             autocomplete="one-time-code"
             autofocus
             :disabled="busy"
@@ -95,13 +102,13 @@ useNotice(() =>
         </UFormField>
         <UButton
           type="submit"
-          label="Verify and sign in"
+          :label="t('auth.verifyAndSignIn')"
           block
           :loading="busy"
         />
         <div class="flex flex-wrap items-center justify-between gap-space-sm">
           <UButton
-            :label="recovery ? 'Use authenticator' : 'Use a recovery code'"
+            :label="recovery ? t('auth.useAuthenticator') : t('auth.useARecoveryCode')"
             color="neutral"
             variant="link"
             size="sm"
@@ -109,7 +116,7 @@ useNotice(() =>
             @click="recovery=!recovery; verification.code=''"
           />
           <UButton
-            label="Back to sign in"
+            :label="t('auth.backToSignIn')"
             color="neutral"
             variant="link"
             size="sm"
@@ -120,7 +127,8 @@ useNotice(() =>
       </UForm>
       <UForm
         v-else-if="configuration"
-        :schema="settingUp ? setupSchema : signInSchema"
+        novalidate
+        :schema="localizedSchema(settingUp ? setupSchema : signInSchema)"
         :state="form"
         class="auth-form"
         :class="settingUp ? 'auth-form-setup' : undefined"
@@ -129,19 +137,19 @@ useNotice(() =>
         <UFormField
           v-if="settingUp"
           name="name"
-          label="Name"
+          :label="t('auth.name')"
           required
         >
           <UInput
             v-model="form.name"
-            placeholder="Your name"
+            :placeholder="t('auth.yourName')"
             autocomplete="name"
             class="w-full"
           />
         </UFormField>
         <UFormField
           name="email"
-          label="Email"
+          :label="t('auth.email')"
           required
         >
           <UInput
@@ -155,13 +163,13 @@ useNotice(() =>
         <UFormField
           class="auth-field-password"
           name="password"
-          label="Password"
+          :label="t('auth.password')"
           :help="settingUp ? 'At least 12 characters.' : undefined"
           required
         >
           <PasswordInput
             v-model="form.password"
-            placeholder="Enter your password"
+            :placeholder="t('auth.enterYourPassword')"
             :autocomplete="settingUp ? 'new-password' : 'current-password'"
             class="w-full"
           />
@@ -169,20 +177,20 @@ useNotice(() =>
         <UCheckbox
           v-if="!settingUp"
           v-model="form.rememberMe"
-          label="Remember me"
+          :label="t('auth.rememberMe')"
           :disabled="busy"
         />
         <UButton
           class="auth-submit"
           type="submit"
           size="md"
-          :label="settingUp ? 'Create administrator' : 'Sign in'"
+          :label="settingUp ? t('auth.createAdministrator') : t('auth.signIn')"
           block
           :loading="busy"
         />
       </UForm>
       <template v-if="!challenge && !settingUp && configuration?.providers.length">
-        <USeparator label="OR" />
+        <USeparator :label="t('common.or')" />
         <div class="auth-providers">
           <AuthProviderButton
             v-for="provider in configuration.providers"

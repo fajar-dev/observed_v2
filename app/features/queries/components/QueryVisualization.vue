@@ -20,6 +20,8 @@ import {
   timeSeriesBounds
 } from '~/features/queries/domain/time-series'
 
+const { t } = useLocalization()
+
 const props = withDefaults(
   defineProps<{
     results: QueryResponse[]
@@ -155,7 +157,7 @@ function sparklinePoints(item: TimeSeries) {
       v-if="type === 'text'"
       class="min-h-none flex-fill overflow-auto p-space-md text-sm leading-loose whitespace-pre-wrap"
     >
-      {{ configuration.text || 'Add text in the panel options.' }}
+      {{ configuration.text || t('queries.addTextInThePanelOptions') }}
     </div>
     <PanelImage
       v-else-if="type === 'image'"
@@ -166,8 +168,8 @@ function sparklinePoints(item: TimeSeries) {
     <UEmpty
       v-else-if="!rows.length"
       icon="i-lucide-chart-no-axes-combined"
-      title="No data"
-      description="Run a query or adjust the time range."
+      :title="t('queries.noData')"
+      :description="t('queries.runAQueryOrAdjustTheTimeRange')"
       size="sm"
       class="min-h-none flex-fill overflow-auto"
     />
@@ -189,8 +191,8 @@ function sparklinePoints(item: TimeSeries) {
       </div>
       <UEmpty
         v-else-if="['stat', 'gauge', 'bargauge'].includes(type) ? !statistics.length : !series.length"
-        title="No numeric fields"
-        description="Use a table to inspect these results."
+        :title="t('queries.noNumericFields')"
+        :description="t('queries.useATableToInspectTheseResults')"
         icon="i-lucide-table-2"
         size="sm"
         class="min-h-none flex-fill overflow-auto"
@@ -333,26 +335,26 @@ function sparklinePoints(item: TimeSeries) {
       v-if="compact && results.some(result => result.truncated)"
       class="mt-space-xs shrink-none text-xs text-warning"
     >
-      Partial query result · {{ rows.length.toLocaleString('en') }} rows returned. Narrow the time
-      range or aggregate the query.
+      {{ t('queries.partialQueryResult') }} {{ rows.length.toLocaleString(getFormattingLocale()) }}
+      {{ t('queries.rowsReturnedNarrowTheTimeRangeOrAggregateTheQuery') }}
     </p>
 
     <p
       v-if="!compact && panelUsesQueries(type) && results.length"
       class="mt-space-md shrink-none text-xs text-dimmed"
     >
-      {{ rows.length.toLocaleString('en') }} rows ·
-      {{ results.reduce((sum, result) => sum + result.duration, 0) }} ms
+      {{ rows.length.toLocaleString(getFormattingLocale()) }} {{ t('common.rows') }}
+      {{ results.reduce((sum, result) => sum + result.duration, 0) }} {{ t('common.ms') }}
       <span
         v-if="results.some(result => result.truncated)"
         class="text-warning"
       >
-        · Query limit reached</span>
+        {{ t('queries.queryLimitReached') }}</span>
       <span
         v-if="series.length >= 24"
         class="text-warning"
       >
-        · Showing up to 24 series</span>
+        {{ t('queries.showingUpTo24Series') }}</span>
     </p>
   </div>
 </template>

@@ -4,6 +4,8 @@ import { formatDate } from '~/shared/utils/date-time'
 import type { TableColumn } from '@nuxt/ui'
 import type { Dashboard } from '#shared/domain/dashboard'
 
+const { t } = useLocalization()
+
 const { canWrite } = useAuthentication()
 const { isAdmin } = useAuthentication()
 const {
@@ -35,19 +37,27 @@ const { open } = importer
 const columns: TableColumn<Dashboard>[] = [
   {
     accessorKey: 'name',
-    header: 'Name'
+    get header() {
+      return t('dashboards.name')
+    }
   },
   {
     accessorKey: 'folder',
-    header: 'Folder'
+    get header() {
+      return t('dashboards.folder')
+    }
   },
   {
     accessorKey: 'updatedAt',
-    header: 'Updated'
+    get header() {
+      return t('dashboards.updated')
+    }
   },
   {
     id: 'actions',
-    header: 'Actions',
+    get header() {
+      return t('dashboards.actions')
+    },
     meta: {
       class: {
         th: 'w-control-md text-right',
@@ -65,14 +75,14 @@ useErrorToast(
 <template>
   <ApplicationPage
     icon="i-lucide-layout-dashboard"
-    title="Dashboards"
-    description="Build and organize custom dashboards."
+    :title="t('dashboards.dashboards')"
+    :description="t('dashboards.buildAndOrganizeCustomDashboards')"
   >
     <template #actions>
       <UButton
         v-if="isAdmin"
         size="sm"
-        label="New folder"
+        :label="t('dashboards.newFolder')"
         icon="i-lucide-folder-plus"
         color="neutral"
         variant="soft"
@@ -91,25 +101,25 @@ useErrorToast(
           v-model="filter"
           size="sm"
           icon="i-lucide-search"
-          placeholder="Search dashboards"
-          aria-label="Search dashboards"
+          :placeholder="t('dashboards.searchDashboards')"
+          :aria-label="t('dashboards.searchDashboards')"
           class="w-full sm:max-w-search sm:flex-fill"
         />
         <USelect
           v-model="folder"
-          placeholder="Filter by folder"
+          :placeholder="t('dashboards.filterByFolder')"
           size="sm"
-          :items="[{ label: 'All folders', value: '@all' }, { label: 'General', value: 'folder:General' }, ...folderNames.filter(name => name !== 'General').map(name => ({ label: name, value: 'folder:' + name }))]"
-          aria-label="Filter folder"
+          :items="[{ label: t('dashboards.allFolders'), value: '@all' }, { label: t('dashboards.general'), value: 'folder:General' }, ...folderNames.filter(name => name !== 'General').map(name => ({ label: name, value: 'folder:' + name }))]"
+          :aria-label="t('dashboards.filterFolder')"
         />
       </div>
       <div class="flex w-full min-w-none items-center justify-between gap-space-sm sm:w-auto">
         <USelect
           v-model="sort"
-          placeholder="Sort dashboards"
+          :placeholder="t('dashboards.sortDashboards')"
           size="sm"
-          :items="[{ label: 'Recently updated', value: 'updated' }, { label: 'Name A–Z', value: 'name' }]"
-          aria-label="Sort dashboards"
+          :items="[{ label: t('dashboards.recentlyUpdated'), value: 'updated' }, { label: t('dashboards.nameAZ'), value: 'name' }]"
+          :aria-label="t('dashboards.sortDashboards')"
           class="flex-fill sm:flex-initial"
         />
         <ViewToggle v-model="view" />
@@ -125,8 +135,8 @@ useErrorToast(
       icon="i-lucide-layout-dashboard"
       size="sm"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
-      :title="dashboards.length ? 'No matching dashboards' : 'Create your first dashboard'"
-      :description="dashboards.length ? 'Try a different search or filter.' : 'Visualize your data or import dashboard JSON.'"
+      :title="dashboards.length ? t('dashboards.noMatchingDashboards') : t('dashboards.createYourFirstDashboard')"
+      :description="dashboards.length ? t('dashboards.tryADifferentSearchOrFilter') : t('dashboards.visualizeYourDataOrImportDashboardJson')"
       :actions="dashboards.length || !canWrite ? [] : [{ label: 'Create dashboard', disabled: !hasDataSources, to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
     />
     <ContentPanel v-else-if="view === 'list'">
@@ -150,7 +160,7 @@ useErrorToast(
           </p>
         </template>
         <template #folder-cell="{ row }">
-          {{ row.original.folder || 'General' }}
+          {{ row.original.folder || t('dashboards.general') }}
         </template>
         <template #updatedAt-cell="{ row }">
           <span class="whitespace-nowrap">{{ formatDate(row.original.updatedAt) }}</span>
@@ -163,7 +173,7 @@ useErrorToast(
             <UButton
               size="sm"
               icon="i-lucide-ellipsis-vertical"
-              aria-label="Dashboard actions"
+              :aria-label="t('dashboards.dashboardActions')"
               color="neutral"
               variant="ghost"
             />
@@ -196,7 +206,7 @@ useErrorToast(
             <UButton
               size="sm"
               icon="i-lucide-ellipsis-vertical"
-              aria-label="Dashboard actions"
+              :aria-label="t('dashboards.dashboardActions')"
               color="neutral"
               variant="ghost"
             />
@@ -209,7 +219,7 @@ useErrorToast(
           {{ item.description }}
         </p>
         <div class="mt-space-sm flex flex-wrap items-center gap-space-sm text-xs text-dimmed">
-          <span>{{ item.folder || 'General' }}</span><span>·</span><span>{{ item.panels.length }} panels</span>
+          <span>{{ item.folder || t('dashboards.general') }}</span><span>·</span><span>{{ item.panels.length }} {{ t('common.panels') }}</span>
         </div>
       </UCard>
     </div>
@@ -220,13 +230,13 @@ useErrorToast(
     />
     <UModal
       v-model:open="folderOpen"
-      title="New folder"
+      :title="t('dashboards.newFolder')"
     >
       <template #body>
-        <UFormField label="Folder name">
+        <UFormField :label="t('dashboards.folderName')">
           <UInput
             v-model="folderName"
-            placeholder="Application metrics"
+            :placeholder="t('dashboards.applicationMetrics')"
             class="w-full"
             @keydown.enter="createFolder"
           />
@@ -235,13 +245,13 @@ useErrorToast(
       <template #footer>
         <UButton
           size="sm"
-          label="Cancel"
+          :label="t('dashboards.cancel')"
           color="neutral"
           variant="ghost"
           @click="folderOpen = false"
         /><UButton
           size="sm"
-          label="Create folder"
+          :label="t('dashboards.createFolder')"
           :loading="busy"
           :disabled="!folderName.trim()"
           @click="createFolder"

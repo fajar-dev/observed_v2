@@ -2,6 +2,9 @@
 import { durationLabel } from '#shared/utils/data-availability'
 import { defaultPanelOptions } from '#shared/domain/panel'
 
+const localizedSchema = useLocalizedSchema()
+const { t, localizeChoices, localizeOptions } = useLocalization()
+
 const {
   busy,
   error,
@@ -30,7 +33,9 @@ const previewLabel = computed(() => {
     return (
       value.state
       + ' · '
-      + (value.value === null ? 'No readings' : 'Data age ' + durationLabel(value.value))
+      + (value.value === null
+        ? t('alerts.noReadings')
+        : t('alerts.dataAge') + durationLabel(value.value))
     )
   }
 
@@ -51,12 +56,17 @@ const previewColor = computed(
       }) as const
     )[preview.value?.state ?? 'pending']
 )
-useErrorToast(() => (open.value ? error.value : ''), 'Alert rule could not be saved')
+useErrorToast(
+  () => (open.value ? error.value : ''),
+  () => t('alerts.alertRuleCouldNotBeSaved')
+)
 
 useNotice(() =>
   open.value && preview.value?.message
     ? {
-        title: 'Alert condition preview',
+        get title() {
+          return t('alerts.alertConditionPreview')
+        },
         description: preview.value.message,
         color: previewColor.value
       }
@@ -68,15 +78,16 @@ useNotice(() =>
   <UModal
     v-model:open="open"
     fullscreen
-    :title="editing ? 'Edit alert rule' : 'New alert rule'"
-    description="Query InfluxDB data and preview an alert condition. In-app alerts are automatic; Email is optional."
+    :title="editing ? t('alerts.editAlertRule') : t('alerts.newAlertRule')"
+    :description="t('alerts.queryInfluxdbDataAndPreviewAnAlertConditionInAppAlertsAreAutomatic')"
     :close="false"
     :dismissible="!busy"
     :ui="{ content: 'rounded-none', header: 'hidden', body: 'flex min-h-none flex-col p-none sm:p-none' }"
   >
     <template #body>
       <UForm
-        :schema="alertRuleSchema"
+        novalidate
+        :schema="localizedSchema(alertRuleSchema)"
         :state="form"
         class="flex min-h-none flex-fill flex-col"
         @submit="save"
@@ -85,12 +96,12 @@ useNotice(() =>
           class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default bg-default px-space-lg py-space-md"
         >
           <h1 class="min-w-none flex-fill truncate text-sm font-semibold text-highlighted">
-            {{ editing ? 'Edit alert rule' : 'New alert rule' }}
+            {{ editing ? t('alerts.editAlertRule') : t('alerts.newAlertRule') }}
           </h1>
           <div class="flex min-w-none flex-wrap items-center gap-space-sm">
             <UButton
               size="sm"
-              label="Cancel"
+              :label="t('alerts.cancel')"
               color="neutral"
               variant="ghost"
               :disabled="busy"
@@ -98,7 +109,7 @@ useNotice(() =>
             />
             <UButton
               size="sm"
-              label="Save rule"
+              :label="t('alerts.saveRule')"
               icon="i-lucide-save"
               type="submit"
               :loading="busy"
@@ -116,7 +127,7 @@ useNotice(() =>
                   class="flex min-w-none flex-wrap items-center gap-space-sm mb-space-md justify-between"
                 >
                   <h2 class="text-sm font-semibold text-highlighted">
-                    Query preview
+                    {{ t('alerts.queryPreview') }}
                   </h2>
                   <UBadge
                     v-if="preview"
@@ -127,7 +138,7 @@ useNotice(() =>
                   <span
                     v-else
                     class="text-xs text-muted"
-                  >Run a preview to inspect your data</span>
+                  >{{ t('alerts.runAPreviewToInspectYourData') }}</span>
                 </div>
                 <div class="min-h-none flex-fill">
                   <USkeleton
@@ -137,8 +148,8 @@ useNotice(() =>
                   <UEmpty
                     v-else-if="preview && form.condition === 'no_data' && !preview.queryResult.rows.length"
                     size="sm"
-                    title="No readings"
-                    description="No readings were returned during the check window."
+                    :title="t('alerts.noReadings')"
+                    :description="t('alerts.noReadingsWereReturnedDuringTheCheckWindow')"
                     class="h-full"
                   />
                   <QueryVisualization
@@ -160,12 +171,12 @@ useNotice(() =>
                 >
                   <UFormField
                     name="dataSourceId"
-                    label="Data source"
+                    :label="t('alerts.dataSource')"
                     class="w-full sm:w-field"
                   >
                     <USelect
                       v-model="form.dataSourceId"
-                      placeholder="Select a data source"
+                      :placeholder="t('common.selectADataSource')"
                       :items="sourceOptions"
                       class="w-full"
                     />
@@ -173,20 +184,20 @@ useNotice(() =>
                   <UFormField
                     v-if="form.condition !== 'no_data'"
                     name="range"
-                    label="Query time range"
+                    :label="t('alerts.queryTimeRange')"
                     class="w-full sm:w-auto"
                   >
                     <USelect
                       v-model="form.range"
-                      placeholder="Select a time range"
-                      :items="[...ranges]"
+                      :placeholder="t('common.selectATimeRange')"
+                      :items="localizeOptions(ranges)"
                       class="w-full"
                     />
                   </UFormField>
                 </div>
                 <UButton
                   size="sm"
-                  label="Preview condition"
+                  :label="t('alerts.previewCondition')"
                   icon="i-lucide-play"
                   class="w-full sm:w-auto"
                   :loading="previewLoading"
@@ -194,7 +205,7 @@ useNotice(() =>
                   @click="previewCondition"
                 />
               </div>
-              <ContentPanel title="Query">
+              <ContentPanel :title="t('alerts.query')">
                 <UFormField
                   name="query"
                   class="p-space-lg"
@@ -208,16 +219,16 @@ useNotice(() =>
                   />
                 </UFormField>
               </ContentPanel>
-              <ContentPanel title="Alert condition">
+              <ContentPanel :title="t('alerts.alertCondition')">
                 <div class="space-y-space-md p-space-lg">
                   <UFormField
-                    label="Alert type"
+                    :label="t('alerts.alertType')"
                     name="condition"
                   >
                     <USelect
                       v-model="form.condition"
-                      :items="[{ label: 'Threshold', value: 'threshold' }, { label: 'No data', value: 'no_data' }]"
-                      placeholder="Select an alert type"
+                      :items="[{ label: t('alerts.threshold'), value: 'threshold' }, { label: t('alerts.noData'), value: 'no_data' }]"
+                      :placeholder="t('common.selectAnAlertType')"
                       class="w-full sm:w-field"
                     />
                   </UFormField>
@@ -226,7 +237,7 @@ useNotice(() =>
                     class="grid gap-space-md sm:grid-cols-pair"
                   >
                     <UFormField
-                      label="No data for (seconds)"
+                      :label="t('alerts.noDataForSeconds')"
                       name="noDataFor"
                       required
                     >
@@ -240,28 +251,27 @@ useNotice(() =>
                       />
                     </UFormField>
                     <UFormField
-                      label="Timestamp field"
+                      :label="t('alerts.timestampField')"
                       name="timestampField"
                     >
                       <UInput
                         v-model="form.timestampField"
-                        placeholder="Auto: _time, time, timestamp"
+                        :placeholder="t('alerts.autoTimeTimeTimestamp')"
                         class="w-full"
                       />
                     </UFormField>
                     <UFormField
-                      label="Reading field"
+                      :label="t('alerts.readingField')"
                       name="field"
                     >
                       <UInput
                         v-model="form.field"
-                        placeholder="Auto: numeric values"
+                        :placeholder="t('alerts.autoNumericValues')"
                         class="w-full"
                       />
                     </UFormField>
                     <p class="self-end text-xs text-muted">
-                      Use time macros and original sample timestamps. Query errors do not count as
-                      missing data.
+                      {{ t('alerts.useTimeMacrosAndOriginalSampleTimestampsQueryErrorsDoNotCountAs') }}
                     </p>
                   </div>
                   <div
@@ -270,43 +280,43 @@ useNotice(() =>
                   >
                     <UFormField
                       name="field"
-                      label="Numeric field"
+                      :label="t('alerts.numericField')"
                     >
                       <UInput
                         v-model="form.field"
-                        placeholder="Auto"
+                        :placeholder="t('alerts.auto')"
                         class="w-full"
                       />
                     </UFormField>
                     <UFormField
                       name="reducer"
-                      label="Reduce"
+                      :label="t('alerts.reduce')"
                     >
                       <USelect
                         v-model="form.reducer"
-                        placeholder="Select a calculation"
-                        :items="['last', 'mean', 'min', 'max']"
+                        :placeholder="t('common.selectACalculation')"
+                        :items="localizeChoices(['last', 'mean', 'min', 'max'])"
                         class="w-full"
                       />
                     </UFormField>
                     <UFormField
                       name="operator"
-                      label="Condition"
+                      :label="t('alerts.condition')"
                     >
                       <USelect
                         v-model="form.operator"
-                        placeholder="Select a condition"
+                        :placeholder="t('common.selectACondition')"
                         :items="operators"
                         class="w-full"
                       />
                     </UFormField>
                     <UFormField
                       name="threshold"
-                      label="Threshold"
+                      :label="t('alerts.threshold')"
                     >
                       <UInput
                         v-model.number="form.threshold"
-                        placeholder="e.g. 0.5"
+                        :placeholder="t('common.eG05')"
                         type="number"
                         step="any"
                         class="w-full"
@@ -316,7 +326,7 @@ useNotice(() =>
                 </div>
               </ContentPanel>
               <p class="text-xs text-muted">
-                Preview does not send notifications.
+                {{ t('alerts.previewDoesNotSendNotifications') }}
               </p>
             </div>
           </div>

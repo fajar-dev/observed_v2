@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { mfaPasswordSchema, mfaManageSchema, mfaConfirmSchema } from '#shared/domain/mfa'
 
+const localizedSchema = useLocalizedSchema()
+const { t } = useLocalization()
+
 const {
   status,
   loadError,
@@ -29,39 +32,41 @@ function toggleRecovery() {
   form.code = ''
 }
 
-useErrorToast(() => loadError.value || error.value, 'MFA action failed')
+useErrorToast(
+  () => loadError.value || error.value,
+  () => t('auth.mfaActionFailed')
+)
 </script>
 
 <template>
-  <ContentPanel title="Security">
+  <ContentPanel :title="t('auth.security')">
     <div class="flex flex-wrap items-center justify-between gap-space-lg p-space-lg">
       <div class="min-w-none space-y-space-xs">
         <div class="flex flex-wrap items-center gap-space-sm">
           <h3 class="text-sm font-medium">
-            Authenticator MFA
+            {{ t('auth.authenticatorMfa') }}
           </h3>
           <UBadge
             v-if="status"
-            :label="status.enabled ? 'Enabled' : 'Not enabled'"
+            :label="status.enabled ? t('auth.enabled') : t('auth.notEnabled')"
             :color="status?.enabled ? 'success' : 'neutral'"
             variant="soft"
           />
         </div>
         <p class="text-sm text-muted">
-          Optional verification for email and password sign-ins.
+          {{ t('auth.optionalVerificationForEmailAndPasswordSignIns') }}
         </p>
         <p
           v-if="status?.enabled"
           class="text-xs text-muted"
         >
-          {{ status.recoveryCodesRemaining }} recovery codes remaining.
+          {{ status.recoveryCodesRemaining }} {{ t('common.recoveryCodesRemaining') }}
         </p>
         <p
           v-else-if="status && !status.hasPassword"
           class="text-xs text-muted"
         >
-          Google and Microsoft use their provider's security. A local password is needed to set up
-          authenticator MFA.
+          {{ t('auth.googleAndMicrosoftUseTheirProviderSSecurityALocalPasswordIsNeeded') }}
         </p>
       </div>
       <div
@@ -70,14 +75,14 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
       >
         <template v-if="status.enabled">
           <UButton
-            label="New recovery codes"
+            :label="t('auth.newRecoveryCodes')"
             size="sm"
             color="neutral"
             variant="soft"
             @click="start('regenerate')"
           />
           <UButton
-            label="Turn off MFA"
+            :label="t('auth.turnOffMfa')"
             size="sm"
             color="neutral"
             variant="soft"
@@ -86,7 +91,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
         </template>
         <UButton
           v-else-if="status.hasPassword"
-          label="Set up authenticator"
+          :label="t('auth.setUpAuthenticator')"
           size="sm"
           icon="i-lucide-shield-check"
           color="neutral"
@@ -109,11 +114,11 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
         class="space-y-space-lg"
       >
         <p class="text-sm text-muted">
-          Save these codes now. Each works once if you cannot use your authenticator.
+          {{ t('auth.saveTheseCodesNowEachWorksOnceIfYouCannotUseYourAuthenticator') }}
         </p>
         <div
           class="grid gap-space-sm rounded-md bg-muted p-space-md font-mono text-sm sm:grid-cols-pair"
-          aria-label="Recovery codes"
+          :aria-label="t('auth.recoveryCodes')"
         >
           <code
             v-for="code in recoveryCodes"
@@ -122,7 +127,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
         </div>
         <div class="flex flex-wrap gap-space-sm">
           <UButton
-            label="Copy codes"
+            :label="t('auth.copyCodes')"
             icon="i-lucide-copy"
             size="sm"
             color="neutral"
@@ -131,7 +136,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
             @click="copyText(recoveryCodes.join('\n'), 'Recovery codes copied. Store them securely.')"
           />
           <UButton
-            label="Download codes"
+            :label="t('auth.downloadCodes')"
             icon="i-lucide-download"
             size="sm"
             color="neutral"
@@ -141,7 +146,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
         </div>
         <div class="flex justify-end">
           <UButton
-            label="I saved my codes"
+            :label="t('auth.iSavedMyCodes')"
             size="sm"
             :disabled="busy"
             @click="open=false"
@@ -150,35 +155,36 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
       </div>
       <UForm
         v-else
-        :schema="phase==='enroll' ? mfaConfirmSchema : action==='setup' ? mfaPasswordSchema : mfaManageSchema"
+        novalidate
+        :schema="localizedSchema(phase==='enroll' ? mfaConfirmSchema : action==='setup' ? mfaPasswordSchema : mfaManageSchema)"
         :state="state"
         class="space-y-space-lg"
         @submit="submit"
       >
         <template v-if="phase==='enroll' && enrollment">
           <p class="text-sm text-muted">
-            Scan this QR code with your authenticator app, then enter its current code.
+            {{ t('auth.scanThisQrCodeWithYourAuthenticatorAppThenEnterItsCurrentCode') }}
           </p>
           <img
             :src="enrollment.qrCode"
-            alt="Authenticator setup QR code"
+            :alt="t('auth.authenticatorSetupQrCode')"
             class="mx-auto size-field max-w-full rounded-md"
           >
           <UFormField
-            label="Setup key"
+            :label="t('auth.setupKey')"
             help="Use this key if you cannot scan the QR code."
           >
             <div class="flex gap-space-sm">
               <UInput
                 :model-value="enrollment.secret"
                 readonly
-                placeholder="Authenticator setup key"
-                aria-label="Authenticator setup key"
+                :placeholder="t('auth.authenticatorSetupKey')"
+                :aria-label="t('auth.authenticatorSetupKey')"
                 class="min-w-none flex-fill font-mono"
               />
               <UButton
                 icon="i-lucide-copy"
-                aria-label="Copy setup key"
+                :aria-label="t('auth.copySetupKey')"
                 color="neutral"
                 variant="ghost"
                 :disabled="busy"
@@ -190,13 +196,13 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
         <UFormField
           v-else
           name="password"
-          label="Current password"
+          :label="t('auth.currentPassword')"
           required
         >
           <PasswordInput
             v-model="form.password"
             visibility-label="current password"
-            placeholder="Enter your current password"
+            :placeholder="t('auth.enterYourCurrentPassword')"
             autocomplete="current-password"
             class="w-full"
           />
@@ -204,13 +210,13 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
         <UFormField
           v-if="phase==='enroll' || action!=='setup'"
           name="code"
-          :label="useRecovery ? 'Recovery code' : 'Authenticator code'"
+          :label="useRecovery ? t('auth.recoveryCode') : t('auth.authenticatorCode')"
           required
         >
           <UInput
             v-if="useRecovery"
             v-model="form.code"
-            placeholder="xxxxx-xxxxx-xxxxx-xxxxx"
+            :placeholder="t('common.xxxxxXxxxxXxxxxXxxxx')"
             autocomplete="one-time-code"
             :disabled="busy"
             class="w-full"
@@ -225,7 +231,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
             class="mt-space-sm"
           >
             <UButton
-              :label="useRecovery ? 'Use authenticator' : 'Use a recovery code'"
+              :label="useRecovery ? t('auth.useAuthenticator') : t('auth.useARecoveryCode')"
               size="sm"
               color="neutral"
               variant="link"
@@ -239,11 +245,11 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
           v-if="action==='regenerate'"
           class="text-sm text-muted"
         >
-          New codes replace all previous recovery codes.
+          {{ t('auth.newCodesReplaceAllPreviousRecoveryCodes') }}
         </p>
         <div class="flex justify-end gap-space-sm">
           <UButton
-            label="Cancel"
+            :label="t('auth.cancel')"
             color="neutral"
             variant="ghost"
             size="sm"
@@ -252,7 +258,7 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
           />
           <UButton
             type="submit"
-            :label="phase==='enroll' ? 'Enable MFA' : action==='setup' ? 'Continue' : action==='disable' ? 'Turn off MFA' : 'Generate codes'"
+            :label="phase==='enroll' ? t('auth.enableMfa') : action==='setup' ? t('auth.continue') : action==='disable' ? t('auth.turnOffMfa') : t('auth.generateCodes')"
             :color="action==='disable' ? 'error' : 'primary'"
             size="sm"
             :loading="busy"

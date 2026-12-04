@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const { canWrite } = useAuthentication()
 const props = defineProps<{
   importAction?: () => void
@@ -6,12 +8,16 @@ const props = defineProps<{
 }>()
 const items = [
   {
-    label: 'Create new',
+    get label() {
+      return t('dashboards.createNew')
+    },
     icon: 'i-lucide-plus',
     to: '/dashboards/new'
   },
   {
-    label: 'Import JSON',
+    get label() {
+      return t('dashboards.importJson')
+    },
     icon: 'i-lucide-upload',
     onSelect: () => {
       if (props.importAction) {
@@ -31,7 +37,7 @@ const items = [
   >
     <UButton
       size="sm"
-      label="New dashboard"
+      :label="t('dashboards.newDashboard')"
       :disabled="disabled"
       icon="i-lucide-plus"
       trailing-icon="i-lucide-chevron-down"

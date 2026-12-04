@@ -2,6 +2,8 @@ import { useClipboard } from '@vueuse/core'
 import type { MfaEnrollment, MfaStatus } from '#shared/domain/mfa'
 
 export function useMfa() {
+  const { t } = useLocalization()
+
   const api = useApiRequest()
   const auth = useAuthentication()
   const route = useRoute()
@@ -32,12 +34,12 @@ export function useMfa() {
   )
   const title = computed(() =>
     phase.value === 'recovery'
-      ? 'Save recovery codes'
+      ? t('auth.saveRecoveryCodes')
       : action.value === 'disable'
-        ? 'Turn off MFA'
+        ? t('auth.turnOffMfa')
         : action.value === 'regenerate'
-          ? 'New recovery codes'
-          : 'Set up authenticator'
+          ? t('auth.newRecoveryCodes')
+          : t('auth.setUpAuthenticator')
   )
 
   function reset() {
@@ -117,8 +119,12 @@ export function useMfa() {
       if (action.value === 'disable') {
         open.value = false
         toast.add({
-          title: 'MFA turned off',
-          description: 'Email and password sign-ins no longer require an authenticator code.',
+          get title() {
+            return t('auth.mfaTurnedOff')
+          },
+          get description() {
+            return t('auth.emailAndPasswordSignInsNoLongerRequireAnAuthenticatorCode')
+          },
           color: 'success'
         })
       } else {
@@ -126,8 +132,10 @@ export function useMfa() {
         enrollment.value = undefined
         phase.value = 'recovery'
         toast.add({
-          title: action.value === 'setup' ? 'MFA enabled' : 'Recovery codes replaced',
-          description: 'Save your new recovery codes in a safe place.',
+          title: action.value === 'setup' ? t('auth.mfaEnabled') : t('auth.recoveryCodesReplaced'),
+          get description() {
+            return t('auth.saveYourNewRecoveryCodesInASafePlace')
+          },
           color: 'success'
         })
       }
@@ -140,7 +148,9 @@ export function useMfa() {
     await perform(async () => {
       await copy(value)
       toast.add({
-        title: 'Copied',
+        get title() {
+          return t('auth.copied')
+        },
         description,
         color: 'success'
       })
@@ -150,7 +160,7 @@ export function useMfa() {
   function download() {
     downloadFile(
       'observed-recovery-codes.txt',
-      'Observed recovery codes\n\nEach code can be used once. Keep these codes private.\n\n'
+      t('auth.observedRecoveryCodesEachCodeCanBeUsedOnceKeepTheseCodesPrivate')
       + recoveryCodes.value.join('\n')
       + '\n',
       'text/plain'

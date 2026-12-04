@@ -1,9 +1,11 @@
 export function useConfigurationNavigation() {
+  const { t } = useLocalization()
+
   const route = useRoute()
   const router = useRouter()
   usePageSeo(
-    'Configuration',
-    'Connect InfluxDB data and configure SMTP email accounts in Observed.'
+    () => t('configuration.configuration'),
+    () => t('configuration.connectInfluxdbDataAndConfigureSmtpEmailAccountsInObserved')
   )
 
   return computed({

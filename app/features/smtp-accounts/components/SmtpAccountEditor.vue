@@ -2,6 +2,8 @@
 import { smtpAccountSchema } from '#shared/domain/smtp-account'
 import type { SmtpAccount, SmtpAccountInput } from '#shared/domain/smtp-account'
 
+const { t } = useLocalization()
+
 const props = defineProps<{
   account?: SmtpAccount
   state: SmtpAccountInput
@@ -19,7 +21,7 @@ const schema = computed(() =>
       context.addIssue({
         code: 'custom',
         path: ['password'],
-        message: 'Enter the SMTP account password.'
+        message: t('smtpAccounts.enterTheSmtpAccountPassword')
       })
     }
   })
@@ -42,8 +44,8 @@ function setSecurity(security: SmtpAccountInput['security']) {
 <template>
   <FormDialog
     v-model:open="open"
-    :title="account ? 'Edit SMTP account' : 'Add SMTP account'"
-    save-label="Save account"
+    :title="account ? t('smtpAccounts.editSmtpAccount') : t('smtpAccounts.addSmtpAccount')"
+    :save-label="t('common.saveAccount')"
     :schema="schema"
     :state="state"
     :busy="busy"
@@ -51,24 +53,24 @@ function setSecurity(security: SmtpAccountInput['security']) {
   >
     <UFormField
       name="name"
-      label="Name"
+      :label="t('smtpAccounts.name')"
       required
     >
       <UInput
         :model-value="state.name"
-        placeholder="Operations email"
+        :placeholder="t('smtpAccounts.operationsEmail')"
         class="w-full"
         @update:model-value="$emit('change', { name: String($event) })"
       />
     </UFormField>
     <UFormField
       name="host"
-      label="SMTP host"
+      :label="t('smtpAccounts.smtpHost')"
       required
     >
       <UInput
         :model-value="state.host"
-        placeholder="smtp.example.com"
+        :placeholder="t('common.smtpExampleCom')"
         class="w-full"
         @update:model-value="$emit('change', { host: String($event) })"
       />
@@ -76,7 +78,7 @@ function setSecurity(security: SmtpAccountInput['security']) {
     <div class="grid grid-cols-pair gap-space-md">
       <UFormField
         name="port"
-        label="Port"
+        :label="t('smtpAccounts.port')"
         required
       >
         <UInput
@@ -91,13 +93,13 @@ function setSecurity(security: SmtpAccountInput['security']) {
       </UFormField>
       <UFormField
         name="security"
-        label="Encryption"
+        :label="t('smtpAccounts.encryption')"
         required
       >
         <USelect
           :model-value="state.security"
-          :items="[{ label: 'STARTTLS', value: 'starttls' }, { label: 'TLS', value: 'tls' }, { label: 'None', value: 'none' }]"
-          placeholder="Choose encryption"
+          :items="[{ label: 'STARTTLS', value: 'starttls' }, { label: 'TLS', value: 'tls' }, { label: t('smtpAccounts.none'), value: 'none' }]"
+          :placeholder="t('smtpAccounts.chooseEncryption')"
           class="w-full"
           @update:model-value="setSecurity($event as SmtpAccountInput['security'])"
         />
@@ -105,7 +107,7 @@ function setSecurity(security: SmtpAccountInput['security']) {
     </div>
     <UFormField
       name="username"
-      label="Username"
+      :label="t('smtpAccounts.username')"
       help="Leave blank for a relay that does not require authentication."
     >
       <UInput
@@ -119,13 +121,13 @@ function setSecurity(security: SmtpAccountInput['security']) {
     <UFormField
       v-if="state.username"
       name="password"
-      label="Password"
+      :label="t('smtpAccounts.password')"
       :required="!account?.hasPassword"
       :hint="account?.hasPassword ? 'Password stored' : undefined"
     >
       <PasswordInput
         :model-value="state.password"
-        :placeholder="account?.hasPassword ? 'Leave blank to keep saved password' : 'Enter the SMTP password or app password'"
+        :placeholder="account?.hasPassword ? t('smtpAccounts.leaveBlankToKeepSavedPassword') : t('smtpAccounts.enterTheSmtpPasswordOrAppPassword')"
         autocomplete="new-password"
         class="w-full"
         @update:model-value="$emit('change', { password: String($event || '') || undefined })"
@@ -133,7 +135,7 @@ function setSecurity(security: SmtpAccountInput['security']) {
     </UFormField>
     <UFormField
       name="fromAddress"
-      label="Sender email"
+      :label="t('smtpAccounts.senderEmail')"
       required
     >
       <UInput
@@ -146,7 +148,7 @@ function setSecurity(security: SmtpAccountInput['security']) {
     </UFormField>
     <UFormField
       name="fromName"
-      label="Sender name"
+      :label="t('smtpAccounts.senderName')"
     >
       <UInput
         :model-value="state.fromName"

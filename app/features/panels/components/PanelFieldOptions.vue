@@ -2,6 +2,8 @@
 import { ensurePanelFieldOptions } from '#shared/utils/panel-field-options'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 
+const { t, localizeChoices } = useLocalization()
+
 const props = defineProps<{
   fields: string[]
   type: Panel['type']
@@ -55,34 +57,34 @@ function reset() {
 <template>
   <div class="space-y-space-lg">
     <div class="grid gap-space-lg lg:grid-cols-pair">
-      <UFormField label="Hidden fields">
+      <UFormField :label="t('panels.hiddenFields')">
         <USelectMenu
           v-model="options.hiddenFields"
           :items="fields"
           multiple
-          placeholder="Select fields to hide"
+          :placeholder="t('common.selectFieldsToHide')"
           class="w-full"
         />
       </UFormField>
       <UFormField
         v-if="['line', 'area', 'bar'].includes(type)"
-        label="Right axis fields"
+        :label="t('panels.rightAxisFields')"
       >
         <USelectMenu
           v-model="options.rightAxisFields"
           :items="fields"
           multiple
-          placeholder="Select secondary-axis fields"
+          :placeholder="t('common.selectSecondaryAxisFields')"
           class="w-full"
         />
       </UFormField>
     </div>
-    <UFormField label="Field to customize">
+    <UFormField :label="t('panels.fieldToCustomize')">
       <USelectMenu
         v-model="selected"
-        aria-label="Field to customize"
+        :aria-label="t('panels.fieldToCustomize')"
         :items="fields"
-        placeholder="Select a field"
+        :placeholder="t('common.selectAField')"
         class="w-full"
       />
     </UFormField>
@@ -95,7 +97,7 @@ function reset() {
           {{ selected }}
         </h3>
         <UButton
-          label="Reset field"
+          :label="t('panels.resetField')"
           size="sm"
           color="neutral"
           variant="ghost"
@@ -103,55 +105,55 @@ function reset() {
         />
       </div>
       <div class="grid gap-space-lg lg:grid-cols-pair">
-        <UFormField label="Rename column">
+        <UFormField :label="t('panels.renameColumn')">
           <UInput
             v-model="options.renameFields[selected]"
             :placeholder="selected"
             class="w-full"
           />
         </UFormField>
-        <UFormField label="Series display name">
+        <UFormField :label="t('panels.seriesDisplayName')">
           <UInput
             v-model="field.displayName"
-            placeholder="Use the panel display name"
+            :placeholder="t('panels.useThePanelDisplayName')"
             class="w-full"
           />
         </UFormField>
-        <UFormField label="Field unit">
+        <UFormField :label="t('panels.fieldUnit')">
           <UInput
             v-model="field.unit"
-            placeholder="Inherit, or suffix:mm"
+            :placeholder="t('panels.inheritOrSuffixMm')"
             class="w-full"
           />
         </UFormField>
         <PanelNumberField
           v-model="field.decimals"
-          label="Field decimals"
-          placeholder="Inherit"
+          :label="t('panels.fieldDecimals')"
+          :placeholder="t('panels.inherit')"
           :min="0"
           :max="8"
           :step="1"
         />
         <PanelNumberField
           v-model="field.min"
-          label="Field min"
-          placeholder="Inherit"
+          :label="t('panels.fieldMin')"
+          :placeholder="t('panels.inherit')"
         />
         <PanelNumberField
           v-model="field.max"
-          label="Field max"
-          placeholder="Inherit"
+          :label="t('panels.fieldMax')"
+          :placeholder="t('panels.inherit')"
         />
-        <UFormField label="Field color">
+        <UFormField :label="t('panels.fieldColor')">
           <div class="flex min-w-none flex-wrap items-center gap-space-sm">
             <ColorField
               :model-value="field.color ?? options.color"
-              label="Field color"
+              :label="t('panels.fieldColor')"
               @update:model-value="field.color = $event"
             />
             <UButton
               v-if="field.color"
-              label="Inherit"
+              :label="t('panels.inherit')"
               size="sm"
               color="neutral"
               variant="ghost"
@@ -162,24 +164,24 @@ function reset() {
         <template v-if="type === 'table'">
           <PanelNumberField
             v-model="field.width"
-            label="Column width"
-            placeholder="Auto"
+            :label="t('panels.columnWidth')"
+            :placeholder="t('panels.auto')"
             :min="30"
             :max="3000"
           />
-          <UFormField label="Column alignment">
+          <UFormField :label="t('panels.columnAlignment')">
             <USelect
               v-model="field.align"
-              :items="['auto', 'left', 'center', 'right']"
-              placeholder="Inherit"
+              :items="localizeChoices(['auto', 'left', 'center', 'right'])"
+              :placeholder="t('panels.inherit')"
               class="w-full"
             />
           </UFormField>
-          <UFormField label="Column cell display">
+          <UFormField :label="t('panels.columnCellDisplay')">
             <USelect
               v-model="field.cellMode"
-              :items="[{ label: 'Auto', value: 'auto' }, { label: 'Colored text', value: 'color-text' }, { label: 'Colored background', value: 'color-background' }, { label: 'Gauge', value: 'gauge' }]"
-              placeholder="Inherit"
+              :items="[{ label: t('panels.auto'), value: 'auto' }, { label: t('panels.coloredText'), value: 'color-text' }, { label: t('panels.coloredBackground'), value: 'color-background' }, { label: t('panels.gauge'), value: 'gauge' }]"
+              :placeholder="t('panels.inherit')"
               class="w-full"
             />
           </UFormField>
@@ -187,7 +189,7 @@ function reset() {
       </div>
       <USwitch
         :model-value="field.valueMappings !== undefined"
-        label="Override value mappings"
+        :label="t('panels.overrideValueMappings')"
         size="sm"
         @update:model-value="field.valueMappings = $event ? [] : undefined"
       />
@@ -198,19 +200,19 @@ function reset() {
       <div class="flex flex-wrap gap-space-lg">
         <USwitch
           v-model="field.hideViz"
-          label="Hide in visualization"
+          :label="t('panels.hideInVisualization')"
           size="sm"
         />
         <USwitch
           v-if="['line', 'area', 'bar', 'pie'].includes(type)"
           v-model="field.hideLegend"
-          label="Hide in legend"
+          :label="t('panels.hideInLegend')"
           size="sm"
         />
         <USwitch
           v-if="['line', 'area', 'bar'].includes(type)"
           v-model="field.hideTooltip"
-          label="Hide in tooltip"
+          :label="t('panels.hideInTooltip')"
           size="sm"
         />
       </div>
@@ -220,7 +222,7 @@ function reset() {
       class="space-y-space-sm"
     >
       <h3 class="text-sm font-semibold text-highlighted">
-        Column order
+        {{ t('panels.columnOrder') }}
       </h3>
       <div
         v-for="(name, index) in ordered"
@@ -232,7 +234,7 @@ function reset() {
         >{{ options.renameFields[name] || name }}</span>
         <UButton
           icon="i-lucide-arrow-up"
-          :aria-label="'Move field up ' + name"
+          :aria-label="t('panels.moveFieldUp') + name"
           :disabled="index === 0"
           size="xs"
           color="neutral"
@@ -241,7 +243,7 @@ function reset() {
         />
         <UButton
           icon="i-lucide-arrow-down"
-          :aria-label="'Move field down ' + name"
+          :aria-label="t('panels.moveFieldDown') + name"
           :disabled="index === ordered.length - 1"
           size="xs"
           color="neutral"
@@ -254,7 +256,7 @@ function reset() {
       v-if="!fields.length"
       class="text-sm text-muted"
     >
-      Run a query to discover fields. Saved field settings remain available.
+      {{ t('panels.runAQueryToDiscoverFieldsSavedFieldSettingsRemainAvailable') }}
     </p>
   </div>
 </template>

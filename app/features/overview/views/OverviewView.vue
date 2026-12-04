@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const {
   greeting,
   canWrite,
@@ -13,7 +15,9 @@ const quickAccessItems = computed(() => [
   ...(canWrite.value
     ? [
         {
-          label: 'New dashboard',
+          get label() {
+            return t('overview.newDashboard')
+          },
           disabled: !sources.value.length,
           icon: 'i-lucide-layout-dashboard',
           to: '/dashboards/new'
@@ -23,7 +27,9 @@ const quickAccessItems = computed(() => [
   ...(canWrite.value
     ? [
         {
-          label: 'New alert rule',
+          get label() {
+            return t('overview.newAlertRule')
+          },
           icon: 'i-lucide-bell-plus',
           to: '/alerts?new=1',
           disabled: !sources.value.length
@@ -31,7 +37,10 @@ const quickAccessItems = computed(() => [
       ]
     : [])
 ])
-usePageSeo('Overview', 'Saved dashboards and monitoring summaries in Observed.')
+usePageSeo(
+  () => t('overview.overview'),
+  () => t('overview.savedDashboardsAndMonitoringSummariesInObserved')
+)
 </script>
 
 <template>
@@ -39,7 +48,7 @@ usePageSeo('Overview', 'Saved dashboards and monitoring summaries in Observed.')
     <template #header>
       <ContentToolbar
         :title="greeting"
-        description="Open your dashboards and review monitoring summaries."
+        :description="t('overview.openYourDashboardsAndReviewMonitoringSummaries')"
       >
         <UDropdownMenu
           v-if="quickAccessItems.length"
@@ -47,7 +56,7 @@ usePageSeo('Overview', 'Saved dashboards and monitoring summaries in Observed.')
           :content="{ align: 'end' }"
         >
           <UButton
-            label="Quick access"
+            :label="t('overview.quickAccess')"
             icon="i-lucide-plus"
             trailing-icon="i-lucide-chevron-down"
             size="sm"
@@ -58,7 +67,7 @@ usePageSeo('Overview', 'Saved dashboards and monitoring summaries in Observed.')
     <div class="space-y-space-lg">
       <section
         v-if="summaries.length"
-        aria-label="Monitoring summary"
+        :aria-label="t('overview.monitoringSummary')"
         class="grid gap-space-md"
         :class="[summaries.length > 1 ? 'grid-cols-pair' : undefined, summaries.length === 4 ? 'lg:grid-cols-quartet' : summaries.length === 3 ? 'lg:grid-cols-trio' : undefined]"
       >
@@ -84,21 +93,21 @@ usePageSeo('Overview', 'Saved dashboards and monitoring summaries in Observed.')
             v-else
             class="mt-space-sm font-heading text-title font-semibold tabular-nums text-highlighted"
           >
-            {{ item.failed ? '—' : item.value.toLocaleString('en') }}
+            {{ item.failed ? '—' : item.value.toLocaleString(getFormattingLocale()) }}
           </p>
           <p class="mt-space-xs text-xs text-muted">
-            {{ item.failed ? 'Temporarily unavailable' : item.hint }}
+            {{ item.failed ? t('overview.temporarilyUnavailable') : item.hint }}
           </p>
         </UCard>
       </section>
       <ContentPanel
-        title="Dashboards"
+        :title="t('overview.dashboards')"
         role="region"
-        aria-label="Dashboards"
+        :aria-label="t('overview.dashboards')"
       >
         <template #actions>
           <UButton
-            label="Browse all"
+            :label="t('overview.browseAll')"
             to="/dashboards"
             color="neutral"
             variant="ghost"
@@ -115,10 +124,10 @@ usePageSeo('Overview', 'Saved dashboards and monitoring summaries in Observed.')
           class="flex flex-wrap items-center justify-between gap-space-md p-space-lg"
         >
           <p class="text-sm text-muted">
-            Dashboards are unavailable
+            {{ t('overview.dashboardsAreUnavailable') }}
           </p>
           <UButton
-            label="Try again"
+            :label="t('overview.tryAgain')"
             color="neutral"
             variant="soft"
             size="sm"
@@ -130,7 +139,7 @@ usePageSeo('Overview', 'Saved dashboards and monitoring summaries in Observed.')
           class="flex flex-wrap items-center justify-between gap-space-md p-space-lg"
         >
           <p class="text-sm text-muted">
-            No dashboards yet
+            {{ t('overview.noDashboardsYet') }}
           </p>
         </div>
         <ul

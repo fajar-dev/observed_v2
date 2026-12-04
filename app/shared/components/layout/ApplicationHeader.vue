@@ -1,11 +1,15 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const items = useAppBreadcrumb()
 const navigation = useAppNavigation()
 const { data: dashboards } = useDashboards()
 const groups = computed(() => [
   {
     id: 'pages',
-    label: 'Monitoring',
+    get label() {
+      return t('common.monitoring')
+    },
     items: navigation.value.map(item => ({
       label: item.label,
       to: item.to,
@@ -14,7 +18,9 @@ const groups = computed(() => [
   },
   {
     id: 'dashboards',
-    label: 'Dashboards',
+    get label() {
+      return t('common.dashboards')
+    },
     items: dashboards.value.map(item => ({
       label: item.name,
       to: '/dashboards/' + item.id,
@@ -55,8 +61,8 @@ const groups = computed(() => [
     </template>
     <template #right>
       <UDashboardSearchButton
-        label="Search"
-        aria-label="Search"
+        :label="t('common.search')"
+        :aria-label="t('common.search')"
         size="sm"
         color="neutral"
         variant="soft"
@@ -64,21 +70,21 @@ const groups = computed(() => [
         :ui="{ base: 'justify-start', trailing: 'ms-auto' }"
       />
       <UDashboardSearchButton
-        label="Search"
+        :label="t('common.search')"
         collapsed
         tooltip
         size="sm"
         variant="ghost"
         class="lg:hidden"
       />
-      <UTooltip text="Documentation">
+      <UTooltip :text="t('common.documentation')">
         <UButton
           to="/docs"
           external
           target="_blank"
           rel="noopener noreferrer"
           icon="i-lucide-book-open"
-          aria-label="Documentation"
+          :aria-label="t('common.documentation')"
           size="sm"
           color="neutral"
           variant="ghost"
@@ -86,13 +92,8 @@ const groups = computed(() => [
           class="lg:hidden"
         />
       </UTooltip>
-      <UColorModeButton
-        size="sm"
-        color="neutral"
-        variant="ghost"
-        aria-label="Change appearance"
-        class="lg:hidden"
-      />
+      <AppearanceMenu class="lg:hidden" />
+      <LanguageMenu class="lg:hidden" />
       <AlertNotificationMenu />
       <div class="flex lg:hidden">
         <AccountMenu
@@ -106,7 +107,7 @@ const groups = computed(() => [
   <UDashboardSearch
     :groups="groups"
     :color-mode="false"
-    title="Search Observed"
-    placeholder="Search"
+    :title="t('common.searchObserved')"
+    :placeholder="t('common.search')"
   />
 </template>

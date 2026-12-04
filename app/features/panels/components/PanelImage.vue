@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { panelImageSourceIssue } from '#shared/domain/panel-image'
 
+const { t } = useLocalization()
+
 const props = defineProps<{
   source?: string
   alt?: string
@@ -19,13 +21,13 @@ watch(
 <template>
   <div
     class="relative flex min-h-none min-w-none flex-fill items-center justify-center overflow-hidden"
-    aria-label="Image panel"
+    :aria-label="t('panels.imagePanel')"
   >
     <img
       v-if="valid && !failed"
       :key="source"
       :src="source"
-      :alt="alt || 'Panel image'"
+      :alt="alt || t('panels.panelImage')"
       :style="{ objectFit: fit ?? 'contain' }"
       class="absolute inset-none h-full w-full"
       referrerpolicy="no-referrer"
@@ -34,8 +36,8 @@ watch(
     <UEmpty
       v-else
       icon="i-lucide-image"
-      :title="failed ? 'Image unavailable' : 'Choose an image'"
-      :description="failed ? 'Check the URL or upload another image.' : 'Use an image URL or upload a file in the panel editor.'"
+      :title="failed ? t('panels.imageUnavailable') : t('panels.chooseAnImage')"
+      :description="failed ? t('panels.checkTheUrlOrUploadAnotherImage') : t('panels.useAnImageUrlOrUploadAFileInThePanelEditor')"
       size="sm"
       class="min-h-none max-w-full flex-fill overflow-auto"
     />

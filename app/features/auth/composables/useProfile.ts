@@ -1,6 +1,8 @@
 import type { AuthProvider, AuthSession, AuthUser } from '#shared/domain/auth'
 
 export function useProfile() {
+  const { t } = useLocalization()
+
   const router = useRouter()
   const apiRequest = useApiRequest()
   const auth = useAuthentication()
@@ -72,8 +74,12 @@ export function useProfile() {
 
       auth.user.value = user
       toast.add({
-        title: 'Profile saved',
-        description: 'Your account details have been updated.',
+        get title() {
+          return t('auth.profileSaved')
+        },
+        get description() {
+          return t('auth.yourAccountDetailsHaveBeenUpdated')
+        },
         color: 'success'
       })
     })

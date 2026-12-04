@@ -2,6 +2,8 @@
 import type { QueryRequest } from '#shared/domain/query'
 import type { DataSource } from '#shared/domain/data-source'
 
+const { t } = useLocalization()
+
 const props = defineProps<{
   source?: DataSource
   range: QueryRequest['range']
@@ -38,7 +40,7 @@ function remove(index: number) {
           type="button"
           class="flex min-w-none cursor-pointer items-center gap-space-sm"
           :aria-expanded="!collapsed.includes(index)"
-          :aria-label="'Toggle query ' + String.fromCharCode(65 + index)"
+          :aria-label="t('queries.toggleQuery') + String.fromCharCode(65 + index)"
           @click="collapsed = collapsed.includes(index) ? collapsed.filter(item => item !== index) : [...collapsed, index]"
         >
           <UIcon
@@ -56,7 +58,7 @@ function remove(index: number) {
         <div class="flex shrink-none gap-space-xs">
           <UButton
             icon="i-lucide-copy"
-            :aria-label="'Duplicate query ' + String.fromCharCode(65 + index)"
+            :aria-label="t('queries.duplicateQuery') + String.fromCharCode(65 + index)"
             color="neutral"
             size="xs"
             variant="ghost"
@@ -65,7 +67,7 @@ function remove(index: number) {
           />
           <UButton
             icon="i-lucide-trash-2"
-            :aria-label="'Remove query ' + String.fromCharCode(65 + index)"
+            :aria-label="t('queries.removeQuery') + String.fromCharCode(65 + index)"
             color="neutral"
             size="xs"
             variant="ghost"
@@ -90,7 +92,7 @@ function remove(index: number) {
     </section>
     <UButton
       size="sm"
-      label="Add query"
+      :label="t('queries.addQuery')"
       icon="i-lucide-plus"
       color="neutral"
       variant="soft"

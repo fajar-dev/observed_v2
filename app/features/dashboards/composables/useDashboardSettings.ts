@@ -9,6 +9,8 @@ export function useDashboardSettings(
   id: string,
   isNew: boolean
 ) {
+  const { t } = useLocalization()
+
   const apiRequest = useApiRequest()
   const toast = useNotifications()
   const settings = ref(false)
@@ -112,12 +114,17 @@ export function useDashboardSettings(
         revision: draft.value.revision
       }
       toast.add({
-        title: 'Dashboard JSON applied',
-        description: 'Review the changes and save the dashboard to keep them.'
+        get title() {
+          return t('dashboards.dashboardJsonApplied')
+        },
+        get description() {
+          return t('dashboards.reviewTheChangesAndSaveTheDashboardToKeepThem')
+        }
       })
       settings.value = false
     } catch (failure) {
-      settingsError.value = failure instanceof Error ? failure.message : 'Invalid dashboard JSON'
+      settingsError.value =
+        failure instanceof Error ? failure.message : t('dashboards.invalidDashboardJson')
     }
   }
 

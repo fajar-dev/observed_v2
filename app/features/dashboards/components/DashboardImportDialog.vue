@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const { sourcesError, importer } = useDashboardLibrary()
 const {
   busy,
@@ -18,23 +20,23 @@ const {
 } = importer
 useErrorToast(
   () => (open.value ? error.value || sourcesError.value : ''),
-  'Dashboard import failed'
+  () => t('dashboards.dashboardImportFailed')
 )
 </script>
 
 <template>
   <UModal
     v-model:open="open"
-    title="Import dashboard"
+    :title="t('dashboards.importDashboard')"
     :ui="{ content: 'sm:max-w-modal' }"
     :dismissible="!busy"
   >
     <template #body>
       <div class="space-y-space-lg">
         <div class="space-y-space-sm">
-          <UFormField label="JSON file">
+          <UFormField :label="t('dashboards.jsonFile')">
             <UInput
-              placeholder="Choose a dashboard JSON file"
+              :placeholder="t('dashboards.chooseADashboardJsonFile')"
               class="w-full"
               :disabled="busy || checking"
               type="file"
@@ -42,21 +44,21 @@ useErrorToast(
               @change="readFile"
             />
           </UFormField>
-          <UFormField label="Dashboard JSON">
+          <UFormField :label="t('dashboards.dashboardJson')">
             <UTextarea
               v-model="json"
               :disabled="busy || checking"
-              placeholder="Paste dashboard JSON here"
+              :placeholder="t('dashboards.pasteDashboardJsonHere')"
               :rows="5"
               class="w-full font-mono"
             />
           </UFormField>
         </div>
-        <UFormField label="Default data source">
+        <UFormField :label="t('dashboards.defaultDataSource')">
           <USelect
             v-model="dataSourceId"
             :disabled="busy || checking"
-            placeholder="Select a default data source"
+            :placeholder="t('common.selectADefaultDataSource')"
             :items="sourceOptions"
             class="w-full"
           />
@@ -65,17 +67,17 @@ useErrorToast(
           v-if="preview"
           class="space-y-space-lg rounded-md bg-muted p-space-lg"
         >
-          <UFormField label="Dashboard name">
+          <UFormField :label="t('dashboards.dashboardName')">
             <UInput
               v-model="preview.dashboard.name"
               :disabled="busy || checking"
-              placeholder="Dashboard name"
+              :placeholder="t('dashboards.dashboardName')"
               class="w-full"
             />
           </UFormField>
           <p class="text-sm text-muted">
-            {{ preview.dashboard.panels.length }} panels ·
-            {{ preview.dashboard.variables?.length ?? 0 }} variables
+            {{ preview.dashboard.panels.length }} {{ t('common.panelCountSuffix') }}
+            {{ preview.dashboard.variables?.length ?? 0 }} {{ t('common.variables') }}
           </p>
           <p
             v-for="warning in preview.warnings"
@@ -86,7 +88,7 @@ useErrorToast(
           </p>
           <UButton
             size="sm"
-            label="Test dashboard queries"
+            :label="t('dashboards.testDashboardQueries')"
             icon="i-lucide-stethoscope"
             color="neutral"
             variant="soft"
@@ -99,10 +101,12 @@ useErrorToast(
             class="space-y-space-sm"
           >
             <p class="text-xs text-muted">
-              {{ diagnostics.panels.filter(panel => panel.status === 'ready').length }} ready ·
-              {{ diagnostics.panels.filter(panel => panel.status === 'empty').length }} empty ·
+              {{ diagnostics.panels.filter(panel => panel.status === 'ready').length }}
+              {{ t('common.ready') }}
+              {{ diagnostics.panels.filter(panel => panel.status === 'empty').length }}
+              {{ t('common.empty') }}
               {{ diagnostics.panels.filter(panel => ['error', 'unconfigured'].includes(panel.status)).length }}
-              errors
+              {{ t('common.errors') }}
             </p>
             <p
               v-for="panel in diagnostics.panels.filter(panel => ['error', 'unconfigured', 'empty'].includes(panel.status))"
@@ -117,7 +121,7 @@ useErrorToast(
             :key="name"
             class="text-xs text-error"
           >
-            Variable "{{ name }}": {{ message }}
+            {{ t('dashboards.variable') }}{{ name }}": {{ message }}
           </p>
           <div class="space-y-space-sm">
             <p
@@ -136,7 +140,7 @@ useErrorToast(
         <div class="flex justify-end gap-space-sm">
           <UButton
             size="sm"
-            label="Cancel"
+            :label="t('dashboards.cancel')"
             color="neutral"
             variant="ghost"
             :disabled="busy"
@@ -145,7 +149,7 @@ useErrorToast(
           <UButton
             v-if="preview"
             size="sm"
-            label="Import dashboard"
+            :label="t('dashboards.importDashboard')"
             :loading="busy"
             :disabled="checking || mappingIssues.length > 0"
             @click="importDashboard"
@@ -153,7 +157,7 @@ useErrorToast(
           <UButton
             v-else
             size="sm"
-            label="Preview import"
+            :label="t('dashboards.previewImport')"
             :loading="busy"
             @click="inspect"
           />

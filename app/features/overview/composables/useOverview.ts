@@ -1,4 +1,6 @@
 export function useOverview() {
+  const { t } = useLocalization()
+
   const { user, isAdmin, canWrite } = useAuthentication()
   const { data: sources, error: sourcesError, status: sourcesStatus } = useDataSources()
   const {
@@ -15,7 +17,7 @@ export function useOverview() {
   } = useSmtpAccountOptions()
   const name = computed(() => user.value?.name.trim().split(/\s+/)[0])
   const greeting = computed(() =>
-    name.value ? `Welcome back, ${name.value}` : 'Welcome to Observed'
+    name.value ? t('overview.welcomeBack', { value1: name.value }) : t('overview.welcomeToObserved')
   )
   const recent = computed(() =>
     [...dashboards.value].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4)
@@ -24,25 +26,37 @@ export function useOverview() {
 
   const summaries = computed(() => [
     {
-      label: 'Dashboards',
+      get label() {
+        return t('overview.dashboards')
+      },
       value: dashboards.value.length,
-      hint: 'Saved dashboards',
+      get hint() {
+        return t('overview.savedDashboards')
+      },
       icon: 'i-lucide-layout-dashboard',
       loading: dashboardsStatus.value === 'pending',
       failed: !!dashboardsError.value
     },
     {
-      label: 'Active rules',
+      get label() {
+        return t('overview.activeRules')
+      },
       value: active.value.length,
-      hint: 'Enabled alert rules',
+      get hint() {
+        return t('overview.enabledAlertRules')
+      },
       icon: 'i-lucide-activity',
       loading: alertsStatus.value === 'pending',
       failed: !!alertsError.value
     },
     {
-      label: 'SMTP accounts',
+      get label() {
+        return t('overview.smtpAccounts')
+      },
       value: smtpAccounts.value.length,
-      hint: 'Available email sender accounts',
+      get hint() {
+        return t('overview.availableEmailSenderAccounts')
+      },
       icon: 'i-lucide-mail',
       loading: smtpAccountsStatus.value === 'pending',
       failed: !!smtpAccountsError.value
@@ -50,9 +64,13 @@ export function useOverview() {
     ...(isAdmin.value
       ? [
           {
-            label: 'Data sources',
+            get label() {
+              return t('overview.dataSources')
+            },
             value: sources.value.length,
-            hint: 'Configured InfluxDB connections',
+            get hint() {
+              return t('overview.configuredInfluxdbConnections')
+            },
             icon: 'i-lucide-database',
             loading: sourcesStatus.value === 'pending',
             failed: !!sourcesError.value
@@ -63,7 +81,7 @@ export function useOverview() {
   useErrorToast(
     () =>
       sourcesError.value || dashboardsError.value || alertsError.value || smtpAccountsError.value,
-    'Could not load home'
+    () => t('overview.couldNotLoadHome')
   )
 
   return {

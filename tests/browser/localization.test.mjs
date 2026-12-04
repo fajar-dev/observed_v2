@@ -1,0 +1,235 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+import { baseUrl, launchOptions } from './environment.mjs'
+import { state } from './fixtures.mjs'
+
+test(
+  'language defaults to English and persists across layouts without changing user content or routes',
+  { timeout: 120000 },
+  async () => {
+    const browser = await chromium.launch(launchOptions)
+
+    try {
+      const context = await browser.newContext({
+        viewport: {
+          width: 1440,
+          height: 1000
+        },
+        locale: 'id-ID'
+      })
+      let signedIn = true
+      await context.route('**/api/observe/**', (route) => {
+        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+
+        if (path === 'auth/time-zone') {
+          return route.fulfill({ json: { timeZone: 'UTC' } })
+        }
+
+        if (path === 'auth/session') {
+          return route.fulfill({
+            json: {
+              user: signedIn
+                ? {
+                    id: '963ff20c-d0c2-45dc-96bd-215c2570d108',
+                    name: 'Administrator',
+                    email: 'admin@example.test',
+                    role: 'admin',
+                    enabled: true,
+                    hasPassword: true
+                  }
+                : null,
+              canRefresh: false
+            }
+          })
+        }
+
+        if (path === 'auth/config') {
+          return route.fulfill({
+            json: {
+              setupRequired: false,
+              providers: []
+            }
+          })
+        }
+
+        if (path === 'dashboards') {
+          return route.fulfill({
+            json: [
+              {
+                ...state.dashboard,
+                name: 'My custom dashboard'
+              }
+            ]
+          })
+        }
+
+        if (path === 'data-sources') {
+          return route.fulfill({ json: [state.source] })
+        }
+
+        if (path === 'notifications') {
+          return route.fulfill({
+            json: {
+              items: [],
+              cursor: '0'
+            }
+          })
+        }
+
+        return route.fulfill({ json: [] })
+      })
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      page.on('console', (message) => {
+        if (/not found.*locale|message compilation|intlify/i.test(message.text())) {
+          errors.push(message.text())
+        }
+      })
+      const selectLanguage = async (button, language) => {
+        await page
+          .getByRole('button', {
+            name: button,
+            exact: true
+          })
+          .click()
+        await page
+          .getByRole('menuitemcheckbox', {
+            name: language,
+            exact: true
+          })
+          .click()
+        await page.waitForFunction(
+          code => document.documentElement.lang === code,
+          language === 'English' ? 'en' : 'id'
+        )
+      }
+
+      await page.goto(baseUrl + '/')
+      await page
+        .getByRole('button', {
+          name: 'Language',
+          exact: true
+        })
+        .waitFor()
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+      await selectLanguage('Language', 'Bahasa Indonesia')
+      await page.getByText('Selamat datang kembali, Administrator', { exact: true }).waitFor()
+      await page
+        .getByRole('button', {
+          name: 'Akses cepat',
+          exact: true
+        })
+        .waitFor()
+      await page.getByText('My custom dashboard', { exact: true }).waitFor()
+      await page
+        .getByRole('button', {
+          name: 'Tampilan',
+          exact: true
+        })
+        .click()
+      await page
+        .getByRole('menuitemcheckbox', {
+          name: 'Sistem',
+          exact: true
+        })
+        .waitFor()
+      await page.keyboard.press('Escape')
+      await page.reload()
+      await page
+        .getByRole('button', {
+          name: 'Bahasa',
+          exact: true
+        })
+        .waitFor()
+      assert.equal(await page.evaluate(() => localStorage.getItem('observed-language')), 'id')
+      await page.goto(baseUrl + '/configuration')
+      await page
+        .getByRole('button', {
+          name: 'Tambah sumber data',
+          exact: true
+        })
+        .click()
+      await page.getByRole('dialog').getByText('Nama', { exact: true }).waitFor()
+      await page
+        .getByRole('button', {
+          name: 'Simpan sumber data',
+          exact: true
+        })
+        .waitFor()
+      await page.keyboard.press('Escape')
+      await page.setViewportSize({
+        width: 320,
+        height: 844
+      })
+      await page
+        .getByRole('button', {
+          name: 'Bahasa',
+          exact: true
+        })
+        .waitFor()
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await page
+        .getByRole('navigation', { name: 'Navigasi seluler' })
+        .getByRole('link', {
+          name: 'Pengaturan',
+          exact: true
+        })
+        .waitFor()
+
+      for (const link of await page
+        .getByRole('navigation', { name: 'Navigasi seluler' })
+        .getByRole('link')
+        .all()) {
+        const label = await link.locator('span[title]').boundingBox()
+        const bounds = await link.boundingBox()
+        assert.ok(label.x >= bounds.x && label.x + label.width <= bounds.x + bounds.width + 1)
+      }
+
+      await selectLanguage('Bahasa', 'English')
+      assert.equal(new URL(page.url()).pathname, '/configuration')
+      await page.goto(baseUrl + '/docs')
+      await selectLanguage('Language', 'Bahasa Indonesia')
+      await page
+        .getByRole('button', {
+          name: 'Bahasa',
+          exact: true
+        })
+        .waitFor()
+      signedIn = false
+      await page.goto(baseUrl + '/sign-in')
+      await page
+        .getByRole('heading', {
+          name: 'Selamat datang kembali.',
+          exact: true
+        })
+        .waitFor()
+      await page
+        .getByRole('button', {
+          name: 'Masuk',
+          exact: true
+        })
+        .click()
+      await page.getByText('Masukkan kata sandi Anda.', { exact: true }).waitFor()
+      await selectLanguage('Bahasa', 'English')
+      await page
+        .getByRole('heading', {
+          name: 'Welcome back.',
+          exact: true
+        })
+        .waitFor()
+      await page.reload()
+      await page
+        .getByRole('button', {
+          name: 'Language',
+          exact: true
+        })
+        .waitFor()
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+      assert.deepEqual(errors, [])
+    } finally {
+      await browser.close()
+    }
+  }
+)

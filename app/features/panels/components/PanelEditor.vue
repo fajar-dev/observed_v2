@@ -3,6 +3,8 @@ import { panelUsesQueries } from '#shared/domain/panel'
 import type { Panel } from '#shared/domain/panel'
 import type { PanelEditorInput } from '~/features/panels/composables/usePanelEditor'
 
+const { t } = useLocalization()
+
 const props = defineProps<PanelEditorInput>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{
@@ -33,7 +35,7 @@ const {
   <UModal
     v-model:open="open"
     fullscreen
-    title="Edit panel"
+    :title="t('panels.editPanel')"
     :ui="{ content: 'rounded-none', header: 'hidden', body: 'flex min-h-none flex-col p-none sm:p-none' }"
     :close="false"
     @after:leave="emit('closed')"
@@ -43,18 +45,18 @@ const {
         class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default bg-default px-space-lg py-space-md"
       >
         <h1 class="min-w-none flex-fill truncate text-sm font-semibold text-highlighted">
-          Edit panel
+          {{ t('panels.editPanel') }}
         </h1>
         <div class="flex min-w-none flex-wrap items-center gap-space-sm">
           <UButton
             size="sm"
-            label="Discard"
+            :label="t('panels.discard')"
             color="neutral"
             variant="soft"
             @click="open = false"
           /><UButton
             size="sm"
-            label="Apply panel"
+            :label="t('panels.applyPanel')"
             icon="i-lucide-check"
             @click="apply"
           />
@@ -74,14 +76,14 @@ const {
             >
               <div class="mb-space-lg flex items-center justify-between">
                 <h2 class="text-sm font-semibold text-highlighted">
-                  {{ draft.title || 'New panel' }}
+                  {{ draft.title || t('panels.newPanel') }}
                 </h2><span
                   v-if="loading"
                   class="flex items-center gap-space-sm text-xs text-muted"
                 ><UIcon
                   name="i-lucide-loader-circle"
                   class="size-icon-xs animate-spin"
-                />Updating preview</span>
+                />{{ t('panels.updatingPreview') }}</span>
               </div>
               <div class="min-h-none flex-fill">
                 <QueryVisualization
@@ -102,11 +104,11 @@ const {
             >
               <UTabs
                 v-model="tab"
-                :items="[{ label: 'Queries', value: 'queries' }, { label: 'Field settings', value: 'transform' }]"
+                :items="[{ label: t('panels.queries'), value: 'queries' }, { label: t('panels.fieldSettings'), value: 'transform' }]"
                 :content="false"
               />
               <UButton
-                label="Query inspector"
+                :label="t('panels.queryInspector')"
                 icon="i-lucide-scan-search"
                 color="neutral"
                 variant="ghost"
@@ -118,18 +120,18 @@ const {
               <template v-if="tab === 'queries'">
                 <div class="flex flex-wrap items-center justify-between gap-space-md">
                   <div class="flex min-w-none max-w-full flex-wrap items-center gap-space-sm">
-                    <span class="text-xs text-muted">Data source</span><USelect
+                    <span class="text-xs text-muted">{{ t('panels.dataSource') }}</span><USelect
                       v-model="sourceSelection"
-                      placeholder="Select a data source"
+                      :placeholder="t('common.selectADataSource')"
                       size="sm"
                       :items="sourceItems"
-                      aria-label="Panel data source"
+                      :aria-label="t('panels.panelDataSource')"
                       class="w-sidebar min-w-none max-w-full"
                     />
                   </div>
                   <UButton
                     size="sm"
-                    label="Run queries"
+                    :label="t('panels.runQueries')"
                     icon="i-lucide-play"
                     :loading="loading"
                     :disabled="!effectiveSourceId || !queries.some(query => query.trim())"
@@ -143,11 +145,11 @@ const {
                   <UFormField
                     v-for="(_query, index) in queries"
                     :key="index"
-                    :label="'Query ' + String.fromCharCode(65 + index) + ' display name'"
+                    :label="t('panels.query') + String.fromCharCode(65 + index) + ' display name'"
                   >
                     <UInput
                       :model-value="options.queryAliases?.[String(index)]"
-                      placeholder="Auto, $measurement or $tag_device"
+                      :placeholder="t('panels.autoMeasurementOrTagDevice')"
                       class="w-full"
                       @update:model-value="options.queryAliases = { ...options.queryAliases, [String(index)]: String($event) }"
                     />

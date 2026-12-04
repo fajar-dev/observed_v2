@@ -13,6 +13,8 @@ export function useDashboardPanelEditing(
   sources: Ref<DataSource[]>,
   editing: Ref<boolean>
 ) {
+  const { t } = useLocalization()
+
   const notifications = useNotifications()
   const hasCapacity = () => {
     if (draft.value.panels.length < 100) {
@@ -20,8 +22,12 @@ export function useDashboardPanelEditing(
     }
 
     notifications.add({
-      title: 'Dashboard panel limit reached',
-      description: 'A dashboard supports up to 100 panels.',
+      get title() {
+        return t('dashboards.dashboardPanelLimitReached')
+      },
+      get description() {
+        return t('dashboards.aDashboardSupportsUpTo100Panels')
+      },
       color: 'warning'
     })
 
@@ -63,7 +69,9 @@ export function useDashboardPanelEditing(
 
     return {
       id: createUuid(),
-      title: 'New panel',
+      get title() {
+        return t('dashboards.newPanel')
+      },
       type: 'line',
       span: (draft.value.columns ?? 12) / 2,
       dataSourceId: sources.value[0]?.id ?? null,

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const { kiosk } = useDashboardKiosk()
 </script>
 
@@ -17,12 +19,12 @@ const { kiosk } = useDashboardKiosk()
       data-application-frame
       class="relative flex min-h-none min-w-none flex-fill flex-col overflow-hidden bg-default"
       :class="!kiosk ? 'lg:rounded-shell lg:border lg:border-muted lg:shadow-shell' : undefined"
-      aria-label="Application"
+      :aria-label="t('common.application')"
     >
       <ApplicationHeader v-if="!kiosk" />
       <main
         id="application-main"
-        aria-label="Main content"
+        :aria-label="t('common.mainContent')"
         tabindex="0"
         class="min-h-none min-w-none flex-fill overflow-y-auto overscroll-y-contain focus-visible:outline-primary"
         :class="!kiosk ? 'scroll-pt-header pt-header' : undefined"

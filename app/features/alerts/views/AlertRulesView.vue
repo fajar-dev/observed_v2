@@ -6,6 +6,8 @@ import { formatDateTime } from '~/shared/utils/date-time'
 import type { TableColumn } from '@nuxt/ui'
 import type { AlertRule } from '#shared/domain/alert-rule'
 
+const { t, translate, localizeOptions } = useLocalization()
+
 const { canWrite } = useAuthentication()
 const {
   alerts,
@@ -33,7 +35,9 @@ const { page, limit, total, items: pageItems } = useListPagination(filtered, [se
 const columns: TableColumn<AlertRule>[] = [
   {
     id: 'state',
-    header: 'State',
+    get header() {
+      return t('alerts.state')
+    },
     meta: {
       class: {
         th: 'w-compact',
@@ -43,7 +47,9 @@ const columns: TableColumn<AlertRule>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Alert rule',
+    get header() {
+      return t('alerts.alertRule')
+    },
     meta: {
       class: {
         th: 'w-full',
@@ -53,22 +59,30 @@ const columns: TableColumn<AlertRule>[] = [
   },
   {
     id: 'condition',
-    header: 'Condition',
+    get header() {
+      return t('alerts.condition')
+    },
     meta: { class: { td: 'whitespace-nowrap' } }
   },
   {
     id: 'email',
-    header: 'Email',
+    get header() {
+      return t('alerts.email')
+    },
     meta: { class: { td: 'min-w-field-sm' } }
   },
   {
     id: 'evaluation',
-    header: 'Last evaluation',
+    get header() {
+      return t('alerts.lastEvaluation')
+    },
     meta: { class: { td: 'whitespace-nowrap' } }
   },
   {
     id: 'actions',
-    header: 'Actions',
+    get header() {
+      return t('alerts.actions')
+    },
     meta: {
       class: {
         th: 'w-compact text-right',
@@ -120,14 +134,14 @@ useDataSourceRequirement(canWrite)
 <template>
   <ApplicationPage
     icon="i-lucide-bell"
-    title="Alerts"
-    description="Manage alert rules and email notifications."
+    :title="t('alerts.alerts')"
+    :description="t('alerts.manageAlertRulesAndEmailNotifications')"
   >
     <template #actions>
       <UButton
         v-if="canWrite"
         size="sm"
-        label="New alert rule"
+        :label="t('alerts.newAlertRule')"
         icon="i-lucide-plus"
         :disabled="!sources.length"
         @click="edit()"
@@ -138,15 +152,15 @@ useDataSourceRequirement(canWrite)
         v-model="search"
         size="sm"
         icon="i-lucide-search"
-        placeholder="Search alert rules"
-        aria-label="Search alert rules"
+        :placeholder="t('alerts.searchAlertRules')"
+        :aria-label="t('alerts.searchAlertRules')"
         class="w-full sm:max-w-search"
       /><USelect
         v-model="stateFilter"
-        placeholder="Filter by state"
+        :placeholder="t('alerts.filterByState')"
         size="sm"
-        :items="alertStateOptions"
-        aria-label="Filter alert state"
+        :items="localizeOptions(alertStateOptions)"
+        :aria-label="t('alerts.filterAlertState')"
       />
     </div>
     <USkeleton
@@ -156,8 +170,8 @@ useDataSourceRequirement(canWrite)
     <UEmpty
       v-else-if="!filtered.length && !loadError"
       variant="naked"
-      :title="alerts.length ? 'No matching rules' : 'Create your first alert'"
-      :description="alerts.length ? 'Try a different search or filter.' : 'Monitor readings and missing data.'"
+      :title="alerts.length ? t('alerts.noMatchingRules') : t('alerts.createYourFirstAlert')"
+      :description="alerts.length ? t('alerts.tryADifferentSearchOrFilter') : t('alerts.monitorReadingsAndMissingData')"
       :actions="alerts.length || !canWrite ? [] : [{ label: 'Create alert rule', icon: 'i-lucide-plus', size: 'sm', disabled: !sources.length, onClick: () => edit() }]"
       icon="i-lucide-bell-ring"
       size="sm"
@@ -170,7 +184,7 @@ useDataSourceRequirement(canWrite)
       >
         <template #state-cell="{ row }">
           <UBadge
-            :label="indicator(row.original).label"
+            :label="translate(indicator(row.original).label)"
             :color="indicator(row.original).color"
             variant="soft"
           />
@@ -184,7 +198,7 @@ useDataSourceRequirement(canWrite)
             {{ row.original.name }}
           </button>
           <p class="mt-space-xs flex items-center gap-space-sm text-xs text-muted">
-            <span>{{ sources.find(source => source.id === row.original.dataSourceId)?.name ?? 'Unavailable data source' }}</span>
+            <span>{{ sources.find(source => source.id === row.original.dataSourceId)?.name ?? t('alerts.unavailableDataSource') }}</span>
             <span
               v-if="row.original.severity"
               class="capitalize"
@@ -194,16 +208,16 @@ useDataSourceRequirement(canWrite)
         <template #condition-cell="{ row }">
           <p class="text-sm text-highlighted">
             <template v-if="row.original.condition === 'no_data'">
-              No data for {{ durationLabel(row.original.noDataFor!) }}
+              {{ t('alerts.noDataFor') }} {{ durationLabel(row.original.noDataFor!) }}
             </template>
             <template v-else>
               {{ reducerLabels[row.original.reducer] }} {{ operatorSymbols[row.original.operator] }}
-              {{ row.original.threshold.toLocaleString('en') }}
+              {{ row.original.threshold.toLocaleString(getFormattingLocale()) }}
             </template>
           </p>
           <p class="mt-space-xs text-xs text-muted">
-            Every {{ duration(row.original.interval) }} ·
-            {{ row.original.pendingFor ? 'For ' + duration(row.original.pendingFor) : 'Immediate' }}
+            {{ t('alerts.every') }} {{ duration(row.original.interval) }} ·
+            {{ row.original.pendingFor ? t('alerts.for') + duration(row.original.pendingFor) : t('alerts.immediate') }}
           </p>
         </template>
         <template #email-cell="{ row }">
@@ -217,14 +231,14 @@ useDataSourceRequirement(canWrite)
             />
             <span
               class="max-w-field-sm truncate"
-            >{{ recipientLabels(row.original) || 'In-app only' }}</span>
+            >{{ recipientLabels(row.original) || t('alerts.inAppOnly') }}</span>
           </p>
           <p
             v-if="row.original.muteUntil && Date.parse(row.original.muteUntil) > Date.now()"
             class="mt-space-xs text-xs text-muted"
-            :title="'Muted until ' + formatDateTime(row.original.muteUntil)"
+            :title="t('alerts.mutedUntil') + formatDateTime(row.original.muteUntil)"
           >
-            Notifications muted
+            {{ t('alerts.notificationsMuted') }}
           </p>
         </template>
         <template #evaluation-cell="{ row }">
@@ -253,18 +267,18 @@ useDataSourceRequirement(canWrite)
           <span
             v-else
             class="text-xs text-dimmed"
-          >Not evaluated</span>
+          >{{ t('alerts.notEvaluated') }}</span>
         </template>
         <template #actions-cell="{ row }">
           <div class="flex items-center justify-end gap-space-xs">
             <UTooltip
               v-if="canWrite"
-              text="Evaluate now"
+              :text="t('alerts.evaluateNow')"
             >
               <UButton
                 size="sm"
                 icon="i-lucide-play"
-                aria-label="Evaluate now"
+                :aria-label="t('alerts.evaluateNow')"
                 color="neutral"
                 variant="ghost"
                 :loading="evaluating === row.original.id"
@@ -279,7 +293,7 @@ useDataSourceRequirement(canWrite)
               <UButton
                 size="sm"
                 icon="i-lucide-ellipsis-vertical"
-                aria-label="Alert actions"
+                :aria-label="t('alerts.alertActions')"
                 color="neutral"
                 variant="ghost"
               />

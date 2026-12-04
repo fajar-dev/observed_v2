@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const props = withDefaults(
   defineProps<{
     compact?: boolean
@@ -25,7 +27,7 @@ const dimensions = computed(() => {
   <NuxtLink
     to="/"
     class="flex min-w-none shrink-none items-center gap-space-md rounded-md focus-visible:outline-medium focus-visible:outline-primary"
-    aria-label="Observed overview"
+    :aria-label="t('common.observedOverview')"
   >
     <picture
       class="block shrink-none dark:hidden"

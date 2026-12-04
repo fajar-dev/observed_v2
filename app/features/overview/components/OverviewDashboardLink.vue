@@ -3,6 +3,8 @@ import { formatDate } from '~/shared/utils/date-time'
 
 import type { Dashboard } from '#shared/domain/dashboard'
 
+const { t } = useLocalization()
+
 defineProps<{ dashboard: Dashboard }>()
 </script>
 
@@ -24,7 +26,7 @@ defineProps<{ dashboard: Dashboard }>()
         class="mt-space-xs truncate text-xs text-muted"
       >{{ dashboard.description }}</p>
       <p class="mt-space-xs truncate text-xs text-dimmed">
-        {{ dashboard.folder || 'General' }} · {{ dashboard.panels.length }}
+        {{ dashboard.folder || t('overview.general') }} · {{ dashboard.panels.length }}
         {{ dashboard.panels.length === 1 ? 'panel' : 'panels' }}
       </p>
     </div>

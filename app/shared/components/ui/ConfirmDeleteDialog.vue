@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t, translate } = useLocalization()
+
 const props = withDefaults(
   defineProps<{
     label: string
@@ -11,8 +13,8 @@ const props = withDefaults(
 )
 const open = defineModel<boolean>('open', { required: true })
 defineEmits<{ confirm: [] }>()
-const title = computed(() => `Remove ${props.resource}?`)
-const question = computed(() => `Remove ${props.label}?`)
+const title = computed(() => t('common.removeResource', { value1: translate(props.resource) }))
+const question = computed(() => t('common.removeResource', { value1: props.label }))
 const dialogUi = {
   content: (defaults: string) => [
     defaults
@@ -24,7 +26,10 @@ const dialogUi = {
   header: 'hidden',
   body: () => 'flex-fill overflow-y-auto p-space-xl'
 }
-useErrorToast(() => (open.value ? props.error : ''), 'Could not remove item')
+useErrorToast(
+  () => (open.value ? props.error : ''),
+  () => t('common.couldNotRemoveItem')
+)
 </script>
 
 <template>
@@ -60,7 +65,7 @@ useErrorToast(() => (open.value ? props.error : ''), 'Could not remove item')
           <UButton
             size="md"
             block
-            label="Cancel"
+            :label="t('common.cancel')"
             color="neutral"
             variant="ghost"
             :disabled="loading"
@@ -69,7 +74,7 @@ useErrorToast(() => (open.value ? props.error : ''), 'Could not remove item')
           <UButton
             size="md"
             block
-            label="Remove"
+            :label="t('common.remove')"
             color="error"
             :loading="loading"
             @click="$emit('confirm')"

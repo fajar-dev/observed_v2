@@ -1,14 +1,16 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const view = defineModel<string>({ required: true })
 </script>
 
 <template>
   <UFieldGroup
-    aria-label="Dashboard display"
+    :aria-label="t('common.dashboardDisplay')"
     role="group"
   >
     <UButton
-      v-for="item in [{ value: 'list', label: 'List view', icon: 'i-lucide-list' }, { value: 'grid', label: 'Grid view', icon: 'i-lucide-grid-2x2' }]"
+      v-for="item in [{ value: 'list', label: t('common.listView'), icon: 'i-lucide-list' }, { value: 'grid', label: t('common.gridView'), icon: 'i-lucide-grid-2x2' }]"
       :key="item.value"
       size="sm"
       :icon="item.icon"

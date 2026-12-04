@@ -286,7 +286,18 @@ test(
         width: 390,
         height: 844
       })
-      await page.getByRole('button', { name: 'Change appearance' }).click()
+      await page
+        .getByRole('button', {
+          name: 'Appearance',
+          exact: true
+        })
+        .click()
+      await page
+        .getByRole('menuitemcheckbox', {
+          name: 'Dark',
+          exact: true
+        })
+        .click()
       await save('panel', 'png')
       await page.screenshot({ path: '/tmp/observed-snapshot-mobile-dark.png' })
       assert.deepEqual(errors, [])

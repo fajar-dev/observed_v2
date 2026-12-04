@@ -5,6 +5,8 @@ import { reindexQueryAliases } from '~/features/panels/utils/panel-options'
 import type { Panel } from '#shared/domain/panel'
 import type { QueryRequest } from '#shared/domain/query'
 
+const { t } = useLocalization()
+
 const props = defineProps<{
   panel: Panel
   sections?: import('#shared/domain/dashboard').DashboardSection[]
@@ -46,13 +48,15 @@ const configurationIssue = computed(() => {
   }
 
   if (!queries.value.length) {
-    return 'This panel needs a supported InfluxDB query.'
+    return t('dashboards.thisPanelNeedsASupportedInfluxdbQuery')
   }
 
   const source = sources.value.find(source => source.id === effectiveSourceId.value)
 
   if (source && props.panel.queryLanguage && source.queryLanguage !== props.panel.queryLanguage) {
-    return `This panel uses ${props.panel.queryLanguage}. Select a compatible data source.`
+    return t('dashboards.thisPanelUsesSelectACompatibleDataSource', {
+      value1: props.panel.queryLanguage
+    })
   }
 
   return ''
@@ -76,7 +80,9 @@ const menu = computed(() => [
     ...(canWrite.value
       ? [
           {
-            label: 'Edit',
+            get label() {
+              return t('dashboards.edit')
+            },
             icon: 'i-lucide-pencil',
             onSelect: () => emit('edit')
           }
@@ -85,7 +91,9 @@ const menu = computed(() => [
     ...(panelUsesQueries(props.panel.type)
       ? [
           {
-            label: 'Inspect data',
+            get label() {
+              return t('dashboards.inspectData')
+            },
             icon: 'i-lucide-scan-search',
             onSelect: () => {
               inspector.value = true
@@ -100,11 +108,15 @@ const menu = computed(() => [
           ...(props.sections?.length
             ? [
                 {
-                  label: 'Move to row',
+                  get label() {
+                    return t('dashboards.moveToRow')
+                  },
                   icon: 'i-lucide-rows-3',
                   children: [
                     {
-                      label: 'No row',
+                      get label() {
+                        return t('dashboards.noRow')
+                      },
                       disabled: !props.sectionId,
                       onSelect: () => emit('move', null)
                     },
@@ -118,12 +130,16 @@ const menu = computed(() => [
               ]
             : []),
           {
-            label: 'Duplicate',
+            get label() {
+              return t('dashboards.duplicate')
+            },
             icon: 'i-lucide-copy',
             onSelect: () => emit('duplicate')
           },
           {
-            label: 'Remove',
+            get label() {
+              return t('dashboards.remove')
+            },
             icon: 'i-lucide-trash-2',
             color: 'error' as const,
             onSelect: () => emit('remove')
@@ -169,7 +185,7 @@ onMounted(() =>
     }
   )
 )
-useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query failed')
+useErrorToast(() => failures.value.join(' · '), props.panel.title + t('dashboards.queryFailed'))
 </script>
 
 <template>
@@ -219,7 +235,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
         >
           <UButton
             icon="i-lucide-ellipsis-vertical"
-            aria-label="Panel actions"
+            :aria-label="t('dashboards.panelActions')"
             class="panel-menu"
             :data-editing="editing"
             color="neutral"
@@ -252,10 +268,10 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
         />
         <span
           class="max-w-summary text-center text-sm text-muted"
-        >{{ failures.length ? 'Could not load panel data' : configurationIssue || 'No records in this time range' }}</span>
+        >{{ failures.length ? t('dashboards.couldNotLoadPanelData') : configurationIssue || t('dashboards.noRecordsInThisTimeRange') }}</span>
         <UButton
           v-if="failures.length"
-          label="Retry"
+          :label="t('dashboards.retry')"
           icon="i-lucide-refresh-cw"
           size="sm"
           color="neutral"
@@ -266,7 +282,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
         <UButton
           v-if="configurationIssue && !kiosk && canWrite"
           size="sm"
-          label="Configure query"
+          :label="t('dashboards.configureQuery')"
           icon="i-lucide-plus"
           color="neutral"
           variant="ghost"

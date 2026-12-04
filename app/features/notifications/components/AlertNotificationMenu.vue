@@ -3,6 +3,8 @@ import { notificationCondition } from '#shared/utils/alert-condition'
 import { useIntersectionObserver } from '@vueuse/core'
 import { formatDateTime } from '~/shared/utils/date-time'
 
+const { t, translate } = useLocalization()
+
 const {
   items,
   loading,
@@ -49,23 +51,23 @@ useIntersectionObserver(
       <UButton
         size="sm"
         icon="i-lucide-bell"
-        aria-label="Notifications"
+        :aria-label="t('notifications.notifications')"
         color="neutral"
         variant="ghost"
         square
         @click="dismissIndicator"
       />
       <template #content>
-        <span class="sr-only">Notifications available</span>
+        <span class="sr-only">{{ t('notifications.notificationsAvailable') }}</span>
       </template>
     </UChip>
     <template #content>
-      <section aria-label="Alert notifications">
+      <section :aria-label="t('notifications.alertNotifications')">
         <header
           class="flex items-center justify-between gap-space-md border-b border-default px-space-lg py-space-md"
         >
           <h2 class="text-sm font-semibold text-highlighted">
-            Notifications
+            {{ t('notifications.notifications') }}
           </h2>
         </header>
         <div
@@ -76,13 +78,13 @@ useIntersectionObserver(
             v-if="loading && !items.length"
             class="p-space-lg text-sm text-muted"
           >
-            Loading notifications…
+            {{ t('notifications.loadingNotifications') }}
           </p>
           <p
             v-else-if="!items.length"
             class="p-space-lg text-sm text-muted"
           >
-            No notifications yet.
+            {{ t('notifications.noNotificationsYet') }}
           </p>
           <ul
             v-else
@@ -103,7 +105,7 @@ useIntersectionObserver(
                   class="text-xs font-medium"
                   :class="item.state === 'firing' ? 'text-error' : 'text-success'"
                 >
-                  {{ item.state === 'firing' ? 'Firing' : 'Recovered' }}
+                  {{ item.state === 'firing' ? t('notifications.firing') : t('notifications.recovered') }}
                 </p>
                 <p class="text-sm font-semibold break-words text-highlighted">
                   {{ item.alertName }}
@@ -114,9 +116,9 @@ useIntersectionObserver(
                 <p
                   class="flex flex-wrap gap-x-space-sm gap-y-space-xxs text-xs text-default tabular-nums"
                 >
-                  <span>{{ notificationCondition(item).valueLabel }}
-                    {{ notificationCondition(item).value }}</span>
-                  <span>· {{ notificationCondition(item).conditionLabel }}
+                  <span>{{ translate(notificationCondition(item).valueLabel) }}
+                    {{ translate(notificationCondition(item).value) }}</span>
+                  <span>· {{ translate(notificationCondition(item).conditionLabel) }}
                     {{ notificationCondition(item).condition }}</span>
                 </p>
                 <p
@@ -141,10 +143,10 @@ useIntersectionObserver(
               v-if="loadingMore"
               role="status"
               class="text-xs text-muted"
-            >Loading notifications…</span>
+            >{{ t('notifications.loadingNotifications') }}</span>
             <UButton
               v-else-if="historyError"
-              label="Retry loading notifications"
+              :label="t('notifications.retryLoadingNotifications')"
               size="xs"
               color="neutral"
               variant="ghost"
@@ -152,7 +154,7 @@ useIntersectionObserver(
             />
             <UButton
               v-else
-              label="Load more"
+              :label="t('notifications.loadMore')"
               size="xs"
               color="neutral"
               variant="ghost"

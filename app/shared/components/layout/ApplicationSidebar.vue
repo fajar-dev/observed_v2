@@ -1,8 +1,8 @@
 <script setup lang="ts">
+const { t } = useLocalization()
+
 const collapsed = useState('application-sidebar-collapsed', () => false)
 const navigation = useAppNavigation()
-const colorMode = useColorMode()
-const appearanceLabel = computed(() => (colorMode.value === 'dark' ? 'Dark mode' : 'Light mode'))
 </script>
 
 <template>
@@ -40,21 +40,29 @@ const appearanceLabel = computed(() => (colorMode.value === 'dark' ? 'Dark mode'
         :class="isCollapsed ? 'w-sidebar-item' : undefined"
       >
         <UTooltip
-          :text="appearanceLabel"
+          :text="t('common.appearance')"
           :disabled="!isCollapsed"
         >
-          <UColorModeButton
-            :label="isCollapsed ? undefined : appearanceLabel"
+          <AppearanceMenu
+            :collapsed="isCollapsed"
             :size="isCollapsed ? 'md' : 'sm'"
-            color="neutral"
-            variant="ghost"
-            aria-label="Change appearance"
-            :square="isCollapsed"
+            side="top"
             :class="isCollapsed ? 'mx-auto' : 'w-full justify-start font-medium'"
           />
         </UTooltip>
         <UTooltip
-          text="Documentation"
+          :text="t('common.language')"
+          :disabled="!isCollapsed"
+        >
+          <LanguageMenu
+            :collapsed="isCollapsed"
+            :size="isCollapsed ? 'md' : 'sm'"
+            side="top"
+            :class="isCollapsed ? 'mx-auto' : 'w-full justify-start font-medium'"
+          />
+        </UTooltip>
+        <UTooltip
+          :text="t('common.documentation')"
           :disabled="!isCollapsed"
         >
           <UButton
@@ -63,8 +71,8 @@ const appearanceLabel = computed(() => (colorMode.value === 'dark' ? 'Dark mode'
             target="_blank"
             rel="noopener noreferrer"
             icon="i-lucide-book-open"
-            aria-label="Documentation"
-            :label="isCollapsed ? undefined : 'Documentation'"
+            :aria-label="t('common.documentation')"
+            :label="isCollapsed ? undefined : t('common.documentation')"
             :size="isCollapsed ? 'md' : 'sm'"
             color="neutral"
             variant="ghost"

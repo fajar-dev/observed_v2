@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import 'swagger-ui-dist/swagger-ui.css'
 
+const { t } = useLocalization()
+
 const host = useTemplateRef('swaggerHost')
 const loading = ref(true)
 const notices = useNotifications()
 let disposed = false
 usePageSeo(
-  'API reference',
-  'Observed HTTP API reference, schemas, authentication and request examples.'
+  () => t('apiDocumentation.apiReference'),
+  () => t('apiDocumentation.observedHttpApiReferenceSchemasAuthenticationAndRequestExamples')
 )
 
 onMounted(async () => {
@@ -39,8 +41,12 @@ onMounted(async () => {
   } catch {
     loading.value = false
     notices.add({
-      title: 'Could not load API reference',
-      description: 'Reload this page to try again.',
+      get title() {
+        return t('apiDocumentation.couldNotLoadApiReference')
+      },
+      get description() {
+        return t('apiDocumentation.reloadThisPageToTryAgain')
+      },
       color: 'error'
     })
   }
@@ -60,7 +66,7 @@ onBeforeUnmount(() => {
       <UContainer class="flex justify-end py-space-sm">
         <UButton
           href="/swagger.yml"
-          label="swagger.yml"
+          :label="t('common.swaggerYml')"
           icon="i-lucide-download"
           download="swagger.yml"
           color="neutral"
@@ -73,11 +79,11 @@ onBeforeUnmount(() => {
         role="status"
         class="p-space-lg text-center text-sm text-muted"
       >
-        Loading API reference…
+        {{ t('apiDocumentation.loadingApiReference') }}
       </p>
       <div
         ref="swaggerHost"
-        aria-label="Observed Swagger UI"
+        :aria-label="t('apiDocumentation.observedSwaggerUi')"
       />
     </main>
   </div>

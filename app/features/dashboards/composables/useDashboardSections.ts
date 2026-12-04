@@ -5,6 +5,8 @@ import { DashboardLayout } from '#shared/utils/dashboard-layout'
 import { createUuid } from '~/shared/utils/create-uuid'
 
 export function useDashboardSections(draft: Ref<DashboardDefinition>, editing: Ref<boolean>) {
+  const { t } = useLocalization()
+
   const sectionOpen = ref(false)
   const sectionId = ref<string>()
   const sectionForm = reactive<{
@@ -23,8 +25,12 @@ export function useDashboardSections(draft: Ref<DashboardDefinition>, editing: R
   function editSection(section?: DashboardSection) {
     if (!section && (draft.value.sections?.length ?? 0) >= 100) {
       toast.add({
-        title: 'Row limit reached',
-        description: 'A dashboard supports up to 100 rows.',
+        get title() {
+          return t('dashboards.rowLimitReached')
+        },
+        get description() {
+          return t('dashboards.aDashboardSupportsUpTo100Rows')
+        },
         color: 'warning'
       })
 
@@ -33,7 +39,7 @@ export function useDashboardSections(draft: Ref<DashboardDefinition>, editing: R
 
     editing.value = true
     sectionId.value = section?.id
-    sectionForm.title = section?.title ?? 'New row'
+    sectionForm.title = section?.title ?? t('dashboards.newRow')
     sectionForm.width = section?.width ?? 'full'
     sectionOpen.value = true
   }

@@ -2,6 +2,8 @@
 import type { PanelOptions } from '#shared/domain/panel'
 import { chartPalette } from '~/features/queries/domain/time-series'
 
+const { t } = useLocalization()
+
 const options = defineModel<PanelOptions>({ required: true })
 
 function add() {
@@ -26,12 +28,12 @@ function add() {
     >
       <ColorField
         :model-value="options.palette![index]!"
-        :label="'Palette color ' + (index + 1)"
+        :label="t('panels.paletteColor') + (index + 1)"
         @update:model-value="options.palette![index] = $event"
       />
       <UButton
         icon="i-lucide-x"
-        :aria-label="'Remove palette color ' + (index + 1)"
+        :aria-label="t('panels.removePaletteColor') + (index + 1)"
         color="neutral"
         variant="ghost"
         size="sm"
@@ -41,7 +43,7 @@ function add() {
     </div>
     <div class="flex min-w-none flex-wrap items-center gap-space-sm">
       <UButton
-        :label="options.palette ? 'Add palette color' : 'Customize palette'"
+        :label="options.palette ? t('panels.addPaletteColor') : t('panels.customizePalette')"
         size="sm"
         color="neutral"
         variant="ghost"
@@ -50,7 +52,7 @@ function add() {
       />
       <UButton
         v-if="options.palette"
-        label="Reset palette"
+        :label="t('panels.resetPalette')"
         size="sm"
         color="neutral"
         variant="ghost"

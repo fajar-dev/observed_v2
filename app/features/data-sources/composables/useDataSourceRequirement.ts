@@ -2,6 +2,8 @@ import type { MaybeRefOrGetter } from 'vue'
 
 /** Shared creation prerequisite; an empty successful response differs from a loading failure. */
 export function useDataSourceRequirement(showNotice: MaybeRefOrGetter<boolean> = false) {
+  const { t } = useLocalization()
+
   const state = useDataSources()
   const { isAdmin } = useAuthentication()
   const hasDataSources = computed(() => state.data.value.length > 0)
@@ -11,15 +13,19 @@ export function useDataSourceRequirement(showNotice: MaybeRefOrGetter<boolean> =
     && !state.error.value
     && !hasDataSources.value
       ? {
-          title: 'Connect InfluxDB',
+          get title() {
+            return t('dataSources.connectInfluxdb')
+          },
           description: isAdmin.value
-            ? 'Add an InfluxDB data source to create dashboards and alerts.'
-            : 'Ask an administrator to connect InfluxDB before creating dashboards and alerts.',
+            ? t('dataSources.addAnInfluxdbDataSourceToCreateDashboardsAndAlerts')
+            : t('dataSources.askAnAdministratorToConnectInfluxdbBeforeCreatingDashboardsAndAlerts'),
           color: 'warning',
           actions: isAdmin.value
             ? [
                 {
-                  label: 'Open Configuration',
+                  get label() {
+                    return t('dataSources.openConfiguration')
+                  },
                   to: '/configuration'
                 }
               ]

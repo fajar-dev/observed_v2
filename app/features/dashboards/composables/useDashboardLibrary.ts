@@ -1,10 +1,15 @@
 import type { Dashboard } from '#shared/domain/dashboard'
 
 function createDashboardLibrary() {
+  const { t } = useLocalization()
+
   const router = useRouter()
   const apiRequest = useApiRequest()
   const { canWrite } = useAuthentication()
-  usePageSeo('Dashboards', 'Build and organize custom dashboards with InfluxDB data.')
+  usePageSeo(
+    () => t('overview.dashboards'),
+    () => t('dashboards.buildAndOrganizeCustomDashboardsWithInfluxdbData')
+  )
   const { data: dashboards, error: loadError, status, refresh } = useDashboards()
   const { data: sources, error: sourcesError, hasDataSources } = useDataSourceRequirement(canWrite)
   const { busy, perform, error } = useAsyncAction()
@@ -57,7 +62,8 @@ function createDashboardLibrary() {
     const list = dashboards.value.filter(
       item =>
         `${item.name} ${item.description}`.toLowerCase().includes(filter.value.toLowerCase().trim())
-        && (folder.value === '@all' || 'folder:' + (item.folder || 'General') === folder.value)
+        && (folder.value === '@all'
+          || 'folder:' + (item.folder || t('overview.general')) === folder.value)
     )
 
     return [...list].sort((a, b) =>
@@ -110,14 +116,18 @@ function createDashboardLibrary() {
   function rowMenu(item: Dashboard) {
     return [
       {
-        label: 'Open dashboard',
+        get label() {
+          return t('dashboards.openDashboard')
+        },
         icon: 'i-lucide-layout-dashboard',
         to: '/dashboards/' + item.id
       },
       ...(canWrite.value
         ? [
             {
-              label: 'Duplicate',
+              get label() {
+                return t('dashboards.duplicate')
+              },
               icon: 'i-lucide-copy',
               disabled: !hasDataSources.value,
               onSelect: () => duplicate(item)
@@ -125,14 +135,18 @@ function createDashboardLibrary() {
           ]
         : []),
       {
-        label: 'Export JSON',
+        get label() {
+          return t('dashboards.exportJson')
+        },
         icon: 'i-lucide-download',
         onSelect: () => downloadFile(item.name + '.json', JSON.stringify(item, null, 2))
       },
       ...(canWrite.value
         ? [
             {
-              label: 'Remove',
+              get label() {
+                return t('smtpAccounts.remove')
+              },
               icon: 'i-lucide-trash-2',
               color: 'error' as const,
               onSelect: () => {

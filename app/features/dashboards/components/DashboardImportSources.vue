@@ -4,6 +4,8 @@ import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { Panel } from '#shared/domain/panel'
 import type { DashboardVariable } from '#shared/domain/variable'
 
+const { t } = useLocalization()
+
 const dashboard = defineModel<DashboardDefinition>({ required: true })
 defineProps<{ disabled?: boolean }>()
 const { data: sources } = useDataSources()
@@ -26,7 +28,7 @@ const items = computed(() => [
   ...variables.value
     .filter(variable => variable.type === 'datasource')
     .map(variable => ({
-      label: 'Variable: ' + (variable.label || variable.name),
+      label: t('dashboards.variablePrefix') + (variable.label || variable.name),
       value: 'variable:' + variable.name
     }))
 ])
@@ -58,21 +60,21 @@ function assign(value: Panel | DashboardVariable, selection: string) {
       class="space-y-space-md"
     >
       <h3 class="text-sm font-semibold text-highlighted">
-        Variable sources
+        {{ t('dashboards.variableSources') }}
       </h3>
       <div
         v-for="variable in variables.filter(item => ['datasource', 'query'].includes(item.type ?? ''))"
         :key="variable.name"
         class="space-y-space-sm rounded-md bg-muted p-space-md"
       >
-        <UFormField :label="'Source for variable ' + variable.name">
+        <UFormField :label="t('dashboards.sourceForVariable') + variable.name">
           <USelect
             v-if="variable.type === 'datasource'"
             :model-value="variable.current || '@none'"
             :items="localItems"
             :disabled="disabled"
-            :aria-label="'Source for variable ' + variable.name"
-            placeholder="Select a data source"
+            :aria-label="t('dashboards.sourceForVariable') + variable.name"
+            :placeholder="t('common.selectADataSource')"
             class="w-full"
             @update:model-value="variable.current = $event === '@none' ? '' : $event"
           />
@@ -81,20 +83,20 @@ function assign(value: Panel | DashboardVariable, selection: string) {
             :model-value="choice(variable)"
             :items="items"
             :disabled="disabled"
-            :aria-label="'Source for variable ' + variable.name"
-            placeholder="Select a source or variable"
+            :aria-label="t('dashboards.sourceForVariable') + variable.name"
+            :placeholder="t('common.selectASourceOrVariable')"
             class="w-full"
             @update:model-value="assign(variable, $event)"
           />
         </UFormField>
         <UFormField
           v-if="variable.type === 'query'"
-          :label="'Query for variable ' + variable.name"
+          :label="t('dashboards.queryForVariable') + variable.name"
         >
           <UTextarea
             v-model="variable.query"
             :disabled="disabled"
-            placeholder="Enter the query that loads these choices"
+            :placeholder="t('dashboards.enterTheQueryThatLoadsTheseChoices')"
             :rows="2"
             class="w-full font-mono"
           />
@@ -103,7 +105,7 @@ function assign(value: Panel | DashboardVariable, selection: string) {
     </section>
     <section class="space-y-space-md">
       <h3 class="text-sm font-semibold text-highlighted">
-        Panel sources
+        {{ t('dashboards.panelSources') }}
       </h3>
       <div
         v-for="panel in dashboard.panels.filter(item => panelUsesQueries(item.type))"
@@ -115,20 +117,20 @@ function assign(value: Panel | DashboardVariable, selection: string) {
             :model-value="choice(panel)"
             :items="items"
             :disabled="disabled"
-            :aria-label="'Map source for ' + panel.title"
-            placeholder="Select a source or variable"
+            :aria-label="t('dashboards.mapSourceFor') + panel.title"
+            :placeholder="t('common.selectASourceOrVariable')"
             class="w-full"
             @update:model-value="assign(panel, $event)"
           />
         </UFormField>
         <UFormField
           v-if="editableQueries.has(panel.id)"
-          :label="'Query for ' + panel.title"
+          :label="t('dashboards.queryFor') + panel.title"
         >
           <UTextarea
             v-model="panel.query"
             :disabled="disabled"
-            placeholder="Enter a supported query for this panel"
+            :placeholder="t('dashboards.enterASupportedQueryForThisPanel')"
             :rows="2"
             class="w-full font-mono"
           />

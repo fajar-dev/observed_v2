@@ -2,6 +2,8 @@
 import type { TableColumn } from '@nuxt/ui'
 import type { DataSource } from '#shared/domain/data-source'
 
+const { t } = useLocalization()
+
 const smtpAccounts = useTemplateRef('smtpAccounts')
 const tab = useConfigurationNavigation()
 const {
@@ -26,15 +28,21 @@ const { page, limit, total, items: pageItems } = useListPagination(filteredSourc
 const columns: TableColumn<DataSource>[] = [
   {
     accessorKey: 'name',
-    header: 'Data source'
+    get header() {
+      return t('configuration.dataSource')
+    }
   },
   {
     id: 'connection',
-    header: 'Connection'
+    get header() {
+      return t('configuration.connection')
+    }
   },
   {
     id: 'actions',
-    header: 'Actions',
+    get header() {
+      return t('configuration.actions')
+    },
     meta: {
       class: {
         th: 'text-right',
@@ -47,12 +55,16 @@ const columns: TableColumn<DataSource>[] = [
 function menu(source: DataSource) {
   return [
     {
-      label: 'Edit',
+      get label() {
+        return t('configuration.edit')
+      },
       icon: 'i-lucide-pencil',
       onSelect: () => edit(source)
     },
     {
-      label: 'Remove',
+      get label() {
+        return t('configuration.remove')
+      },
       icon: 'i-lucide-trash-2',
       color: 'error' as const,
       onSelect: () => {
@@ -64,34 +76,34 @@ function menu(source: DataSource) {
   ]
 }
 
-useErrorToast(loadError, 'Could not load configuration')
+useErrorToast(loadError, () => t('configuration.couldNotLoadConfiguration'))
 </script>
 
 <template>
   <ApplicationPage
     icon="i-lucide-settings-2"
-    title="Configuration"
-    description="Connect InfluxDB and manage SMTP accounts."
+    :title="t('configuration.configuration')"
+    :description="t('configuration.connectInfluxdbAndManageSmtpAccounts')"
   >
     <template #actions>
       <UButton
         v-if="tab === 'data-sources'"
         size="sm"
-        label="Add data source"
+        :label="t('configuration.addDataSource')"
         icon="i-lucide-plus"
         @click="edit()"
       />
       <UButton
         v-else
         size="sm"
-        label="Add SMTP account"
+        :label="t('configuration.addSmtpAccount')"
         icon="i-lucide-plus"
         @click="smtpAccounts?.create()"
       />
     </template>
     <UTabs
       v-model="tab"
-      :items="[{ label: 'Data sources', value: 'data-sources', icon: 'i-lucide-database' }, { label: 'SMTP accounts', value: 'smtp-accounts', icon: 'i-lucide-mail' }]"
+      :items="[{ label: t('configuration.dataSources'), value: 'data-sources', icon: 'i-lucide-database' }, { label: t('configuration.smtpAccounts'), value: 'smtp-accounts', icon: 'i-lucide-mail' }]"
       :content="false"
     />
     <template v-if="tab === 'data-sources'">
@@ -100,8 +112,8 @@ useErrorToast(loadError, 'Could not load configuration')
           v-model="search"
           size="sm"
           icon="i-lucide-search"
-          placeholder="Search data sources"
-          aria-label="Search data sources"
+          :placeholder="t('configuration.searchDataSources')"
+          :aria-label="t('configuration.searchDataSources')"
           class="w-full sm:max-w-search"
         />
       </div>
@@ -113,8 +125,8 @@ useErrorToast(loadError, 'Could not load configuration')
         v-else-if="!sources.length && !loadError"
         variant="naked"
         icon="i-lucide-database"
-        title="Connect your first InfluxDB"
-        description="Connect InfluxDB to query metrics and build dashboards."
+        :title="t('configuration.connectYourFirstInfluxdb')"
+        :description="t('configuration.connectInfluxdbToQueryMetricsAndBuildDashboards')"
         size="sm"
         class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
         :actions="[{ label: 'Add data source', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
@@ -145,7 +157,7 @@ useErrorToast(loadError, 'Could not load configuration')
                   <span
                     class="block truncate text-sm font-medium text-highlighted"
                   >{{ row.original.name }}</span>
-                  <span class="mt-space-xs block text-xs text-dimmed">InfluxDB ·
+                  <span class="mt-space-xs block text-xs text-dimmed">{{ t('configuration.influxdb') }}
                     {{ row.original.queryLanguage === 'flux' ? 'Flux' : 'InfluxQL' }}</span>
                 </span>
               </UButton>
@@ -168,11 +180,11 @@ useErrorToast(loadError, 'Could not load configuration')
                 variant="soft"
                 class="max-w-field"
               />
-              <UTooltip text="Test connection">
+              <UTooltip :text="t('configuration.testConnection')">
                 <UButton
                   size="sm"
                   icon="i-lucide-plug"
-                  aria-label="Test connection"
+                  :aria-label="t('configuration.testConnection')"
                   color="neutral"
                   variant="ghost"
                   :disabled="!!testing || busy"
@@ -187,7 +199,7 @@ useErrorToast(loadError, 'Could not load configuration')
                 <UButton
                   size="sm"
                   icon="i-lucide-ellipsis-vertical"
-                  aria-label="Data source actions"
+                  :aria-label="t('configuration.dataSourceActions')"
                   color="neutral"
                   variant="ghost"
                   :disabled="busy"
@@ -196,7 +208,7 @@ useErrorToast(loadError, 'Could not load configuration')
             </div>
           </template>
           <template #empty>
-            No data sources match your search.
+            {{ t('configuration.noDataSourcesMatchYourSearch') }}
           </template>
         </UTable>
       </ContentPanel>

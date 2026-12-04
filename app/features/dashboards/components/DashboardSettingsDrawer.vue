@@ -3,6 +3,8 @@ import { formatDateTime } from '~/shared/utils/date-time'
 
 import type { DashboardVariable } from '#shared/domain/variable'
 
+const { t } = useLocalization()
+
 const { data: sources } = useDataSources()
 const { canWrite } = useAuthentication()
 const {
@@ -39,7 +41,7 @@ const variableSourceItems = computed(() => [
   ...(draft.value.variables ?? [])
     .filter(variable => variable.type === 'datasource')
     .map(variable => ({
-      label: 'Variable: ' + (variable.label || variable.name),
+      label: t('dashboards.variablePrefix') + (variable.label || variable.name),
       value: 'variable:' + variable.name
     }))
 ])
@@ -67,47 +69,47 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
 <template>
   <USlideover
     v-model:open="settings"
-    title="Dashboard settings"
+    :title="t('dashboards.dashboardSettings')"
     :ui="{ content: 'sm:max-w-modal' }"
   >
     <template #body>
       <UTabs
         v-model="settingsTab"
         :content="false"
-        :items="[{ label: 'General', value: 'general' }, { label: 'Variables', value: 'variables' }, { label: 'Versions', value: 'versions' }, { label: 'JSON', value: 'json' }]"
+        :items="[{ label: t('dashboards.general'), value: 'general' }, { label: t('dashboards.variables'), value: 'variables' }, { label: t('dashboards.versions'), value: 'versions' }, { label: 'JSON', value: 'json' }]"
       />
       <div class="mt-space-lg space-y-space-lg">
         <template v-if="settingsTab === 'general'">
           <UFormField
-            label="Dashboard name"
+            :label="t('dashboards.dashboardName')"
             required
           >
             <UInput
               v-model="draft.name"
-              placeholder="Application metrics"
+              :placeholder="t('dashboards.applicationMetrics')"
               class="w-full"
             />
           </UFormField>
-          <UFormField label="Description">
+          <UFormField :label="t('dashboards.description')">
             <UTextarea
               v-model="draft.description"
-              placeholder="Describe this dashboard and its metrics"
+              :placeholder="t('dashboards.describeThisDashboardAndItsMetrics')"
               :rows="3"
               class="w-full"
             />
           </UFormField>
-          <UFormField label="Folder">
+          <UFormField :label="t('dashboards.folder')">
             <USelect
-              placeholder="Select a folder"
+              :placeholder="t('common.selectAFolder')"
               :model-value="draft.folder ? 'folder:' + draft.folder : '@general'"
-              :items="[{ label: 'General', value: '@general' }, ...[...new Set([...folders.map(item => item.name), ...(draft.folder ? [draft.folder] : [])])].map(name => ({ label: name, value: 'folder:' + name }))]"
+              :items="[{ label: t('dashboards.general'), value: '@general' }, ...[...new Set([...folders.map(item => item.name), ...(draft.folder ? [draft.folder] : [])])].map(name => ({ label: name, value: 'folder:' + name }))]"
               class="w-full"
               @update:model-value="draft.folder = $event === '@general' ? '' : $event.slice(7)"
             />
           </UFormField>
           <UButton
             size="sm"
-            label="Use current range as default"
+            :label="t('dashboards.useCurrentRangeAsDefault')"
             icon="i-lucide-clock-3"
             color="neutral"
             variant="soft"
@@ -119,7 +121,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           >
             <UButton
               size="sm"
-              label="Remove dashboard"
+              :label="t('dashboards.removeDashboard')"
               icon="i-lucide-trash-2"
               color="error"
               variant="soft"
@@ -129,7 +131,9 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
         </template>
         <template v-else-if="settingsTab === 'variables'">
           <p class="text-sm leading-relaxed text-muted">
-            Use <code class="text-primary">$variableName</code> in panel queries.
+            {{ t('dashboards.use') }}
+            <code class="text-primary">{{ t('dashboards.variablename') }}</code>
+            {{ t('common.inPanelQueries') }}
           </p>
           <UCard
             v-for="(variable, index) in draft.variables"
@@ -138,33 +142,33 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           >
             <div class="flex items-start gap-space-sm">
               <UFormField
-                label="Name"
+                :label="t('dashboards.name')"
                 class="flex-fill"
               >
                 <UInput
                   v-model="variable.name"
-                  placeholder="instance"
+                  :placeholder="t('common.instance')"
                   class="w-full"
                 />
               </UFormField><UButton
                 size="sm"
                 icon="i-lucide-trash-2"
-                aria-label="Remove variable"
+                :aria-label="t('dashboards.removeVariable')"
                 color="error"
                 variant="ghost"
                 @click="draft.variables?.splice(index, 1)"
               />
             </div>
-            <UFormField label="Display label">
+            <UFormField :label="t('dashboards.displayLabel')">
               <UInput
                 v-model="variable.label"
-                placeholder="Instance"
+                :placeholder="t('dashboards.instance')"
                 class="w-full"
               />
             </UFormField>
-            <UFormField label="Variable type">
+            <UFormField :label="t('dashboards.variableType')">
               <USelect
-                placeholder="Select variable type"
+                :placeholder="t('common.selectVariableType')"
                 :model-value="variable.type ?? 'custom'"
                 :items="[...variableTypes]"
                 class="w-full"
@@ -172,21 +176,21 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               />
             </UFormField>
             <template v-if="variable.type === 'query'">
-              <UFormField label="Data source">
+              <UFormField :label="t('dashboards.dataSource')">
                 <USelect
-                  placeholder="Select a data source"
+                  :placeholder="t('common.selectADataSource')"
                   :model-value="variableSource(variable)"
                   :items="variableSourceItems"
                   class="w-full"
                   @update:model-value="setVariableSource(variable, $event)"
                 />
               </UFormField>
-              <UFormField label="Variable query">
+              <UFormField :label="t('dashboards.variableQuery')">
                 <UTextarea
                   v-model="variable.query"
                   :rows="5"
                   class="w-full font-mono"
-                  placeholder="buckets() or a metadata query returning one column"
+                  :placeholder="t('common.bucketsOrAMetadataQueryReturningOneColumn')"
                 />
               </UFormField>
             </template>
@@ -194,29 +198,29 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               <UCheckbox
                 v-model="variable.multi"
                 :disabled="variable.type === 'datasource'"
-                label="Allow multiple values"
+                :label="t('dashboards.allowMultipleValues')"
               /><UCheckbox
                 v-model="variable.includeAll"
                 :disabled="variable.type === 'datasource'"
-                label="Include All option"
+                :label="t('dashboards.includeAllOption')"
               />
             </div>
             <UFormField
               v-if="variable.type !== 'query' && variable.type !== 'datasource'"
-              label="Values"
+              :label="t('dashboards.values')"
               hint="Comma separated"
             >
               <UInput
-                placeholder="api-01, api-02"
+                :placeholder="t('common.api01Api02')"
                 :model-value="variable.values.join(', ')"
                 class="w-full"
                 @change="updateVariable(variable, ($event.target as HTMLInputElement).value)"
               />
             </UFormField>
-            <UFormField label="Default value">
+            <UFormField :label="t('dashboards.defaultValue')">
               <USelect
                 v-model="variable.current"
-                placeholder="Select a default value"
+                :placeholder="t('common.selectADefaultValue')"
                 :items="variable.values"
                 class="w-full"
               />
@@ -224,7 +228,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           </UCard>
           <UButton
             size="sm"
-            label="Add variable"
+            :label="t('dashboards.addVariable')"
             icon="i-lucide-plus"
             color="neutral"
             variant="soft"
@@ -234,8 +238,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
         </template>
         <template v-else-if="settingsTab === 'versions'">
           <p class="text-sm text-muted">
-            Each save creates a version. Restore a previous version into the editor, review it, and
-            save.
+            {{ t('dashboards.eachSaveCreatesAVersionRestoreAPreviousVersionIntoTheEditorReview') }}
           </p>
           <USkeleton
             v-if="versionLoading"
@@ -243,8 +246,8 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           />
           <UEmpty
             v-else-if="!versions.length"
-            title="No previous versions"
-            description="Version history starts after the next dashboard update."
+            :title="t('dashboards.noPreviousVersions')"
+            :description="t('dashboards.versionHistoryStartsAfterTheNextDashboardUpdate')"
             size="sm"
           />
           <div
@@ -254,14 +257,14 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           >
             <div>
               <p class="text-sm font-medium">
-                Version {{ version.snapshot.revision || 1 }}
+                {{ t('dashboards.version') }} {{ version.snapshot.revision || 1 }}
               </p><p class="mt-space-xs text-xs text-muted">
                 {{ formatDateTime(version.updatedAt) }}
               </p>
             </div>
             <UButton
               size="sm"
-              label="Restore"
+              :label="t('dashboards.restore')"
               color="neutral"
               variant="soft"
               @click="draft = cloneValue({ ...version.snapshot, revision: original?.revision ?? 1 }); settings = false; editing = true"
@@ -271,19 +274,19 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
         <template v-else>
           <UTextarea
             v-model="jsonDocument"
-            placeholder="Paste dashboard JSON here"
+            :placeholder="t('dashboards.pasteDashboardJsonHere')"
             class="w-full font-mono"
             :rows="24"
-            aria-label="Dashboard JSON"
+            :aria-label="t('dashboards.dashboardJson')"
           />
           <div class="flex min-w-none flex-wrap items-center gap-space-sm">
             <UButton
               size="sm"
-              label="Apply JSON to draft"
+              :label="t('dashboards.applyJsonToDraft')"
               @click="applyJson"
             /><UButton
               size="sm"
-              label="Download JSON"
+              :label="t('dashboards.downloadJson')"
               icon="i-lucide-download"
               color="neutral"
               variant="soft"
@@ -296,14 +299,14 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
     <template #footer>
       <UButton
         size="sm"
-        label="Save dashboard"
+        :label="t('dashboards.saveDashboard')"
         :disabled="isNew && !hasDataSources"
         icon="i-lucide-save"
         :loading="busy"
         @click="save"
       /><UButton
         size="sm"
-        label="Close"
+        :label="t('dashboards.close')"
         color="neutral"
         variant="ghost"
         @click="settings = false"

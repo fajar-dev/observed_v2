@@ -1,6 +1,8 @@
 import type { AuthUser, UserInput } from '#shared/domain/auth'
 
 export function useUsers() {
+  const { t } = useLocalization()
+
   const apiRequest = useApiRequest()
   const { user: current } = useAuthentication()
   const {
@@ -54,7 +56,7 @@ export function useUsers() {
   async function save() {
     await perform(async () => {
       if (!selected.value && !password.value) {
-        throw new Error('A password is required for new users.')
+        throw new Error(t('auth.aPasswordIsRequiredForNewUsers'))
       }
 
       const id = selected.value?.id
@@ -76,12 +78,16 @@ export function useUsers() {
   function menu(user: AuthUser) {
     return [
       {
-        label: 'Edit',
+        get label() {
+          return t('auth.edit')
+        },
         icon: 'i-lucide-pencil',
         onSelect: () => edit(user)
       },
       {
-        label: 'Remove',
+        get label() {
+          return t('auth.remove')
+        },
         icon: 'i-lucide-trash-2',
         color: 'error' as const,
         disabled: user.id === current.value?.id,

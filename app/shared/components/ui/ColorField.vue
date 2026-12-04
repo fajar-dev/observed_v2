@@ -1,6 +1,7 @@
 <script setup lang="ts">
+const { t } = useLocalization()
 const color = defineModel<string>({ required: true })
-withDefaults(defineProps<{ label?: string }>(), { label: 'Choose color' })
+defineProps<{ label?: string }>()
 const emit = defineEmits<{ change: [value: string] }>()
 
 function update(value: string | undefined) {
@@ -17,7 +18,7 @@ function update(value: string | undefined) {
   <UPopover>
     <UButton
       :label="color"
-      :aria-label="label"
+      :aria-label="label ?? t('common.chooseColor')"
       color="neutral"
       variant="ghost"
       class="font-mono"
