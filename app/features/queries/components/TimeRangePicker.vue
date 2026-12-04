@@ -84,21 +84,17 @@ function absolute() {
           </p>
           <div class="space-y-space-md">
             <UFormField label="From">
-              <UInput
+              <DateTimeInput
                 v-model="start"
-                placeholder="Start date and time"
-                type="datetime-local"
-                step="1"
-                class="w-full"
+                label="From"
+                @escape="open = false"
               />
             </UFormField>
             <UFormField label="To">
-              <UInput
+              <DateTimeInput
                 v-model="stop"
-                placeholder="End date and time"
-                type="datetime-local"
-                step="1"
-                class="w-full"
+                label="To"
+                @escape="open = false"
               />
             </UFormField>
             <p
