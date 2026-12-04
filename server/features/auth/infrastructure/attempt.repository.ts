@@ -1,4 +1,6 @@
+import { eq, sql } from 'drizzle-orm'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
+import { authThrottles as attempts } from '~~/server/platform/database/schema'
 import type { AuthenticationRepository } from '../domain/authentication.ports'
 import { ApplicationError } from '~~/server/domain/application-error'
 
@@ -9,16 +11,29 @@ export class PostgresAttemptRepository implements Pick<
   constructor(private readonly database: PostgresDatabase) {}
 
   async resetThrottle(key: string) {
-    await this.database.query('DELETE FROM observe.auth_throttles WHERE key=$1', [key])
+    await this.database.read(db => db.delete(attempts).where(eq(attempts.key, key)))
   }
 
   async throttle(key: string, limit: number) {
-    const { rows } = await this.database.query(
-      'INSERT INTO observe.auth_throttles(key,attempts,resets_at) VALUES($1,1,now()+interval \'15 minutes\') ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN auth_throttles.resets_at<now() THEN 1 ELSE auth_throttles.attempts+1 END,resets_at=CASE WHEN auth_throttles.resets_at<now() THEN now()+interval \'15 minutes\' ELSE auth_throttles.resets_at END RETURNING attempts',
-      [key]
+    const [row] = await this.database.read(db =>
+      db
+        .insert(attempts)
+        .values({
+          key,
+          attempts: 1,
+          resets_at: sql`now()+interval '15 minutes'`
+        })
+        .onConflictDoUpdate({
+          target: attempts.key,
+          set: {
+            attempts: sql`case when ${attempts.resets_at}<now() then 1 else ${attempts.attempts}+1 end`,
+            resets_at: sql`case when ${attempts.resets_at}<now() then now()+interval '15 minutes' else ${attempts.resets_at} end`
+          }
+        })
+        .returning({ attempts: attempts.attempts })
     )
 
-    if (rows[0]!.attempts > limit) {
+    if (row!.attempts > limit) {
       throw new ApplicationError({
         statusCode: 429,
         statusMessage: 'Too many attempts. Try again in 15 minutes.'

@@ -6,7 +6,7 @@ import { PostgresDatabase } from '~~/server/platform/database/database'
 import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { DataSourceService } from '~~/server/features/data-sources/application/data-source.service'
 import { SmtpAccountService } from '~~/server/features/smtp-accounts/application/smtp-account.service'
-import { currentSchemaMigration } from '~~/server/platform/database/migrations/2026120301-current-schema'
+import { migrationFiles } from '~~/server/platform/database/migration-files'
 import { PostgresSchemaMigrator } from '~~/server/platform/database/schema-migrator'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
 
@@ -26,9 +26,10 @@ test('fresh schema initializes all current capabilities and restarts without rep
   try {
     await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
     await Promise.all([database.ready(), database.ready()])
-    assert.deepEqual((await pool.query('SELECT version FROM observe.schema_migrations')).rows, [
-      { version: 2026120301 }
-    ])
+    assert.equal(
+      (await pool.query('SELECT hash FROM observe.drizzle_migrations')).rows[0].hash,
+      migrationFiles()[0]!.hash
+    )
     assert.equal(
       (await pool.query('SELECT to_regclass(\'observe.notification_reads\') AS relation')).rows[0]
         .relation,
@@ -83,8 +84,8 @@ test('fresh schema initializes all current capabilities and restarts without rep
     assert.deepEqual(await records.get('dashboards', dashboard.id), saved)
     assert.equal((await records.versions(dashboard.id))[0]?.snapshot.name, 'Service metrics')
     assert.equal(
-      (await pool.query('SELECT count(*)::integer AS count FROM observe.schema_migrations')).rows[0]
-        .count,
+      (await pool.query('SELECT count(*)::integer AS count FROM observe.drizzle_migrations'))
+        .rows[0].count,
       1
     )
   } finally {
@@ -139,8 +140,90 @@ test('baseline and historical migration ledgers retire access metadata without l
           'INSERT INTO observe.alert_notifications(id,alert_rule_id,occurred_at,payload) VALUES($1,$2,$3,$4)',
           [eventId, payload.alertRuleId, payload.occurredAt, payload]
         )
+        const vault = new CredentialVault(randomBytes(32).toString('base64'))
+        const source = await repository.create('dataSources', {
+          name: 'Preserved source',
+          url: 'http://metrics.example.test',
+          queryLanguage: 'flux',
+          organization: 'test',
+          database: 'metrics',
+          username: '',
+          ciphertext: vault.encrypt('synthetic-source-credential')
+        })
+        const sender = await repository.create('smtpAccounts', {
+          name: 'Preserved sender',
+          host: 'smtp.example.test',
+          port: 587,
+          security: 'starttls',
+          username: 'test',
+          ciphertext: vault.encrypt('synthetic-smtp-credential'),
+          fromAddress: 'alerts@example.test',
+          fromName: 'Observed'
+        })
+        await repository.create('alertRules', {
+          name: 'Preserved rule',
+          dataSourceId: source.id,
+          query: 'cpu',
+          range: '1h',
+          enabled: false,
+          interval: 60,
+          threshold: 80,
+          operator: 'gt',
+          reducer: 'last',
+          field: 'value',
+          smtpAccountId: sender.id,
+          emailRecipients: ['alerts@example.test']
+        })
+        await pool.query('INSERT INTO observe.auth_setup(singleton) VALUES(true)')
+        const sessionId = randomUUID()
+        await pool.query(
+          'INSERT INTO observe.auth_sessions(id,user_id,expires_at,user_agent) VALUES($1,$2,now()+interval \'1 day\',\'Migration fixture\')',
+          [sessionId, userId]
+        )
+        await pool.query(
+          'INSERT INTO observe.auth_refresh_tokens(token_hash,session_id) VALUES($1,$2)',
+          [randomBytes(32).toString('hex'), sessionId]
+        )
+        await pool.query(
+          'INSERT INTO observe.auth_mfa(user_id,version,secret_ciphertext,recovery_hashes) VALUES($1,$2,$3,$4)',
+          [userId, randomUUID(), vault.encrypt(randomBytes(20).toString('base64')), [randomUUID()]]
+        )
+        await pool.query('UPDATE observe.users SET mfa_enabled=true WHERE id=$1', [userId])
+        await pool.query(
+          'INSERT INTO observe.auth_identities(provider,subject,user_id) VALUES(\'google\',$1,$2)',
+          [randomUUID(), userId]
+        )
+        const preservedTables = [
+          'users',
+          'auth_setup',
+          'auth_sessions',
+          'auth_refresh_tokens',
+          'auth_mfa',
+          'auth_identities',
+          'data_sources',
+          'smtp_accounts',
+          'alert_rules'
+        ]
+        const snapshot = async () =>
+          Promise.all(
+            preservedTables.map(
+              async table =>
+                (
+                  await pool.query(
+                    'SELECT to_jsonb(r)-\'created_by\' AS value FROM observe.'
+                    + table
+                    + ' r ORDER BY (to_jsonb(r)-\'created_by\')::text'
+                  )
+                ).rows
+            )
+          )
+        const preserved = await snapshot()
         await pool.query(`
-          DELETE FROM observe.schema_migrations;
+          DROP TABLE observe.drizzle_migrations;
+          ALTER TABLE observe.users RENAME CONSTRAINT users_email_unique TO users_email_key;
+          ALTER TABLE observe.dashboards RENAME CONSTRAINT dashboards_pkey TO dashboards_pkey1;
+          ALTER TABLE observe.auth_sessions RENAME CONSTRAINT auth_sessions_user_id_users_id_fk TO auth_sessions_user_id_fkey;
+          CREATE TABLE observe.schema_migrations(version integer PRIMARY KEY,applied_at timestamptz NOT NULL DEFAULT now());
           ALTER TABLE observe.dashboards ADD COLUMN created_by uuid REFERENCES observe.users(id);
           ALTER TABLE observe.alert_rules ADD COLUMN created_by uuid REFERENCES observe.users(id);
           CREATE TABLE observe.user_access (user_id uuid PRIMARY KEY REFERENCES observe.users(id), dashboard_scope text DEFAULT 'selected', alert_scope text DEFAULT 'selected');
@@ -171,6 +254,15 @@ test('baseline and historical migration ledgers retire access metadata without l
         )
         await baseline.close()
         await Promise.all(upgrades.map(database => database.ready()))
+        assert.deepEqual(await snapshot(), preserved)
+        assert.equal(
+          (
+            await pool.query(
+              'SELECT count(*)::integer AS count FROM pg_constraint WHERE connamespace=\'observe\'::regnamespace AND conname IN (\'users_email_unique\',\'dashboards_pkey\',\'auth_sessions_user_id_users_id_fk\')'
+            )
+          ).rows[0].count,
+          3
+        )
 
         for (const table of [
           'notification_reads',
@@ -187,10 +279,7 @@ test('baseline and historical migration ledgers retire access metadata without l
 
         assert.deepEqual(
           (await pool.query('SELECT version FROM observe.schema_migrations ORDER BY version')).rows,
-          [
-            ...Array.from({ length: version }, (_, index) => ({ version: index + 1 })),
-            { version: 2026120301 }
-          ]
+          [...Array.from({ length: version }, (_, index) => ({ version: index + 1 }))]
         )
         assert.equal(
           (await pool.query('SELECT role FROM observe.users WHERE id=$1', [userId])).rows[0].role,
@@ -380,15 +469,16 @@ test('failed migrations roll back their DDL and marker and can be retried withou
   const pool = new pg.Pool({ connectionString: connection })
   const baseline = new PostgresDatabase(connection!)
   const pending = {
-    version: 2026120302,
-    name: 'Rollback probe',
-    sql: 'CREATE TABLE observe.migration_probe(id integer); SELECT 1/0;'
+    folderMillis: migrationFiles()[0]!.folderMillis + 1,
+    hash: 'rollback-test',
+    bps: true,
+    sql: ['CREATE TABLE observe.migration_probe(id integer); SELECT 1/0;']
   }
   const database = new PostgresDatabase(
     connection!,
     undefined,
     undefined,
-    new PostgresSchemaMigrator([currentSchemaMigration, pending])
+    new PostgresSchemaMigrator([...migrationFiles(), pending])
   )
 
   try {
@@ -413,25 +503,59 @@ test('failed migrations roll back their DDL and marker and can be retried withou
     assert.equal(
       (
         await pool.query(
-          'SELECT count(*)::integer AS count FROM observe.schema_migrations WHERE version=$1',
-          [pending.version]
+          'SELECT count(*)::integer AS count FROM observe.drizzle_migrations WHERE created_at=$1',
+          [pending.folderMillis]
         )
       ).rows[0].count,
       0
     )
     assert.deepEqual(await repository.get('dashboards', dashboard.id), dashboard)
-    pending.sql = 'CREATE TABLE observe.migration_probe(id integer);'
+    pending.sql = ['CREATE TABLE observe.migration_probe(id integer);']
     await database.ready()
     assert.equal(
       (
         await pool.query(
-          'SELECT count(*)::integer AS count FROM observe.schema_migrations WHERE version=$1',
-          [pending.version]
+          'SELECT count(*)::integer AS count FROM observe.drizzle_migrations WHERE created_at=$1',
+          [pending.folderMillis]
         )
       ).rows[0].count,
       1
     )
     assert.deepEqual(await repository.get('dashboards', dashboard.id), dashboard)
+  } finally {
+    await database.close()
+    await baseline.close()
+    await pool.end()
+  }
+})
+
+test('incompatible existing schemas fail adoption without changing data or recording a baseline', async () => {
+  const pool = new pg.Pool({ connectionString: connection })
+  const baseline = new PostgresDatabase(connection!)
+  const database = new PostgresDatabase(connection!)
+
+  try {
+    await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
+    await baseline.ready()
+    const id = randomUUID()
+    await pool.query(
+      'INSERT INTO observe.users(id,email,name,role) VALUES($1,\'retained@example.test\',\'Retained\',\'viewer\')',
+      [id]
+    )
+    await pool.query(
+      'DROP TABLE observe.drizzle_migrations; ALTER TABLE observe.users RENAME COLUMN email TO address'
+    )
+    await assert.rejects(database.ready(), { statusCode: 503 })
+    assert.equal(
+      (await pool.query('SELECT count(*)::integer AS count FROM observe.users WHERE id=$1', [id]))
+        .rows[0].count,
+      1
+    )
+    assert.equal(
+      (await pool.query('SELECT to_regclass(\'observe.drizzle_migrations\') AS relation')).rows[0]
+        .relation,
+      null
+    )
   } finally {
     await database.close()
     await baseline.close()

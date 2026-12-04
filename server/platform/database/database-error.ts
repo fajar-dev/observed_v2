@@ -6,7 +6,16 @@ export function databaseFailure(error: unknown): Error {
     return error
   }
 
-  const code = (error as { code?: string } | null)?.code
+  let failure = error as {
+    code?: string
+    cause?: unknown
+  } | null
+
+  for (let depth = 0; depth < 5 && failure && !failure.code && failure.cause; depth++) {
+    failure = failure.cause as typeof failure
+  }
+
+  const code = failure?.code
 
   if (code === '42P01' || code === '42703') {
     return new ApplicationError({

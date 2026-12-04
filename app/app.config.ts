@@ -97,6 +97,7 @@ export default defineAppConfig({
       }
     },
     input: field,
+    inputDate: field,
     inputNumber: field,
     inputMenu: {
       ...field,

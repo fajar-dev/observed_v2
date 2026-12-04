@@ -25,7 +25,7 @@ This is repository context, not an instruction to implement every idea mentioned
 | Users/auth/OAuth/profile | `app/features/auth`, `server/features/auth`, authorization middleware |
 | Resource access | `shared/domain/auth.ts`, `server/http/access-policy.ts`, authentication middleware, collection handlers |
 | Forms/dialogs/tabs/styles | `app/app.config.ts`, `app/assets/styles`, shared components |
-| Database | `server/platform/database`, feature repositories, schema |
+| Database | `server/platform/database`, typed Drizzle schema, generated SQL migrations, feature repositories |
 | Local runtime | package.json, nuxt.config.ts, health feature |
 | Branding/metadata | `shared/config/product.ts`, SEO helpers, nuxt.config |
 

@@ -1,126 +1,135 @@
 import { randomUUID } from 'node:crypto'
-import type { PoolClient } from 'pg'
+import { desc, eq, sql } from 'drizzle-orm'
 import { dashboardSourceIds } from '#shared/utils/dashboard-source-mapping'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { Resource, ResourceValues } from '~~/server/domain/resources'
 import type { ResourceStore } from '~~/server/domain/resource-repository'
 import { ApplicationError } from '~~/server/domain/application-error'
-import type { PostgresDatabase } from '../database'
-import { resourceMappings, decodeResource, encodeResource } from '../resource-mapping'
-import type { DatabaseRow } from '../resource-mapping'
+import type { PostgresDatabase, DatabaseSession } from '../database'
+import {
+  resourceMappings,
+  decodeResource,
+  encodeResource,
+  type ResourceMapping
+} from '../resource-mapping'
+import { alertRules, dashboardDataSources, dashboardFolders, dashboards } from '../schema'
 
+const missing = () =>
+  new ApplicationError({
+    statusCode: 404,
+    statusMessage: 'Record not found'
+  })
 export class PostgresResourceStore implements ResourceStore {
   constructor(private readonly database: PostgresDatabase) {}
 
-  async list<K extends Resource>(resource: K) {
-    const mapping = resourceMappings[resource]
-    const { rows } = await this.database.query<DatabaseRow>(
-      `SELECT * FROM observe.${mapping.table} ORDER BY updated_at DESC,id`
-    )
+  list<K extends Resource>(resource: K) {
+    const mapping: ResourceMapping = resourceMappings[resource]
 
-    return rows.map(row => decodeResource<ResourceValues[K]>(mapping, row))
+    return this.database.read(async db =>
+      (
+        await db
+          .select()
+          .from(mapping.table)
+          .orderBy(desc(mapping.table.updated_at), mapping.table.id)
+      ).map(row => decodeResource<ResourceValues[K]>(mapping, row))
+    )
   }
 
-  async find<K extends Resource>(resource: K, id: string) {
-    const mapping = resourceMappings[resource]
-    const { rows } = await this.database.query<DatabaseRow>(
-      `SELECT * FROM observe.${mapping.table} WHERE id=$1`,
-      [id]
-    )
+  find<K extends Resource>(resource: K, id: string) {
+    const mapping: ResourceMapping = resourceMappings[resource]
 
-    return rows[0] ? decodeResource<ResourceValues[K]>(mapping, rows[0]) : undefined
+    return this.database.read(async (db) => {
+      const [row] = await db.select().from(mapping.table).where(eq(mapping.table.id, id)).limit(1)
+
+      return row ? decodeResource<ResourceValues[K]>(mapping, row) : undefined
+    })
   }
 
   async get<K extends Resource>(resource: K, id: string) {
     const value = await this.find(resource, id)
 
     if (!value) {
-      throw new ApplicationError({
-        statusCode: 404,
-        statusMessage: 'Record not found'
-      })
+      throw missing()
     }
 
     return value
   }
 
   async write<K extends Resource>(
-    client: PoolClient,
+    db: DatabaseSession,
     resource: K,
     id: string,
     value: ResourceValues[K],
     create: boolean
   ) {
-    const mapping = resourceMappings[resource]
+    const mapping: ResourceMapping = resourceMappings[resource]
     const record = { ...value } as Record<string, unknown>
 
     if (typeof record.folder === 'string' && record.folder) {
-      await client.query(
-        'INSERT INTO observe.dashboard_folders(id,name) VALUES($1,$2) ON CONFLICT DO NOTHING',
-        [randomUUID(), record.folder]
-      )
-      const folder = await client.query(
-        'SELECT name FROM observe.dashboard_folders WHERE lower(name)=lower($1)',
-        [record.folder]
-      )
-      record.folder = folder.rows[0].name
+      await db
+        .insert(dashboardFolders)
+        .values({
+          id: randomUUID(),
+          name: record.folder
+        })
+        .onConflictDoNothing()
+      const [folder] = await db
+        .select({ name: dashboardFolders.name })
+        .from(dashboardFolders)
+        .where(eq(sql`lower(${dashboardFolders.name})`, sql`lower(${record.folder})`))
+      record.folder = folder!.name
     }
 
-    const row: Record<string, unknown> = {
+    const row = {
       id,
       ...encodeResource(mapping, record)
     }
 
     if (resource === 'alertRules') {
       const evaluation = record.evaluation as { time: string } | undefined
-      row.next_evaluation_at = evaluation
-        ? new Date(Date.parse(evaluation.time) + Number(record.interval) * 1000).toISOString()
-        : new Date().toISOString()
-    }
-
-    const columns = Object.keys(row).filter(column => column !== 'id')
-    const table = `observe.${mapping.table}`
-    const sql = create
-      ? `INSERT INTO ${table}(id,${columns.join(',')}) SELECT id,${columns.join(',')} FROM jsonb_populate_record(NULL::${table},$1::jsonb) RETURNING *`
-      : `UPDATE ${table} SET (${columns.join(',')},updated_at)=(SELECT ${columns.join(',')},now() FROM jsonb_populate_record(NULL::${table},$1::jsonb)) WHERE id=$2 RETURNING *`
-    const { rows } = await client.query<DatabaseRow>(
-      sql,
-      create ? [JSON.stringify(row)] : [JSON.stringify(row), id]
-    )
-
-    if (!rows[0]) {
-      throw new ApplicationError({
-        statusCode: 404,
-        statusMessage: 'Record not found'
+      Object.assign(row, {
+        next_evaluation_at: evaluation
+          ? new Date(Date.parse(evaluation.time) + Number(record.interval) * 1000)
+          : new Date()
       })
     }
 
-    await this.references(client, resource, id, record)
+    // The resource port is generic; its fixed table/field catalog supplies the matching insert shape.
+    const values = row as typeof mapping.table.$inferInsert
+    const rows = create
+      ? await db.insert(mapping.table).values(values).returning()
+      : await db
+          .update(mapping.table)
+          .set({
+            ...values,
+            updated_at: sql`now()`
+          })
+          .where(eq(mapping.table.id, id))
+          .returning()
+
+    if (!rows[0]) {
+      throw missing()
+    }
+
+    if (resource === 'dashboards') {
+      const ids = dashboardSourceIds(record as DashboardDefinition)
+      await db.delete(dashboardDataSources).where(eq(dashboardDataSources.dashboard_id, id))
+
+      if (ids.length) {
+        await db.insert(dashboardDataSources).values(
+          ids.map(data_source_id => ({
+            dashboard_id: id,
+            data_source_id
+          }))
+        )
+      }
+    }
 
     return decodeResource<ResourceValues[K]>(mapping, rows[0])
   }
 
-  private async references(
-    client: PoolClient,
-    resource: Resource,
-    id: string,
-    value: Record<string, unknown>
-  ) {
-    if (resource === 'dashboards') {
-      const dashboard = value as DashboardDefinition
-      const ids = dashboardSourceIds(dashboard)
-      await client.query('DELETE FROM observe.dashboard_data_sources WHERE dashboard_id=$1', [id])
-      await client.query(
-        'INSERT INTO observe.dashboard_data_sources(dashboard_id,data_source_id) SELECT $1,unnest($2::uuid[])',
-        [id, ids]
-      )
-    }
-  }
-
   create<K extends Resource>(resource: K, value: ResourceValues[K]) {
-    return this.database.transaction(client =>
-      this.write(client, resource, randomUUID(), value, true)
-    )
+    return this.database.transaction(db => this.write(db, resource, randomUUID(), value, true))
   }
 
   update<K extends Resource>(
@@ -129,22 +138,20 @@ export class PostgresResourceStore implements ResourceStore {
     patch: Partial<ResourceValues[K]>,
     remove: string[] = []
   ) {
-    return this.database.transaction(async (client) => {
-      const mapping = resourceMappings[resource]
-      const { rows } = await client.query<DatabaseRow>(
-        `SELECT * FROM observe.${mapping.table} WHERE id=$1 FOR UPDATE`,
-        [id]
-      )
+    return this.database.transaction(async (db) => {
+      const mapping: ResourceMapping = resourceMappings[resource]
+      const [row] = await db
+        .select()
+        .from(mapping.table)
+        .where(eq(mapping.table.id, id))
+        .for('update')
 
-      if (!rows[0]) {
-        throw new ApplicationError({
-          statusCode: 404,
-          statusMessage: 'Record not found'
-        })
+      if (!row) {
+        throw missing()
       }
 
       const value = {
-        ...decodeResource<ResourceValues[K]>(mapping, rows[0]),
+        ...decodeResource<ResourceValues[K]>(mapping, row),
         ...patch
       }
 
@@ -152,35 +159,76 @@ export class PostgresResourceStore implements ResourceStore {
         Reflect.deleteProperty(value, field)
       }
 
-      return this.write(client, resource, id, value, false)
+      return this.write(db, resource, id, value, false)
     })
   }
 
   async delete(resource: Resource, id: string) {
-    const result = await this.database.query(
-      `DELETE FROM observe.${resourceMappings[resource].table} WHERE id=$1`,
-      [id]
+    const table = resourceMappings[resource].table
+    const rows = await this.database.read(db =>
+      db.delete(table).where(eq(table.id, id)).returning({ id: table.id })
     )
 
-    if (!result.rowCount) {
-      throw new ApplicationError({
-        statusCode: 404,
-        statusMessage: 'Record not found'
-      })
+    if (!rows.length) {
+      throw missing()
     }
   }
 
-  async isReferenced(resource: 'dataSources' | 'smtpAccounts' | 'dashboardFolders', id: string) {
-    const queries = {
-      dataSources:
-        'SELECT EXISTS(SELECT 1 FROM observe.dashboard_data_sources WHERE data_source_id=$1) OR EXISTS(SELECT 1 FROM observe.alert_rules WHERE data_source_id=$1) AS found',
-      smtpAccounts:
-        'SELECT EXISTS(SELECT 1 FROM observe.alert_rules WHERE smtp_account_id=$1) AS found',
-      dashboardFolders:
-        'SELECT EXISTS(SELECT 1 FROM observe.dashboards WHERE folder_name=(SELECT name FROM observe.dashboard_folders WHERE id=$1)) OR EXISTS(SELECT 1 FROM observe.alert_rules WHERE folder_name=(SELECT name FROM observe.dashboard_folders WHERE id=$1)) AS found'
-    }
-    const { rows } = await this.database.query(queries[resource], [id])
+  isReferenced(resource: 'dataSources' | 'smtpAccounts' | 'dashboardFolders', id: string) {
+    return this.database.read(async (db) => {
+      if (resource === 'dataSources') {
+        const refs = await db
+          .select({ id: dashboardDataSources.dashboard_id })
+          .from(dashboardDataSources)
+          .where(eq(dashboardDataSources.data_source_id, id))
+          .limit(1)
 
-    return rows[0]?.found === true
+        if (refs.length) {
+          return true
+        }
+
+        return !!(
+          await db
+            .select({ id: alertRules.id })
+            .from(alertRules)
+            .where(eq(alertRules.data_source_id, id))
+            .limit(1)
+        ).length
+      }
+
+      if (resource === 'smtpAccounts') {
+        return !!(
+          await db
+            .select({ id: alertRules.id })
+            .from(alertRules)
+            .where(eq(alertRules.smtp_account_id, id))
+            .limit(1)
+        ).length
+      }
+
+      const [folder] = await db.select().from(dashboardFolders).where(eq(dashboardFolders.id, id))
+
+      if (!folder) {
+        return false
+      }
+
+      const refs = await db
+        .select({ id: dashboards.id })
+        .from(dashboards)
+        .where(eq(dashboards.folder_name, folder.name))
+        .limit(1)
+
+      if (refs.length) {
+        return true
+      }
+
+      return !!(
+        await db
+          .select({ id: alertRules.id })
+          .from(alertRules)
+          .where(eq(alertRules.folder_name, folder.name))
+          .limit(1)
+      ).length
+    })
   }
 }

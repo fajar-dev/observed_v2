@@ -1,10 +1,19 @@
+import { randomUUID } from 'node:crypto'
+import {
+  and, desc, eq, gt, inArray, isNull, lt, sql
+} from 'drizzle-orm'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
+import {
+  authMfa,
+  authRefreshTokens as tokens,
+  authSessions as sessions,
+  authThrottles,
+  users
+} from '~~/server/platform/database/schema'
 import type { AuthenticationRepository } from '../domain/authentication.ports'
 import type { PasswordSessionGuard } from '../domain/mfa.ports'
-import { randomUUID } from 'node:crypto'
 import { ApplicationError } from '~~/server/domain/application-error'
 import { mapUser } from './user-mapping'
-import type { UserRow } from './user-mapping'
 
 export class PostgresSessionRepository implements Pick<
   AuthenticationRepository,
@@ -17,19 +26,15 @@ export class PostgresSessionRepository implements Pick<
 > {
   constructor(private readonly database: PostgresDatabase) {}
 
-  async createSession(
+  createSession(
     userId: string,
     tokenHash: string,
     userAgent: string,
     guard?: PasswordSessionGuard,
     rememberMe = true
   ) {
-    return this.database.transaction(async (client) => {
-      const { rows: accounts } = await client.query<UserRow>(
-        'SELECT * FROM observe.users WHERE id=$1 FOR UPDATE',
-        [userId]
-      )
-      const account = accounts[0]
+    return this.database.transaction(async (db) => {
+      const [account] = await db.select().from(users).where(eq(users.id, userId)).for('update')
       let valid = !!account?.enabled
 
       if (guard && account) {
@@ -39,11 +44,11 @@ export class PostgresSessionRepository implements Pick<
           && account.mfa_enabled === guard.mfaEnabled
 
         if (guard.mfaEnabled) {
-          const { rows } = await client.query(
-            'SELECT version FROM observe.auth_mfa WHERE user_id=$1',
-            [userId]
-          )
-          valid = valid && rows[0]?.version === guard.mfaVersion
+          const [mfa] = await db
+            .select({ version: authMfa.version })
+            .from(authMfa)
+            .where(eq(authMfa.user_id, userId))
+          valid = valid && mfa?.version === guard.mfaVersion
         }
       }
 
@@ -55,123 +60,162 @@ export class PostgresSessionRepository implements Pick<
       }
 
       const sessionId = randomUUID()
-      const { rows } = await client.query(
-        'INSERT INTO observe.auth_sessions(id,user_id,expires_at,user_agent,remember_me) SELECT $1,id,now()+interval \'30 days\',$3,$4 FROM observe.users WHERE id=$2 AND enabled RETURNING expires_at',
-        [sessionId, userId, userAgent.slice(0, 300), rememberMe]
-      )
-
-      if (!rows[0]) {
-        throw new ApplicationError({
-          statusCode: 401,
-          statusMessage: 'Account unavailable'
+      const [session] = await db
+        .insert(sessions)
+        .values({
+          id: sessionId,
+          user_id: userId,
+          expires_at: sql`now()+interval '30 days'`,
+          user_agent: userAgent.slice(0, 300),
+          remember_me: rememberMe
         })
-      }
-
-      await client.query(
-        'INSERT INTO observe.auth_refresh_tokens(token_hash,session_id) VALUES($1,$2)',
-        [tokenHash, sessionId]
-      )
-      const user = await client.query<UserRow>(
-        'UPDATE observe.users SET last_sign_in_at=now() WHERE id=$1 RETURNING *',
-        [userId]
-      )
-      // Opportunistic cleanup keeps session, replay-detection and throttle records bounded.
-      await client.query(
-        'DELETE FROM observe.auth_sessions WHERE expires_at < now() - interval \'1 day\''
-      )
-      await client.query('DELETE FROM observe.auth_throttles WHERE resets_at < now()')
+        .returning({ expires_at: sessions.expires_at })
+      await db.insert(tokens).values({
+        token_hash: tokenHash,
+        session_id: sessionId
+      })
+      const [user] = await db
+        .update(users)
+        .set({ last_sign_in_at: sql`now()` })
+        .where(eq(users.id, userId))
+        .returning()
+      await db.delete(sessions).where(lt(sessions.expires_at, sql`now()-interval '1 day'`))
+      await db.delete(authThrottles).where(lt(authThrottles.resets_at, sql`now()`))
 
       return {
-        user: mapUser(user.rows[0]!),
+        user: mapUser(user!),
         sessionId,
         rememberMe,
-        expiresAt: rows[0].expires_at as Date
+        expiresAt: session!.expires_at
       }
     })
   }
 
-  async rotateSession(tokenHash: string, nextHash: string) {
-    return this.database.transaction(async (client) => {
-      const { rows } = await client.query(
-        'SELECT t.consumed_at,s.id,s.user_id,s.expires_at,s.remember_me,s.revoked_at FROM observe.auth_refresh_tokens t JOIN observe.auth_sessions s ON s.id=t.session_id WHERE t.token_hash=$1 FOR UPDATE OF s,t',
-        [tokenHash]
-      )
-      const record = rows[0]
+  rotateSession(tokenHash: string, nextHash: string) {
+    return this.database.transaction(async (db) => {
+      const [record] = await db
+        .select({
+          consumed_at: tokens.consumed_at,
+          id: sessions.id,
+          user_id: sessions.user_id,
+          expires_at: sessions.expires_at,
+          remember_me: sessions.remember_me,
+          revoked_at: sessions.revoked_at
+        })
+        .from(tokens)
+        .innerJoin(sessions, eq(sessions.id, tokens.session_id))
+        .where(eq(tokens.token_hash, tokenHash))
+        .for('update')
 
       if (!record || record.revoked_at || record.expires_at <= new Date()) {
         return undefined
       }
 
       if (record.consumed_at) {
-        await client.query('UPDATE observe.auth_sessions SET revoked_at=now() WHERE id=$1', [
-          record.id
-        ])
+        await db
+          .update(sessions)
+          .set({ revoked_at: sql`now()` })
+          .where(eq(sessions.id, record.id))
 
         return undefined
       }
 
-      const user = await client.query<UserRow>(
-        'SELECT * FROM observe.users WHERE id=$1 AND enabled',
-        [record.user_id]
-      )
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(and(eq(users.id, record.user_id), eq(users.enabled, true)))
 
-      if (!user.rows[0]) {
+      if (!user) {
         return undefined
       }
 
-      await client.query(
-        'UPDATE observe.auth_refresh_tokens SET consumed_at=now() WHERE token_hash=$1',
-        [tokenHash]
-      )
-      await client.query(
-        'INSERT INTO observe.auth_refresh_tokens(token_hash,session_id) VALUES($1,$2)',
-        [nextHash, record.id]
-      )
+      await db
+        .update(tokens)
+        .set({ consumed_at: sql`now()` })
+        .where(eq(tokens.token_hash, tokenHash))
+      await db.insert(tokens).values({
+        token_hash: nextHash,
+        session_id: record.id
+      })
 
       return {
-        user: mapUser(user.rows[0]),
-        sessionId: record.id as string,
-        rememberMe: record.remember_me as boolean,
-        expiresAt: record.expires_at as Date
+        user: mapUser(user),
+        sessionId: record.id,
+        rememberMe: record.remember_me,
+        expiresAt: record.expires_at
       }
     })
   }
 
-  async sessionUser(userId: string, sessionId: string) {
-    const { rows } = await this.database.query<UserRow>(
-      'SELECT u.* FROM observe.users u JOIN observe.auth_sessions s ON s.user_id=u.id WHERE u.id=$1 AND s.id=$2 AND u.enabled AND s.revoked_at IS NULL AND s.expires_at>now()',
-      [userId, sessionId]
-    )
+  sessionUser(userId: string, sessionId: string) {
+    return this.database.read(async (db) => {
+      const [record] = await db
+        .select({ user: users })
+        .from(users)
+        .innerJoin(sessions, eq(sessions.user_id, users.id))
+        .where(
+          and(
+            eq(users.id, userId),
+            eq(sessions.id, sessionId),
+            eq(users.enabled, true),
+            isNull(sessions.revoked_at),
+            gt(sessions.expires_at, sql`now()`)
+          )
+        )
 
-    return rows[0] ? mapUser(rows[0]) : undefined
+      return record ? mapUser(record.user) : undefined
+    })
   }
 
   async revokeSession(userId: string, sessionId?: string) {
-    await this.database.query(
-      'UPDATE observe.auth_sessions SET revoked_at=now() WHERE user_id=$1 AND ($2::uuid IS NULL OR id=$2)',
-      [userId, sessionId ?? null]
+    await this.database.read(db =>
+      db
+        .update(sessions)
+        .set({ revoked_at: sql`now()` })
+        .where(
+          and(eq(sessions.user_id, userId), sessionId ? eq(sessions.id, sessionId) : undefined)
+        )
     )
   }
 
   async revokeRefresh(tokenHash: string) {
-    await this.database.query(
-      'UPDATE observe.auth_sessions SET revoked_at=now() WHERE id IN (SELECT session_id FROM observe.auth_refresh_tokens WHERE token_hash=$1)',
-      [tokenHash]
+    await this.database.read(db =>
+      db
+        .update(sessions)
+        .set({ revoked_at: sql`now()` })
+        .where(
+          inArray(
+            sessions.id,
+            db
+              .select({ id: tokens.session_id })
+              .from(tokens)
+              .where(eq(tokens.token_hash, tokenHash))
+          )
+        )
     )
   }
 
-  async listSessions(userId: string, current: string) {
-    const { rows } = await this.database.query(
-      'SELECT id,created_at,expires_at,user_agent FROM observe.auth_sessions WHERE user_id=$1 AND revoked_at IS NULL AND expires_at>now() ORDER BY created_at DESC',
-      [userId]
+  listSessions(userId: string, current: string) {
+    return this.database.read(async db =>
+      (
+        await db
+          .select()
+          .from(sessions)
+          .where(
+            and(
+              eq(sessions.user_id, userId),
+              isNull(sessions.revoked_at),
+              gt(sessions.expires_at, sql`now()`)
+            )
+          )
+          .orderBy(desc(sessions.created_at))
+      ).map(row => ({
+        id: row.id,
+        createdAt: row.created_at.toISOString(),
+        expiresAt: row.expires_at.toISOString(),
+        current: row.id === current,
+        userAgent: row.user_agent
+      }))
     )
-
-    return rows.map(row => ({
-      id: row.id as string,
-      createdAt: row.created_at.toISOString(),
-      expiresAt: row.expires_at.toISOString(),
-      current: row.id === current,
-      userAgent: row.user_agent as string
-    }))
   }
 }

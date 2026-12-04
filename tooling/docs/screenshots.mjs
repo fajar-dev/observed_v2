@@ -291,6 +291,43 @@ try {
   await capture('dashboard')
   await page
     .getByRole('button', {
+      name: 'Time range',
+      exact: true
+    })
+    .click()
+  await page
+    .getByRole('button', {
+      name: 'Choose from date and time',
+      exact: true
+    })
+    .click()
+  await capture('time-range-picker')
+  await page
+    .getByRole('button', {
+      name: 'Done',
+      exact: true
+    })
+    .click()
+  await page
+    .getByRole('button', {
+      name: 'Done',
+      exact: true
+    })
+    .waitFor({ state: 'hidden' })
+  await page
+    .getByRole('button', {
+      name: 'Time range',
+      exact: true
+    })
+    .click()
+  await page
+    .getByRole('button', {
+      name: 'Apply time range',
+      exact: true
+    })
+    .waitFor({ state: 'hidden' })
+  await page
+    .getByRole('button', {
       name: 'Panel actions',
       exact: true
     })

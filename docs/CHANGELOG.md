@@ -2,7 +2,25 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
-## Unreleased — 2026-12-03 (header and shortcuts)
+## Drizzle persistence — 2026-12-04
+
+Tracking issue: [#10 — Adopt Drizzle persistence and refine dashboard controls](https://github.com/fajar-dev/observed_v2/issues/10).
+
+- Rewrote PostgreSQL repositories with typed Drizzle schemas, query builders, joins, upserts, and row locks while retaining application ports and constructor injection.
+- Replaced hand-maintained schema DDL/version modules with generated Drizzle Kit SQL, snapshots, and a standard hash/timestamp journal. Compatible schemas are validated and adopted without resetting records or archived migration history; historical constraint names are aligned for future migrations.
+- Preserved setup, refresh replay protection, MFA, encryption, revisions, atomic alert events, and string bigint cursors. Migration assets are bundled with release output; added generation, consistency-check, and explicit migration commands.
+- Verified 149 unit tests, nine PostgreSQL integration tests, and four isolated live browser flows. Type checking, lint, documentation/OpenAPI, architecture inventory, migration consistency, dependency audit, production build, and release packaging checks passed. Test databases and local SMTP capture were used.
+
+## Header blur — 2026-12-04
+
+- Strengthened the application header backdrop blur and increased its transparency while preserving spacing and controls.
+
+## Dashboard controls — 2026-12-03
+
+- Replaced native browser date/time controls in absolute ranges with Nuxt UI segmented inputs, calendars, and hour/minute/second selectors, preserving second precision, application-zone conversion, and range validation.
+- Reduced dashboard variable dropdowns, multiple-selection fields, and text inputs to the shared `sm` control size while retaining their existing width.
+
+## Header and shortcuts — 2026-12-03
 
 Tracking issue: [#8 — Polish header glass, dashboard icons, and alert settings](https://github.com/fajar-dev/observed_v2/issues/8).
 

@@ -1,74 +1,148 @@
-export const resourcesSchema = `
-CREATE TABLE IF NOT EXISTS observe.data_sources (
-  id uuid PRIMARY KEY,
-  name text NOT NULL,
-  url text NOT NULL,
-  query_language text NOT NULL CHECK (query_language IN ('flux','influxql')),
-  organization text NOT NULL DEFAULT '',
-  database_name text NOT NULL,
-  username text NOT NULL DEFAULT '',
-  credential_ciphertext text,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS observe.smtp_accounts (
-  id uuid PRIMARY KEY,
-  name text NOT NULL,
-  host text NOT NULL,
-  port integer NOT NULL CHECK(port BETWEEN 1 AND 65535),
-  security text NOT NULL CHECK(security IN ('starttls','tls','none')),
-  username text NOT NULL DEFAULT '',
-  password_ciphertext text,
-  from_address text NOT NULL,
-  from_name text NOT NULL DEFAULT 'Observed',
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS observe.dashboard_folders (
-  id uuid PRIMARY KEY,
-  name text NOT NULL UNIQUE,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE UNIQUE INDEX IF NOT EXISTS dashboard_folders_name_normalized ON observe.dashboard_folders(lower(name));
-CREATE TABLE IF NOT EXISTS observe.dashboards (
-  id uuid PRIMARY KEY,
-  name text NOT NULL,
-  description text NOT NULL DEFAULT '',
-  folder_name text REFERENCES observe.dashboard_folders(name) ON UPDATE CASCADE ON DELETE RESTRICT,
-  revision integer NOT NULL DEFAULT 1 CHECK (revision>0),
-  definition jsonb NOT NULL CHECK (jsonb_typeof(definition)='object'),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS dashboards_updated ON observe.dashboards(updated_at DESC,id);
-CREATE TABLE IF NOT EXISTS observe.dashboard_versions (
-  id uuid PRIMARY KEY,
-  dashboard_id uuid NOT NULL REFERENCES observe.dashboards(id) ON DELETE CASCADE,
-  snapshot jsonb NOT NULL CHECK (jsonb_typeof(snapshot)='object'),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS dashboard_versions_lookup ON observe.dashboard_versions(dashboard_id,updated_at DESC);
-CREATE TABLE IF NOT EXISTS observe.dashboard_data_sources (
-  dashboard_id uuid NOT NULL REFERENCES observe.dashboards(id) ON DELETE CASCADE,
-  data_source_id uuid NOT NULL REFERENCES observe.data_sources(id) ON DELETE RESTRICT,
-  PRIMARY KEY(dashboard_id,data_source_id)
-);
-CREATE TABLE IF NOT EXISTS observe.alert_rules (
-  id uuid PRIMARY KEY,
-  name text NOT NULL,
-  data_source_id uuid NOT NULL REFERENCES observe.data_sources(id) ON DELETE RESTRICT,
-  folder_name text REFERENCES observe.dashboard_folders(name) ON UPDATE CASCADE ON DELETE RESTRICT,
-  smtp_account_id uuid REFERENCES observe.smtp_accounts(id) ON DELETE RESTRICT,
-  enabled boolean NOT NULL,
-  next_evaluation_at timestamptz NOT NULL DEFAULT now(),
-  evaluation_interval integer NOT NULL CHECK (evaluation_interval BETWEEN 30 AND 86400),
-  configuration jsonb NOT NULL CHECK (jsonb_typeof(configuration)='object'),
-  runtime jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(runtime)='object'),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS alert_rules_next_evaluation ON observe.alert_rules(next_evaluation_at) WHERE enabled;
-CREATE INDEX IF NOT EXISTS alert_rules_smtp_account ON observe.alert_rules(smtp_account_id) WHERE smtp_account_id IS NOT NULL;
-`
+import { sql } from 'drizzle-orm'
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid
+} from 'drizzle-orm/pg-core'
+import { observe } from './namespace'
+
+const instant = (name: string) =>
+  timestamp(name, {
+    withTimezone: true,
+    mode: 'date'
+  })
+    .notNull()
+    .defaultNow()
+const metadata = () => ({
+  id: uuid().primaryKey(),
+  created_at: instant('created_at'),
+  updated_at: instant('updated_at')
+})
+export const dataSources = observe.table(
+  'data_sources',
+  {
+    ...metadata(),
+    name: text().notNull(),
+    url: text().notNull(),
+    query_language: text().$type<'flux' | 'influxql'>().notNull(),
+    organization: text().notNull().default(''),
+    database_name: text().notNull(),
+    username: text().notNull().default(''),
+    credential_ciphertext: text()
+  },
+  table => [
+    check('data_sources_query_language_check', sql`${table.query_language} in ('flux','influxql')`)
+  ]
+)
+export const smtpAccounts = observe.table(
+  'smtp_accounts',
+  {
+    ...metadata(),
+    name: text().notNull(),
+    host: text().notNull(),
+    port: integer().notNull(),
+    security: text().$type<'starttls' | 'tls' | 'none'>().notNull(),
+    username: text().notNull().default(''),
+    password_ciphertext: text(),
+    from_address: text().notNull(),
+    from_name: text().notNull().default('Observed')
+  },
+  table => [
+    check('smtp_accounts_port_check', sql`${table.port} between 1 and 65535`),
+    check('smtp_accounts_security_check', sql`${table.security} in ('starttls','tls','none')`)
+  ]
+)
+export const dashboardFolders = observe.table(
+  'dashboard_folders',
+  {
+    ...metadata(),
+    name: text().notNull().unique()
+  },
+  table => [uniqueIndex('dashboard_folders_name_normalized').on(sql`lower(${table.name})`)]
+)
+export const dashboards = observe.table(
+  'dashboards',
+  {
+    ...metadata(),
+    name: text().notNull(),
+    description: text().notNull().default(''),
+    folder_name: text().references(() => dashboardFolders.name, {
+      onUpdate: 'cascade',
+      onDelete: 'restrict'
+    }),
+    revision: integer().notNull().default(1),
+    definition: jsonb().$type<Record<string, unknown>>().notNull()
+  },
+  table => [
+    check('dashboards_revision_check', sql`${table.revision} > 0`),
+    check('dashboards_definition_check', sql`jsonb_typeof(${table.definition}) = 'object'`),
+    index('dashboards_updated').on(table.updated_at.desc(), table.id)
+  ]
+)
+export const dashboardVersions = observe.table(
+  'dashboard_versions',
+  {
+    ...metadata(),
+    dashboard_id: uuid()
+      .notNull()
+      .references(() => dashboards.id, { onDelete: 'cascade' }),
+    snapshot: jsonb().$type<Record<string, unknown>>().notNull()
+  },
+  table => [
+    check('dashboard_versions_snapshot_check', sql`jsonb_typeof(${table.snapshot}) = 'object'`),
+    index('dashboard_versions_lookup').on(table.dashboard_id, table.updated_at.desc())
+  ]
+)
+export const dashboardDataSources = observe.table(
+  'dashboard_data_sources',
+  {
+    dashboard_id: uuid()
+      .notNull()
+      .references(() => dashboards.id, { onDelete: 'cascade' }),
+    data_source_id: uuid()
+      .notNull()
+      .references(() => dataSources.id, { onDelete: 'restrict' })
+  },
+  table => [primaryKey({ columns: [table.dashboard_id, table.data_source_id] })]
+)
+export const alertRules = observe.table(
+  'alert_rules',
+  {
+    ...metadata(),
+    name: text().notNull(),
+    data_source_id: uuid()
+      .notNull()
+      .references(() => dataSources.id, { onDelete: 'restrict' }),
+    folder_name: text().references(() => dashboardFolders.name, {
+      onUpdate: 'cascade',
+      onDelete: 'restrict'
+    }),
+    smtp_account_id: uuid().references(() => smtpAccounts.id, { onDelete: 'restrict' }),
+    enabled: boolean().notNull(),
+    next_evaluation_at: instant('next_evaluation_at'),
+    evaluation_interval: integer().notNull(),
+    configuration: jsonb().$type<Record<string, unknown>>().notNull(),
+    runtime: jsonb().$type<Record<string, unknown>>().notNull().default({})
+  },
+  table => [
+    check(
+      'alert_rules_evaluation_interval_check',
+      sql`${table.evaluation_interval} between 30 and 86400`
+    ),
+    check('alert_rules_configuration_check', sql`jsonb_typeof(${table.configuration}) = 'object'`),
+    check('alert_rules_runtime_check', sql`jsonb_typeof(${table.runtime}) = 'object'`),
+    index('alert_rules_next_evaluation')
+      .on(table.next_evaluation_at)
+      .where(sql`${table.enabled}`),
+    index('alert_rules_smtp_account')
+      .on(table.smtp_account_id)
+      .where(sql`${table.smtp_account_id} is not null`)
+  ]
+)

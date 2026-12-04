@@ -21,6 +21,7 @@ const {
       >
         <USelectMenu
           v-if="variable.multi"
+          size="sm"
           :placeholder="'Select ' + (variable.label || variable.name).toLowerCase()"
           :model-value="Array.isArray(variables[variable.name]) ? variables[variable.name] as string[] : [String(variables[variable.name] ?? variable.current)].filter(Boolean)"
           :items="[{ label: 'All', value: allVariableValue }, ...variable.values.map(value => ({ label: value, value }))].filter(item => variable.includeAll || item.value !== allVariableValue)"
@@ -33,6 +34,7 @@ const {
         />
         <UInput
           v-else-if="variable.type === 'textbox'"
+          size="sm"
           :placeholder="'Enter ' + (variable.label || variable.name).toLowerCase()"
           :model-value="String(variables[variable.name] ?? variable.current)"
           :aria-label="variable.label || variable.name"
@@ -41,6 +43,7 @@ const {
         />
         <USelect
           v-else
+          size="sm"
           :placeholder="'Select ' + (variable.label || variable.name).toLowerCase()"
           :model-value="String(variables[variable.name] ?? variable.current)"
           :items="variable.values.map(value => ({ label: variable.type === 'datasource' ? sources.find(source => source.id === value)?.name ?? value : value, value }))"

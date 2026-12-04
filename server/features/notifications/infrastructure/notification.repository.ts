@@ -1,3 +1,6 @@
+import {
+  and, desc, gt, lte, lt, sql
+} from 'drizzle-orm'
 import type {
   AlertNotification,
   NotificationSnapshot,
@@ -5,56 +8,65 @@ import type {
 } from '#shared/domain/notification'
 import type { NotificationRepository } from '../domain/notification.repository'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
+import { alertNotifications as events } from '~~/server/platform/database/schema'
 
-const item = `n.payload || jsonb_build_object('id', n.id, 'sequence', n.sequence::text)`
-
+const notification = (
+  row: Pick<typeof events.$inferSelect, 'id' | 'sequence' | 'payload'>
+): AlertNotification => ({
+  ...row.payload,
+  id: row.id,
+  sequence: row.sequence.toString()
+})
 export class PostgresNotificationRepository implements NotificationRepository {
   constructor(private readonly database: PostgresDatabase) {}
 
-  async snapshot(): Promise<NotificationSnapshot> {
-    const { rows } = await this.database.query<{
-      items: AlertNotification[]
-      cursor: string
-    }>(
-      `
-      WITH notifications AS (SELECT * FROM observe.alert_notifications)
-      SELECT
-        (SELECT COALESCE(MAX(sequence),0)::text FROM notifications) AS cursor,
-        COALESCE((SELECT jsonb_agg(value ORDER BY sequence DESC) FROM (
-          SELECT ${item} AS value, n.sequence FROM notifications n
-          ORDER BY n.sequence DESC LIMIT 50
-        ) recent),'[]'::jsonb) AS items`
-    )
+  snapshot(): Promise<NotificationSnapshot> {
+    return this.database.read(async (db) => {
+      const rows = await db
+        .select({
+          id: events.id,
+          sequence: events.sequence,
+          payload: events.payload,
+          cursor: sql<string>`max(${events.sequence}) over()::text`
+        })
+        .from(events)
+        .orderBy(desc(events.sequence))
+        .limit(50)
 
-    return {
-      items: rows[0]!.items,
-      cursor: rows[0]!.cursor
-    }
+      return {
+        items: rows.map(notification),
+        cursor: rows[0]?.cursor ?? '0'
+      }
+    })
   }
 
-  async page(before?: string): Promise<NotificationPage> {
-    const { rows } = await this.database.query<{ value: AlertNotification }>(
-      `SELECT ${item} AS value FROM observe.alert_notifications n
-       WHERE ($1::bigint IS NULL OR n.sequence<$1::bigint)
-       ORDER BY n.sequence DESC LIMIT 26`,
-      [before ?? null]
-    )
-    const items = rows.slice(0, 25).map(row => row.value)
+  page(before?: string): Promise<NotificationPage> {
+    return this.database.read(async (db) => {
+      const rows = await db
+        .select()
+        .from(events)
+        .where(before === undefined ? undefined : lt(events.sequence, BigInt(before)))
+        .orderBy(desc(events.sequence))
+        .limit(26)
+      const items = rows.slice(0, 25).map(notification)
 
-    return {
-      items,
-      nextBefore: rows.length > 25 ? items.at(-1)!.sequence : null
-    }
+      return {
+        items,
+        nextBefore: rows.length > 25 ? items.at(-1)!.sequence : null
+      }
+    })
   }
 
-  async after(cursor: string, through: string) {
-    const { rows } = await this.database.query<{ value: AlertNotification }>(
-      `
-      SELECT ${item} AS value FROM observe.alert_notifications n
-      WHERE n.sequence>$1::bigint AND n.sequence<=$2::bigint ORDER BY n.sequence LIMIT 100`,
-      [cursor, through]
+  after(cursor: string, through: string) {
+    return this.database.read(async db =>
+      (
+        await db
+          .select()
+          .from(events)
+          .where(and(gt(events.sequence, BigInt(cursor)), lte(events.sequence, BigInt(through))))
+          .orderBy(events.sequence)
+          .limit(100)
+      ).map(notification)
     )
-
-    return rows.map(row => row.value)
   }
 }

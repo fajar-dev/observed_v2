@@ -1,6 +1,8 @@
-import type { PostgresDatabase } from '~~/server/platform/database/database'
-import type { AuthenticationRepository } from '../domain/authentication.ports'
 import { randomUUID } from 'node:crypto'
+import { and, eq, sql } from 'drizzle-orm'
+import type { PostgresDatabase } from '~~/server/platform/database/database'
+import { authIdentities, users } from '~~/server/platform/database/schema'
+import type { AuthenticationRepository } from '../domain/authentication.ports'
 import type { AuthProvider } from '#shared/domain/auth'
 import { ApplicationError } from '~~/server/domain/application-error'
 import { mapUser, conflict } from './user-mapping'
@@ -12,7 +14,7 @@ export class PostgresIdentityRepository implements Pick<
 > {
   constructor(private readonly database: PostgresDatabase) {}
 
-  async oauthUser(
+  oauthUser(
     provider: AuthProvider,
     subject: string,
     email: string,
@@ -20,47 +22,52 @@ export class PostgresIdentityRepository implements Pick<
     allowSignup: boolean,
     linkUserId?: string
   ) {
-    return this.database.transaction(async (client) => {
-      await client.query('SELECT pg_advisory_xact_lock(hashtextextended(\'observe:users\', 0))')
-      const identity = await client.query<UserRow>(
-        'SELECT u.* FROM observe.users u JOIN observe.auth_identities i ON i.user_id=u.id WHERE i.provider=$1 AND i.subject=$2',
-        [provider, subject]
-      )
+    return this.database.transaction(async (db) => {
+      await db.execute(sql`select pg_advisory_xact_lock(hashtextextended('observe:users',0))`)
+      const [identity] = await db
+        .select({ user: users })
+        .from(users)
+        .innerJoin(authIdentities, eq(authIdentities.user_id, users.id))
+        .where(and(eq(authIdentities.provider, provider), eq(authIdentities.subject, subject)))
 
-      if (identity.rows[0]) {
-        if (!identity.rows[0].enabled || (linkUserId && identity.rows[0].id !== linkUserId)) {
+      if (identity) {
+        if (!identity.user.enabled || (linkUserId && identity.user.id !== linkUserId)) {
           throw conflict('Identity is unavailable')
         }
 
-        return mapUser(identity.rows[0])
+        return mapUser(identity.user)
       }
 
       let user: UserRow | undefined
 
       if (linkUserId) {
-        user = (
-          await client.query<UserRow>('SELECT * FROM observe.users WHERE id=$1 AND enabled', [
-            linkUserId
-          ])
-        ).rows[0]
+        ;[user] = await db
+          .select()
+          .from(users)
+          .where(and(eq(users.id, linkUserId), eq(users.enabled, true)))
       } else if (allowSignup) {
-        if ((await client.query('SELECT 1 FROM observe.users WHERE email=$1', [email])).rowCount) {
+        if (
+          (await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1))
+            .length
+        ) {
           throw conflict(
             'Sign in to your existing account and link this provider from your profile'
           )
         }
 
-        // Only local setup may create the first administrator.
-        if (!(await client.query('SELECT 1 FROM observe.users LIMIT 1')).rowCount) {
+        if (!(await db.select({ id: users.id }).from(users).limit(1)).length) {
           throw conflict('An administrator must complete initial setup first')
         }
 
-        user = (
-          await client.query<UserRow>(
-            'INSERT INTO observe.users(id,email,name,role) VALUES($1,$2,$3,\'viewer\') RETURNING *',
-            [randomUUID(), email, name]
-          )
-        ).rows[0]
+        ;[user] = await db
+          .insert(users)
+          .values({
+            id: randomUUID(),
+            email,
+            name,
+            role: 'viewer'
+          })
+          .returning()
       }
 
       if (!user) {
@@ -71,21 +78,25 @@ export class PostgresIdentityRepository implements Pick<
         })
       }
 
-      await client.query(
-        'INSERT INTO observe.auth_identities(provider,subject,user_id) VALUES($1,$2,$3)',
-        [provider, subject, user.id]
-      )
+      await db.insert(authIdentities).values({
+        provider,
+        subject,
+        user_id: user.id
+      })
 
       return mapUser(user)
     })
   }
 
-  async linkedProviders(userId: string) {
-    const { rows } = await this.database.query(
-      'SELECT provider FROM observe.auth_identities WHERE user_id=$1 ORDER BY provider',
-      [userId]
+  linkedProviders(userId: string) {
+    return this.database.read(async db =>
+      (
+        await db
+          .select({ provider: authIdentities.provider })
+          .from(authIdentities)
+          .where(eq(authIdentities.user_id, userId))
+          .orderBy(authIdentities.provider)
+      ).map(row => row.provider)
     )
-
-    return rows.map(row => row.provider as AuthProvider)
   }
 }

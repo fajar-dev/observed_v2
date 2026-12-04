@@ -12,6 +12,7 @@ bun run typecheck
 bun run test
 bun run docs:check
 bun run audit:architecture --inventory
+bun run db:check
 bun run build
 ```
 
@@ -144,4 +145,4 @@ Query capacity tests cover configurable row/byte/time budgets, complete results 
 
 Unit coverage verifies superseded/cancelled request behavior, including stale errors, and OAuth orchestration with fake provider/account/vault/clock ports. Query batches retain their original query indices after partial failures. Alert previews and connection tests abort invalidated requests rather than applying stale results after an edit or dismissal.
 
-Notification regressions verify direct event delivery without read-state fields or mutation controls, retained history after reopening/reload, shared access for all roles, deduplicated reconnects, and migration of historical version ledgers to baseline `2026120301` without losing events or accounts.
+Notification regressions verify direct event delivery without read-state fields or mutation controls, retained history after reopening/reload, shared access for all roles, deduplicated reconnects, and adoption of historical schemas into the Drizzle journal without losing events or accounts.

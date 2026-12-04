@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 332,
+  "runtimeModules": 334,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -20,7 +20,7 @@
   "files": [
     {
       "path": "app/app.config.ts",
-      "lines": 258,
+      "lines": 259,
       "reachable": true
     },
     {
@@ -250,7 +250,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardVariables.vue",
-      "lines": 55,
+      "lines": 58,
       "reachable": true
     },
     {
@@ -540,7 +540,7 @@
     },
     {
       "path": "app/features/queries/components/TimeRangePicker.vue",
-      "lines": 144,
+      "lines": 140,
       "reachable": true
     },
     {
@@ -751,6 +751,11 @@
     {
       "path": "app/shared/components/ui/ContentToolbar.vue",
       "lines": 52,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/ui/DateTimeInput.vue",
+      "lines": 158,
       "reachable": true
     },
     {
@@ -1165,7 +1170,7 @@
     },
     {
       "path": "server/bootstrap/application.ts",
-      "lines": 116,
+      "lines": 117,
       "reachable": true
     },
     {
@@ -1270,7 +1275,7 @@
     },
     {
       "path": "server/features/alerts/infrastructure/alert.repository.ts",
-      "lines": 73,
+      "lines": 78,
       "reachable": true
     },
     {
@@ -1305,17 +1310,17 @@
     },
     {
       "path": "server/features/auth/infrastructure/account.repository.ts",
-      "lines": 217,
+      "lines": 230,
       "reachable": true
     },
     {
       "path": "server/features/auth/infrastructure/attempt.repository.ts",
-      "lines": 28,
+      "lines": 43,
       "reachable": true
     },
     {
       "path": "server/features/auth/infrastructure/identity.repository.ts",
-      "lines": 91,
+      "lines": 102,
       "reachable": true
     },
     {
@@ -1325,7 +1330,7 @@
     },
     {
       "path": "server/features/auth/infrastructure/mfa.repository.ts",
-      "lines": 177,
+      "lines": 180,
       "reachable": true
     },
     {
@@ -1340,7 +1345,7 @@
     },
     {
       "path": "server/features/auth/infrastructure/session.repository.ts",
-      "lines": 177,
+      "lines": 221,
       "reachable": true
     },
     {
@@ -1350,7 +1355,7 @@
     },
     {
       "path": "server/features/auth/infrastructure/user-mapping.ts",
-      "lines": 32,
+      "lines": 24,
       "reachable": true
     },
     {
@@ -1375,7 +1380,7 @@
     },
     {
       "path": "server/features/dashboards/infrastructure/dashboard.repository.ts",
-      "lines": 81,
+      "lines": 90,
       "reachable": true
     },
     {
@@ -1415,7 +1420,7 @@
     },
     {
       "path": "server/features/notifications/infrastructure/notification.repository.ts",
-      "lines": 60,
+      "lines": 72,
       "reachable": true
     },
     {
@@ -1480,57 +1485,77 @@
     },
     {
       "path": "server/platform/database/database-error.ts",
-      "lines": 46,
+      "lines": 55,
       "reachable": true
     },
     {
       "path": "server/platform/database/database.ts",
-      "lines": 160,
+      "lines": 164,
       "reachable": true
     },
     {
-      "path": "server/platform/database/migrations.ts",
-      "lines": 10,
+      "path": "server/platform/database/migration-files.ts",
+      "lines": 16,
       "reachable": true
     },
     {
-      "path": "server/platform/database/migrations/2026120301-current-schema.ts",
-      "lines": 18,
-      "reachable": true
-    },
-    {
-      "path": "server/platform/database/repositories/resource-store.ts",
-      "lines": 186,
-      "reachable": true
-    },
-    {
-      "path": "server/platform/database/resource-mapping.ts",
-      "lines": 179,
-      "reachable": true
-    },
-    {
-      "path": "server/platform/database/schema-migrator.ts",
-      "lines": 32,
-      "reachable": true
-    },
-    {
-      "path": "server/platform/database/schema.ts",
-      "lines": 6,
-      "reachable": true
-    },
-    {
-      "path": "server/platform/database/schema/identity.ts",
-      "lines": 66,
-      "reachable": true
-    },
-    {
-      "path": "server/platform/database/schema/notifications.ts",
+      "path": "server/platform/database/migration-journal.ts",
       "lines": 9,
       "reachable": true
     },
     {
+      "path": "server/platform/database/migrations/0000_current_schema.sql",
+      "lines": 187,
+      "reachable": null
+    },
+    {
+      "path": "server/platform/database/migrations/meta/0000_snapshot.json",
+      "lines": 1308,
+      "reachable": null
+    },
+    {
+      "path": "server/platform/database/migrations/meta/_journal.json",
+      "lines": 12,
+      "reachable": null
+    },
+    {
+      "path": "server/platform/database/repositories/resource-store.ts",
+      "lines": 231,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/resource-mapping.ts",
+      "lines": 185,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/schema-migrator.ts",
+      "lines": 152,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/schema.ts",
+      "lines": 3,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/schema/identity.ts",
+      "lines": 126,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/schema/namespace.ts",
+      "lines": 3,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/schema/notifications.ts",
+      "lines": 23,
+      "reachable": true
+    },
+    {
       "path": "server/platform/database/schema/resources.ts",
-      "lines": 74,
+      "lines": 148,
       "reachable": true
     },
     {

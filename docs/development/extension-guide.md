@@ -36,6 +36,8 @@ Describe each new feature's purpose, steps, access, input/output, errors, limits
 
 ## Database migrations
 
-Append a versioned module to [the migration catalog](../../server/platform/database/migrations.ts) for a schema change. Use a new increasing identifier; never edit an applied migration or reuse historical version numbers. The baseline schema modules are part of the immutable initial migration. The migration runner executes pending SQL and records its version in the same locked transaction. Do not reset the ledger or application data to introduce a change.
+Edit the typed [Drizzle schema](../../server/platform/database/schema.ts), then run `bun run db:generate --name describe_the_change` and `bun run db:check`. Review the generated SQL and snapshot under [migrations](../../server/platform/database/migrations). Never edit an applied migration or reset either migration ledger. `bun run db:migrate` and application startup use the same locked, transaction-aware runner; release output includes the generated assets.
+
+Use Drizzle builders in PostgreSQL adapters and keep business rules in application services. Bind transaction work to the supplied Drizzle session; do not open a second connection or call the top-level read helper inside that transaction. Keep advisory-lock SQL and database-specific expressions parameterized.
 
 Cover fresh installation, concurrent initialization, restart/idempotence, existing-record preservation, and rollback/retry on failure using isolated PostgreSQL databases. Schema maintenance must not invoke alert evaluation or external delivery.
