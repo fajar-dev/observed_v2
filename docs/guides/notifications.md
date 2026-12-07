@@ -24,6 +24,12 @@ Turning pop-ups back on shows future events rather than replaying old ones. Sign
 
 Disabling an account or revoking its session ends notification access until an enabled account signs in again. Email/Telegram delivery is optional and separate from the inbox; see [Alert Hooks](../configuration/alert-hooks.md).
 
+## Notification sound
+
+New firing/recovery pop-ups include a short local chime. **Profile → Notifications → Alert pop-ups** controls both the pop-ups and their sound, is enabled by default, and is saved with your account. **Test sound** checks playback while this preference is on. Turning pop-ups off stops both visual announcements and sound; inbox updates and external delivery continue normally.
+
+Click or press a key once after opening the application to allow browser audio. A blocked or unsupported audio context remains silent without interrupting pop-ups or the inbox. History, reloads, repeated event frames, and enabling pop-ups do not replay past events. Bursts are grouped into a short chime rather than overlapping sounds. Sound follows new events in kiosk mode while the application is open. Check device/tab volume and browser autoplay settings if nothing is audible. Signing out, changing accounts, leaving for standalone documentation, or turning pop-ups off stops scheduled audio. Closing the application ends audio delivery; this is not an operating-system push notification.
+
 ## Load older notifications
 
 Scroll down inside the inbox to load older notifications automatically, 25 at a time. Realtime events continue to appear at the top without discarding the history you have loaded. A retry action appears if loading fails. Opening the inbox again starts from the latest events. Authentication applies to every history request, and timestamps and event cursors retain their original ordering.
@@ -45,7 +51,7 @@ A notification is an event record. An older Firing item can remain in history af
 ## Inbox, pop-ups, and external delivery
 
 - The **inbox** is the signed-in user's available event history.
-- **Alert pop-ups** announce new firing/recovery events on screen when the profile preference is on.
+- **Alert pop-ups** announce new firing/recovery events on screen with a sound when the profile preference is on.
 - **Email/Telegram** goes to the recipients configured on the hooks selected by the rule. Lists are managed in Configuration → Alert Hooks, not on individual rules.
 
 Disabling pop-ups does not unsubscribe from the inbox or external delivery. Closing a pop-up does not delete its inbox event. The optional MFA setup reminder is an account-security notice, so the alert pop-up preference does not hide it.

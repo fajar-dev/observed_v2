@@ -84,7 +84,7 @@ useErrorToast(
           <UButton
             :label="t('auth.turnOffMfa')"
             size="sm"
-            color="neutral"
+            color="error"
             variant="soft"
             @click="start('disable')"
           />

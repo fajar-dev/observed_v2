@@ -22,7 +22,7 @@ Middleware authenticates each request and enforces the role matrix. Every signed
 
 All signed-in users may query all sources. This does not isolate raw metric data between tenants. Administrators control source URLs and credentials. Private network connectivity is intentional; no source network sandbox is provided. Limit administrator access and egress according to installation needs.
 
-The per-user alert pop-up preference changes client presentation only. It does not grant access, change account roles, stop event persistence/streaming, or suppress email delivery. Only the authenticated principal can change their own preference.
+The per-user alert pop-up preference controls client pop-ups and their notification sound. It does not grant access, change account roles, stop event persistence/streaming, or suppress email delivery. Only the authenticated principal can change their own preference.
 
 ## Secrets and transport
 

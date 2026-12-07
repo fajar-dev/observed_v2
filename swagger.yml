@@ -670,7 +670,7 @@ paths:
         - Profile
       operationId: updateNotificationPreferences
       summary: Set realtime alert pop-ups
-      description: "**Access:** Any signed-in user.\n\nPersists realtimeAlertToasts for the current user. False suppresses alert toast presentation only; inbox events, SSE, evaluation and email delivery continue."
+      description: "**Access:** Any signed-in user.\n\nPersists realtimeAlertToasts for the current user. False suppresses alert pop-ups and their notification sound; inbox events, SSE, evaluation and email delivery continue."
       x-access: Any signed-in user.
       x-roles:
         - admin

@@ -22,7 +22,7 @@ To change your password, enter **Current password**, **New password**, and **Rep
 
 ## Alert pop-ups
 
-**Profile → Notifications → Alert pop-ups** controls pop-up messages for new firing and recovery alerts. It is enabled by default and saves automatically.
+**Profile → Notifications → Alert pop-ups** controls pop-up messages and their notification sound for new firing and recovery alerts. It is enabled by default and saves automatically.
 
 Turning it off keeps notifications in your inbox. It does not stop alerts, other confirmation messages, or email delivery. Turning it back on shows future alert pop-ups without replaying older events.
 
@@ -34,6 +34,8 @@ New accounts created through an enabled provider can immediately view all dashbo
 
 Administrators can find provider setup details in the [environment reference](../configuration/environment.md).
 
+
+**Profile → Notifications → Alert pop-ups** also controls the chime for new events. Use **Test sound** to check playback; a click or key press is required to unlock browser audio. See [Notifications](notifications.md#notification-sound).
 
 ## Optional authenticator MFA
 

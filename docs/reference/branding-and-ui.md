@@ -98,3 +98,5 @@ Standalone Appearance and Language icon buttons use the neutral soft variant and
 Alert Hook recipient editors use the shared soft Nuxt UI InputTags variant, semantic spacing, and wrapping tags. Inner tag text inputs keep their intrinsic height while the complete control has the shared minimum control height.
 
 The desktop sidebar footer includes a compact soft-blue help banner above its utility menus. Contact Us opens the public AMTI website in a new tab; a tooltip-labelled help button replaces the banner in the collapsed rail. Copy follows the selected English/Indonesian locale, and colors follow semantic theme tokens.
+
+Profile sign-in methods use the same provider brand marks as authentication buttons, compact soft rows, connection status, and primary soft linking actions. Linked providers show a success badge. Session revocation and Turn off MFA use the danger/error color with the soft variant. Notification settings share the same soft row treatment, with the switch on the right and a responsive preview footer. Profile cards keep their natural height rather than stretching to fill their grid row.

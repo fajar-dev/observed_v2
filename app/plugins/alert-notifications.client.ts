@@ -1,6 +1,7 @@
 import { notificationCondition } from '#shared/utils/alert-condition'
 import type { AuthUser } from '#shared/domain/auth'
 import type { NotificationSnapshot } from '#shared/domain/notification'
+import { NotificationSound } from '~/features/notifications/infrastructure/notification-sound'
 import { NotificationStream } from '~/features/notifications/utils/notification-stream'
 
 export default defineNuxtPlugin({
@@ -19,6 +20,26 @@ export default defineNuxtPlugin({
     )
     const loading = useState('alert-notifications-loading', () => true)
     const toast = useNotifications()
+    const sound = new NotificationSound(() =>
+      typeof window.AudioContext === 'function' ? new AudioContext() : undefined
+    )
+    const unlockSound = (event: Event) => {
+      if (
+        event.isTrusted
+        && user.value?.realtimeAlertToasts !== false
+        && !isDocumentationRoute(route.value.path)
+      ) {
+        void sound.unlock()
+      }
+    }
+
+    document.addEventListener('pointerdown', unlockSound)
+    document.addEventListener('keydown', unlockSound)
+    app.vueApp.onUnmount(() => {
+      document.removeEventListener('pointerdown', unlockSound)
+      document.removeEventListener('keydown', unlockSound)
+      sound.dispose()
+    })
     watch(
       () => user.value?.id,
       () => {
@@ -53,6 +74,10 @@ export default defineNuxtPlugin({
           }
           loading.value = false
           const changed = update.events.some(item => !seen.has(item.id))
+
+          if (changed && user.value?.realtimeAlertToasts !== false) {
+            sound.play()
+          }
 
           if (changed) {
             void app.runWithContext(() => refreshNuxtData('observe:alert-rules'))
@@ -98,6 +123,8 @@ export default defineNuxtPlugin({
               return
             }
 
+            sound.dispose()
+
             for (const id of toastIds) {
               toast.remove(id)
             }
@@ -109,6 +136,7 @@ export default defineNuxtPlugin({
         cleanup(() => {
           stopPreferenceWatch()
           controller.abort()
+          sound.dispose()
 
           for (const id of toastIds) {
             toast.remove(id)
@@ -119,5 +147,7 @@ export default defineNuxtPlugin({
       },
       { immediate: true }
     )
+
+    return { provide: { notificationSound: sound } }
   }
 })

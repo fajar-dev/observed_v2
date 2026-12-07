@@ -113,7 +113,7 @@ For hooks, omitting `password` or `botToken` preserves the saved secret; an empt
 
 ## Alert pop-up preference
 
-AuthUser includes `realtimeAlertToasts: boolean`, default true in the database. `PUT auth/notification-preferences` accepts a strict object containing that property only and updates the principal's own account. False suppresses alert toasts, not streams/inbox or email. The endpoint does not change passwords, names, roles, or sessions.
+AuthUser includes `realtimeAlertToasts: boolean`, default true in the database. `PUT auth/notification-preferences` accepts a strict object containing that property only and updates the principal's own account. False suppresses alert pop-ups and their notification sound, not streams/inbox or email. The endpoint does not change passwords, names, roles, or sessions.
 
 ## Dashboard identity and appearance validation
 

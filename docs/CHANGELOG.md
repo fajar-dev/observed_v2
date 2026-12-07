@@ -2,6 +2,22 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-07 (Dashboard labels)
+
+Tracking issue: [#26 — Add realtime alert sounds and refine monitoring views](https://github.com/fajar-dev/observed_v2/issues/26).
+
+- Removed panel-count labels from dashboard row headers, dashboard library cards, recent dashboard links on Overview, and the dashboard diagnostic header. Folder labels and row controls remain available.
+
+## Unreleased — 2026-12-07 (Profile sign-in methods)
+
+- Refined provider linking with reusable Google/Microsoft brand marks, compact soft rows, explicit connection status and compact primary linking buttons. Notification settings use a matching soft row, right-aligned switch and responsive sound-preview footer.
+- Session Revoke and Turn off MFA actions now use the danger color with the shared soft button variant.
+
+## Unreleased — 2026-12-07 (Realtime notification sound)
+
+- Added a short chime for new firing/recovery events, with no history replay and grouped playback for notification bursts.
+- Included sound in the existing account Alert pop-ups preference and added Test sound in Profile. Audio unlocks through user interaction, stops when pop-ups are disabled or on sign-out, and fails silently when browser playback is unavailable.
+
 ## Unreleased — 2026-12-07 (Sidebar support)
 
 Tracking issue: [#24 — Remove absolute session expiry and add sidebar support](https://github.com/fajar-dev/observed_v2/issues/24).
