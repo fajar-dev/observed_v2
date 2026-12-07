@@ -38,7 +38,7 @@ Daily filenames follow `OBSERVE_TIMEZONE`; record timestamps remain UTC. Disable
 
 ## Testing
 
-Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `ROLE_TEST_DATABASE_URL`, `LOGGING_TEST_DIRECTORY`, `LOGGING_TEST_ENABLED`) are documented in [testing](../development/testing.md). They are not production application settings.
+Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `ROLE_TEST_DATABASE_URL`, `COLLECTION_TEST_DATABASE_URL`, `LOGGING_TEST_DIRECTORY`, `LOGGING_TEST_ENABLED`) are documented in [testing](../development/testing.md). They are not production application settings.
 
 Restart the application process after changing environment values. Editing an environment password does not automatically change an initialized PostgreSQL role's password.
 
@@ -63,3 +63,5 @@ All users see the same configured zone, regardless of browser or operating-syste
 | `OBSERVE_QUERY_TIMEOUT_SECONDS` | `30` | 5–120 seconds for fetching and reading the upstream response |
 
 The application validates these values at startup. Unset or empty values use the defaults. Apply them through `.env` or the process environment and restart the application after changes. Larger limits increase concurrent memory and InfluxDB load. These settings affect InfluxDB queries, including alert and variable queries. Other remote services retain their own limits. No-data and threshold alerts reject truncated results.
+
+Application endpoints use `/api`; the public readiness check is `/health`. Provider redirect registrations must use the `/api/auth/oauth/:provider/callback` URL for this contract. A previous browser refresh cookie scoped to an older API path is not carried to the new path; signing in issues cookies for `/api/auth` without deleting accounts or monitoring data.

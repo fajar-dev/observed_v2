@@ -55,7 +55,7 @@ Run the server directly with Bun. Stop it with Ctrl+C and restart it after rebui
 ## Verify readiness
 
 ```sh
-curl --fail http://localhost:3000/api/health
+curl --fail http://localhost:3000/health
 bun run lint
 bun run typecheck
 bun run test

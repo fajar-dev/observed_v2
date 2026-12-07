@@ -1,3 +1,4 @@
+import { fulfillApi } from '../../tests/browser/support/api-fixture.mjs'
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -134,6 +135,23 @@ const records = {
       userAgent: 'Example browser'
     }
   ],
+  'overview': {
+    dashboards: 1,
+    activeRules: 1,
+    alertHooks: 1,
+    dataSources: 1,
+    recent: [
+      {
+        id: dashboard.id,
+        name: dashboard.name,
+        description: dashboard.description,
+        folder: dashboard.folder,
+        updatedAt: dashboard.updatedAt,
+        revision: 1,
+        panelCount: dashboard.panels.length
+      }
+    ]
+  },
   'data-sources': [source],
   'alert-hooks': [state.first],
   'alert-hooks/options': [
@@ -191,18 +209,24 @@ try {
     colorScheme: 'light'
   })
   await context.addInitScript(() => localStorage.setItem('nuxt-color-mode', 'light'))
-  await context.route('**/api/observe/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+  await context.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+      .replace('/api/', '')
+      .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
+
+    if (path.startsWith('_nuxt_icon/')) {
+      return route.fallback()
+    }
 
     if (path === 'notifications/stream') {
-      return route.fulfill({
+      return fulfillApi(route, {
         contentType: 'text/event-stream',
         body: 'event: notifications\ndata: ' + JSON.stringify(notifications) + '\n\n'
       })
     }
 
     if (path.startsWith('data-sources/') && path.endsWith('/schema')) {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           measurements: ['structural_sensors'],
           fields: ['displacement_mm'],
@@ -212,7 +236,7 @@ try {
     }
 
     if (path === 'queries' && route.request().postDataJSON().query.includes('schema.')) {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           columns: ['_value'],
           rows: [{ _value: 'structural_sensors' }],
@@ -225,13 +249,13 @@ try {
     if (!(path in records)) {
       issues.push('Unexpected application API: ' + path)
 
-      return route.fulfill({
+      return fulfillApi(route, {
         status: 404,
         json: { statusMessage: 'Screenshot fixture not configured' }
       })
     }
 
-    return route.fulfill({ json: records[path] })
+    return fulfillApi(route, { json: records[path] })
   })
   const page = await context.newPage()
   page.on('pageerror', error => issues.push(error.message))

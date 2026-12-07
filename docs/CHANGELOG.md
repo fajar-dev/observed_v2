@@ -2,6 +2,27 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-07 (Server-side collection contracts)
+
+Tracking issue: [#22 — Standardize API contracts and SHMS editing workflows](https://github.com/fajar-dev/observed_v2/issues/22).
+
+- Standardized application routes under `/api` and moved the public health check to `/health`; updated clients, middleware, OAuth callbacks, cookie paths, documentation and tests together.
+- Moved resource search, filters, sorting, counts, and pagination to validated PostgreSQL queries with a consistent items/pagination envelope.
+- Replaced full dashboard lists with summaries; definitions and version snapshots now load only for the selected action. Overview uses server aggregates and header search requests bounded summaries.
+- Added dedicated unpaged source, hook, and folder option endpoints that return every choice with only the metadata needed by selects. Removed duplicate expanded relation IDs from alert summaries and redundant parent IDs from version responses.
+- Updated Nuxt Icon DevTools registration through a pinned compatibility patch to remove the deprecated-API warning without suppressing diagnostics.
+- Standardized settings and inspector overlay headers and inspector action labels. Inspector Data now preserves raw small decimals and integer strings rather than applying panel rounding.
+- Updated frontend consumers, OpenAPI, fixtures, and user/developer contracts together. Existing application data and database tables are retained.
+
+## Unreleased — 2026-12-07 (Static authentication charts)
+
+- Authentication banners now show five static sensor visualizations in a two-card upper row and three-card lower row, including tilt and laser distance, without moving charts or changing readings.
+
+## Unreleased — 2026-12-07 (Shared query code editor)
+
+- Reused the JSON import code editor for Flux and InfluxQL queries through a language-aware shared CodeEditor component. Preserved the query builder, reactive preview, and Ctrl/Cmd+Enter run shortcut.
+- Added Flux lexical highlighting and an InfluxQL SQL dialect with appropriate keywords, quoted identifiers, functions, and macros. Language changes preserve the query text and editor state; semantic colors support light/dark themes.
+
 ## Unreleased — 2026-12-07 (SHMS workflow and database refactor)
 
 Tracking issue: [#20 — Refactor SHMS editors and consolidate database baseline](https://github.com/fajar-dev/observed_v2/issues/20).

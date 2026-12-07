@@ -95,7 +95,7 @@ Advanced query authors can use the [query reference](../reference/query-behavior
 
 The query area lets you work with the language configured on the selected source. In the builder, choose a measurement, value field, aggregation, and any device/tag filters offered by the source. Switch to the code view when you need to inspect or write the generated query. The available measurements and fields come from your source; Observed does not invent them.
 
-Use **Run queries** to refresh the preview. If a selection list is empty, refresh the source metadata and check the connection. Changing the display title does not change which measurement is queried. Use **Field settings** for readable sensor labels. Existing imported labels remain readable; there is no second query display-name input.
+Code view uses a syntax-highlighted editor for the selected Flux or InfluxQL source, with line numbers and undo/redo. Use **Run queries**, Ctrl+Enter, or Cmd+Enter to refresh the preview. If a selection list is empty, refresh the source metadata and check the connection. Changing the display title does not change which measurement is queried. Use **Field settings** for readable sensor labels. Existing imported labels remain readable; there is no second query display-name input.
 
 When adding multiple queries, keep their time range and units compatible if they share an axis. A query can fail while another returns data. Read the error for the failed query rather than assuming every series came from the same result.
 
@@ -179,3 +179,5 @@ The unit selector offers displacement (mm), distance (m), strain (µε), acceler
 All series-color controls live in **Colors and thresholds**. With **Palette**, choose a color for each returned sensor field or restore Automatic. **Fixed color** and **By thresholds** use their own controls; switching mode clears explicit sensor colors so the selected mode takes effect. For tables, color settings appear when colored cells or cell gauges are enabled. Field settings handles labels, units, precision, visibility, and relevant column/axis overrides rather than duplicating color controls. Flux sensor fields come from `_field`; time and query metadata are not offered as sensor fields. Table settings still expose the actual returned columns.
 
 Pie is no longer a supported visualization. Native/Grafana JSON imports convert Pie to Bar with a warning. Previously saved local Pie panels and revision snapshots were converted before the clean database baseline was adopted. Panel identifiers, queries, options, and grid coordinates are preserved.
+
+Query inspector uses raw source values in its Data tab. It preserves small decimals and large integer strings without applying panel decimal settings, units, value mappings or renamed fields. CSV and JSON retain the underlying results. Inspector actions use the same label in panel menus and the editor; settings and inspector drawers use title-only headers consistent with other form overlays.

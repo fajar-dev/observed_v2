@@ -32,7 +32,7 @@ Desktop retains its inset content frame, collapsible sidebar, solid active navig
 
 ## Contracts and verification
 
-Notification responses now expose event history and realtime updates without read-state fields or a mutation endpoint. Other `/api/observe` routes, documented configuration identifiers, native dashboard JSON, and shared monitoring visibility now follow role-based authorization. The generated OpenAPI specification covers 61 HTTP operations and 64 schemas. Documentation describes the rewritten structure and explicit baseline transition; synthetic screenshots illustrate the shared UI.
+Notification responses now expose event history and realtime updates without read-state fields or a mutation endpoint. Other `/api` routes, documented configuration identifiers, native dashboard JSON, and shared monitoring visibility now follow role-based authorization. The generated OpenAPI specification covers 65 HTTP operations and 78 schemas. Documentation describes the rewritten structure and explicit baseline transition; synthetic screenshots illustrate the shared UI.
 
 Run the commands in [Testing and quality checks](testing.md). Checks include formatting, lint, TypeScript, unit tests, architecture inventory, documentation/OpenAPI validation, advisory audit, compiled output, PostgreSQL integration, browser fixtures, and isolated live flows. Report observed results for the current revision rather than reusing historical counts.
 
@@ -48,21 +48,21 @@ Browser verification uses synthetic API fixtures and disposable live databases. 
 
 | Check | Observed result |
 | --- | --- |
-| Source inventory | 355 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
-| Unit tests | 164 passed across 37 files |
-| PostgreSQL integration | Eight passed across five isolated-database files |
-| Fixture browsers | 56 checks passed, including desktop/mobile, light/dark, public documentation, editor workflows, layouts, and HTTP/HTTPS origins |
-| Live browsers | Six executions passed: roles, MFA, realtime inbox, local SMTP/resource forms, and file logging enabled/disabled |
-| Dependencies | No advisories among 1,054 checked packages |
-| Documentation/API | 41 Markdown guides, five examples, 61 HTTP operations, and 64 schemas validated |
-| Database transition | Private backup, catalog comparison, and transactional application-row fingerprints; no application records deleted |
+| Source inventory | 367 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
+| Unit tests | 173 passed across 41 files |
+| PostgreSQL integration | Nine passed across six isolated-database files |
+| Fixture browsers | 58 checks passed across the broad run and targeted reruns, including desktop/mobile, light/dark, public documentation, editor workflows, layouts, and HTTP/HTTPS origins |
+| Live browsers | Eight executions passed: collection contracts, browser console audit, roles, MFA, realtime inbox, local SMTP/resource forms, and file logging enabled/disabled |
+| Dependencies | No advisories among 1,055 checked packages |
+| Documentation/API | 41 Markdown guides, five examples, 65 HTTP operations, and 78 schemas validated |
+| Current database changes | No schema migration or active database changes; all persistence verification used disposable test databases |
 
-The broad browser run exposed outdated selectors for the new Add panel title, mobile editor tabs, documentation image descriptions, and the intentionally removed authentication Appearance control. Those tests were corrected and rerun successfully. File-upload inspection now excludes its hidden native input and distinguishes the upload description from modal subtitles.
+The broad browser run exposed four outdated fixture expectations for overlay subtitles, Overview aggregates, and public icon requests on HTTP/HTTPS origins. All four were corrected and passed targeted reruns. Live tests were updated to fetch rule details before write commands, because collection summaries intentionally omit queries and source IDs. The console audit recorded no warnings, errors, or uncaught exceptions on the exercised desktop/light and mobile/dark routes.
 
 ## Verification limits and retained decisions
 
 - Real Google/Microsoft consent and callbacks require provider configuration; local service tests use fake provider/account/vault/clock ports.
 - External customer InfluxDB and SMTP availability is outside isolated testing. Delivery tests use simulated metrics and local SMTP capture.
 - The existing permissive Origin and forwarded-header policy remains documented in the [security review](security-review.md).
-- Upstream Nuxt development warnings and large lazy vendor chunks are reported rather than hidden.
+- Nuxt Icon DevTools registration is patched to the current dock API. Application chunks have an enforced 500,000-byte limit; isolated lazy ELK and Swagger distributions have a 2,000,000-byte limit. The verified build emitted no warnings.
 - Reachability checks do not prove every export is used or eliminate the need for runtime monitoring and future regression tests.

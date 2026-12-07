@@ -2,6 +2,14 @@
 
 This reference describes implementation details for developers and advanced query authors. For everyday use, start with [panels](../guides/panels-and-queries.md) and [variables](../guides/variables.md).
 
+## Query code editor
+
+Query code mode uses the same shared CodeMirror component as dashboard JSON import and Advanced settings. It automatically selects Flux or InfluxQL highlighting from the selected data source, while JSON inputs retain their JSON language support. Changing a source/language reconfigures highlighting without replacing the document or its editing history.
+
+The editor provides line numbers, bracket matching, undo/redo, wrapping, and a bounded scroll area. Ctrl+Enter or Cmd+Enter runs the current query or alert preview. Query builder behavior, metadata discovery, source bindings, server validation, and query execution remain unchanged. Highlighting assists editing; it does not validate query semantics or contact InfluxDB.
+
+Flux lexical rules follow the [Flux specification](https://docs.influxdata.com/flux/v0/spec/lexical-elements/). InfluxQL uses a configured CodeMirror SQL dialect with [InfluxQL keywords and quoting rules](https://docs.influxdata.com/influxdb/v1/query_language/spec/), including source identifiers, functions, and time macros. Colors use the application's semantic tokens in light and dark modes.
+
 ## Flux example
 
 ```flux

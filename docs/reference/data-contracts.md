@@ -134,4 +134,10 @@ Password sign-in accepts `rememberMe: boolean`, defaulting to false. It controls
 
 ## Public authentication configuration
 
-`GET /api/observe/auth/config` returns `setupRequired`, enabled `providers`, and the public `company` label sourced from `APP_COMPANY`. It exposes no credentials. The company name is plain text and is not localized; unset or blank values default to AMTI. Restart the server after changing this environment value; no rebuild is required.
+`GET /api/auth/config` returns `setupRequired`, enabled `providers`, and the public `company` label sourced from `APP_COMPANY`. It exposes no credentials. The company name is plain text and is not localized; unset or blank values default to AMTI. Restart the server after changing this environment value; no rebuild is required.
+
+## Resource collection read models
+
+Resource lists use the shared [collection contract](../../shared/domain/collection.ts) and [catalog types](../../shared/domain/catalog.ts). Pagination metadata describes the complete filtered result. List responses contain summaries rather than write definitions: dashboard panel counts replace full panel arrays, rule source references are represented once, and version lists omit snapshots. Detail reads are lazy. See [API collection parameters](api.md#collection-parameters) for bounds, filters, sorting, complete option catalogs, and cursor-specific notification behavior.
+
+Variable resolution intentionally distinguishes `selections` (the UI choice, including an All marker) from `values` (expanded query interpolation values). They can match for a single choice but are not interchangeable; clients must not replace one with the other.

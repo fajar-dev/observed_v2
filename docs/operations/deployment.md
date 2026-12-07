@@ -21,10 +21,10 @@ Use a dedicated QA database for built-server verification. Keep the application 
 
 ## Health and diagnostics
 
-`GET /api/health` is public, uses `Cache-Control: no-store`, and returns `{"status":"ok"}` (200) or `{"status":"unavailable"}` (503). It checks PostgreSQL connectivity and migration readiness, not individual InfluxDB, SMTP, or OAuth services.
+`GET /health` is public, uses `Cache-Control: no-store`, and returns `{"status":"ok"}` (200) or `{"status":"unavailable"}` (503). It checks PostgreSQL connectivity and migration readiness, not individual InfluxDB, SMTP, or OAuth services.
 
 ```sh
-curl --fail http://localhost:3000/api/health
+curl --fail http://localhost:3000/health
 ```
 
 Inspect terminal output and test source/SMTP connections through Configuration. Never include environment secrets, credentials, password hashes, tokens, or raw cookies in issue reports.

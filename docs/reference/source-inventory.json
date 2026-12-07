@@ -1,11 +1,12 @@
 {
-  "runtimeModules": 355,
+  "runtimeModules": 367,
   "styleSheets": 7,
   "featureModules": [
     "alert-hooks",
     "alerts",
     "api-documentation",
     "auth",
+    "catalog",
     "configuration",
     "dashboards",
     "data-sources",
@@ -40,7 +41,7 @@
     },
     {
       "path": "app/assets/styles/auth.css",
-      "lines": 286,
+      "lines": 255,
       "reachable": null
     },
     {
@@ -75,7 +76,7 @@
     },
     {
       "path": "app/features/alert-hooks/components/AlertHooks.vue",
-      "lines": 174,
+      "lines": 175,
       "reachable": true
     },
     {
@@ -85,12 +86,12 @@
     },
     {
       "path": "app/features/alert-hooks/composables/useAlertHookResources.ts",
-      "lines": 5,
+      "lines": 3,
       "reachable": true
     },
     {
       "path": "app/features/alert-hooks/composables/useAlertHooksController.ts",
-      "lines": 158,
+      "lines": 161,
       "reachable": true
     },
     {
@@ -105,17 +106,12 @@
     },
     {
       "path": "app/features/alerts/components/AlertRuleEditor.vue",
-      "lines": 263,
+      "lines": 261,
       "reachable": true
     },
     {
       "path": "app/features/alerts/components/AlertRuleSettings.vue",
-      "lines": 191,
-      "reachable": true
-    },
-    {
-      "path": "app/features/alerts/composables/useAlertResources.ts",
-      "lines": 3,
+      "lines": 195,
       "reachable": true
     },
     {
@@ -140,7 +136,7 @@
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 329,
+      "lines": 330,
       "reachable": true
     },
     {
@@ -175,12 +171,12 @@
     },
     {
       "path": "app/features/auth/components/AuthSignalChart.vue",
-      "lines": 113,
+      "lines": 162,
       "reachable": true
     },
     {
       "path": "app/features/auth/components/AuthSignalPreview.vue",
-      "lines": 71,
+      "lines": 89,
       "reachable": true
     },
     {
@@ -200,12 +196,7 @@
     },
     {
       "path": "app/features/auth/components/ProfileSessions.vue",
-      "lines": 133,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/composables/useAuthSignalAnimation.ts",
-      "lines": 44,
+      "lines": 120,
       "reachable": true
     },
     {
@@ -220,7 +211,7 @@
     },
     {
       "path": "app/features/auth/composables/useProfile.ts",
-      "lines": 145,
+      "lines": 146,
       "reachable": true
     },
     {
@@ -230,7 +221,7 @@
     },
     {
       "path": "app/features/auth/composables/useUsers.ts",
-      "lines": 131,
+      "lines": 126,
       "reachable": true
     },
     {
@@ -240,7 +231,7 @@
     },
     {
       "path": "app/features/auth/views/ProfileView.vue",
-      "lines": 201,
+      "lines": 205,
       "reachable": true
     },
     {
@@ -250,7 +241,7 @@
     },
     {
       "path": "app/features/auth/views/UsersView.vue",
-      "lines": 272,
+      "lines": 273,
       "reachable": true
     },
     {
@@ -265,7 +256,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardDiagnostics.vue",
-      "lines": 183,
+      "lines": 177,
       "reachable": true
     },
     {
@@ -280,12 +271,12 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardImportDialog.vue",
-      "lines": 203,
+      "lines": 202,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardImportSources.vue",
-      "lines": 147,
+      "lines": 145,
       "reachable": true
     },
     {
@@ -305,17 +296,17 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardSettingsDrawer.vue",
-      "lines": 190,
+      "lines": 196,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardVariableSettings.vue",
-      "lines": 216,
+      "lines": 221,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardVariables.vue",
-      "lines": 60,
+      "lines": 68,
       "reachable": true
     },
     {
@@ -325,12 +316,12 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardEditor.ts",
-      "lines": 295,
+      "lines": 303,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardImport.ts",
-      "lines": 306,
+      "lines": 309,
       "reachable": true
     },
     {
@@ -340,7 +331,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardLibrary.ts",
-      "lines": 198,
+      "lines": 196,
       "reachable": true
     },
     {
@@ -350,7 +341,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardResources.ts",
-      "lines": 4,
+      "lines": 3,
       "reachable": true
     },
     {
@@ -360,7 +351,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardSettings.ts",
-      "lines": 135,
+      "lines": 156,
       "reachable": true
     },
     {
@@ -390,7 +381,7 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 271,
+      "lines": 273,
       "reachable": true
     },
     {
@@ -400,7 +391,7 @@
     },
     {
       "path": "app/features/data-sources/composables/useDataSourceManagement.ts",
-      "lines": 177,
+      "lines": 184,
       "reachable": true
     },
     {
@@ -485,7 +476,7 @@
     },
     {
       "path": "app/features/overview/composables/useOverview.ts",
-      "lines": 96,
+      "lines": 64,
       "reachable": true
     },
     {
@@ -510,7 +501,7 @@
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 189,
+      "lines": 192,
       "reachable": true
     },
     {
@@ -565,7 +556,7 @@
     },
     {
       "path": "app/features/panels/composables/usePanelEditor.ts",
-      "lines": 246,
+      "lines": 242,
       "reachable": true
     },
     {
@@ -595,17 +586,17 @@
     },
     {
       "path": "app/features/queries/components/QueryEditor.vue",
-      "lines": 214,
+      "lines": 196,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryInspector.vue",
-      "lines": 104,
+      "lines": 105,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryVisualization.vue",
-      "lines": 360,
+      "lines": 378,
       "reachable": true
     },
     {
@@ -620,7 +611,7 @@
     },
     {
       "path": "app/features/queries/composables/useQueryBuilder.ts",
-      "lines": 207,
+      "lines": 205,
       "reachable": true
     },
     {
@@ -645,7 +636,7 @@
     },
     {
       "path": "app/features/queries/domain/query-result.ts",
-      "lines": 7,
+      "lines": 21,
       "reachable": true
     },
     {
@@ -785,7 +776,7 @@
     },
     {
       "path": "app/shared/components/layout/ApplicationHeader.vue",
-      "lines": 121,
+      "lines": 132,
       "reachable": true
     },
     {
@@ -801,6 +792,11 @@
     {
       "path": "app/shared/components/ui/ApplicationPage.vue",
       "lines": 28,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/ui/CodeEditor.vue",
+      "lines": 163,
       "reachable": true
     },
     {
@@ -834,11 +830,6 @@
       "reachable": true
     },
     {
-      "path": "app/shared/components/ui/JsonCodeEditor.vue",
-      "lines": 116,
-      "reachable": true
-    },
-    {
       "path": "app/shared/components/ui/LanguageMenu.vue",
       "lines": 52,
       "reachable": true
@@ -851,6 +842,11 @@
     {
       "path": "app/shared/components/ui/PasswordInput.vue",
       "lines": 38,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/ui/ResourceSelect.vue",
+      "lines": 56,
       "reachable": true
     },
     {
@@ -870,7 +866,7 @@
     },
     {
       "path": "app/shared/composables/useAppBreadcrumb.ts",
-      "lines": 69,
+      "lines": 66,
       "reachable": true
     },
     {
@@ -881,11 +877,6 @@
     {
       "path": "app/shared/composables/useAsyncAction.ts",
       "lines": 27,
-      "reachable": true
-    },
-    {
-      "path": "app/shared/composables/useListPagination.ts",
-      "lines": 29,
       "reachable": true
     },
     {
@@ -909,8 +900,13 @@
       "reachable": true
     },
     {
-      "path": "app/shared/composables/useResourceCollection.ts",
-      "lines": 30,
+      "path": "app/shared/composables/useResourceOptions.ts",
+      "lines": 9,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/composables/useServerCollection.ts",
+      "lines": 82,
       "reachable": true
     },
     {
@@ -920,12 +916,17 @@
     },
     {
       "path": "app/shared/http/application-api.ts",
-      "lines": 66,
+      "lines": 67,
       "reachable": true
     },
     {
       "path": "app/shared/http/session-renewal.ts",
       "lines": 26,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/utils/code-editor-languages.ts",
+      "lines": 46,
       "reachable": true
     },
     {
@@ -949,6 +950,11 @@
       "reachable": true
     },
     {
+      "path": "app/shared/utils/flux-language.ts",
+      "lines": 130,
+      "reachable": true
+    },
+    {
       "path": "app/shared/utils/localization.ts",
       "lines": 8,
       "reachable": true
@@ -959,318 +965,333 @@
       "reachable": null
     },
     {
-      "path": "server/api/health.get.ts",
-      "lines": 19,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/alert-hooks/[id].delete.ts",
+      "path": "server/api/alert-hooks/[id].delete.ts",
       "lines": 7,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-hooks/[id].put.ts",
+      "path": "server/api/alert-hooks/[id].put.ts",
       "lines": 8,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-hooks/[id]/test.post.ts",
+      "path": "server/api/alert-hooks/[id]/test.post.ts",
       "lines": 9,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-hooks/index.get.ts",
-      "lines": 4,
+      "path": "server/api/alert-hooks/index.get.ts",
+      "lines": 7,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-hooks/index.post.ts",
+      "path": "server/api/alert-hooks/index.post.ts",
       "lines": 8,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-hooks/options.get.ts",
-      "lines": 4,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/alert-rules/[id].delete.ts",
+      "path": "server/api/alert-hooks/options.get.ts",
       "lines": 9,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-rules/[id].get.ts",
+      "path": "server/api/alert-rules/[id].delete.ts",
+      "lines": 9,
+      "reachable": true
+    },
+    {
+      "path": "server/api/alert-rules/[id].get.ts",
       "lines": 5,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-rules/[id].put.ts",
+      "path": "server/api/alert-rules/[id].put.ts",
       "lines": 10,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-rules/[id]/evaluate.post.ts",
+      "path": "server/api/alert-rules/[id]/evaluate.post.ts",
       "lines": 7,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-rules/index.get.ts",
-      "lines": 4,
+      "path": "server/api/alert-rules/index.get.ts",
+      "lines": 7,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-rules/index.post.ts",
+      "path": "server/api/alert-rules/index.post.ts",
       "lines": 10,
       "reachable": true
     },
     {
-      "path": "server/api/observe/alert-rules/preview.post.ts",
+      "path": "server/api/alert-rules/preview.post.ts",
       "lines": 10,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/config.get.ts",
+      "path": "server/api/auth/config.get.ts",
       "lines": 12,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/me.get.ts",
+      "path": "server/api/auth/me.get.ts",
       "lines": 4,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/mfa/confirm.post.ts",
+      "path": "server/api/auth/mfa/confirm.post.ts",
       "lines": 12,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/mfa/disable.post.ts",
+      "path": "server/api/auth/mfa/disable.post.ts",
       "lines": 18,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/mfa/enroll.post.ts",
+      "path": "server/api/auth/mfa/enroll.post.ts",
       "lines": 11,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/mfa/index.get.ts",
+      "path": "server/api/auth/mfa/index.get.ts",
       "lines": 7,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/mfa/recovery-codes.post.ts",
+      "path": "server/api/auth/mfa/recovery-codes.post.ts",
       "lines": 18,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/mfa/verify.post.ts",
+      "path": "server/api/auth/mfa/verify.post.ts",
       "lines": 19,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/notification-preferences.put.ts",
+      "path": "server/api/auth/notification-preferences.put.ts",
       "lines": 12,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/oauth/[provider]/callback.get.ts",
+      "path": "server/api/auth/oauth/[provider]/callback.get.ts",
       "lines": 40,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/oauth/[provider]/index.get.ts",
+      "path": "server/api/auth/oauth/[provider]/index.get.ts",
       "lines": 28,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/profile.put.ts",
+      "path": "server/api/auth/profile.put.ts",
       "lines": 16,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/providers.get.ts",
+      "path": "server/api/auth/providers.get.ts",
       "lines": 7,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/refresh.post.ts",
+      "path": "server/api/auth/refresh.post.ts",
       "lines": 18,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/session.get.ts",
+      "path": "server/api/auth/session.get.ts",
       "lines": 27,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/sessions.delete.ts",
+      "path": "server/api/auth/sessions.delete.ts",
       "lines": 17,
       "reachable": true
     },
     {
-      "path": "server/api/observe/auth/sessions.get.ts",
-      "lines": 9,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/auth/setup.post.ts",
-      "lines": 16,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/auth/sign-in.post.ts",
-      "lines": 19,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/auth/sign-out.post.ts",
-      "lines": 24,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/auth/time-zone.get.ts",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-folders/[id].delete.ts",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-folders/index.get.ts",
-      "lines": 4,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-folders/index.post.ts",
-      "lines": 8,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-imports/check.post.ts",
-      "lines": 8,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-imports/preview.post.ts",
-      "lines": 8,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id].delete.ts",
-      "lines": 9,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id].get.ts",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id].put.ts",
-      "lines": 10,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id]/diagnostics.post.ts",
-      "lines": 9,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id]/restore-import.post.ts",
-      "lines": 17,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id]/versions.get.ts",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/index.get.ts",
-      "lines": 4,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/index.post.ts",
-      "lines": 10,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/data-sources/[id].delete.ts",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/data-sources/[id].put.ts",
-      "lines": 11,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/data-sources/[id]/test.post.ts",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/data-sources/index.get.ts",
-      "lines": 4,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/data-sources/index.post.ts",
-      "lines": 8,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/notifications/index.get.ts",
-      "lines": 39,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/notifications/stream.get.ts",
-      "lines": 37,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/queries/index.post.ts",
-      "lines": 8,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/users/[id].delete.ts",
-      "lines": 10,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/users/[id].put.ts",
+      "path": "server/api/auth/sessions.get.ts",
       "lines": 13,
       "reachable": true
     },
     {
-      "path": "server/api/observe/users/index.get.ts",
+      "path": "server/api/auth/setup.post.ts",
+      "lines": 16,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth/sign-in.post.ts",
+      "lines": 19,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth/sign-out.post.ts",
+      "lines": 24,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth/time-zone.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboard-folders/[id].delete.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboard-folders/index.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboard-folders/index.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboard-folders/options.get.ts",
+      "lines": 9,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboard-imports/check.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboard-imports/preview.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/[id].delete.ts",
+      "lines": 9,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/[id].get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/[id].put.ts",
+      "lines": 10,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/[id]/diagnostics.post.ts",
+      "lines": 9,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/[id]/restore-import.post.ts",
+      "lines": 17,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/[id]/versions.get.ts",
+      "lines": 10,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/[id]/versions/[versionId].get.ts",
+      "lines": 17,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/index.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/index.post.ts",
+      "lines": 10,
+      "reachable": true
+    },
+    {
+      "path": "server/api/data-sources/[id].delete.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/data-sources/[id].put.ts",
+      "lines": 11,
+      "reachable": true
+    },
+    {
+      "path": "server/api/data-sources/[id]/test.post.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/data-sources/index.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/data-sources/index.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/data-sources/options.get.ts",
+      "lines": 9,
+      "reachable": true
+    },
+    {
+      "path": "server/api/notifications/index.get.ts",
+      "lines": 39,
+      "reachable": true
+    },
+    {
+      "path": "server/api/notifications/stream.get.ts",
+      "lines": 37,
+      "reachable": true
+    },
+    {
+      "path": "server/api/overview.get.ts",
       "lines": 4,
       "reachable": true
     },
     {
-      "path": "server/api/observe/users/index.post.ts",
+      "path": "server/api/queries/index.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/users/[id].delete.ts",
+      "lines": 10,
+      "reachable": true
+    },
+    {
+      "path": "server/api/users/[id].put.ts",
+      "lines": 13,
+      "reachable": true
+    },
+    {
+      "path": "server/api/users/index.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/users/index.post.ts",
       "lines": 12,
       "reachable": true
     },
     {
-      "path": "server/api/observe/variables/resolve.post.ts",
+      "path": "server/api/variables/resolve.post.ts",
       "lines": 8,
       "reachable": true
     },
     {
       "path": "server/bootstrap/application.ts",
-      "lines": 124,
+      "lines": 127,
       "reachable": true
     },
     {
       "path": "server/bootstrap/authentication.ts",
-      "lines": 36,
+      "lines": 34,
       "reachable": true
     },
     {
@@ -1295,7 +1316,7 @@
     },
     {
       "path": "server/bootstrap/resources.ts",
-      "lines": 33,
+      "lines": 32,
       "reachable": true
     },
     {
@@ -1330,7 +1351,7 @@
     },
     {
       "path": "server/features/alert-hooks/application/alert-hook.service.ts",
-      "lines": 190,
+      "lines": 179,
       "reachable": true
     },
     {
@@ -1360,7 +1381,7 @@
     },
     {
       "path": "server/features/alerts/application/alert.service.ts",
-      "lines": 280,
+      "lines": 274,
       "reachable": true
     },
     {
@@ -1390,7 +1411,7 @@
     },
     {
       "path": "server/features/auth/application/auth.service.ts",
-      "lines": 286,
+      "lines": 278,
       "reachable": true
     },
     {
@@ -1405,7 +1426,7 @@
     },
     {
       "path": "server/features/auth/domain/authentication.ports.ts",
-      "lines": 75,
+      "lines": 72,
       "reachable": true
     },
     {
@@ -1420,7 +1441,7 @@
     },
     {
       "path": "server/features/auth/infrastructure/account.repository.ts",
-      "lines": 230,
+      "lines": 223,
       "reachable": true
     },
     {
@@ -1455,7 +1476,7 @@
     },
     {
       "path": "server/features/auth/infrastructure/session.repository.ts",
-      "lines": 221,
+      "lines": 192,
       "reachable": true
     },
     {
@@ -1469,18 +1490,38 @@
       "reachable": true
     },
     {
+      "path": "server/features/catalog/application/catalog.service.ts",
+      "lines": 24,
+      "reachable": true
+    },
+    {
+      "path": "server/features/catalog/domain/catalog.repository.ts",
+      "lines": 23,
+      "reachable": true
+    },
+    {
+      "path": "server/features/catalog/infrastructure/catalog-definition.ts",
+      "lines": 237,
+      "reachable": true
+    },
+    {
+      "path": "server/features/catalog/infrastructure/catalog.repository.ts",
+      "lines": 152,
+      "reachable": true
+    },
+    {
       "path": "server/features/dashboards/application/dashboard-diagnostics.ts",
       "lines": 108,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/application/dashboard.service.ts",
-      "lines": 214,
+      "lines": 220,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/domain/dashboard.repository.ts",
-      "lines": 7,
+      "lines": 6,
       "reachable": true
     },
     {
@@ -1490,7 +1531,7 @@
     },
     {
       "path": "server/features/dashboards/infrastructure/dashboard.repository.ts",
-      "lines": 90,
+      "lines": 72,
       "reachable": true
     },
     {
@@ -1550,7 +1591,7 @@
     },
     {
       "path": "server/http/access-policy.ts",
-      "lines": 101,
+      "lines": 105,
       "reachable": true
     },
     {
@@ -1561,6 +1602,11 @@
     {
       "path": "server/http/authentication.ts",
       "lines": 103,
+      "reachable": true
+    },
+    {
+      "path": "server/http/collection-query.ts",
+      "lines": 27,
       "reachable": true
     },
     {
@@ -1575,7 +1621,7 @@
     },
     {
       "path": "server/middleware/authorization.ts",
-      "lines": 62,
+      "lines": 63,
       "reachable": true
     },
     {
@@ -1694,6 +1740,11 @@
       "reachable": true
     },
     {
+      "path": "server/routes/health.get.ts",
+      "lines": 19,
+      "reachable": true
+    },
+    {
       "path": "server/routes/swagger.yml.get.ts",
       "lines": 12,
       "reachable": true
@@ -1729,6 +1780,16 @@
       "reachable": true
     },
     {
+      "path": "shared/domain/catalog.ts",
+      "lines": 65,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/collection.ts",
+      "lines": 52,
+      "reachable": true
+    },
+    {
       "path": "shared/domain/common.ts",
       "lines": 14,
       "reachable": true
@@ -1745,7 +1806,7 @@
     },
     {
       "path": "shared/domain/data-source.ts",
-      "lines": 45,
+      "lines": 48,
       "reachable": true
     },
     {
