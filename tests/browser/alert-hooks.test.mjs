@@ -190,7 +190,49 @@ test('Email and Telegram hooks own recipients while alert rules select one, both
         exact: true
       })
       await dialog.waitFor()
-      await dialog.getByRole('textbox', { name: /^Rule name/ }).fill('Strain threshold')
+      await dialog
+        .getByRole('button', {
+          name: 'Rule settings',
+          exact: true
+        })
+        .click()
+      await dialog
+        .getByRole('button', {
+          name: 'Save rule',
+          exact: true
+        })
+        .click()
+      const ruleName = dialog.getByRole('textbox', { name: /^Rule name/ })
+      await ruleName.waitFor()
+      assert.equal(
+        await dialog
+          .getByRole('button', {
+            name: 'Rule settings',
+            exact: true
+          })
+          .getAttribute('aria-expanded'),
+        'true'
+      )
+      await ruleName.fill('Strain threshold')
+
+      for (const name of [
+        'Query',
+        'Alert condition',
+        'Rule settings',
+        'Evaluation',
+        'Notifications'
+      ]) {
+        const group = dialog.getByRole('button', {
+          name,
+          exact: true
+        })
+        assert.equal(await group.getAttribute('aria-expanded'), 'true')
+        await group.click()
+        assert.equal(await group.getAttribute('aria-expanded'), 'false')
+        await group.click()
+      }
+
+      assert.equal(await ruleName.inputValue(), 'Strain threshold')
       await dialog
         .getByRole('tab', {
           name: 'Code',
