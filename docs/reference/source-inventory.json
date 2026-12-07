@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 368,
+  "runtimeModules": 372,
   "styleSheets": 7,
   "featureModules": [
     "alert-hooks",
@@ -166,7 +166,12 @@
     },
     {
       "path": "app/features/auth/components/AuthProviderButton.vue",
-      "lines": 74,
+      "lines": 29,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/AuthProviderLogo.vue",
+      "lines": 54,
       "reachable": true
     },
     {
@@ -195,8 +200,18 @@
       "reachable": true
     },
     {
+      "path": "app/features/auth/components/ProfileNotificationSettings.vue",
+      "lines": 71,
+      "reachable": true
+    },
+    {
       "path": "app/features/auth/components/ProfileSessions.vue",
       "lines": 120,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/ProfileSignInMethods.vue",
+      "lines": 63,
       "reachable": true
     },
     {
@@ -231,7 +246,7 @@
     },
     {
       "path": "app/features/auth/views/ProfileView.vue",
-      "lines": 205,
+      "lines": 190,
       "reachable": true
     },
     {
@@ -266,7 +281,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardGrid.vue",
-      "lines": 197,
+      "lines": 196,
       "reachable": true
     },
     {
@@ -465,13 +480,18 @@
       "reachable": true
     },
     {
+      "path": "app/features/notifications/infrastructure/notification-sound.ts",
+      "lines": 107,
+      "reachable": true
+    },
+    {
       "path": "app/features/notifications/utils/notification-stream.ts",
       "lines": 113,
       "reachable": true
     },
     {
       "path": "app/features/overview/components/OverviewDashboardLink.vue",
-      "lines": 42,
+      "lines": 41,
       "reachable": true
     },
     {
@@ -736,7 +756,7 @@
     },
     {
       "path": "app/plugins/alert-notifications.client.ts",
-      "lines": 123,
+      "lines": 153,
       "reachable": true
     },
     {

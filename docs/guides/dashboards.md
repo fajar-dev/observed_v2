@@ -10,6 +10,8 @@ The toolbar shows the title/description, time range, manual refresh, and refresh
 
 Use panel menu → **Inspect data** to examine query results. **Check panel data** in the dashboard menu diagnoses variables and panels, distinguishing ready data, empty results, errors, and missing configuration.
 
+Dashboard row headers show their title and expand/collapse control without a panel count. The dashboard library and recent dashboard links show folder labels without panel-count suffixes.
+
 ## Editing
 
 Creating/importing dashboards and adding new panels requires a configured data source. If none is configured, the source-dependent controls are disabled and a message explains the next step. A configured source still needs a working connection. Existing dashboards can still be read and edited, including settings, rows, and panel removal.

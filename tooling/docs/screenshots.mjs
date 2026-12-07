@@ -117,7 +117,7 @@ const records = {
   'auth/config': {
     company: 'Example Structural Monitoring',
     setupRequired: false,
-    providers: []
+    providers: ['google', 'microsoft']
   },
   'auth/me': user,
   'auth/mfa': {
@@ -125,13 +125,12 @@ const records = {
     hasPassword: true,
     recoveryCodesRemaining: 0
   },
-  'auth/providers': [],
+  'auth/providers': ['google'],
   'auth/sessions': [
     {
       id: 'demo-session',
       current: true,
       createdAt: user.createdAt,
-      expiresAt: '2027-01-10T08:00:00Z',
       userAgent: 'Example browser'
     }
   ],

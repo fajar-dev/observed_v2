@@ -41,7 +41,7 @@ This is repository context, not an instruction to implement every idea mentioned
 - Kiosk retains toolbar/variables/time/refresh/exit while hiding edit/actions and the global shell.
 - Firing/recovery follows transitions; no_data/error is not recovery; preview never notifies. The scheduler always runs; pause is per rule. Do not reintroduce global scheduler or domain/network environment switches.
 - Notification cursors remain bigint strings, streams recheck authentication, and streams clean up on logout.
-- Alert pop-ups default on and persist per account. Turning them off affects alert toasts only; inbox updates and other notifications remain active.
+- Alert pop-ups default on and persist per account. Turning them off stops alert pop-ups and their sound; inbox updates and other notifications remain active.
 - Prefer Nuxt UI and semantic tokens. Toasts require a title and useful description, without progress. Do not add UAlert.
 - Do not restore Playground, Grafana ID import, stars/sharing, dashboard tags, per-resource grants, or notification read tracking without an explicit new feature request.
 - Use English for documentation, source UI/notification copy, examples, and comments. Keep English and Indonesian application catalogs aligned when changing UI copy, and regenerate the application-message lookup. Preserve proper names, public/persisted identifiers, and user-authored content.

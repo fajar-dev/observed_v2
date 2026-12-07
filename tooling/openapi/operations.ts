@@ -227,7 +227,7 @@ export const operations: OperationDefinition[] = [
     signedIn,
     'AuthUser',
     'NotificationPreferencesInput',
-    'Persists realtimeAlertToasts for the current user. False suppresses alert toast presentation only; inbox events, SSE, evaluation and email delivery continue.'
+    'Persists realtimeAlertToasts for the current user. False suppresses alert pop-ups and their notification sound; inbox events, SSE, evaluation and email delivery continue.'
   ),
   op(
     'get',
