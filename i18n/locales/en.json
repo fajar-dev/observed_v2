@@ -204,7 +204,7 @@
     "setUpObserved": "Set up Observed",
     "setupFailed": "Setup failed",
     "setupKey": "Setup key",
-    "showAlertUpdatesOnScreenYourInboxStaysActive": "Show alert updates on screen. Your inbox stays active.",
+    "showAlertUpdatesOnScreenYourInboxStaysActive": "Show new alert pop-ups with a notification sound. Your inbox stays active.",
     "signIn": "Sign in",
     "signInFailed": "Sign-in failed",
     "signInMethods": "Sign-in methods",
@@ -243,7 +243,11 @@
     "accelerometer": "Accelerometer",
     "temperature": "Temperature",
     "tiltMeter": "Tilt Meter",
-    "laserDistanceMeter": "Laser Distance Meter"
+    "laserDistanceMeter": "Laser Distance Meter",
+    "linkAccountDescription": "Link an account for another way to sign in.",
+    "accountConnected": "Connected to your account",
+    "notLinked": "Not linked",
+    "linkAccount": "Link"
   },
   "choices": {
     "auto": "auto",
@@ -735,7 +739,9 @@
     "notificationsAvailable": "Notifications available",
     "recovered": "Recovered",
     "retryLoadingNotifications": "Retry loading notifications",
-    "viewAlerts": "View alerts"
+    "viewAlerts": "View alerts",
+    "testSound": "Test sound",
+    "soundInteractionHint": "Click or press a key once to enable sound. Check your device volume if you cannot hear it."
   },
   "overview": {
     "activeRules": "Active rules",

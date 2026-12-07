@@ -204,7 +204,7 @@
     "setUpObserved": "Atur Observed",
     "setupFailed": "Pengaturan gagal",
     "setupKey": "Kunci pengaturan",
-    "showAlertUpdatesOnScreenYourInboxStaysActive": "Tampilkan pembaruan alert di layar. Kotak masuk tetap aktif.",
+    "showAlertUpdatesOnScreenYourInboxStaysActive": "Tampilkan pop-up alert baru beserta suara notifikasi. Kotak masuk tetap aktif.",
     "signIn": "Masuk",
     "signInFailed": "Gagal masuk",
     "signInMethods": "Metode masuk",
@@ -243,7 +243,11 @@
     "accelerometer": "Accelerometer",
     "temperature": "Suhu",
     "tiltMeter": "Tilt Meter",
-    "laserDistanceMeter": "Laser Distance Meter"
+    "laserDistanceMeter": "Laser Distance Meter",
+    "linkAccountDescription": "Hubungkan akun untuk pilihan masuk lainnya.",
+    "accountConnected": "Terhubung ke akun Anda",
+    "notLinked": "Belum terhubung",
+    "linkAccount": "Hubungkan"
   },
   "choices": {
     "auto": "Otomatis",
@@ -735,7 +739,9 @@
     "notificationsAvailable": "Notifikasi tersedia",
     "recovered": "Pulih",
     "retryLoadingNotifications": "Coba muat ulang notifikasi",
-    "viewAlerts": "Lihat alert"
+    "viewAlerts": "Lihat alert",
+    "testSound": "Tes suara",
+    "soundInteractionHint": "Klik atau tekan tombol keyboard sekali untuk mengaktifkan suara. Periksa volume perangkat jika suara tidak terdengar."
   },
   "overview": {
     "activeRules": "Aturan aktif",

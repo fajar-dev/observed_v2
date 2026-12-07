@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
 
 test(
-  'profile alert pop-ups persist while muted alerts still update the inbox',
+  'profile alert pop-ups include sound, persist, and never replay old alerts',
   { timeout: 90000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
@@ -93,9 +93,49 @@ test(
           json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
         })
       })
+      await context.addInitScript(() => {
+        const NativeAudioContext = window.AudioContext
+        window.notificationSoundTest = {
+          starts: 0,
+          contexts: 0
+        }
+        window.AudioContext = class extends NativeAudioContext {
+          constructor(...args) {
+            super(...args)
+            window.notificationSoundTest.contexts++
+          }
+
+          createOscillator() {
+            const node = super.createOscillator()
+            const start = node.start.bind(node)
+            node.start = (...args) => {
+              window.notificationSoundTest.starts++
+
+              return start(...args)
+            }
+
+            return node
+          }
+        }
+      })
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
+      page.on('console', (message) => {
+        // This flow deliberately returns one 503 to verify failed preference saves.
+        if (
+          failSave
+          && message.type() === 'error'
+          && message.text()
+          === 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)'
+        ) {
+          return
+        }
+
+        if (['warning', 'error'].includes(message.type())) {
+          errors.push(message.text())
+        }
+      })
       const popups = () =>
         page.getByRole('switch', {
           name: 'Alert pop-ups',
@@ -115,11 +155,14 @@ test(
           operator: 'gt',
           occurredAt: new Date().toISOString()
         })
+      event('Historical reading')
       await page.goto(baseUrl + '/profile')
       await popups().waitFor()
       assert.equal(await popups().getAttribute('aria-checked'), 'true')
+      assert.equal(await page.evaluate(() => window.notificationSoundTest.contexts), 0)
       event('Initial instance latency')
       await title('Firing · Initial instance latency').waitFor({ timeout: 10000 })
+      assert.equal(await page.evaluate(() => window.notificationSoundTest.starts), 0)
       await popups().click()
       await page.waitForFunction(
         () => document.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'false'
@@ -134,6 +177,7 @@ test(
         .click()
       await page.getByText('Muted request latency', { exact: true }).waitFor({ timeout: 10000 })
       assert.equal(await title('Firing · Muted request latency').count(), 0)
+      assert.equal(await page.evaluate(() => window.notificationSoundTest.starts), 0)
       const menu = page.getByRole('region', { name: 'Alert notifications' })
       assert.equal(await menu.getByText('Initial instance latency', { exact: true }).count(), 1)
       await page.keyboard.press('Escape')
@@ -148,6 +192,7 @@ test(
       await page.reload()
       await popups().waitFor()
       assert.equal(await popups().getAttribute('aria-checked'), 'false')
+      assert.equal(await page.evaluate(() => window.notificationSoundTest.contexts), 0)
       await page.setViewportSize({
         width: 390,
         height: 844
@@ -166,8 +211,18 @@ test(
         () => document.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'true'
       )
       assert.equal(await title('Firing · Muted request latency').count(), 0)
+      assert.equal(await page.evaluate(() => window.notificationSoundTest.starts), 0)
       event('Instance latency recovered', 'recovered')
       await title('Recovered · Instance latency recovered').waitFor({ timeout: 10000 })
+      await page.waitForFunction(() => window.notificationSoundTest.starts === 2)
+      await page.waitForTimeout(1000)
+      await page
+        .getByRole('button', {
+          name: 'Test sound',
+          exact: true
+        })
+        .click()
+      await page.waitForFunction(() => window.notificationSoundTest.starts === 4)
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()

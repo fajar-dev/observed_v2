@@ -86,7 +86,7 @@ const pageSize = 10
         <UButton
           :label="t('auth.revoke')"
           size="sm"
-          color="neutral"
+          color="error"
           variant="soft"
           :disabled="busy"
           @click="$emit('revoke', row.original)"

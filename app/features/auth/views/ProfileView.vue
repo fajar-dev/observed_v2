@@ -3,6 +3,7 @@ import { profileFormSchema } from '#shared/domain/auth'
 
 const localizedSchema = useLocalizedSchema()
 const { t } = useLocalization()
+const { $notificationSound } = useNuxtApp()
 
 usePageSeo(
   () => t('auth.profile'),
@@ -28,6 +29,19 @@ const {
   setRealtimeAlertToasts,
   sessionsStatus
 } = useProfile()
+
+async function setAlertPopups(enabled: boolean) {
+  if (enabled) {
+    void $notificationSound.unlock()
+  }
+
+  await setRealtimeAlertToasts(enabled)
+
+  if (auth.user.value?.realtimeAlertToasts === false) {
+    $notificationSound.dispose()
+  }
+}
+
 useErrorToast(
   () => loadError.value || error.value,
   () => t('auth.accountActionFailed')
@@ -148,49 +162,20 @@ useNotice(() =>
       </ContentPanel>
       <ProfileMfa />
       <div
-        class="grid gap-space-lg"
+        class="grid items-start gap-space-lg"
         :class="configuration?.providers.length ? 'lg:grid-cols-pair' : undefined"
       >
-        <ContentPanel :title="t('auth.notifications')">
-          <div class="p-space-lg">
-            <USwitch
-              :model-value="auth.user.value?.realtimeAlertToasts !== false"
-              :disabled="busy || preferencesBusy"
-              :label="t('auth.alertPopUps')"
-              :description="t('auth.showAlertUpdatesOnScreenYourInboxStaysActive')"
-              @update:model-value="setRealtimeAlertToasts"
-            />
-          </div>
-        </ContentPanel>
-        <ContentPanel
+        <ProfileNotificationSettings
+          :enabled="auth.user.value?.realtimeAlertToasts !== false"
+          :busy="busy || preferencesBusy"
+          @update="setAlertPopups"
+          @preview="$notificationSound.preview()"
+        />
+        <ProfileSignInMethods
           v-if="configuration?.providers.length"
-          :title="t('auth.signInMethods')"
-        >
-          <div class="space-y-space-md p-space-lg">
-            <div
-              v-for="provider in configuration.providers"
-              :key="provider"
-              class="flex items-center justify-between gap-space-md"
-            >
-              <span class="text-sm capitalize">{{ provider }}</span>
-              <UBadge
-                v-if="linked.includes(provider)"
-                :label="t('auth.linked')"
-                color="success"
-                variant="soft"
-              />
-              <UButton
-                v-else
-                :href="'/api/auth/oauth/' + provider + '?link=1'"
-                external
-                :label="provider === 'google' ? t('auth.linkGoogle') : t('auth.linkMicrosoft')"
-                color="neutral"
-                variant="ghost"
-                size="sm"
-              />
-            </div>
-          </div>
-        </ContentPanel>
+          :providers="configuration.providers"
+          :linked="linked"
+        />
       </div>
       <ProfileSessions
         v-model:page="sessionsPage"
