@@ -60,6 +60,10 @@ export function isAllowed(role: Role, path: string, method: string) {
     return true
   }
 
+  if (path === 'overview') {
+    return method === 'GET'
+  }
+
   if (path === 'alert-hooks/options') {
     return method === 'GET'
   }

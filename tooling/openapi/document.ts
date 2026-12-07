@@ -469,6 +469,91 @@ for (const name of ['DataSource', 'AlertHook', 'Dashboard', 'Folder', 'AlertRule
   responseExamples[name + '[]'] = [responseExamples[name]]
 }
 
+const dashboardSummary = {
+  id,
+  name: dashboard.name,
+  description: dashboard.description,
+  folder: dashboard.folder || '',
+  revision: 1,
+  updatedAt: instant,
+  panelCount: dashboard.panels.length
+}
+const alertSummary = {
+  ...alert,
+  id,
+  updatedAt: instant,
+  evaluation,
+  dataSource: {
+    id: alert.dataSourceId,
+    name: source.name
+  }
+} as Record<string, unknown>
+
+for (const key of [
+  'query',
+  'dataSourceId',
+  'range',
+  'from',
+  'to',
+  'variables',
+  'field',
+  'timestampField'
+]) {
+  Reflect.deleteProperty(alertSummary, key)
+}
+
+for (const [model, item] of Object.entries({
+  DashboardPage: dashboardSummary,
+  AlertRulePage: alertSummary,
+  DataSourcePage: responseExamples.DataSource,
+  AlertHookPage: responseExamples.AlertHook,
+  UserPage: user,
+  SessionPage: (responseExamples['AuthSession[]'] as unknown[])[0],
+  FolderPage: responseExamples.Folder,
+  DashboardVersionPage: {
+    id,
+    name: dashboard.name,
+    revision: 1,
+    updatedAt: instant
+  }
+})) {
+  responseExamples[model] = {
+    items: [item],
+    pagination: {
+      page: 1,
+      limit: 25,
+      total: 1,
+      totalPages: 1
+    }
+  }
+}
+
+responseExamples['DataSourceOption[]'] = [
+  {
+    id,
+    name: source.name,
+    queryLanguage: source.queryLanguage
+  }
+]
+responseExamples['FolderOption[]'] = [
+  {
+    id,
+    name: 'Operations'
+  }
+]
+responseExamples.DashboardVersion = {
+  id,
+  updatedAt: instant,
+  snapshot: dashboard
+}
+responseExamples.Overview = {
+  dashboards: 1,
+  activeRules: 1,
+  alertHooks: 1,
+  dataSources: 1,
+  recent: [dashboardSummary]
+}
+
 const errors: Record<number, [string, string]> = {
   400: ['BadRequest', 'Expected a JSON body'],
   401: ['Unauthorized', 'Authentication required'],
@@ -490,7 +575,7 @@ export function apiRoutes(directory = join(root, 'server/api')): {
   path: string
   file: string
 }[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  const routes = readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const file = join(directory, entry.name)
 
     if (entry.isDirectory()) {
@@ -518,6 +603,16 @@ export function apiRoutes(directory = join(root, 'server/api')): {
       }
     ]
   })
+
+  if (directory === join(root, 'server/api')) {
+    routes.push({
+      method: 'get',
+      path: '/health',
+      file: 'server/routes/health.get.ts'
+    })
+  }
+
+  return routes
 }
 
 export function buildDocument() {
@@ -541,11 +636,11 @@ export function buildDocument() {
     }
 
     const normalized = entry.path
-      .replace('/api/observe/', '')
+      .replace('/api/', '')
       .replace('{provider}', 'google')
       .replace('{id}', id)
     const isPublic =
-      entry.path === '/api/health' || isPublicAuthRoute(normalized, entry.method.toUpperCase())
+      entry.path === '/health' || isPublicAuthRoute(normalized, entry.method.toUpperCase())
 
     if (isPublic !== Boolean(entry.public)) {
       throw new Error(`Incorrect public policy: ${entry.id}`)
@@ -679,7 +774,7 @@ export function buildDocument() {
       responses[code] = { $ref: '#/components/responses/' + errors[code]![0] }
     }
 
-    if (entry.path === '/api/health') {
+    if (entry.path === '/health') {
       responses['503'] = {
         description: 'Database or schema initialization unavailable.',
         content: {
@@ -693,8 +788,129 @@ export function buildDocument() {
 
     const parameters = [
       ...(entry.path.includes('{id}') ? [parameter('ResourceId')] : []),
+      ...(entry.path.includes('{versionId}')
+        ? [
+            {
+              name: 'versionId',
+              in: 'path',
+              required: true,
+              schema: {
+                type: 'string',
+                format: 'uuid'
+              }
+            }
+          ]
+        : []),
       ...(entry.path.includes('{provider}') ? [parameter('Provider')] : [])
     ]
+
+    if (entry.response.endsWith('Page')) {
+      parameters.push(
+        {
+          name: 'q',
+          in: 'query',
+          required: false,
+          schema: {
+            type: 'string',
+            maxLength: 200,
+            default: ''
+          },
+          description:
+            'Case-insensitive literal substring search; SQL wildcard characters are escaped.'
+        },
+        {
+          name: 'page',
+          in: 'query',
+          required: false,
+          schema: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 1000000,
+            default: 1
+          }
+        },
+        {
+          name: 'limit',
+          in: 'query',
+          required: false,
+          schema: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 100,
+            default: 25
+          }
+        },
+        {
+          name: 'sort',
+          in: 'query',
+          required: false,
+          schema: {
+            type: 'string',
+            enum: ['updated', 'name', 'created'],
+            default: 'updated'
+          }
+        },
+        {
+          name: 'order',
+          in: 'query',
+          required: false,
+          schema: {
+            type: 'string',
+            enum: ['asc', 'desc'],
+            default: 'desc'
+          }
+        }
+      )
+      const filters: Record<string, Record<string, unknown>> = {
+        listDashboards: {
+          folder: {
+            type: 'string',
+            maxLength: 120
+          }
+        },
+        listAlertRules: {
+          state: {
+            type: 'string',
+            enum: ['paused', 'unevaluated', 'pending', 'normal', 'firing', 'no_data', 'error']
+          },
+          enabled: {
+            type: 'string',
+            enum: ['true', 'false']
+          }
+        },
+        listUsers: {
+          role: {
+            type: 'string',
+            enum: ['admin', 'editor', 'viewer']
+          },
+          enabled: {
+            type: 'string',
+            enum: ['true', 'false']
+          }
+        },
+        listAlertHooks: {
+          type: {
+            type: 'string',
+            enum: ['email', 'telegram']
+          }
+        },
+        listAlertHookOptions: {
+          type: {
+            type: 'string',
+            enum: ['email', 'telegram']
+          }
+        }
+      }
+
+      for (const [name, schema] of Object.entries(filters[entry.id] ?? {})) {
+        parameters.push({
+          name,
+          in: 'query',
+          required: false,
+          schema
+        })
+      }
+    }
 
     if (entry.id === 'startOAuth') {
       parameters.push(parameter('LinkProvider'))
@@ -767,7 +983,7 @@ export function buildDocument() {
         name: 'AMTI',
         url: 'https://amti.co.id/'
       },
-      description: `HTTP contract for the Observed Structural Health Monitoring System (SHMS): sensor dashboards, configured monitoring alerts, and account administration. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/Alert Hook configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nRequests with validated bodies require application/json, optionally with charset; maximum 2 MiB. Resource IDs are UUIDs. Successful collections are arrays unless their operation defines an envelope. No generic page/limit contract exists. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api/observe return 204 without authentication. Access control still applies to actual requests. Cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver Email or Telegram notifications. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract.`
+      description: `HTTP contract for the Observed Structural Health Monitoring System (SHMS): sensor dashboards, configured monitoring alerts, and account administration. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/Alert Hook configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nRequests with validated bodies require application/json, optionally with charset; maximum 2 MiB. Resource IDs are UUIDs. Resource tables use bounded items/pagination envelopes with q, page, limit, sort, and order. Dedicated select option endpoints return complete minimal arrays without pagination. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api return 204 without authentication. Access control still applies to actual requests. Cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver Email or Telegram notifications. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract.`
     },
     servers: [
       {
@@ -818,7 +1034,7 @@ export function buildDocument() {
           in: 'cookie',
           name: 'observe_refresh',
           description:
-            'HttpOnly refresh cookie scoped to /api/observe/auth. Required for refresh; rotates on every successful use. A Bearer JWT does not replace this cookie.'
+            'HttpOnly refresh cookie scoped to /api/auth. Required for refresh; rotates on every successful use. A Bearer JWT does not replace this cookie.'
         }
       },
       parameters: {

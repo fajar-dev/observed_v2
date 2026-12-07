@@ -271,10 +271,4 @@ export class AlertService {
       })
     }
   }
-
-  async list() {
-    return (await this.repository.list('alertRules')).map(
-      ({ notifiedTargets: _receipts, ...rule }) => rule
-    )
-  }
 }

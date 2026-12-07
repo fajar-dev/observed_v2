@@ -1,3 +1,4 @@
+import { paginationSchema } from '../../shared/domain/collection'
 import { z } from 'zod'
 import {
   signInSchema,
@@ -224,7 +225,6 @@ const schemas = {
   }),
   DashboardVersion: z.object({
     ...stored,
-    dashboardId: uuid,
     snapshot: dashboardSchema
   }),
   ImportPreview: z.object({
@@ -264,6 +264,74 @@ const schemas = {
     error: z.boolean().optional(),
     url: z.string().optional(),
     data: z.object({ message: z.string().optional() }).passthrough().optional()
+  })
+}
+
+const dashboardSummary = z.object({
+  id: uuid,
+  name: z.string(),
+  description: z.string(),
+  folder: z.string(),
+  revision: z.number().int().positive(),
+  updatedAt: instant,
+  panelCount: z.number().int().nonnegative()
+})
+const versionSummary = z.object({
+  id: uuid,
+  name: z.string(),
+  revision: z.number().int().positive(),
+  updatedAt: instant
+})
+const alertSummary = schemas.AlertRule.omit({
+  query: true,
+  dataSourceId: true,
+  range: true,
+  from: true,
+  to: true,
+  variables: true,
+  field: true,
+  timestampField: true,
+  pendingSince: true,
+  notificationFiring: true,
+  evaluationHistory: true
+}).extend({
+  dataSource: z.object({
+    id: uuid,
+    name: z.string()
+  })
+})
+const paged = <T extends z.ZodType>(item: T) =>
+  z.object({
+    items: z.array(item).max(100),
+    pagination: paginationSchema
+  })
+const collectionSchemas = {
+  DataSourceOption: z.object({
+    id: uuid,
+    name: z.string(),
+    queryLanguage: z.enum(['flux', 'influxql'])
+  }),
+  FolderOption: z.object({
+    id: uuid,
+    name: z.string()
+  }),
+  DashboardSummary: dashboardSummary,
+  AlertRuleSummary: alertSummary,
+  DashboardVersionSummary: versionSummary,
+  DashboardPage: paged(dashboardSummary),
+  AlertRulePage: paged(alertSummary),
+  DataSourcePage: paged(schemas.DataSource),
+  AlertHookPage: paged(schemas.AlertHook),
+  UserPage: paged(schemas.AuthUser),
+  SessionPage: paged(schemas.AuthSession),
+  FolderPage: paged(schemas.Folder),
+  DashboardVersionPage: paged(versionSummary),
+  Overview: z.object({
+    dashboards: z.number().int().nonnegative(),
+    activeRules: z.number().int().nonnegative(),
+    alertHooks: z.number().int().nonnegative(),
+    dataSources: z.number().int().nonnegative(),
+    recent: z.array(dashboardSummary).max(4)
   })
 }
 
@@ -319,7 +387,7 @@ const descriptions: Record<string, string> = {
   AuthCredentials:
     'Successful setup/sign-in/verification/refresh. accessToken is a ten-minute JWT tied to an active server session. Refresh tokens are HttpOnly cookies, never returned in JSON.',
   MfaChallenge:
-    'Password accepted but no session is issued yet. Submit challengeToken and a current authenticator/recovery code to /api/observe/auth/mfa/verify within 300 seconds. The challenge is one-use and retains rememberMe.',
+    'Password accepted but no session is issued yet. Submit challengeToken and a current authenticator/recovery code to /api/auth/mfa/verify within 300 seconds. The challenge is one-use and retains rememberMe.',
   SessionRevokeInput:
     'Supply id to revoke one of your sessions, or omit it to revoke all of your sessions. Revoking the current/all sessions also clears cookies.',
   ApiError:
@@ -333,7 +401,10 @@ const descriptions: Record<string, string> = {
 export function buildSchemas() {
   const registry = z.registry<{ id: string }>()
 
-  for (const [id, schema] of Object.entries(schemas)) {
+  for (const [id, schema] of Object.entries({
+    ...schemas,
+    ...collectionSchemas
+  })) {
     registry.add(schema, { id })
   }
 

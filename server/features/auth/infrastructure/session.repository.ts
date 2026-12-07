@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import {
-  and, desc, eq, gt, inArray, isNull, lt, sql
+  and, eq, gt, inArray, isNull, lt, sql
 } from 'drizzle-orm'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
 import {
@@ -17,12 +17,7 @@ import { mapUser } from './user-mapping'
 
 export class PostgresSessionRepository implements Pick<
   AuthenticationRepository,
-  | 'createSession'
-  | 'rotateSession'
-  | 'sessionUser'
-  | 'revokeSession'
-  | 'revokeRefresh'
-  | 'listSessions'
+  'createSession' | 'rotateSession' | 'sessionUser' | 'revokeSession' | 'revokeRefresh'
 > {
   constructor(private readonly database: PostgresDatabase) {}
 
@@ -192,30 +187,6 @@ export class PostgresSessionRepository implements Pick<
               .where(eq(tokens.token_hash, tokenHash))
           )
         )
-    )
-  }
-
-  listSessions(userId: string, current: string) {
-    return this.database.read(async db =>
-      (
-        await db
-          .select()
-          .from(sessions)
-          .where(
-            and(
-              eq(sessions.user_id, userId),
-              isNull(sessions.revoked_at),
-              gt(sessions.expires_at, sql`now()`)
-            )
-          )
-          .orderBy(desc(sessions.created_at))
-      ).map(row => ({
-        id: row.id,
-        createdAt: row.created_at.toISOString(),
-        expiresAt: row.expires_at.toISOString(),
-        current: row.id === current,
-        userAgent: row.user_agent
-      }))
     )
   }
 }

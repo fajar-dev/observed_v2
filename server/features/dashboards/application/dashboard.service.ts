@@ -2,6 +2,7 @@ import { ApplicationError } from '~~/server/domain/application-error'
 import { mapDashboardSources, dashboardSourceIssues } from '#shared/utils/dashboard-source-mapping'
 import { panelOptionsSchema } from '#shared/domain/panel'
 
+import { dashboardSchema } from '#shared/domain/dashboard'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 
 import type { VariableResolutionInput } from '#shared/domain/variable'
@@ -16,8 +17,10 @@ import type { DashboardPersistence } from '../domain/dashboard.repository'
 
 export class DashboardService {
   constructor(
-    private readonly repository: ResourceStore<'dashboards' | 'dashboardFolders'>
-      & DashboardPersistence,
+    private readonly repository: ResourceStore<
+      'dashboards' | 'dashboardFolders' | 'dashboardVersions'
+    >
+    & DashboardPersistence,
     private readonly dataSources: DataSourceAccess,
     private readonly importer: DashboardImporter,
     private readonly variableResolver: DashboardVariableResolver,
@@ -175,10 +178,6 @@ export class DashboardService {
     }
   }
 
-  list() {
-    return this.repository.list('dashboards')
-  }
-
   get(id: string) {
     return this.repository.get('dashboards', id)
   }
@@ -187,14 +186,21 @@ export class DashboardService {
     return this.repository.delete('dashboards', id)
   }
 
-  async versions(id: string) {
-    await this.get(id)
+  async version(dashboardId: string, versionId: string) {
+    const version = await this.repository.get('dashboardVersions', versionId)
 
-    return this.repository.versions(id)
-  }
+    if (version.dashboardId !== dashboardId) {
+      throw new ApplicationError({
+        statusCode: 404,
+        statusMessage: 'Dashboard version not found'
+      })
+    }
 
-  folders() {
-    return this.repository.list('dashboardFolders')
+    return {
+      id: version.id,
+      updatedAt: version.updatedAt,
+      snapshot: dashboardSchema.parse(version.snapshot)
+    }
   }
 
   createFolder(input: { name: string }) {

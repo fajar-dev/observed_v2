@@ -1,7 +1,6 @@
 import type { PasswordSessionGuard } from './mfa.ports'
 import type {
   AuthProvider,
-  AuthSession,
   AuthUser,
   NotificationPreferences,
   UserInput
@@ -22,7 +21,6 @@ export interface AuthenticationRepository {
   isSetupComplete(): Promise<boolean>
   findUser(email: string): Promise<UserRecord | undefined>
   getUser(id: string): Promise<UserRecord | undefined>
-  listUsers(): Promise<AuthUser[]>
   saveUser(
     input: UserInput,
     passwordHash: string | null,
@@ -49,7 +47,6 @@ export interface AuthenticationRepository {
   sessionUser(userId: string, sessionId: string): Promise<AuthUser | undefined>
   revokeSession(userId: string, sessionId?: string): Promise<void>
   revokeRefresh(tokenHash: string): Promise<void>
-  listSessions(userId: string, current: string): Promise<AuthSession[]>
   resetThrottle(key: string): Promise<void>
   throttle(key: string, limit: number): Promise<void>
   oauthUser(

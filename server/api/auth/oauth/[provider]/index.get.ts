@@ -20,7 +20,7 @@ export default defineApplicationHandler(async (event) => {
   })
   setCookie(event, oauthCookie, result.state, {
     ...cookieOptions(event),
-    path: '/api/observe/auth/oauth',
+    path: '/api/auth/oauth',
     maxAge: 600
   })
 

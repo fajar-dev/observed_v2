@@ -13,7 +13,7 @@ export default defineApplicationHandler(async (event) => {
   const state = getCookie(event, oauthCookie)
   deleteCookie(event, oauthCookie, {
     ...cookieOptions(event),
-    path: '/api/observe/auth/oauth'
+    path: '/api/auth/oauth'
   })
   const callback = oauthCallbackUrl(event, provider)
   const url = new URL(callback)

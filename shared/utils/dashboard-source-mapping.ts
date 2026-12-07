@@ -1,12 +1,12 @@
 import { panelUsesQueries } from '../domain/panel'
 import type { DashboardDefinition } from '../domain/dashboard'
-import type { DataSource } from '../domain/data-source'
+import type { DataSourceOption } from '../domain/data-source'
 import { cloneValue } from './clone'
 
 /** Reconnect exported references before any variable query is evaluated. Existing local sources are retained. */
 export function mapDashboardSources(
   input: DashboardDefinition,
-  sources: DataSource[],
+  sources: DataSourceOption[],
   fallbackId: string | null
 ) {
   const dashboard = cloneValue(input)
@@ -74,7 +74,7 @@ export function mapDashboardSources(
 /** Report resource names rather than a generic missing-source failure at save/check boundaries. */
 export function dashboardSourceIssues(
   dashboard: DashboardDefinition,
-  sources: DataSource[],
+  sources: DataSourceOption[],
   requireConfigured = false
 ): string[] {
   const ids = new Set(sources.map(source => source.id))
