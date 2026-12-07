@@ -114,6 +114,7 @@ const records = {
     canRefresh: false
   },
   'auth/config': {
+    company: 'Example Structural Monitoring',
     setupRequired: false,
     providers: []
   },

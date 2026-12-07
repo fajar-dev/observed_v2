@@ -2,6 +2,18 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-07 (Authentication banner and company footer)
+
+Tracking issue: [#18 — Refresh SHMS authentication banner and add company content footer](https://github.com/fajar-dev/observed_v2/issues/18).
+
+- Rebuilt the SHMS authentication banner around a locally bundled architectural background and three compact animated sensor charts. Accelerometer demonstration readings use g; all values are illustrative and do not represent a monitored site or a safety assessment.
+- Replaced the previous sensor illustration with focused preview/chart components and a scoped animation composable. Reduced-motion preferences stop movement and simulated-value updates; hidden mobile banners and inactive browser tabs do not update readings.
+- Refined English/Indonesian banner text, provider-button contrast, and the authentication background while preserving sign-in, setup, remembered sessions, MFA, and AMTI branding.
+- Added a content footer with the public `APP_COMPANY` value on the left and semibold “Powered By AMTI” on the right. The primary-blue AMTI link opens `https://amti.co.id` in a new tab. The footer follows scrolling content and is omitted in kiosk mode.
+- Unified mobile Appearance and Language controls with the header's neutral ghost buttons. Desktop sidebar preferences retain their existing presentation.
+- Updated the minimatch override and lockfile to 11.0.10 to address GHSA-3924-r96c-gp9w reported by the dependency audit.
+- Verified 156 unit tests, six fixture browser checks for authentication, responsive layout, identity, footer branding, sidebar navigation, and kiosk, plus reduced-motion checks and 15 regenerated documentation screenshots. All application API responses used synthetic fixtures.
+
 ## Unreleased — 2026-12-04 (Alert Hooks)
 
 Tracking issue: [#16 — Replace SMTP accounts with Email and Telegram Alert Hooks](https://github.com/fajar-dev/observed_v2/issues/16).
