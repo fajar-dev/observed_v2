@@ -96,5 +96,5 @@ test('notification JSON fallback initializes the inbox when a response is not a 
   })
   await stream.run(controller.signal)
   assert.equal(updates[0]?.cursor, '12')
-  assert.deepEqual(paths, ['/api/observe/notifications/stream', '/api/observe/notifications'])
+  assert.deepEqual(paths, ['/api/notifications/stream', '/api/notifications'])
 })

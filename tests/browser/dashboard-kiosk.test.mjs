@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -35,15 +36,17 @@ test('kiosk retains toolbar and filters, hides editing actions and exits from th
       ]
     }
     let queries = 0
-    await context.route('**/api/observe/**', async (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       if (path === 'auth/session') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             user: {
               id: randomUUID(),
@@ -59,15 +62,15 @@ test('kiosk retains toolbar and filters, hides editing actions and exits from th
       }
 
       if (path === 'data-sources') {
-        return route.fulfill({ json: [state.source] })
+        return fulfillApi(route, { json: [state.source] })
       }
 
       if (path === 'dashboards') {
-        return route.fulfill({ json: [dashboard] })
+        return fulfillApi(route, { json: [dashboard] })
       }
 
       if (path === 'dashboards/' + dashboard.id) {
-        return route.fulfill({ json: dashboard })
+        return fulfillApi(route, { json: dashboard })
       }
 
       if (path === 'variables/resolve') {
@@ -76,7 +79,7 @@ test('kiosk retains toolbar and filters, hides editing actions and exits from th
           ...route.request().postDataJSON().values
         }
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             variables: dashboard.variables,
             selections: values,
@@ -89,7 +92,7 @@ test('kiosk retains toolbar and filters, hides editing actions and exits from th
       if (path === 'queries') {
         queries++
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             columns: ['_time', '_value'],
             rows: [
@@ -104,7 +107,7 @@ test('kiosk retains toolbar and filters, hides editing actions and exits from th
         })
       }
 
-      return route.fulfill({ json: [] })
+      return fulfillApi(route, { json: [] })
     })
     const page = await context.newPage()
     const issues = []
@@ -258,9 +261,7 @@ test('kiosk retains toolbar and filters, hides editing actions and exits from th
     )
     await page.locator('.metric-value').filter({ hasText: '42' }).waitFor()
     const before = queries
-    const refreshed = page.waitForResponse(response =>
-      response.url().endsWith('/api/observe/queries')
-    )
+    const refreshed = page.waitForResponse(response => response.url().endsWith('/api/queries'))
     await toolbar
       .getByRole('button', {
         name: 'Refresh panels',

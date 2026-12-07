@@ -78,7 +78,7 @@ test('public documentation matching never includes application or API routes', a
     assert.equal(isDocumentationRoute(path), true)
   }
 
-  for (const path of ['/', '/docs-other', '/api/observe/docs', '/dashboards', '/users']) {
+  for (const path of ['/', '/docs-other', '/api/docs', '/dashboards', '/users']) {
     assert.equal(isDocumentationRoute(path), false)
   }
 })

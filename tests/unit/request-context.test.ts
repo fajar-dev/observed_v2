@@ -14,7 +14,7 @@ import type { SessionCredentials } from '~~/server/features/auth/domain/authenti
 function request(headers: Record<string, string> = {}, method = 'POST') {
   const input = new IncomingMessage(new Socket())
   input.method = method
-  input.url = '/api/observe/auth/sign-in'
+  input.url = '/api/auth/sign-in'
   input.headers = {
     host: 'observed.example.test',
     ...headers
@@ -31,7 +31,7 @@ test('authentication follows the current host and scheme without deployment sett
   assert.equal(cookieOptions(local).secure, false)
   assert.equal(
     oauthCallbackUrl(local, 'google'),
-    'http://localhost:3000/api/observe/auth/oauth/google/callback'
+    'http://localhost:3000/api/auth/oauth/google/callback'
   )
   const secure = request({
     'x-forwarded-proto': 'https',
@@ -40,7 +40,7 @@ test('authentication follows the current host and scheme without deployment sett
   assert.equal(cookieOptions(secure).secure, true)
   assert.equal(
     oauthCallbackUrl(secure, 'microsoft'),
-    'https://observed.example.test/api/observe/auth/oauth/microsoft/callback'
+    'https://observed.example.test/api/auth/oauth/microsoft/callback'
   )
   assert.equal(cookieOptions(secure).httpOnly, true)
   assert.equal(cookieOptions(secure).sameSite, 'lax')
@@ -56,7 +56,7 @@ test('authentication trusts forwarded public host, port, protocol and client add
   })
   assert.equal(
     oauthCallbackUrl(proxied, 'google'),
-    'https://observed.example.test:8443/api/observe/auth/oauth/google/callback'
+    'https://observed.example.test:8443/api/auth/oauth/google/callback'
   )
   assert.equal(cookieOptions(proxied).secure, true)
   assert.equal(clientIp(proxied), '203.0.113.10')
@@ -81,7 +81,7 @@ test('sign-in writes secure HTTP-only session cookies for an HTTPS request', () 
   )
   assert.ok(
     cookies.some(
-      cookie => cookie.startsWith('observe_refresh=') && cookie.includes('Path=/api/observe/auth')
+      cookie => cookie.startsWith('observe_refresh=') && cookie.includes('Path=/api/auth')
     )
   )
 })

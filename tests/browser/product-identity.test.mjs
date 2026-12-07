@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -56,15 +57,17 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
   try {
     const context = await browser.newContext()
     let signedIn = false
-    await context.route('**/api/observe/**', (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       if (path === 'auth/session') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             user: signedIn
               ? {
@@ -82,7 +85,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       }
 
       if (path === 'auth/config') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             setupRequired: false,
             company: 'AMTI',
@@ -92,27 +95,27 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       }
 
       if (path === 'alert-hooks' || path === 'alert-hooks/options') {
-        return route.fulfill({ json: [state.first] })
+        return fulfillApi(route, { json: [state.first] })
       }
 
       if (path === 'alert-rules') {
-        return route.fulfill({ json: [state.alert] })
+        return fulfillApi(route, { json: [state.alert] })
       }
 
       if (path === 'data-sources') {
-        return route.fulfill({ json: [state.source] })
+        return fulfillApi(route, { json: [state.source] })
       }
 
       if (path === 'dashboards') {
-        return route.fulfill({ json: [state.dashboard] })
+        return fulfillApi(route, { json: [state.dashboard] })
       }
 
       if (path === 'dashboards/' + state.dashboard.id) {
-        return route.fulfill({ json: state.dashboard })
+        return fulfillApi(route, { json: state.dashboard })
       }
 
       if (path === 'variables/resolve') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             variables: [],
             values: {},
@@ -123,7 +126,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       }
 
       if (path === 'queries') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             columns: ['_time', '_value'],
             rows: [],
@@ -133,7 +136,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
         })
       }
 
-      return route.fulfill({ json: [] })
+      return fulfillApi(route, { json: [] })
     })
     const page = await context.newPage()
     const issues = []
@@ -391,15 +394,17 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
           height: 844
         }
       })
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'UTC' } })
+          return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 
         if (path === 'auth/session') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               user: null,
               canRefresh: false
@@ -408,7 +413,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
         }
 
         if (path === 'auth/config') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               setupRequired: scenario === 'setup',
               providers: ['google', 'microsoft']
@@ -416,7 +421,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
           })
         }
 
-        return route.fulfill({
+        return fulfillApi(route, {
           status: 401,
           json: { statusMessage: 'Email or password is incorrect' }
         })
@@ -454,7 +459,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
               exact: true
             })
             .getAttribute('href'),
-          '/api/observe/auth/oauth/google'
+          '/api/auth/oauth/google'
         )
         assert.equal(
           await page
@@ -463,7 +468,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
               exact: true
             })
             .getAttribute('href'),
-          '/api/observe/auth/oauth/microsoft'
+          '/api/auth/oauth/microsoft'
         )
       }
 

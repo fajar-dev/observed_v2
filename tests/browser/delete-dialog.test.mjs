@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -36,15 +37,17 @@ test(
         role: 'editor',
         enabled: true
       }
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'UTC' } })
+          return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 
         if (path === 'notifications/stream') {
-          return route.fulfill({
+          return fulfillApi(route, {
             contentType: 'text/event-stream',
             body: 'event: notifications\ndata: {"items":[],"events":[],"cursor":"0"}\n\n'
           })
@@ -68,7 +71,7 @@ test(
           }
         }
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
         })
       })

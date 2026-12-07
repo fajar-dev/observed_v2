@@ -61,7 +61,7 @@ test(
       })
       const guest = await browser.newContext()
       const api = async (client, path, method = 'GET', data, status = 200) => {
-        const response = await client.request.fetch(baseUrl + '/api/observe/' + path, {
+        const response = await client.request.fetch(baseUrl + '/api/' + path, {
           method,
           ...(data === undefined ? {} : { data })
         })
@@ -226,7 +226,7 @@ test(
       assert.equal((await row.getByRole('cell').nth(3).innerText()).trim(), 'Enabled')
       await page.screenshot({ path: '/tmp/observed-mfa-users-desktop.png' })
       assert.equal(
-        (await api(context, 'users')).find(user => user.id === session.user.id).mfaEnabled,
+        (await api(context, 'users')).items.find(user => user.id === session.user.id).mfaEnabled,
         true
       )
       await page.goto(baseUrl + '/profile')
@@ -238,7 +238,7 @@ test(
         .waitFor()
       await page.screenshot({ path: '/tmp/observed-mfa-profile-desktop.png' })
 
-      const begin = await guest.request.post(baseUrl + '/api/observe/auth/sign-in', {
+      const begin = await guest.request.post(baseUrl + '/api/auth/sign-in', {
         data: {
           email,
           password
@@ -420,7 +420,7 @@ test(
         })
         .waitFor()
       assert.equal(
-        (await api(context, 'users')).find(user => user.id === session.user.id).mfaEnabled,
+        (await api(context, 'users')).items.find(user => user.id === session.user.id).mfaEnabled,
         false
       )
       await api(context, 'auth/sign-out', 'POST')
@@ -508,10 +508,7 @@ test(
       await page.goto(baseUrl + '/profile')
       let profileSaves = 0
       page.on('request', (request) => {
-        if (
-          request.method() === 'PUT'
-          && new URL(request.url()).pathname === '/api/observe/auth/profile'
-        ) {
+        if (request.method() === 'PUT' && new URL(request.url()).pathname === '/api/auth/profile') {
           profileSaves++
         }
       })

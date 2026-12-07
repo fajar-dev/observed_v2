@@ -14,7 +14,7 @@ test('API accepts all origins and preflights while retaining authentication', as
       'Sec-Fetch-Site': 'cross-site',
       ...(origin ? { Origin: origin } : {})
     }
-    const response = await fetch(baseUrl + '/api/observe/auth/sign-in', {
+    const response = await fetch(baseUrl + '/api/auth/sign-in', {
       method: 'POST',
       headers,
       body: '{}'
@@ -26,7 +26,7 @@ test('API accepts all origins and preflights while retaining authentication', as
       assert.equal(response.headers.get('access-control-allow-credentials'), 'true')
     }
 
-    const protectedResponse = await fetch(baseUrl + '/api/observe/queries', {
+    const protectedResponse = await fetch(baseUrl + '/api/queries', {
       method: 'POST',
       headers,
       body: '{}'
@@ -35,7 +35,7 @@ test('API accepts all origins and preflights while retaining authentication', as
     assert.match(protectedResponse.headers.get('www-authenticate') || '', /^Bearer/)
   }
 
-  const preflight = await fetch(baseUrl + '/api/observe/queries', {
+  const preflight = await fetch(baseUrl + '/api/queries', {
     method: 'OPTIONS',
     headers: {
       'Origin': 'https://external.example.test',
@@ -53,7 +53,7 @@ test('API accepts all origins and preflights while retaining authentication', as
 })
 
 test('responses prevent framing and MIME sniffing, and JSON endpoints reject form payloads', async () => {
-  for (const path of ['/', '/docs', '/api/observe/auth/config']) {
+  for (const path of ['/', '/docs', '/api/auth/config']) {
     const response = await fetch(baseUrl + path)
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
     assert.equal(response.headers.get('x-frame-options'), 'DENY')
@@ -66,7 +66,7 @@ test('responses prevent framing and MIME sniffing, and JSON endpoints reject for
     'application/x-www-form-urlencoded',
     'multipart/form-data'
   ]) {
-    const response = await fetch(baseUrl + '/api/observe/auth/sign-in', {
+    const response = await fetch(baseUrl + '/api/auth/sign-in', {
       method: 'POST',
       headers: { 'Content-Type': contentType },
       body: '{}'
@@ -81,7 +81,7 @@ test('JSON parsing rejects malformed and oversized bodies while accepting charse
     ['{', 'application/json', 400],
     [JSON.stringify({ padding: 'x'.repeat(2 * 1024 * 1024) }), 'application/json', 413]
   ]) {
-    const response = await fetch(baseUrl + '/api/observe/auth/sign-in', {
+    const response = await fetch(baseUrl + '/api/auth/sign-in', {
       method: 'POST',
       headers: { 'Content-Type': contentType },
       body

@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -28,15 +29,17 @@ async function home(browser, options = {}) {
     realtimeAlertToasts: false,
     role: configuration.role
   }
-  await context.route('**/api/observe/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+  await context.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+      .replace('/api/', '')
+      .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
     if (path === 'auth/time-zone') {
-      return route.fulfill({ json: { timeZone: 'UTC' } })
+      return fulfillApi(route, { json: { timeZone: 'UTC' } })
     }
 
-    if (configuration.failed && ['dashboards', 'alert-rules'].includes(path)) {
-      return route.fulfill({
+    if (configuration.failed && ['dashboards', 'alert-rules', 'overview'].includes(path)) {
+      return fulfillApi(route, {
         status: 503,
         json: { statusMessage: 'Temporarily unavailable' }
       })
@@ -49,7 +52,7 @@ async function home(browser, options = {}) {
     }
 
     if (path === 'notifications/stream') {
-      return route.fulfill({
+      return fulfillApi(route, {
         contentType: 'text/event-stream',
         body: 'event: notifications\ndata: ' + JSON.stringify(notification) + '\n\n'
       })
@@ -63,6 +66,19 @@ async function home(browser, options = {}) {
       'auth/config': {
         setupRequired: false,
         providers: []
+      },
+      'overview': {
+        dashboards: configuration.dashboards.length,
+        activeRules: configuration.alerts.filter(rule => rule.enabled).length,
+        alertHooks: (configuration.accounts ?? []).length,
+        dataSources: configuration.sources.length,
+        recent: [...configuration.dashboards]
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+          .slice(0, 4)
+          .map(({ panels, ...dashboard }) => ({
+            ...dashboard,
+            panelCount: panels.length
+          }))
       },
       'data-sources': configuration.sources,
       'alert-hooks/options': configuration.accounts ?? [],
@@ -84,7 +100,7 @@ async function home(browser, options = {}) {
       }
     }
 
-    return route.fulfill({
+    return fulfillApi(route, {
       json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
     })
   })

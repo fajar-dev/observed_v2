@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -20,16 +21,18 @@ test('Email and Telegram hooks own recipients while alert rules select one, both
       const savedRules = []
       const requests = []
       const errors = []
-      await context.route('**/api/observe/**', async (route) => {
+      await context.route('**/api/**', async (route) => {
         const request = route.request()
-        const path = new URL(request.url()).pathname.replace('/api/observe/', '')
+        const path = new URL(request.url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'UTC' } })
+          return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 
         if (path === 'auth/session') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               user: {
                 id: randomUUID(),
@@ -55,15 +58,15 @@ test('Email and Telegram hooks own recipients while alert rules select one, both
           }
           hooks.push(hook)
 
-          return route.fulfill({ json: hook })
+          return fulfillApi(route, { json: hook })
         }
 
         if (path === 'alert-hooks') {
-          return route.fulfill({ json: hooks })
+          return fulfillApi(route, { json: hooks })
         }
 
         if (path === 'alert-hooks/options') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: hooks.map(hook => ({
               id: hook.id,
               name: hook.name,
@@ -80,19 +83,19 @@ test('Email and Telegram hooks own recipients while alert rules select one, both
           }
           savedRules.push(rule)
 
-          return route.fulfill({ json: rule })
+          return fulfillApi(route, { json: rule })
         }
 
         if (path === 'alert-rules') {
-          return route.fulfill({ json: savedRules })
+          return fulfillApi(route, { json: savedRules })
         }
 
         if (path === 'data-sources') {
-          return route.fulfill({ json: [state.source] })
+          return fulfillApi(route, { json: [state.source] })
         }
 
         if (path === 'notifications') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               items: [],
               events: [],
@@ -102,13 +105,13 @@ test('Email and Telegram hooks own recipients while alert rules select one, both
         }
 
         if (path === 'notifications/stream') {
-          return route.fulfill({
+          return fulfillApi(route, {
             contentType: 'text/event-stream',
             body: 'event: notifications\ndata: {"items":[],"events":[],"cursor":"0"}\n\n'
           })
         }
 
-        return route.fulfill({ json: [] })
+        return fulfillApi(route, { json: [] })
       })
       const page = await context.newPage()
       page.on('pageerror', error => errors.push(error.message))

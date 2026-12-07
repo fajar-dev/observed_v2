@@ -1,0 +1,208 @@
+/** Model server paging in browser fixtures; production clients never accept legacy array responses. */
+const recordsByContext = new WeakMap()
+const collections = new Set([
+  'dashboards',
+  'alert-rules',
+  'data-sources',
+  'alert-hooks',
+  'dashboard-folders',
+  'users',
+  'auth/sessions'
+])
+
+export function fixturePage(path, records, params) {
+  let items = records
+  const q = (params.get('q') || '').trim().toLowerCase()
+
+  if (q) {
+    items = items.filter(item =>
+      [
+        item.name,
+        item.description,
+        item.summary,
+        item.email,
+        item.role,
+        item.url,
+        item.type,
+        item.userAgent,
+        ...(item.recipients || []),
+        ...(item.chatIds || [])
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    )
+  }
+
+  if (params.has('folder')) {
+    items = items.filter(item => (item.folder || '') === params.get('folder'))
+  }
+
+  if (params.has('type')) {
+    items = items.filter(item => item.type === params.get('type'))
+  }
+
+  if (params.has('role')) {
+    items = items.filter(item => item.role === params.get('role'))
+  }
+
+  if (params.has('enabled')) {
+    items = items.filter(item => item.enabled === (params.get('enabled') === 'true'))
+  }
+
+  if (params.has('state')) {
+    items = items.filter(
+      item =>
+        (!item.enabled ? 'paused' : item.evaluation?.state || 'unevaluated') === params.get('state')
+    )
+  }
+
+  const sort = params.get('sort') || 'updated'
+  const field = sort === 'name' ? 'name' : sort === 'created' ? 'createdAt' : 'updatedAt'
+  items = [...items].sort(
+    (a, b) =>
+      (path === 'auth/sessions' ? Number(b.current) - Number(a.current) : 0)
+      || (params.get('order') === 'asc' ? 1 : -1)
+      * String(a[field] || '').localeCompare(String(b[field] || ''))
+      || a.id.localeCompare(b.id)
+  )
+  const page = Number(params.get('page') || 1)
+  const limit = Number(params.get('limit') || 25)
+  const total = items.length
+  items = items.slice((page - 1) * limit, page * limit).map((item) => {
+    if (path === 'dashboards') {
+      return {
+        id: item.id,
+        name: item.name,
+        description: item.description || '',
+        folder: item.folder || '',
+        revision: item.revision || 1,
+        updatedAt: item.updatedAt,
+        panelCount: item.panels?.length || 0
+      }
+    }
+
+    if (/\/versions$/.test(path)) {
+      return {
+        id: item.id,
+        revision: item.snapshot.revision || 1,
+        name: item.snapshot.name,
+        updatedAt: item.updatedAt
+      }
+    }
+
+    if (path === 'alert-rules') {
+      const summary = Object.fromEntries(
+        Object.entries(item).filter(
+          ([key]) =>
+            ![
+              'query',
+              'dataSourceId',
+              'range',
+              'from',
+              'to',
+              'variables',
+              'field',
+              'timestampField',
+              'evaluationHistory'
+            ].includes(key)
+        )
+      )
+
+      return {
+        ...summary,
+        dataSource: {
+          id: item.dataSourceId,
+          name: item.sourceName || 'Metrics'
+        }
+      }
+    }
+
+    return item
+  })
+
+  return {
+    items,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit)
+    }
+  }
+}
+
+export function fulfillApi(route, options) {
+  const request = route.request()
+  const url = new URL(request.url())
+  const path = url.pathname.replace('/api/', '')
+
+  if (path.startsWith('_nuxt_icon/')) {
+    return options.response ? route.fulfill(options) : route.fallback()
+  }
+
+  if (
+    request.method() !== 'GET'
+    || !url.pathname.startsWith('/api/')
+    || !Array.isArray(options.json)
+    || (options.status && options.status >= 400)
+  ) {
+    return route.fulfill(options)
+  }
+
+  if (path.endsWith('/options')) {
+    const optionsOnly = options.json.map(item =>
+      path === 'data-sources/options'
+        ? {
+            id: item.id,
+            name: item.name,
+            queryLanguage: item.queryLanguage
+          }
+        : path === 'dashboard-folders/options'
+          ? {
+              id: item.id,
+              name: item.name
+            }
+          : {
+              id: item.id,
+              name: item.name,
+              type: item.type,
+              recipientCount: item.recipientCount ?? (item.recipients ?? item.chatIds ?? []).length
+            }
+    )
+
+    return route.fulfill({
+      ...options,
+      json: optionsOnly
+    })
+  }
+
+  const context = request.frame().page().context()
+  let records = recordsByContext.get(context)
+
+  if (!records) {
+    records = new Map()
+    recordsByContext.set(context, records)
+  }
+
+  if (collections.has(path) || /^dashboards\/[^/]+\/versions$/.test(path)) {
+    for (const item of options.json) {
+      records.set(path + '/' + item.id, item)
+    }
+
+    return route.fulfill({
+      ...options,
+      json: fixturePage(path, options.json, url.searchParams)
+    })
+  }
+
+  if (!options.json.length && records.has(path)) {
+    return route.fulfill({
+      ...options,
+      json: records.get(path)
+    })
+  }
+
+  return route.fulfill(options)
+}

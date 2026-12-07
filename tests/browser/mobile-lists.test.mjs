@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -63,9 +64,11 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       occurredAt: new Date().toISOString()
     }))
     const cursors = []
-    await context.route('**/api/observe/**', (route) => {
+    await context.route('**/api/**', (route) => {
       const url = new URL(route.request().url())
-      const path = url.pathname.replace('/api/observe/', '')
+      const path = url.pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
       const snapshot = {
         items: events.slice(0, 50),
         events: [],
@@ -73,7 +76,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       }
 
       if (path === 'notifications/stream') {
-        return route.fulfill({
+        return fulfillApi(route, {
           contentType: 'text/event-stream',
           body: 'event: notifications\ndata: ' + JSON.stringify(snapshot) + '\n\n'
         })
@@ -85,7 +88,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
         const remaining = events.filter(item => Number(item.sequence) < before)
         const items = remaining.slice(0, 25)
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             items,
             nextBefore: remaining.length > 25 ? items.at(-1).sequence : null
@@ -113,7 +116,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
         'notifications': snapshot
       }
 
-      return route.fulfill({ json: records[path] ?? [] })
+      return fulfillApi(route, { json: records[path] ?? [] })
     })
     const page = await context.newPage()
     const errors = []

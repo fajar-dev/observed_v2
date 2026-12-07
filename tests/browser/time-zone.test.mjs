@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -20,15 +21,17 @@ test(
       })
       let request
       const errors = []
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'Asia/Jakarta' } })
+          return fulfillApi(route, { json: { timeZone: 'Asia/Jakarta' } })
         }
 
         if (path === 'auth/session') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               user: {
                 id: crypto.randomUUID(),
@@ -42,19 +45,19 @@ test(
         }
 
         if (path === 'dashboards') {
-          return route.fulfill({ json: [state.dashboard] })
+          return fulfillApi(route, { json: [state.dashboard] })
         }
 
         if (path === 'dashboards/' + state.dashboard.id) {
-          return route.fulfill({ json: state.dashboard })
+          return fulfillApi(route, { json: state.dashboard })
         }
 
         if (path === 'data-sources') {
-          return route.fulfill({ json: [state.source] })
+          return fulfillApi(route, { json: [state.source] })
         }
 
         if (path === 'notifications') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               items: [],
               events: [],
@@ -66,7 +69,7 @@ test(
         if (path === 'queries') {
           request = route.request().postDataJSON()
 
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               rows: [],
               columns: [],
@@ -76,7 +79,7 @@ test(
           })
         }
 
-        return route.fulfill({ json: [] })
+        return fulfillApi(route, { json: [] })
       })
       const page = await context.newPage()
       page.on('pageerror', error => errors.push(error.message))
@@ -203,9 +206,7 @@ test(
             exact: true
           })
           .click()
-        const query = page.waitForResponse(response =>
-          response.url().endsWith('/api/observe/queries')
-        )
+        const query = page.waitForResponse(response => response.url().endsWith('/api/queries'))
         await apply.click()
         await query
         assert.equal(request.from, '2026-11-24T03:06:07.000Z')
@@ -243,7 +244,7 @@ test(
           await apply.click()
           await page.getByText('Choose a range within 366 days.', { exact: true }).waitFor()
           const relativeQuery = page.waitForResponse(response =>
-            response.url().endsWith('/api/observe/queries')
+            response.url().endsWith('/api/queries')
           )
           await page
             .getByRole('button', {

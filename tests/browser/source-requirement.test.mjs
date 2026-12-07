@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -15,8 +16,10 @@ async function open(browser, path, options = {}) {
   const ready = new Promise((resolve) => {
     release = resolve
   })
-  await context.route('**/api/observe/**', async (route) => {
-    const resource = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+  await context.route('**/api/**', async (route) => {
+    const resource = new URL(route.request().url()).pathname
+      .replace('/api/', '')
+      .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
     if (resource === 'data-sources') {
       if (options.deferred) {
@@ -24,13 +27,13 @@ async function open(browser, path, options = {}) {
       }
 
       if (options.failed) {
-        return route.fulfill({
+        return fulfillApi(route, {
           status: 503,
           json: { statusMessage: 'Sources temporarily unavailable' }
         })
       }
 
-      return route.fulfill({ json: options.sources ?? [] })
+      return fulfillApi(route, { json: options.sources ?? [] })
     }
 
     const notification = {
@@ -40,7 +43,7 @@ async function open(browser, path, options = {}) {
     }
 
     if (resource === 'notifications/stream') {
-      return route.fulfill({
+      return fulfillApi(route, {
         contentType: 'text/event-stream',
         body: 'event: notifications\ndata: ' + JSON.stringify(notification) + '\n\n'
       })
@@ -62,6 +65,13 @@ async function open(browser, path, options = {}) {
         setupRequired: false,
         providers: []
       },
+      'overview': {
+        dashboards: 0,
+        activeRules: 0,
+        alertHooks: 0,
+        dataSources: (options.sources ?? []).length,
+        recent: []
+      },
       'dashboards': [],
       'dashboard-folders': [],
       'alert-rules': [],
@@ -75,7 +85,7 @@ async function open(browser, path, options = {}) {
       }
     }
 
-    return route.fulfill({ json: records[resource] ?? [] })
+    return fulfillApi(route, { json: records[resource] ?? [] })
   })
   const page = await context.newPage()
   const errors = []

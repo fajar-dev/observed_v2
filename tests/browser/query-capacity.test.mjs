@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -46,11 +47,13 @@ test(
           }
         }
       ]
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'notifications/stream') {
-          return route.fulfill({
+          return fulfillApi(route, {
             contentType: 'text/event-stream',
             body: 'event: notifications\ndata: {"items":[],"events":[],"cursor":"0"}\n\n'
           })
@@ -97,7 +100,7 @@ test(
           }
         }
 
-        return route.fulfill({ json: records[path] ?? [] })
+        return fulfillApi(route, { json: records[path] ?? [] })
       })
       const page = await context.newPage()
       const errors = []

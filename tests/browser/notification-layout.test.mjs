@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -48,19 +49,21 @@ test('notification inbox delivers event history without read controls or mobile 
         cursor
       })
       const notificationRequests = []
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path.startsWith('notifications')) {
           notificationRequests.push(route.request().method())
         }
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'Asia/Jakarta' } })
+          return fulfillApi(route, { json: { timeZone: 'Asia/Jakarta' } })
         }
 
         if (path === 'auth/session') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               user: account,
               canRefresh: false
@@ -69,7 +72,7 @@ test('notification inbox delivers event history without read controls or mobile 
         }
 
         if (path === 'auth/config') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               setupRequired: false,
               providers: []
@@ -78,15 +81,15 @@ test('notification inbox delivers event history without read controls or mobile 
         }
 
         if (path === 'auth/sign-in') {
-          return route.fulfill({ json: { user: account } })
+          return fulfillApi(route, { json: { user: account } })
         }
 
         if (path === 'auth/sign-out') {
-          return route.fulfill({ json: {} })
+          return fulfillApi(route, { json: {} })
         }
 
         if (path === 'notifications') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: new URL(route.request().url()).searchParams.has('history')
               ? {
                   items: available ? items : [],
@@ -97,13 +100,13 @@ test('notification inbox delivers event history without read controls or mobile 
         }
 
         if (path === 'notifications/stream') {
-          return route.fulfill({
+          return fulfillApi(route, {
             contentType: 'text/event-stream',
             body: 'event: notifications\ndata: ' + JSON.stringify(snapshot()) + '\n\n'
           })
         }
 
-        return route.fulfill({ json: [] })
+        return fulfillApi(route, { json: [] })
       })
       const page = await context.newPage()
       const errors = []
@@ -158,7 +161,7 @@ test('notification inbox delivers event history without read controls or mobile 
       await page.getByRole('heading', { name: /Welcome back/ }).waitFor()
       assert.equal(await indicator.count(), 0, 'Navigation preserves dismissal')
       await page.waitForResponse(
-        response => new URL(response.url()).pathname === '/api/observe/notifications'
+        response => new URL(response.url()).pathname === '/api/notifications'
       )
       assert.equal(await indicator.count(), 0, 'Repeated snapshots do not restore the dot')
       cursor = '3'

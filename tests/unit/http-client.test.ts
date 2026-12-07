@@ -17,11 +17,11 @@ test('parallel requests share one session renewal and retry once', async () => {
   let refreshes = 0
   let valid = false
   const fetcher: ApiFetcher = async <T>(path: string) => {
-    if (path === '/api/observe/auth/session') {
+    if (path === '/api/auth/session') {
       return { user: valid ? { id: 'user' } : null } as T
     }
 
-    if (path === '/api/observe/auth/refresh') {
+    if (path === '/api/auth/refresh') {
       refreshes++
       await new Promise(resolve => setTimeout(resolve, 5))
       valid = true

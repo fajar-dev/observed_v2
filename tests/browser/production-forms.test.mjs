@@ -82,7 +82,7 @@ test(
         }
       })
       const api = async (path, method = 'GET', data) => {
-        const response = await context.request.fetch(baseUrl + '/api/observe/' + path, {
+        const response = await context.request.fetch(baseUrl + '/api/' + path, {
           method,
           ...(data === undefined ? {} : { data })
         })
@@ -133,7 +133,7 @@ test(
         })
         .click()
       await sourceDialog.waitFor({ state: 'hidden' })
-      const source = (await api('data-sources')).find(item => item.name === sourceName)
+      const source = (await api('data-sources')).items.find(item => item.name === sourceName)
       assert.ok(source?.hasSecret)
       cleanup.push('data-sources/' + source.id)
       await page
@@ -154,7 +154,7 @@ test(
         })
         .click()
       await editSource.waitFor({ state: 'hidden' })
-      assert.ok((await api('data-sources')).find(item => item.id === source.id)?.hasSecret)
+      assert.ok((await api('data-sources')).items.find(item => item.id === source.id)?.hasSecret)
       const sourceRow = page.getByRole('row').filter({
         has: page.getByRole('button', {
           name: sourceName + ' edited',
@@ -224,7 +224,7 @@ test(
         })
         .click()
       await accountDialog.waitFor({ state: 'hidden' })
-      const account = (await api('alert-hooks')).find(item => item.name === accountName)
+      const account = (await api('alert-hooks')).items.find(item => item.name === accountName)
       assert.ok(account?.hasSecret)
       assert.equal('password' in account, false)
       assert.equal('ciphertext' in account, false)
@@ -254,7 +254,7 @@ test(
         })
         .click()
       await editAccount.waitFor({ state: 'hidden' })
-      assert.ok((await api('alert-hooks')).find(item => item.id === account.id)?.hasSecret)
+      assert.ok((await api('alert-hooks')).items.find(item => item.id === account.id)?.hasSecret)
       const verified = page.waitForResponse(response =>
         response.url().endsWith('/alert-hooks/' + account.id + '/test')
       )
@@ -460,7 +460,7 @@ test(
       assert.equal(imported.variables[2].dataSourceId, source.id)
       assert.equal(imported.variables[1].dataSourceVariable, 'dsMetrics')
       assert.equal(JSON.stringify(imported).includes(foreignSource), false)
-      const invalidSave = await context.request.post(baseUrl + '/api/observe/dashboards', {
+      const invalidSave = await context.request.post(baseUrl + '/api/dashboards', {
         data: importedDefinition
       })
       assert.equal(invalidSave.status(), 422)
@@ -483,7 +483,7 @@ test(
         )
       })
       const referencedSource = await context.request.delete(
-        baseUrl + '/api/observe/data-sources/' + source.id
+        baseUrl + '/api/data-sources/' + source.id
       )
       assert.equal(
         referencedSource.status(),
@@ -577,21 +577,22 @@ test(
         .click()
       await alertEditor.waitFor({ state: 'hidden' })
       await page.waitForURL(url => url.pathname === '/alerts' && !url.searchParams.has('new'))
-      const rule = (await api('alert-rules')).find(item => item.name === alertName)
-      assert.ok(rule)
+      const ruleSummary = (await api('alert-rules')).items.find(item => item.name === alertName)
+      assert.ok(ruleSummary)
+      const rule = await api('alert-rules/' + ruleSummary.id)
       assert.equal(rule.enabled, false)
       assert.deepEqual(rule.delivery, {
         method: 'email',
         emailHookId: account.id
       })
       assert.equal('emailRecipients' in rule, false)
-      assert.deepEqual((await api('alert-hooks')).find(item => item.id === account.id).recipients, [
-        'analyst@example.test',
-        'owner@example.test'
-      ])
+      assert.deepEqual(
+        (await api('alert-hooks')).items.find(item => item.id === account.id).recipients,
+        ['analyst@example.test', 'owner@example.test']
+      )
       assert.equal(messages.length, 0, 'Preview and a paused rule must not send mail')
       assert.equal(
-        (await context.request.delete(baseUrl + '/api/observe/alert-hooks/' + account.id)).status(),
+        (await context.request.delete(baseUrl + '/api/alert-hooks/' + account.id)).status(),
         409
       )
       await api('alert-rules/' + rule.id, 'PUT', {
@@ -705,7 +706,7 @@ test(
         .click()
       await deletion.waitFor({ state: 'hidden' })
       assert.equal(
-        (await api('alert-rules')).some(item => item.id === rule.id),
+        (await api('alert-rules')).items.some(item => item.id === rule.id),
         false
       )
       assert.deepEqual(errors, [])
@@ -715,7 +716,7 @@ test(
     } finally {
       if (context) {
         for (const resource of cleanup.reverse()) {
-          await context.request.delete(baseUrl + '/api/observe/' + resource).catch(() => undefined)
+          await context.request.delete(baseUrl + '/api/' + resource).catch(() => undefined)
         }
       }
 
