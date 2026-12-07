@@ -3,162 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { chromium } from 'playwright-core'
-import { baseUrl, launchOptions } from './environment.mjs'
+import { launchOptions } from './environment.mjs'
 import { state } from './fixtures.mjs'
-
-async function fixture(browser, definition, readings = [40, 70, 90]) {
-  let saved = structuredClone(definition)
-  const context = await browser.newContext({
-    viewport: {
-      width: 1600,
-      height: 1100
-    }
-  })
-  const issues = []
-  await context.route('**/api/observe/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
-
-    if (path === 'auth/time-zone') {
-      return route.fulfill({ json: { timeZone: 'UTC' } })
-    }
-
-    if (path === 'auth/session') {
-      return route.fulfill({
-        json: {
-          user: {
-            id: randomUUID(),
-            name: 'Editor',
-            email: 'editor@example.test',
-            role: 'admin',
-            enabled: true
-          },
-          canRefresh: false
-        }
-      })
-    }
-
-    if (path === 'data-sources') {
-      return route.fulfill({ json: [state.source] })
-    }
-
-    if (path === 'dashboards') {
-      return route.fulfill({ json: [saved] })
-    }
-
-    if (path === 'dashboards/' + saved.id) {
-      if (route.request().method() === 'PUT') {
-        saved = {
-          ...saved,
-          ...route.request().postDataJSON(),
-          revision: saved.revision + 1
-        }
-      }
-
-      return route.fulfill({ json: saved })
-    }
-
-    if (path === 'queries') {
-      return route.fulfill({
-        json: {
-          columns: ['_time', 'value', 'device'],
-          rows: readings.map((value, index) => ({
-            _time: new Date(Date.now() - (2 - index) * 60000).toISOString(),
-            value,
-            device: 'A'
-          })),
-          duration: 1,
-          truncated: false
-        }
-      })
-    }
-
-    if (path === 'variables/resolve') {
-      return route.fulfill({
-        json: {
-          variables: [],
-          values: {},
-          selections: {},
-          errors: {}
-        }
-      })
-    }
-
-    if (path === 'notifications/stream') {
-      return route.fulfill({
-        contentType: 'text/event-stream',
-        body: 'event: notifications\ndata: {"items":[],"events":[],"cursor":"0"}\n\n'
-      })
-    }
-
-    if (path === 'notifications') {
-      return route.fulfill({
-        json: {
-          items: [],
-          events: [],
-          cursor: '0'
-        }
-      })
-    }
-
-    return route.fulfill({ json: [] })
-  })
-  const page = await context.newPage()
-  page.on('pageerror', (error) => {
-    issues.push(error.message)
-    console.log('Browser error:', error.message)
-  })
-  page.on('console', (message) => {
-    if (['error', 'warning'].includes(message.type())) {
-      issues.push(message.text())
-    }
-  })
-  await page.goto(baseUrl + '/dashboards/' + saved.id)
-  await page
-    .getByRole('button', {
-      name: 'Edit dashboard',
-      exact: true
-    })
-    .click()
-
-  return {
-    page,
-    issues,
-    saved: () => saved
-  }
-}
-
-async function choose(page, field, choice) {
-  await field.click()
-  await page
-    .getByRole('option', {
-      name: choice,
-      exact: true
-    })
-    .click()
-}
-
-async function openEditor(page) {
-  await page
-    .getByRole('button', {
-      name: 'Panel actions',
-      exact: true
-    })
-    .first()
-    .click()
-  await page
-    .getByRole('menuitem', {
-      name: 'Edit',
-      exact: true
-    })
-    .click()
-  const editor = page.getByRole('dialog', {
-    name: 'Edit panel',
-    exact: true
-  })
-  await editor.waitFor()
-
-  return editor
-}
+import { fixture, choose, addMapping, openEditor } from './support/panel-editor.mjs'
 
 test(
   'panel editor applies threshold values, metric and table appearance, field overrides and persisted options',
@@ -221,12 +68,23 @@ test(
         }),
         'Value and name'
       )
-      await editor
-        .getByRole('spinbutton', {
-          name: 'Width',
+      assert.equal(
+        await editor
+          .getByRole('spinbutton', {
+            name: 'Width',
+            exact: true
+          })
+          .count(),
+        0
+      )
+      await choose(
+        page,
+        editor.getByRole('combobox', {
+          name: 'Threshold mode',
           exact: true
-        })
-        .fill('10')
+        }),
+        'Percentage of range'
+      )
       await editor
         .getByRole('spinbutton', {
           name: 'Min',
@@ -285,7 +143,11 @@ test(
       )
       assert.equal(options.statColorMode, 'background')
       assert.equal(options.statGraphMode, 'area')
-      assert.equal(view.saved().panels[0].span, 10)
+      assert.equal(view.saved().panels[0].span, dashboard.panels[0].span)
+      await page.setViewportSize({
+        width: 1600,
+        height: 1100
+      })
       await page.reload()
       await page
         .getByRole('button', {
@@ -335,7 +197,7 @@ test(
       )
       await editor
         .getByRole('textbox', {
-          name: 'Rename column',
+          name: 'Column label',
           exact: true
         })
         .fill('Reading')
@@ -403,7 +265,7 @@ test(
         .waitFor()
       options = view.saved().panels[0].options
       assert.equal(options.tableCellMode, 'color-background')
-      assert.equal(options.renameFields.value, 'Reading')
+      assert.equal(options.fieldOptions.value.displayName, 'Reading')
       assert.equal(options.fieldOptions.value.width, 180)
       assert.equal(options.fieldOptions.value.decimals, 1)
       assert.equal(options.fieldOptions.value.align, 'right')
@@ -520,6 +382,10 @@ test(
         ['half', 'half']
       )
       const geometry = structuredClone(view.saved().panels)
+      await page.setViewportSize({
+        width: 1600,
+        height: 1100
+      })
       await page.reload()
       await page
         .getByRole('button', {
@@ -574,7 +440,7 @@ test(
 )
 
 test(
-  'chart appearance controls and query names persist and discard does not change saved configuration',
+  'chart appearance controls and sensor labels persist and discard does not change saved configuration',
   { timeout: 90000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
@@ -583,48 +449,38 @@ test(
       const view = await fixture(browser, state.dashboard)
       const { page } = view
       const editor = await openEditor(page)
-      await editor
-        .getByRole('textbox', {
-          name: 'Query A display name',
-          exact: true
-        })
-        .fill('Temperature $tag_device')
-      await editor
-        .getByRole('button', {
-          name: 'Add query',
-          exact: true
-        })
-        .click()
-      await editor
-        .getByRole('button', {
-          name: 'Add query',
-          exact: true
-        })
-        .click()
-      await editor
-        .getByRole('textbox', {
-          name: 'Query C display name',
-          exact: true
-        })
-        .fill('Secondary reading')
-      await editor
-        .getByRole('button', {
-          name: 'Remove query B',
-          exact: true
-        })
-        .click()
       assert.equal(
         await editor
           .getByRole('textbox', {
-            name: 'Query B display name',
+            name: 'Query A display name',
             exact: true
           })
-          .inputValue(),
-        'Secondary reading'
+          .count(),
+        0
       )
       await editor
-        .getByRole('button', {
-          name: 'Remove query B',
+        .getByRole('tab', {
+          name: 'Field settings',
+          exact: true
+        })
+        .click()
+      await choose(
+        page,
+        editor.getByRole('button', {
+          name: 'Field to customize',
+          exact: true
+        }),
+        'value'
+      )
+      await editor
+        .getByRole('textbox', {
+          name: 'Sensor label',
+          exact: true
+        })
+        .fill('Deck displacement')
+      await editor
+        .getByRole('tab', {
+          name: 'Queries',
           exact: true
         })
         .click()
@@ -646,16 +502,17 @@ test(
       )
       await editor
         .getByRole('button', {
-          name: 'Customize palette',
+          name: 'Color for value',
           exact: true
         })
         .click()
-      await editor
-        .getByRole('button', {
-          name: 'Add palette color',
-          exact: true
-        })
-        .click()
+      await page.locator('[data-color-picker-background]').click({
+        position: {
+          x: 60,
+          y: 40
+        }
+      })
+      await page.keyboard.press('Escape')
       await choose(
         page,
         editor.getByRole('combobox', {
@@ -724,10 +581,10 @@ test(
       )
       await editor
         .getByRole('textbox', {
-          name: 'Custom unit format',
+          name: 'Custom unit',
           exact: true
         })
-        .fill('suffix:°C')
+        .fill('°C')
       await editor
         .getByRole('button', {
           name: 'Apply panel',
@@ -748,9 +605,9 @@ test(
         })
         .waitFor()
       const options = view.saved().panels[0].options
-      assert.equal(options.queryAliases['0'], 'Temperature $tag_device')
+      assert.equal(options.fieldOptions.value.displayName, 'Deck displacement')
       assert.equal(options.lineInterpolation, 'stepAfter')
-      assert.equal(options.palette.length, 9)
+      assert.match(options.fieldOptions.value.color, /^#[0-9a-f]{6}$/i)
       assert.equal(options.legendPlacement, 'right')
       assert.equal(options.legendWidth, 200)
       assert.equal(options.legendMode, 'table')
@@ -799,18 +656,7 @@ test(
       const view = await fixture(browser, dashboard, [0, 8, null])
       const { page } = view
       const editor = await openEditor(page)
-      await editor
-        .getByRole('button', {
-          name: 'Add mapping',
-          exact: true
-        })
-        .click()
-      await page
-        .getByRole('menuitem', {
-          name: 'Null',
-          exact: true
-        })
-        .click()
+      await addMapping(page, editor, 'Null')
       await editor
         .getByRole('textbox', {
           name: 'Mapping text 1',
@@ -831,18 +677,7 @@ test(
         await metric.evaluate(element => getComputedStyle(element).color),
         'rgb(115, 191, 105)'
       )
-      await editor
-        .getByRole('button', {
-          name: 'Add mapping',
-          exact: true
-        })
-        .click()
-      await page
-        .getByRole('menuitem', {
-          name: 'Range',
-          exact: true
-        })
-        .click()
+      await addMapping(page, editor, 'Range')
       await editor
         .getByRole('spinbutton', {
           name: 'From',
@@ -899,18 +734,7 @@ test(
           .inputValue(),
         'Normal'
       )
-      await editor
-        .getByRole('button', {
-          name: 'Add mapping',
-          exact: true
-        })
-        .click()
-      await page
-        .getByRole('menuitem', {
-          name: 'Value',
-          exact: true
-        })
-        .click()
+      await addMapping(page, editor, 'Value')
       await editor
         .getByRole('textbox', {
           name: 'Mapping value 3',
@@ -941,18 +765,7 @@ test(
         'Latest value'
       )
       await metric.waitFor()
-      await editor
-        .getByRole('button', {
-          name: 'Add mapping',
-          exact: true
-        })
-        .click()
-      await page
-        .getByRole('menuitem', {
-          name: 'Null',
-          exact: true
-        })
-        .click()
+      await addMapping(page, editor, 'Null')
       await editor
         .getByRole('button', {
           name: 'Remove mapping 4',
@@ -1007,6 +820,10 @@ test(
         view.saved().panels[0].options.valueMappings.map(item => item.type),
         ['range', 'null', 'value']
       )
+      await page.setViewportSize({
+        width: 1600,
+        height: 1100
+      })
       await page.reload()
       await page
         .getByRole('button', {
@@ -1239,6 +1056,10 @@ test(
         view.saved().panels[0].options.imageSource,
         'https://images.example.test/plan.png'
       )
+      await page.setViewportSize({
+        width: 1600,
+        height: 1100
+      })
       await page.reload()
       await page
         .getByRole('img', {
@@ -1318,6 +1139,10 @@ test(
         'data:image/png;base64,' + png.toString('base64')
       )
       assert.deepEqual(view.saved().panels[0].additionalQueries, [])
+      await page.setViewportSize({
+        width: 1600,
+        height: 1100
+      })
       await page.reload()
       await page
         .getByRole('img', {

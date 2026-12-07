@@ -31,7 +31,7 @@ test('application pages, nine visualizations and panel editor fit their containe
     }
     const now = Date.now()
     const from = now - 3600000
-    const types = ['line', 'area', 'bar', 'pie', 'stat', 'gauge', 'bargauge', 'table', 'text']
+    const types = ['line', 'area', 'bar', 'stat', 'gauge', 'bargauge', 'table', 'text']
     const options = {
       ...original.panels[0].options,
       unit: 'percent',
@@ -221,7 +221,7 @@ test('application pages, nine visualizations and panel editor fit their containe
 
     sourceRequests = 0
     await page.goto(baseUrl + '/dashboards/' + original.id, { waitUntil: 'load' })
-    await page.waitForFunction(() => document.querySelectorAll('.chart-plot svg').length >= 4)
+    await page.waitForFunction(() => document.querySelectorAll('.chart-plot svg').length >= 3)
     assert.equal(sourceRequests, 1, 'Panel instances share one data-source collection request')
 
     for (const mode of ['light', 'dark']) {

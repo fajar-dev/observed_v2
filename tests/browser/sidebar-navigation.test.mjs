@@ -327,7 +327,8 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
     await page.goto(baseUrl + '/dashboards/' + state.dashboard.id + '?kiosk=1', {
       waitUntil: 'load'
     })
-    assert.equal(await page.locator('[data-application-footer]').count(), 0)
+    await page.locator('[data-application-footer]').waitFor()
+    assert.equal(await page.locator('[data-application-footer]').count(), 1)
     await page
       .getByRole('button', {
         name: 'Exit kiosk',

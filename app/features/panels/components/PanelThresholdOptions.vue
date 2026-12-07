@@ -1,10 +1,31 @@
 <script setup lang="ts">
+import { calculationItems } from '../utils/panel-options'
 import type { PanelOptions } from '#shared/domain/panel'
 
-const { t } = useLocalization()
+const { t, localizeOptions } = useLocalization()
 
-defineProps<{ allowPalette?: boolean }>()
+defineProps<{
+  allowPalette?: boolean
+  fields?: string[]
+  showCalculation?: boolean
+}>()
 const options = defineModel<PanelOptions>({ required: true })
+
+function changeMode(mode: string) {
+  if (mode !== 'palette' && mode !== 'fixed' && mode !== 'thresholds') {
+    return
+  }
+
+  options.value.colorMode = mode
+  options.value.fieldOptions = Object.fromEntries(
+    Object.entries(options.value.fieldOptions ?? {}).map(([name, settings]) => {
+      const rest = { ...settings }
+      delete rest.color
+
+      return [name, rest]
+    })
+  )
+}
 
 function add() {
   if (options.value.thresholds.length >= 10) {
@@ -13,26 +34,25 @@ function add() {
 
   const highest = Math.max(0, ...options.value.thresholds.map(item => item.value))
   options.value.thresholds.push({
-    value: options.value.thresholds.length ? highest + 20 : 80,
+    value: options.value.thresholds.length ? highest + 1 : 0,
     color: '#f2495c'
   })
 }
 </script>
 
 <template>
-  <section class="space-y-space-md border-t border-default pt-space-lg">
-    <h3 class="text-sm font-semibold text-highlighted">
-      {{ t('panels.colorsAndThresholds') }}
-    </h3>
+  <section class="space-y-space-md">
     <UFormField :label="t('panels.colorMode')">
       <USelect
-        v-model="options.colorMode"
+        :model-value="options.colorMode"
         :items="[...(allowPalette ? [{ label: t('panels.palette'), value: 'palette' }] : []), { label: t('panels.fixedColor'), value: 'fixed' }, { label: t('panels.byThresholds'), value: 'thresholds' }]"
         :placeholder="t('panels.automatic')"
         class="w-full"
+        @update:model-value="changeMode"
       />
     </UFormField>
     <UFormField
+      v-if="options.colorMode !== 'palette'"
       :label="options.colorMode === 'thresholds' ? t('panels.baseColor') : t('panels.seriesColor')"
     >
       <ColorField
@@ -41,9 +61,22 @@ function add() {
       />
     </UFormField>
     <template v-if="options.colorMode === 'palette'">
-      <PanelPaletteOptions v-model="options" />
+      <PanelPaletteOptions
+        v-model="options"
+        :fields="fields ?? []"
+      />
     </template>
     <template v-if="options.colorMode === 'thresholds'">
+      <UFormField
+        v-if="showCalculation"
+        :label="t('panels.calculation')"
+      >
+        <USelect
+          v-model="options.reducer"
+          :items="localizeOptions(calculationItems)"
+          class="w-full"
+        />
+      </UFormField>
       <UFormField :label="t('panels.thresholdMode')">
         <USelect
           v-model="options.thresholdMode"

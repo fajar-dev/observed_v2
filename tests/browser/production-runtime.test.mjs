@@ -192,8 +192,8 @@ for (const publicOrigin of [
             exact: true
           })
           .click()
-        const editor = page.getByRole('dialog', {
-          name: 'Edit panel',
+        let editor = page.getByRole('dialog', {
+          name: 'Add panel',
           exact: true
         })
 
@@ -203,12 +203,31 @@ for (const publicOrigin of [
           assert.fail('Panel editor did not open: ' + JSON.stringify(errors))
         }
 
+        if (width < 1024) {
+          await editor
+            .getByRole('tab', {
+              name: 'Appearance',
+              exact: true
+            })
+            .click()
+        }
+
         await editor
           .getByRole('textbox', {
             name: 'Panel title',
             exact: true
           })
           .fill('Instance latency')
+
+        if (width < 1024) {
+          await editor
+            .getByRole('tab', {
+              name: 'Data & preview',
+              exact: true
+            })
+            .click()
+        }
+
         await editor
           .getByRole('tab', {
             name: 'Code',
@@ -345,6 +364,10 @@ for (const publicOrigin of [
             exact: true
           })
           .click()
+        editor = page.getByRole('dialog', {
+          name: 'Edit panel',
+          exact: true
+        })
         await editor.waitFor()
         await editor
           .getByRole('button', {

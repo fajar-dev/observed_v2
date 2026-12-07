@@ -13,7 +13,7 @@ const { t } = useLocalization()
 
 const props = defineProps<{
   series: TimeSeries[]
-  type: 'line' | 'area' | 'bar' | 'pie'
+  type: 'line' | 'area' | 'bar'
   options: PanelOptions
   hasTime: boolean
   timeRange?: QueryResponse['timeRange']
@@ -45,23 +45,15 @@ const visibleColors = computed(() =>
   )
 )
 const definition = computed(() =>
-  props.type === 'pie'
-    ? undefined
-    : buildChartDefinition(
-        visible.value,
-        props.type,
-        props.options,
-        props.hasTime,
-        props.timeRange,
-        size.value,
-        visibleColors.value
-      )
-)
-const pieRows = computed(() =>
-  visible.value.map(item => ({
-    label: item.label,
-    value: Math.max(0, reduceValues(item, props.options.reducer))
-  }))
+  buildChartDefinition(
+    visible.value,
+    props.type,
+    props.options,
+    props.hasTime,
+    props.timeRange,
+    size.value,
+    visibleColors.value
+  )
 )
 const rightLegend = computed(
   () => props.options.legendPlacement === 'right' && frameWidth.value >= 560
@@ -121,19 +113,6 @@ onBeforeUnmount(() => observer?.disconnect())
       class="chart-plot relative min-h-none min-w-none flex-fill overflow-hidden text-muted"
     >
       <UChart
-        v-if="type === 'pie'"
-        type="donut"
-        :data="pieRows"
-        index="label"
-        :categories="['value']"
-        :colors="visibleColors"
-        :legend="false"
-        :height="size.height"
-        :format="value => formatMetric(value, options)"
-        :aria-label="t('queries.pieChartOfQueryResults')"
-      />
-      <UChart
-        v-else
         :definition="definition"
         :height="size.height"
         :legend="false"

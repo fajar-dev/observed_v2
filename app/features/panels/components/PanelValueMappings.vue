@@ -3,6 +3,8 @@ import type { ValueMapping } from '#shared/domain/value-mapping'
 
 const { t } = useLocalization()
 
+withDefaults(defineProps<{ allowColor?: boolean }>(), { allowColor: true })
+
 const mappings = defineModel<ValueMapping[] | undefined>()
 const types = [
   {
@@ -68,20 +70,12 @@ function move(index: number, direction: number) {
   ;[items[index], items[target]] = [items[target]!, items[index]!]
   mappings.value = items
 }
-
-const actions = types.map(item => ({
-  ...item,
-  onSelect: () => add(item.value as ValueMapping['type'])
-}))
 </script>
 
 <template>
-  <section class="space-y-space-md border-t border-default pt-space-lg">
-    <h3 class="text-sm font-semibold text-highlighted">
-      {{ t('panels.valueMappings') }}
-    </h3>
+  <section class="space-y-space-md">
     <p class="text-xs text-muted">
-      {{ t('panels.firstMatchWinsRangeLimitsAreInclusive') }}
+      {{ t('panels.valueLabelsHelp') }}
     </p>
     <div
       v-for="(mapping, index) in mappings"
@@ -167,7 +161,10 @@ const actions = types.map(item => ({
           class="w-full"
         />
       </UFormField>
-      <div class="flex flex-wrap items-center justify-between gap-space-sm">
+      <div
+        v-if="allowColor"
+        class="flex flex-wrap items-center justify-between gap-space-sm"
+      >
         <USwitch
           :model-value="!!mapping.color"
           :label="t('panels.customColor')"
@@ -181,14 +178,13 @@ const actions = types.map(item => ({
         />
       </div>
     </div>
-    <UDropdownMenu :items="actions">
-      <UButton
-        :label="t('panels.addMapping')"
-        icon="i-lucide-plus"
-        color="neutral"
-        variant="soft"
-        :disabled="(mappings?.length ?? 0) >= 100"
-      />
-    </UDropdownMenu>
+    <UButton
+      :label="t('panels.addMapping')"
+      icon="i-lucide-plus"
+      color="neutral"
+      variant="soft"
+      :disabled="(mappings?.length ?? 0) >= 100"
+      @click="add('value')"
+    />
   </section>
 </template>

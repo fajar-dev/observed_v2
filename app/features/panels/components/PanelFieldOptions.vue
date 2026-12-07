@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  visualizationCapabilities,
+  visualizationUsesRange
+} from '../domain/visualization-capabilities'
 import { ensurePanelFieldOptions } from '#shared/utils/panel-field-options'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 
@@ -9,6 +13,12 @@ const props = defineProps<{
   type: Panel['type']
 }>()
 const options = defineModel<PanelOptions>({ required: true })
+const capabilities = computed(() => visualizationCapabilities(props.type))
+const range = computed(() =>
+  !capabilities.value.axes
+    ? visualizationUsesRange(props.type, options.value)
+    : options.value.rightAxisFields.includes(selected.value)
+)
 const selected = ref('')
 const field = computed(() =>
   selected.value
@@ -67,7 +77,7 @@ function reset() {
         />
       </UFormField>
       <UFormField
-        v-if="['line', 'area', 'bar'].includes(type)"
+        v-if="capabilities.axes"
         :label="t('panels.rightAxisFields')"
       >
         <USelectMenu
@@ -105,27 +115,18 @@ function reset() {
         />
       </div>
       <div class="grid gap-space-lg lg:grid-cols-pair">
-        <UFormField :label="t('panels.renameColumn')">
+        <UFormField :label="t(type === 'table' ? 'panels.columnLabel' : 'panels.sensorLabel')">
           <UInput
-            v-model="options.renameFields[selected]"
+            v-model="field.displayName"
             :placeholder="selected"
             class="w-full"
           />
         </UFormField>
-        <UFormField :label="t('panels.seriesDisplayName')">
-          <UInput
-            v-model="field.displayName"
-            :placeholder="t('panels.useThePanelDisplayName')"
-            class="w-full"
-          />
-        </UFormField>
-        <UFormField :label="t('panels.fieldUnit')">
-          <UInput
-            v-model="field.unit"
-            :placeholder="t('panels.inheritOrSuffixMm')"
-            class="w-full"
-          />
-        </UFormField>
+        <PanelUnitField
+          v-model="field.unit"
+          :label="t('panels.fieldUnit')"
+          optional
+        />
         <PanelNumberField
           v-model="field.decimals"
           :label="t('panels.fieldDecimals')"
@@ -135,32 +136,17 @@ function reset() {
           :step="1"
         />
         <PanelNumberField
+          v-if="range"
           v-model="field.min"
           :label="t('panels.fieldMin')"
           :placeholder="t('panels.inherit')"
         />
         <PanelNumberField
+          v-if="range"
           v-model="field.max"
           :label="t('panels.fieldMax')"
           :placeholder="t('panels.inherit')"
         />
-        <UFormField :label="t('panels.fieldColor')">
-          <div class="flex min-w-none flex-wrap items-center gap-space-sm">
-            <ColorField
-              :model-value="field.color ?? options.color"
-              :label="t('panels.fieldColor')"
-              @update:model-value="field.color = $event"
-            />
-            <UButton
-              v-if="field.color"
-              :label="t('panels.inherit')"
-              size="sm"
-              color="neutral"
-              variant="ghost"
-              @click="field.color = undefined"
-            />
-          </div>
-        </UFormField>
         <template v-if="type === 'table'">
           <PanelNumberField
             v-model="field.width"
@@ -196,6 +182,7 @@ function reset() {
       <PanelValueMappings
         v-if="field.valueMappings !== undefined"
         v-model="field.valueMappings"
+        :allow-color="capabilities.metric || capabilities.gauge || capabilities.table"
       />
       <div class="flex flex-wrap gap-space-lg">
         <USwitch
@@ -204,13 +191,13 @@ function reset() {
           size="sm"
         />
         <USwitch
-          v-if="['line', 'area', 'bar', 'pie'].includes(type)"
+          v-if="capabilities.legend"
           v-model="field.hideLegend"
           :label="t('panels.hideInLegend')"
           size="sm"
         />
         <USwitch
-          v-if="['line', 'area', 'bar'].includes(type)"
+          v-if="capabilities.axes"
           v-model="field.hideTooltip"
           :label="t('panels.hideInTooltip')"
           size="sm"

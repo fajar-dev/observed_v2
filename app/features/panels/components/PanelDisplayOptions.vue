@@ -10,11 +10,8 @@ const options = defineModel<PanelOptions>({ required: true })
 <template>
   <section
     v-if="type === 'stat'"
-    class="space-y-space-md border-t border-default pt-space-lg"
+    class="space-y-space-md"
   >
-    <h3 class="text-sm font-semibold text-highlighted">
-      {{ t('panels.metricDisplay') }}
-    </h3>
     <UFormField :label="t('panels.textMode')">
       <USelect
         v-model="options.statTextMode"
@@ -42,11 +39,8 @@ const options = defineModel<PanelOptions>({ required: true })
   </section>
   <section
     v-if="type === 'table'"
-    class="space-y-space-md border-t border-default pt-space-lg"
+    class="space-y-space-md"
   >
-    <h3 class="text-sm font-semibold text-highlighted">
-      {{ t('panels.tableDisplay') }}
-    </h3>
     <USwitch
       :model-value="options.tableShowHeader !== false"
       :label="t('panels.showTableHeader')"

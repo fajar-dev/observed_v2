@@ -147,6 +147,7 @@ useNotice(() =>
       :key="panelSession"
       v-model:open="panelOpen"
       :panel="panel"
+      :creating="!draft.panels.some(item => item.id === panel?.id)"
       :columns="draft.columns"
       :source-variables="draft.variables?.filter(variable => variable.type === 'datasource')"
       :range="range"

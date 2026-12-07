@@ -11,7 +11,6 @@ export const visualizations = [
   'stat',
   'gauge',
   'bargauge',
-  'pie',
   'table',
   'text',
   'image'
@@ -171,12 +170,6 @@ export const visualizationCatalog = [
     label: 'Bar gauge',
     icon: 'i-lucide-chart-bar',
     description: 'Compare values within a range'
-  },
-  {
-    value: 'pie',
-    label: 'Pie chart',
-    icon: 'i-lucide-chart-pie',
-    description: 'Parts of a whole'
   },
   {
     value: 'table',

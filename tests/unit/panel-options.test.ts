@@ -142,7 +142,6 @@ test('table order survives column renaming and field settings inherit correctly'
   assert.equal(fieldMetricOptions('Reading', options).decimals, 3)
   assert.deepEqual(panelFieldNames(['_value'], [{ _field: 'temperature' }], options), [
     '_value',
-    'temperature',
     'value'
   ])
 })

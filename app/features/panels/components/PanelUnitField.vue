@@ -3,12 +3,26 @@ import { unitItems } from '~/features/panels/utils/panel-options'
 
 const { t, localizeOptions } = useLocalization()
 
-const value = defineModel<string>({ required: true })
-defineProps<{ label?: string }>()
+const value = defineModel<string | undefined>()
+const props = defineProps<{
+  label?: string
+  optional?: boolean
+}>()
 const selection = computed({
-  get: () => (unitItems.some(item => item.value === value.value) ? value.value : '@custom'),
+  get: () =>
+    value.value === undefined && props.optional
+      ? '@inherit'
+      : unitItems.some(item => item.value === value.value)
+        ? value.value
+        : '@custom',
   set: (unit: string) => {
-    value.value = unit === '@custom' ? 'suffix:' : unit
+    value.value = unit === '@inherit' ? undefined : unit === '@custom' ? 'suffix:' : unit
+  }
+})
+const customUnit = computed({
+  get: () => (value.value?.startsWith('suffix:') ? value.value.slice(7) : (value.value ?? '')),
+  set: (input: string) => {
+    value.value = /^(prefix:|currency:|suffix:)/.test(input) ? input : 'suffix:' + input
   }
 })
 </script>
@@ -18,7 +32,7 @@ const selection = computed({
     <UFormField :label="label ?? t('common.unit')">
       <USelect
         v-model="selection"
-        :items="localizeOptions(unitItems)"
+        :items="[...(optional ? [{ label: t('panels.inherit'), value: '@inherit' }] : []), ...localizeOptions(unitItems)]"
         :placeholder="t('common.selectAUnit')"
         :aria-label="label ?? t('common.unit')"
         class="w-full"
@@ -26,11 +40,11 @@ const selection = computed({
     </UFormField>
     <UFormField
       v-if="selection === '@custom'"
-      :label="t('panels.customUnitFormat')"
+      :label="t('panels.customUnitLabel')"
     >
       <UInput
-        v-model="value"
-        :placeholder="t('panels.suffixMmPrefixOrCurrencyUsd')"
+        v-model="customUnit"
+        :placeholder="t('panels.customUnitExample')"
         class="w-full"
       />
     </UFormField>

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { panelUsesQueries } from '#shared/domain/panel'
+import { panelUsesQueries, visualizationCatalog } from '#shared/domain/panel'
 import type { Panel } from '#shared/domain/panel'
 import type { PanelEditorInput } from '~/features/panels/composables/usePanelEditor'
 
-const { t } = useLocalization()
+const { t, translate } = useLocalization()
 
 const props = defineProps<PanelEditorInput>()
+const mobileSection = ref('data')
+const title = computed(() => (props.creating ? t('dashboards.addPanel') : t('panels.editPanel')))
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{
   apply: [panel: Panel]
@@ -13,7 +15,6 @@ const emit = defineEmits<{
 }>()
 const {
   draft,
-  options,
   previewOptions,
   queries,
   effectiveSourceId,
@@ -35,7 +36,7 @@ const {
   <UModal
     v-model:open="open"
     fullscreen
-    :title="t('panels.editPanel')"
+    :title="title"
     :ui="{ content: 'rounded-none', header: 'hidden', body: 'flex min-h-none flex-col p-none sm:p-none' }"
     :close="false"
     @after:leave="emit('closed')"
@@ -45,8 +46,15 @@ const {
         class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default bg-default px-space-lg py-space-md"
       >
         <h1 class="min-w-none flex-fill truncate text-sm font-semibold text-highlighted">
-          {{ t('panels.editPanel') }}
+          {{ title }}
         </h1>
+        <USelect
+          v-model="draft.type"
+          :items="visualizationCatalog.map(item => ({ label: translate(item.label), value: item.value, icon: item.icon }))"
+          :aria-label="t('common.selectVisualization')"
+          class="w-field-sm max-w-full"
+          size="sm"
+        />
         <div class="flex min-w-none flex-wrap items-center gap-space-sm">
           <UButton
             size="sm"
@@ -62,10 +70,19 @@ const {
           />
         </div>
       </header>
+      <UTabs
+        v-model="mobileSection"
+        :items="[{ label: t('panels.dataAndPreview'), value: 'data' }, { label: t('common.appearance'), value: 'appearance' }]"
+        :content="false"
+        class="border-b border-default bg-default px-space-lg py-space-sm lg:hidden"
+      />
       <div
         class="grid min-h-none flex-fill overflow-y-auto bg-muted lg:grid-cols-editor lg:overflow-y-hidden"
       >
-        <div class="flex min-w-none flex-col lg:min-h-none lg:overflow-hidden">
+        <div
+          class="min-w-none flex-col lg:min-h-none lg:overflow-hidden"
+          :class="mobileSection === 'data' ? 'flex' : 'hidden lg:flex'"
+        >
           <div
             class="border-b border-default p-space-lg"
             :class="panelUsesQueries(draft.type) ? 'shrink-none' : 'flex min-h-placeholder flex-fill flex-col'"
@@ -120,7 +137,7 @@ const {
               <template v-if="tab === 'queries'">
                 <div class="flex flex-wrap items-center justify-between gap-space-md">
                   <div class="flex min-w-none max-w-full flex-wrap items-center gap-space-sm">
-                    <span class="text-xs text-muted">{{ t('panels.dataSource') }}</span><USelect
+                    <span class="text-xs text-muted">{{ t('panels.influxSource') }}</span><USelect
                       v-model="sourceSelection"
                       :placeholder="t('common.selectADataSource')"
                       size="sm"
@@ -137,23 +154,6 @@ const {
                     :disabled="!effectiveSourceId || !queries.some(query => query.trim())"
                     @click="run"
                   />
-                </div>
-                <div
-                  v-if="queries.length"
-                  class="grid gap-space-sm lg:grid-cols-pair"
-                >
-                  <UFormField
-                    v-for="(_query, index) in queries"
-                    :key="index"
-                    :label="t('panels.query') + String.fromCharCode(65 + index) + ' display name'"
-                  >
-                    <UInput
-                      :model-value="options.queryAliases?.[String(index)]"
-                      :placeholder="t('panels.autoMeasurementOrTagDevice')"
-                      class="w-full"
-                      @update:model-value="options.queryAliases = { ...options.queryAliases, [String(index)]: String($event) }"
-                    />
-                  </UFormField>
                 </div>
                 <QueryWorkbench
                   v-model="queries"
@@ -175,7 +175,8 @@ const {
         </div>
         <PanelAppearanceForm
           v-model="draft"
-          :columns="columns ?? 12"
+          :fields="textFields"
+          :class="mobileSection === 'appearance' ? 'block' : 'hidden lg:block'"
         />
       </div>
       <QueryInspector

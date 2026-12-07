@@ -1,5 +1,10 @@
 import { defaultPanelOptions } from '#shared/domain/panel'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
+import {
+  visualizationCapabilities,
+  visualizationUsesRange
+} from '../domain/visualization-capabilities'
+import { toTimeSeries, toValueSeries } from '~/features/queries/domain/time-series'
 
 export const calculationItems = [
   {
@@ -37,84 +42,64 @@ export const calculationItems = [
 
 export const unitItems = [
   {
-    label: 'None',
+    label: 'No unit',
     value: 'none'
   },
   {
-    label: 'Short number',
-    value: 'short'
+    label: 'Displacement (mm)',
+    value: 'suffix:mm'
   },
   {
-    label: 'Percent (0–100)',
-    value: 'percent'
+    label: 'Distance (m)',
+    value: 'suffix:m'
   },
   {
-    label: 'Percent (0–1)',
-    value: 'percentRatio'
+    label: 'Strain (µε)',
+    value: 'suffix:µε'
   },
   {
-    label: 'Bytes (IEC)',
-    value: 'bytes'
+    label: 'Acceleration (g)',
+    value: 'suffix:g'
   },
   {
-    label: 'Bytes (decimal)',
-    value: 'decimalBytes'
+    label: 'Acceleration (Gal)',
+    value: 'suffix:Gal'
   },
   {
-    label: 'Bytes / second',
-    value: 'bytesPerSecond'
+    label: 'Acceleration (m/s²)',
+    value: 'suffix:m/s²'
   },
   {
-    label: 'Bits / second',
-    value: 'bps'
+    label: 'Vibration velocity (mm/s)',
+    value: 'suffix:mm/s'
   },
   {
-    label: 'Seconds',
-    value: 'seconds'
-  },
-  {
-    label: 'Milliseconds',
-    value: 'milliseconds'
-  },
-  {
-    label: 'Duration',
-    value: 'dtdhms'
-  },
-  {
-    label: 'Celsius',
-    value: 'celsius'
-  },
-  {
-    label: 'Fahrenheit',
-    value: 'fahrenheit'
-  },
-  {
-    label: 'Kelvin',
-    value: 'kelvin'
-  },
-  {
-    label: 'Hertz',
+    label: 'Frequency (Hz)',
     value: 'hertz'
   },
   {
-    label: 'Watts',
-    value: 'watt'
+    label: 'Temperature (°C)',
+    value: 'celsius'
   },
   {
-    label: 'Volts',
-    value: 'volt'
+    label: 'Inclination (°)',
+    value: 'suffix:°'
   },
   {
-    label: 'Amperes',
-    value: 'amp'
+    label: 'Force (kN)',
+    value: 'suffix:kN'
   },
   {
-    label: 'Requests / second',
-    value: 'requests'
+    label: 'Stress (MPa)',
+    value: 'suffix:MPa'
   },
   {
-    label: 'Date and time',
-    value: 'dateTimeAsSystem'
+    label: 'Percentage (0–100)',
+    value: 'percent'
+  },
+  {
+    label: 'Ratio (0–1)',
+    value: 'percentRatio'
   },
   {
     label: 'Custom unit',
@@ -125,16 +110,42 @@ export const unitItems = [
 export function panelFieldNames(
   columns: string[],
   rows: Record<string, unknown>[],
-  options: PanelOptions
+  options: PanelOptions,
+  type: Panel['type'] = 'table'
 ): string[] {
+  const metadata = new Set([
+    '_time',
+    'time',
+    '_field',
+    '_measurement',
+    '_start',
+    '_stop',
+    'result',
+    'table'
+  ])
+  const result = [
+    {
+      columns,
+      rows,
+      duration: 0,
+      truncated: false
+    }
+  ] as import('#shared/domain/query').QueryResponse[]
+  const discovered =
+    type === 'table'
+      ? columns
+      : (visualizationCapabilities(type).axes
+          ? toTimeSeries(result)
+          : toValueSeries(result, options)
+        ).flatMap(series => (series.field ? [series.field] : []))
+
   return [
     ...new Set([
-      ...columns,
-      ...rows.flatMap(row => (typeof row._field === 'string' ? [row._field] : [])),
+      ...discovered,
       ...Object.keys(options.fieldOptions ?? {}),
       ...Object.keys(options.renameFields)
     ])
-  ].filter(Boolean)
+  ].filter(name => !!name && (type === 'table' || !metadata.has(name)))
 }
 
 /** Keep query display names attached to their query when list indices change. */
@@ -171,11 +182,81 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
     }
   }
 
-  return {
+  const capabilities = visualizationCapabilities(type)
+  const result = {
     ...options,
     imageSource: undefined,
     imageAlt: undefined,
-    imageFit: undefined
+    imageFit: undefined,
+    text: ''
+  }
+  const remove = (...keys: (keyof PanelOptions)[]) => {
+    for (const key of keys) {
+      Reflect.deleteProperty(result, key)
+    }
+  }
+
+  if (!capabilities.legend) {
+    remove('legendPlacement', 'legendMode', 'legendCalculations', 'legendWidth', 'palette')
+  }
+
+  if (!capabilities.axes) {
+    remove('tooltipMode', 'stacking', 'axisLabel', 'rightAxisLabel', 'rightAxisFields')
+  }
+
+  if (!capabilities.lines) {
+    remove('lineInterpolation')
+  }
+
+  if (!capabilities.metric) {
+    remove('statGraphMode', 'statColorMode', 'statTextMode')
+  }
+
+  if (!capabilities.table) {
+    remove('tableShowHeader', 'tableCellHeight', 'tableAlign', 'tableCellMode')
+  }
+
+  if (!visualizationUsesRange(type, options)) {
+    remove('min', 'max')
+  }
+
+  if (!capabilities.legend && result.colorMode === 'palette') {
+    result.colorMode = 'thresholds'
+  }
+
+  result.fieldOptions = Object.fromEntries(
+    Object.entries(options.fieldOptions ?? {}).map(([name, field]) => {
+      const appearance = { ...field }
+
+      if (!capabilities.table) {
+        delete appearance.width
+        delete appearance.align
+        delete appearance.cellMode
+      }
+
+      if (
+        !visualizationUsesRange(type, options)
+        || (capabilities.axes && !options.rightAxisFields.includes(name))
+      ) {
+        delete appearance.min
+        delete appearance.max
+      }
+
+      if (!capabilities.legend) {
+        delete appearance.hideLegend
+      }
+
+      if (!capabilities.axes) {
+        delete appearance.hideTooltip
+      }
+
+      return [name, appearance]
+    })
+  )
+
+  return {
+    ...defaultPanelOptions(),
+    ...result
   }
 }
 
