@@ -1,3 +1,3 @@
-import type { DataSource } from '#shared/domain/data-source'
+import type { DataSourceOption } from '#shared/domain/data-source'
 
-export const useDataSources = () => useResourceCollection<DataSource>('data-sources')
+export const useDataSources = () => useResourceOptions<DataSourceOption>('data-sources/options')

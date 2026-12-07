@@ -125,7 +125,7 @@ const {
                 :content="false"
               />
               <UButton
-                :label="t('panels.queryInspector')"
+                :label="t('queries.queryInspector')"
                 icon="i-lucide-scan-search"
                 color="neutral"
                 variant="ghost"
@@ -137,11 +137,14 @@ const {
               <template v-if="tab === 'queries'">
                 <div class="flex flex-wrap items-center justify-between gap-space-md">
                   <div class="flex min-w-none max-w-full flex-wrap items-center gap-space-sm">
-                    <span class="text-xs text-muted">{{ t('panels.influxSource') }}</span><USelect
+                    <span
+                      class="text-xs text-muted"
+                    >{{ t('panels.influxSource') }}</span><ResourceSelect
                       v-model="sourceSelection"
+                      path="data-sources"
                       :placeholder="t('common.selectADataSource')"
                       size="sm"
-                      :items="sourceItems"
+                      :extra-items="sourceItems"
                       :aria-label="t('panels.panelDataSource')"
                       class="w-sidebar min-w-none max-w-full"
                     />

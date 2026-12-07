@@ -1,4 +1,3 @@
-import type { Dashboard, Folder } from '#shared/domain/dashboard'
+import type { Folder } from '#shared/domain/dashboard'
 
-export const useDashboards = () => useResourceCollection<Dashboard>('dashboards')
-export const useDashboardFolders = () => useResourceCollection<Folder>('dashboard-folders')
+export const useDashboardFolders = () => useResourceOptions<Folder>('dashboard-folders/options')

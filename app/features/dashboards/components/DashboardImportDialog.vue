@@ -12,7 +12,6 @@ const {
   mappingIssues,
   checking,
   preview,
-  sourceOptions,
   readFile,
   readingFile,
   inspect,
@@ -78,7 +77,7 @@ useErrorToast(
               :label="t('dashboards.dashboardJson')"
               class="pt-space-md"
             >
-              <JsonCodeEditor
+              <CodeEditor
                 :model-value="json"
                 :label="t('dashboards.dashboardJson')"
                 :placeholder="t('dashboards.pasteDashboardJsonHere')"
@@ -89,11 +88,11 @@ useErrorToast(
           </template>
         </UTabs>
         <UFormField :label="t('dashboards.defaultDataSource')">
-          <USelect
+          <ResourceSelect
             v-model="dataSourceId"
+            path="data-sources"
             :disabled="busy || checking"
             :placeholder="t('common.selectADefaultDataSource')"
-            :items="sourceOptions"
             class="w-full"
           />
         </UFormField>

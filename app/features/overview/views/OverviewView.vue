@@ -4,7 +4,7 @@ const { t } = useLocalization()
 const {
   greeting,
   canWrite,
-  sources,
+  hasDataSources,
   dashboardsStatus,
   dashboardsError,
   refreshDashboards,
@@ -18,7 +18,7 @@ const quickAccessItems = computed(() => [
           get label() {
             return t('overview.newDashboard')
           },
-          disabled: !sources.value.length,
+          disabled: !hasDataSources.value,
           icon: 'i-lucide-layout-dashboard',
           to: '/dashboards/new'
         }
@@ -32,7 +32,7 @@ const quickAccessItems = computed(() => [
           },
           icon: 'i-lucide-bell-plus',
           to: '/alerts?new=1',
-          disabled: !sources.value.length
+          disabled: !hasDataSources.value
         }
       ]
     : [])

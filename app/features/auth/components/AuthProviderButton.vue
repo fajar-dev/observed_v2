@@ -12,7 +12,7 @@ const labels = {
 
 <template>
   <UButton
-    :href="'/api/observe/auth/oauth/' + provider"
+    :href="'/api/auth/oauth/' + provider"
     external
     :aria-label="t('auth.continueWithProvider', { provider: labels[provider] })"
     size="md"

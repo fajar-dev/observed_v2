@@ -36,7 +36,7 @@ export function useAlertNotifications() {
   const items = computed(() => {
     const merged = new Map(history.value.map(item => [item.id, item]))
 
-    const recent = historyLoaded.value ? snapshot.value.items : snapshot.value.items.slice(0, 25)
+    const recent = snapshot.value.items
 
     for (const item of recent) {
       if (

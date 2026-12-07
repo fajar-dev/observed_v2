@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { QueryRequest } from '#shared/domain/query'
-import type { DataSource } from '#shared/domain/data-source'
+import type { DataSourceOption } from '#shared/domain/data-source'
 
 const { t, localizeChoices } = useLocalization()
 
 const props = defineProps<{
-  source?: DataSource
+  source?: DataSourceOption
   range: QueryRequest['range']
   builder?: boolean
 }>()
@@ -22,7 +22,6 @@ const {
   tagKeys,
   busy,
   error,
-  lines,
   discover,
   useStarter
 } = useQueryBuilder(props, query)
@@ -39,7 +38,7 @@ useErrorToast(error, () => t('queries.couldNotLoadQueryFields'))
         <UIcon
           name="i-lucide-database"
           class="size-icon-xs"
-        /><span>{{ source?.queryLanguage === 'flux' ? 'Flux' : 'InfluxQL' }}</span>
+        /><span>{{ (source?.queryLanguage ?? 'flux') === 'flux' ? 'Flux' : 'InfluxQL' }}</span>
       </div>
       <UTabs
         v-model="mode"
@@ -168,33 +167,16 @@ useErrorToast(error, () => t('queries.couldNotLoadQueryFields'))
         {{ t('queries.chooseAMeasurementAndField') }}
       </p>
     </template>
-    <div
+    <CodeEditor
       v-else
-      class="flex overflow-hidden rounded-md bg-muted"
-    >
-      <div
-        aria-hidden="true"
-        class="w-space-xxl shrink-none border-r border-default py-space-sm text-center font-mono text-xs leading-code text-dimmed"
-      >
-        <div
-          v-for="line in Math.min(lines, 20)"
-          :key="line"
-        >
-          {{ line }}
-        </div>
-      </div>
-      <UTextarea
-        v-model="query"
-        :aria-label="t('queries.query')"
-        class="min-w-none flex-fill"
-        :ui="{ base: 'font-mono leading-code rounded-none ring-none focus-visible:ring-none border-none text-sm py-space-sm' }"
-        :rows="Math.min(lines, 20)"
-        spellcheck="false"
-        :placeholder="t('queries.writeAQueryOrSwitchToBuilder')"
-        @keydown.meta.enter.prevent="emit('run')"
-        @keydown.ctrl.enter.prevent="emit('run')"
-      />
-    </div>
+      v-model="query"
+      :language="source?.queryLanguage ?? 'flux'"
+      :label="t('queries.query')"
+      :placeholder="t('queries.writeAQueryOrSwitchToBuilder')"
+      compact
+      run-on-mod-enter
+      @run="emit('run')"
+    />
     <div
       v-if="mode === 'code' || !builder"
       class="flex justify-between gap-space-sm text-xs text-dimmed"

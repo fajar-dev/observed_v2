@@ -15,6 +15,8 @@ const {
   configuration,
   linked,
   sessions,
+  sessionsPage,
+  sessionsTotal,
   busy,
   error,
   loadError,
@@ -179,7 +181,7 @@ useNotice(() =>
               />
               <UButton
                 v-else
-                :href="'/api/observe/auth/oauth/' + provider + '?link=1'"
+                :href="'/api/auth/oauth/' + provider + '?link=1'"
                 external
                 :label="provider === 'google' ? t('auth.linkGoogle') : t('auth.linkMicrosoft')"
                 color="neutral"
@@ -191,6 +193,8 @@ useNotice(() =>
         </ContentPanel>
       </div>
       <ProfileSessions
+        v-model:page="sessionsPage"
+        :total="sessionsTotal"
         :sessions="sessions"
         :busy="busy"
         :loading="sessionsStatus === 'pending'"

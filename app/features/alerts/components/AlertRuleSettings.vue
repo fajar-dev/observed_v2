@@ -2,7 +2,7 @@
 import type { AlertDelivery } from '#shared/domain/alert-hook'
 
 const { t, localizeChoices } = useLocalization()
-const { form, hookOptions } = useAlertRules()
+const { form } = useAlertRules()
 const expanded = ref(['rule', 'evaluation', 'notifications'])
 const sections = computed(() => [
   {
@@ -157,9 +157,11 @@ function setDelivery(method: AlertDelivery['method']) {
               :label="t('alerts.emailHook')"
               required
             >
-              <USelect
+              <ResourceSelect
                 v-model="form.delivery.emailHookId"
-                :items="hookOptions('email')"
+                :aria-label="t('alerts.emailHook')"
+                path="alert-hooks/options"
+                :filters="{ type: 'email' }"
                 :placeholder="t('alerts.selectEmailHook')"
                 class="w-full"
               />
@@ -170,9 +172,11 @@ function setDelivery(method: AlertDelivery['method']) {
               :label="t('alerts.telegramHook')"
               required
             >
-              <USelect
+              <ResourceSelect
                 v-model="form.delivery.telegramHookId"
-                :items="hookOptions('telegram')"
+                :aria-label="t('alerts.telegramHook')"
+                path="alert-hooks/options"
+                :filters="{ type: 'telegram' }"
                 :placeholder="t('alerts.selectTelegramHook')"
                 class="w-full"
               />

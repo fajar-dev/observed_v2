@@ -1,12 +1,12 @@
 import type { Ref } from 'vue'
-import type { DataSource } from '#shared/domain/data-source'
+import type { DataSourceOption } from '#shared/domain/data-source'
 import type { QueryRequest } from '#shared/domain/query'
 import { InfluxQueryBuilder } from '#shared/domain/query-builder'
 import { starterQuery } from '#shared/domain/query'
 
 export function useQueryBuilder(
   props: Readonly<{
-    source?: DataSource
+    source?: DataSourceOption
     range: QueryRequest['range']
   }>,
   query: Ref<string>
@@ -29,7 +29,6 @@ export function useQueryBuilder(
   const tagKeys = ref<string[]>([])
   const busy = ref(false)
   const error = ref('')
-  const lines = computed(() => Math.max(5, query.value.split('\n').length))
   let discovery = 0
   let controller: AbortController | undefined
 
@@ -199,7 +198,6 @@ export function useQueryBuilder(
     tagKeys,
     busy,
     error,
-    lines,
     discover,
     generate,
     useStarter

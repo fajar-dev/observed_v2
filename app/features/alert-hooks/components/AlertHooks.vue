@@ -15,7 +15,9 @@ const {
   editing,
   testing,
   search,
-  filteredHooks,
+  page,
+  limit,
+  total,
   form,
   edit,
   save,
@@ -24,7 +26,6 @@ const {
   menu,
   change
 } = useAlertHooksController()
-const { page, limit, total, items: pageItems } = useListPagination(filteredHooks, [search])
 const columns: TableColumn<AlertHook>[] = [
   {
     accessorKey: 'name',
@@ -85,7 +86,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
     />
     <ContentPanel v-else>
       <UTable
-        :data="pageItems"
+        :data="hooks"
         :columns="columns"
       >
         <template #name-cell="{ row }">

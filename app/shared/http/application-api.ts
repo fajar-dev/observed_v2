@@ -5,6 +5,7 @@ export type RequestOptions = {
   body?: Record<string, unknown>
   signal?: AbortSignal
   responseType?: 'stream'
+  query?: Record<string, string | number | boolean | undefined>
 }
 export type ApiFetcher = <T>(path: string, options?: RequestOptions) => Promise<T>
 const publicAuthPaths = new Set([
@@ -29,7 +30,7 @@ export class ApplicationApi {
   }
 
   async request<T>(path: string, options?: RequestOptions): Promise<T> {
-    const url = '/api/observe/' + path
+    const url = '/api/' + path
 
     try {
       return await this.fetcher<T>(url, options)

@@ -1,3 +1,4 @@
+import type { DashboardVersionSummary } from '#shared/domain/catalog'
 import type { Ref } from 'vue'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { DashboardVariable } from '#shared/domain/variable'
@@ -16,14 +17,18 @@ export function useDashboardSettings(
   const settings = ref(false)
   const settingsTab = ref('general')
   const jsonDocument = ref('')
-  const versionLoading = ref(false)
-  const versions = ref<
-    {
-      id: string
-      updatedAt: string
-      snapshot: DashboardDefinition
-    }[]
-  >([])
+  const versionCollection = useServerCollection<DashboardVersionSummary>(
+    'dashboards/' + id + '/versions',
+    {},
+    { immediate: false }
+  )
+  const {
+    data: versions,
+    page: versionPage,
+    limit: versionLimit,
+    total: versionTotal
+  } = versionCollection
+  const versionLoading = computed(() => versionCollection.status.value === 'pending')
   const settingsError = ref('')
 
   function openSettings() {
@@ -73,14 +78,26 @@ export function useDashboardSettings(
       return
     }
 
-    versionLoading.value = true
+    await versionCollection.refresh()
 
+    if (versionCollection.error.value) {
+      settingsError.value = apiErrorMessage(versionCollection.error.value)
+    }
+  }
+
+  async function restoreVersion(versionId: string) {
     try {
-      versions.value = await apiRequest('dashboards/' + id + '/versions')
+      const version = await apiRequest<{ snapshot: DashboardDefinition }>(
+        'dashboards/' + id + '/versions/' + versionId
+      )
+      draft.value = {
+        ...version.snapshot,
+        revision: draft.value.revision
+      }
+      settings.value = false
+      editing.value = true
     } catch (failure) {
       settingsError.value = apiErrorMessage(failure)
-    } finally {
-      versionLoading.value = false
     }
   }
 
@@ -124,6 +141,10 @@ export function useDashboardSettings(
     jsonDocument,
     versionLoading,
     versions,
+    versionPage,
+    versionLimit,
+    versionTotal,
+    restoreVersion,
     settingsError,
     openSettings,
     addVariable,

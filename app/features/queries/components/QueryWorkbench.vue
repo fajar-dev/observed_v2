@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { QueryRequest } from '#shared/domain/query'
-import type { DataSource } from '#shared/domain/data-source'
+import type { DataSourceOption } from '#shared/domain/data-source'
 
 const { t } = useLocalization()
 
 const props = defineProps<{
-  source?: DataSource
+  source?: DataSourceOption
   range: QueryRequest['range']
 }>()
 const queries = defineModel<string[]>({ required: true })

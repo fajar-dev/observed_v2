@@ -3,7 +3,15 @@ const { t } = useLocalization()
 
 const items = useAppBreadcrumb()
 const navigation = useAppNavigation()
-const { data: dashboards } = useDashboards()
+const {
+  data: dashboards,
+  search,
+  status: searchStatus
+} = useServerCollection<import('#shared/domain/catalog').DashboardSummary>(
+  'dashboards',
+  {},
+  { limit: 10 }
+)
 const groups = computed(() => [
   {
     id: 'pages',
@@ -18,6 +26,7 @@ const groups = computed(() => [
   },
   {
     id: 'dashboards',
+    ignoreFilter: true,
     get label() {
       return t('common.dashboards')
     },
@@ -113,6 +122,8 @@ const groups = computed(() => [
     </template>
   </UDashboardNavbar>
   <UDashboardSearch
+    v-model:search-term="search"
+    :loading="searchStatus === 'pending'"
     :groups="groups"
     :color-mode="false"
     :title="t('common.searchObserved')"

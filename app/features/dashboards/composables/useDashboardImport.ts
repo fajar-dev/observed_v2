@@ -1,11 +1,14 @@
 import { panelUsesQueries } from '#shared/domain/panel'
 import type { Ref } from 'vue'
-import type { DataSource } from '#shared/domain/data-source'
+import type { DataSourceOption } from '#shared/domain/data-source'
 import type { DashboardDefinition, DashboardDiagnostic } from '#shared/domain/dashboard'
 import { cloneValue } from '#shared/utils/clone'
 import { dashboardSourceIssues } from '#shared/utils/dashboard-source-mapping'
 
-export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Promise<unknown>) {
+export function useDashboardImport(
+  sources: Ref<DataSourceOption[]>,
+  refresh: () => Promise<unknown>
+) {
   const { t } = useLocalization()
 
   const router = useRouter()

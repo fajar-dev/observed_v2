@@ -11,7 +11,7 @@ export default defineNuxtPlugin(() => {
         return
       }
 
-      loading ??= $fetch<{ timeZone: string }>('/api/observe/auth/time-zone')
+      loading ??= $fetch<{ timeZone: string }>('/api/auth/time-zone')
         .then((settings) => {
           configureTimeZone(settings.timeZone)
           initialized = true

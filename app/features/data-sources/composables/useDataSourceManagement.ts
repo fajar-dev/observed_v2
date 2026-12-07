@@ -5,7 +5,16 @@ function createDataSourceManagement() {
   const { t } = useLocalization()
 
   const apiRequest = useApiRequest()
-  const { data: sources, error: loadError, status, refresh } = useDataSources()
+  const {
+    data: sources,
+    error: loadError,
+    status,
+    refresh,
+    search,
+    page,
+    limit,
+    total
+  } = useServerCollection<DataSource>('data-sources')
   const { busy, perform, error } = useAsyncAction()
   const toast = useNotifications()
   const open = ref(false)
@@ -26,12 +35,6 @@ function createDataSourceManagement() {
     >
   >({})
   const form = reactive<DataSourceInput>(defaults())
-  const search = ref('')
-  const filteredSources = computed(() =>
-    sources.value.filter(item =>
-      (item.name + ' ' + item.url).toLowerCase().includes(search.value.toLowerCase())
-    )
-  )
 
   function defaults(): DataSourceInput {
     return {
@@ -89,6 +92,7 @@ function createDataSourceManagement() {
       form.secret = ''
       open.value = false
       await refresh()
+      await refreshNuxtData('observe:options:data-sources/options')
       toast.add({
         get title() {
           return t('dataSources.dataSourceSaved')
@@ -147,6 +151,7 @@ function createDataSourceManagement() {
       connectionStatus[id] = undefined
       removeOpen.value = false
       await refresh()
+      await refreshNuxtData('observe:options:data-sources/options')
     })
   }
 
@@ -164,7 +169,9 @@ function createDataSourceManagement() {
     connectionStatus,
     form,
     search,
-    filteredSources,
+    page,
+    limit,
+    total,
     edit,
     save,
     test,

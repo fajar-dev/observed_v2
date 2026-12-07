@@ -4,7 +4,7 @@ import { durationLabel } from '#shared/utils/data-availability'
 import { formatDateTime } from '~/shared/utils/date-time'
 
 import type { TableColumn } from '@nuxt/ui'
-import type { AlertRule } from '#shared/domain/alert-rule'
+import type { AlertRuleSummary } from '#shared/domain/catalog'
 
 const { t, translate, localizeOptions } = useLocalization()
 
@@ -22,17 +22,18 @@ const {
   stateFilter,
   open,
   removeOpen,
-  editing,
+  removing,
   evaluating,
-  filtered,
+  page,
+  limit,
+  total,
   edit,
   indicator,
   evaluate,
   remove,
   menu
 } = provideAlertRules()
-const { page, limit, total, items: pageItems } = useListPagination(filtered, [search, stateFilter])
-const columns: TableColumn<AlertRule>[] = [
+const columns: TableColumn<AlertRuleSummary>[] = [
   {
     id: 'state',
     get header() {
@@ -116,7 +117,7 @@ function duration(seconds: number) {
   return `${seconds}s`
 }
 
-function deliveryLabel(rule: AlertRule) {
+function deliveryLabel(rule: AlertRuleSummary) {
   const selected = rule.delivery
 
   return selected.method === 'in-app'
@@ -176,18 +177,18 @@ useDataSourceRequirement(canWrite)
       class="h-field-sm"
     />
     <UEmpty
-      v-else-if="!filtered.length && !loadError"
+      v-else-if="!alerts.length && !loadError"
       variant="naked"
-      :title="alerts.length ? t('alerts.noMatchingRules') : t('alerts.createYourFirstAlert')"
-      :description="alerts.length ? t('alerts.tryADifferentSearchOrFilter') : t('alerts.monitorReadingsAndMissingData')"
-      :actions="alerts.length || !canWrite ? [] : [{ label: 'Create alert rule', icon: 'i-lucide-plus', size: 'sm', disabled: !sources.length, onClick: () => edit() }]"
+      :title="search || stateFilter !== 'all' ? t('alerts.noMatchingRules') : t('alerts.createYourFirstAlert')"
+      :description="search || stateFilter !== 'all' ? t('alerts.tryADifferentSearchOrFilter') : t('alerts.monitorReadingsAndMissingData')"
+      :actions="search || stateFilter !== 'all' || !canWrite ? [] : [{ label: 'Create alert rule', icon: 'i-lucide-plus', size: 'sm', disabled: !sources.length, onClick: () => edit() }]"
       icon="i-lucide-bell-ring"
       size="sm"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
     />
     <ContentPanel v-else>
       <UTable
-        :data="pageItems"
+        :data="alerts"
         :columns="columns"
       >
         <template #state-cell="{ row }">
@@ -206,7 +207,7 @@ useDataSourceRequirement(canWrite)
             {{ row.original.name }}
           </button>
           <p class="mt-space-xs flex items-center gap-space-sm text-xs text-muted">
-            <span>{{ sources.find(source => source.id === row.original.dataSourceId)?.name ?? t('alerts.unavailableDataSource') }}</span>
+            <span>{{ row.original.dataSource.name ?? t('alerts.unavailableDataSource') }}</span>
             <span
               v-if="row.original.severity"
               class="capitalize"
@@ -320,7 +321,7 @@ useDataSourceRequirement(canWrite)
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
       resource="alert rule"
-      :label="editing?.name ?? 'alert rule'"
+      :label="removing?.name ?? 'alert rule'"
       :loading="busy"
       :error="error"
       @confirm="remove"

@@ -1,4 +1,5 @@
 import type { Dashboard } from '#shared/domain/dashboard'
+import type { DashboardSummary } from '#shared/domain/catalog'
 
 function createDashboardLibrary() {
   const { t } = useLocalization()
@@ -10,27 +11,31 @@ function createDashboardLibrary() {
     () => t('overview.dashboards'),
     () => t('dashboards.buildAndOrganizeCustomDashboardsWithInfluxdbData')
   )
-  const { data: dashboards, error: loadError, status, refresh } = useDashboards()
+  const filter = ref('')
+  const folder = ref('@all')
+  const sort = ref('updated')
+  const collection = useServerCollection<DashboardSummary>('dashboards', () => ({
+    folder: folder.value === '@all' ? undefined : folder.value
+  }))
+  const {
+    data: dashboards, error: loadError, status, refresh, page, limit, total
+  } = collection
+  watch(filter, (value) => {
+    collection.search.value = value
+  })
+  watch(sort, (value) => {
+    collection.sort.value = value
+    collection.order.value = value === 'name' ? 'asc' : 'desc'
+  })
   const { data: sources, error: sourcesError, hasDataSources } = useDataSourceRequirement(canWrite)
   const { busy, perform, error } = useAsyncAction()
   const importer = useDashboardImport(sources, refresh)
-  const filter = ref('')
-  const folder = ref('@all')
   const view = ref('list')
-  const sort = ref('updated')
   const folderOpen = ref(false)
   const folderName = ref('')
   const removeOpen = ref(false)
-  const selected = ref<Dashboard>()
+  const selected = ref<DashboardSummary>()
   const { data: folders, refresh: refreshFolders } = useDashboardFolders()
-  const folderNames = computed(() =>
-    [
-      ...new Set([
-        ...folders.value.map(item => item.name),
-        ...dashboards.value.flatMap(item => (item.folder ? [item.folder] : []))
-      ])
-    ].sort()
-  )
   const route = useRoute()
   let openedFromRoute = false
   watch(
@@ -58,18 +63,6 @@ function createDashboardLibrary() {
       })
     }
   })
-  const filtered = computed(() => {
-    const list = dashboards.value.filter(
-      item =>
-        `${item.name} ${item.description}`.toLowerCase().includes(filter.value.toLowerCase().trim())
-        && (folder.value === '@all'
-          || 'folder:' + (item.folder || t('overview.general')) === folder.value)
-    )
-
-    return [...list].sort((a, b) =>
-      sort.value === 'name' ? a.name.localeCompare(b.name) : b.updatedAt.localeCompare(a.updatedAt)
-    )
-  })
 
   async function createFolder() {
     await perform(async () => {
@@ -83,7 +76,7 @@ function createDashboardLibrary() {
     })
   }
 
-  async function duplicate(item: Dashboard) {
+  async function duplicate(item: DashboardSummary) {
     if (!hasDataSources.value) {
       return
     }
@@ -92,7 +85,7 @@ function createDashboardLibrary() {
       const saved = await apiRequest<Dashboard>('dashboards', {
         method: 'POST',
         body: {
-          ...item,
+          ...(await apiRequest<Dashboard>('dashboards/' + item.id)),
           name: (item.name + ' copy').slice(0, 120)
         }
       })
@@ -113,7 +106,7 @@ function createDashboardLibrary() {
     })
   }
 
-  function rowMenu(item: Dashboard) {
+  function rowMenu(item: DashboardSummary) {
     return [
       {
         get label() {
@@ -139,7 +132,11 @@ function createDashboardLibrary() {
           return t('dashboards.exportJson')
         },
         icon: 'i-lucide-download',
-        onSelect: () => downloadFile(item.name + '.json', JSON.stringify(item, null, 2))
+        onSelect: () =>
+          perform(async () => {
+            const detail = await apiRequest<Dashboard>('dashboards/' + item.id)
+            downloadFile(item.name + '.json', JSON.stringify(detail, null, 2))
+          })
       },
       ...(canWrite.value
         ? [
@@ -182,9 +179,10 @@ function createDashboardLibrary() {
     selected,
     folders,
     refreshFolders,
-    folderNames,
     route,
-    filtered,
+    page,
+    limit,
+    total,
     createFolder,
     duplicate,
     remove,

@@ -65,10 +65,6 @@ function setType(variable: DashboardVariable, type: NonNullable<DashboardVariabl
 }
 
 const variableSourceItems = computed(() => [
-  ...sources.value.map(source => ({
-    label: source.name,
-    value: source.id
-  })),
   ...(draft.value.variables ?? [])
     .filter(variable => variable.type === 'datasource')
     .map(variable => ({
@@ -151,10 +147,11 @@ function setVariableSource(variable: DashboardVariable, value: string) {
           </UFormField>
           <template v-if="item.variable.type === 'query'">
             <UFormField :label="t('dashboards.dataSource')">
-              <USelect
+              <ResourceSelect
+                path="data-sources"
                 :placeholder="t('common.selectADataSource')"
                 :model-value="variableSource(item.variable)"
-                :items="variableSourceItems"
+                :extra-items="variableSourceItems"
                 class="w-full"
                 @update:model-value="setVariableSource(item.variable, $event)"
               />
@@ -193,10 +190,18 @@ function setVariableSource(variable: DashboardVariable, value: string) {
             />
           </UFormField>
           <UFormField :label="t('dashboards.defaultValue')">
+            <ResourceSelect
+              v-if="item.variable.type === 'datasource'"
+              v-model="item.variable.current"
+              path="data-sources"
+              :placeholder="t('common.selectADefaultValue')"
+              class="w-full"
+            />
             <USelect
+              v-else
               v-model="item.variable.current"
               :placeholder="t('common.selectADefaultValue')"
-              :items="item.variable.type === 'datasource' ? sources.map(source => ({ label: source.name, value: source.id })) : item.variable.values"
+              :items="item.variable.values"
               class="w-full"
             />
           </UFormField>

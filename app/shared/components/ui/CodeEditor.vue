@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { basicSetup } from 'codemirror'
-import { Compartment, EditorState } from '@codemirror/state'
-import { EditorView, placeholder as editorPlaceholder } from '@codemirror/view'
-import { json } from '@codemirror/lang-json'
+import { Compartment, EditorState, Prec } from '@codemirror/state'
+import { EditorView, keymap, placeholder as editorPlaceholder } from '@codemirror/view'
+import { codeLanguage } from '~/shared/utils/code-editor-languages'
+import type { CodeLanguage } from '~/shared/utils/code-editor-languages'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 
@@ -10,10 +11,15 @@ const props = defineProps<{
   label: string
   placeholder?: string
   disabled?: boolean
+  language?: CodeLanguage
+  compact?: boolean
+  runOnModEnter?: boolean
 }>()
 const value = defineModel<string>({ required: true })
 const container = useTemplateRef('container')
 const configuration = new Compartment()
+const languageConfiguration = new Compartment()
+const emit = defineEmits<{ run: [] }>()
 let view: EditorView | undefined
 
 function settings() {
@@ -37,17 +43,51 @@ onMounted(() => {
     doc: value.value,
     extensions: [
       basicSetup,
-      json(),
+      languageConfiguration.of(codeLanguage(props.language ?? 'json')),
+      Prec.highest(
+        keymap.of(
+          ['Ctrl-Enter', 'Meta-Enter'].map(key => ({
+            key,
+            run: () => {
+              if (!props.runOnModEnter || props.disabled) {
+                return false
+              }
+
+              emit('run')
+
+              return true
+            }
+          }))
+        )
+      ),
       EditorView.lineWrapping,
       configuration.of(settings()),
       syntaxHighlighting(
         HighlightStyle.define([
           {
-            tag: tags.propertyName,
+            tag: tags.name,
+            color: 'var(--ui-text-highlighted)'
+          },
+          {
+            tag: [tags.comment, tags.meta],
+            color: 'var(--ui-text-dimmed)'
+          },
+          {
+            tag: tags.special(tags.variableName),
+            color: 'var(--ui-info)'
+          },
+          {
+            tag: [
+              tags.propertyName,
+              tags.keyword,
+              tags.operator,
+              tags.function(tags.variableName),
+              tags.standard(tags.name)
+            ],
             color: 'var(--ui-primary)'
           },
           {
-            tag: tags.string,
+            tag: [tags.string, tags.regexp],
             color: 'var(--ui-success)'
           },
           {
@@ -105,12 +145,19 @@ watch(
     view?.dispatch({ effects: configuration.reconfigure(settings()) })
   }
 )
+watch(
+  () => props.language,
+  (value) => {
+    view?.dispatch({ effects: languageConfiguration.reconfigure(codeLanguage(value ?? 'json')) })
+  }
+)
 onBeforeUnmount(() => view?.destroy())
 </script>
 
 <template>
   <div
     ref="container"
-    class="h-placeholder min-w-none overflow-hidden rounded-md border border-default font-mono text-sm focus-within:ring focus-within:ring-primary"
+    :class="compact ? 'h-field' : 'h-placeholder'"
+    class="min-w-none overflow-hidden rounded-md border border-default font-mono text-sm focus-within:ring focus-within:ring-primary"
   />
 </template>

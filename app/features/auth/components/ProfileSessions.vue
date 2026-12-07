@@ -6,8 +6,9 @@ import type { AuthSession } from '#shared/domain/auth'
 
 const { t } = useLocalization()
 
-const props = defineProps<{
+defineProps<{
   sessions: AuthSession[]
+  total: number
   busy?: boolean
   loading?: boolean
 }>()
@@ -38,22 +39,8 @@ const columns: TableColumn<AuthSession>[] = [
     }
   }
 ]
-const page = ref(1)
+const page = defineModel<number>('page', { required: true })
 const pageSize = 10
-const ordered = computed(() =>
-  [...props.sessions].sort(
-    (a, b) => Number(b.current) - Number(a.current) || b.createdAt.localeCompare(a.createdAt)
-  )
-)
-const visible = computed(() =>
-  ordered.value.slice((page.value - 1) * pageSize, page.value * pageSize)
-)
-watch(
-  () => props.sessions.length,
-  (total) => {
-    page.value = Math.min(page.value, Math.max(1, Math.ceil(total / pageSize)))
-  }
-)
 </script>
 
 <template>
@@ -76,7 +63,7 @@ watch(
     />
     <UTable
       v-else
-      :data="visible"
+      :data="sessions"
       :columns="columns"
     >
       <template #userAgent-cell="{ row }">
@@ -107,17 +94,17 @@ watch(
       </template>
     </UTable>
     <template
-      v-if="sessions.length > pageSize"
+      v-if="total > pageSize"
       #footer
     >
       <div class="flex flex-wrap items-center justify-between gap-space-md">
         <p class="text-xs text-muted">
-          {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, sessions.length) }}
-          {{ t('common.of') }} {{ sessions.length }} {{ t('common.sessions') }}
+          {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }}
+          {{ t('common.of') }} {{ total }} {{ t('common.sessions') }}
         </p>
         <UPagination
           v-model:page="page"
-          :total="sessions.length"
+          :total="total"
           :items-per-page="pageSize"
           :sibling-count="0"
           :ui="{ first: 'hidden', last: 'hidden' }"

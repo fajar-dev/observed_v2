@@ -18,12 +18,6 @@ const dataSourceId = ref(
   ?? ''
 )
 const restorePanelOptions = ref(false)
-const sourceItems = computed(() =>
-  sources.value.map(source => ({
-    label: source.name,
-    value: source.id
-  }))
-)
 const stateClasses = {
   ready: 'text-success',
   empty: 'text-warning',
@@ -156,9 +150,9 @@ useNotice(() =>
             {{ t('dashboards.restoreSourceMappingsAndVariablesAsANewVersion') }}
           </p>
           <UFormField :label="t('dashboards.influxdbDataSource')">
-            <USelect
+            <ResourceSelect
               v-model="dataSourceId"
-              :items="sourceItems"
+              path="data-sources"
               class="w-full"
               :placeholder="t('common.selectADataSource')"
             />

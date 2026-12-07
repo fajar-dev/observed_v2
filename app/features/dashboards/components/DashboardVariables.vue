@@ -3,9 +3,7 @@ import { allVariableValue } from '#shared/utils/dashboard-variables'
 
 const { t } = useLocalization()
 
-const {
-  draft, sources, variables, variablesLoading, selectVariable
-} = useDashboardEditor()
+const { draft, variables, variablesLoading, selectVariable } = useDashboardEditor()
 </script>
 
 <template>
@@ -43,12 +41,22 @@ const {
           class="w-field-sm max-w-full"
           @update:model-value="variables[variable.name] = String($event)"
         />
+        <ResourceSelect
+          v-else-if="variable.type === 'datasource'"
+          path="data-sources"
+          size="sm"
+          :model-value="String(variables[variable.name] ?? variable.current)"
+          :aria-label="variable.label || variable.name"
+          :placeholder="t('common.selectADataSource')"
+          class="w-field-sm max-w-full"
+          @update:model-value="selectVariable(variable, $event)"
+        />
         <USelect
           v-else
           size="sm"
           :placeholder="'Select ' + (variable.label || variable.name).toLowerCase()"
           :model-value="String(variables[variable.name] ?? variable.current)"
-          :items="variable.values.map(value => ({ label: variable.type === 'datasource' ? sources.find(source => source.id === value)?.name ?? value : value, value }))"
+          :items="variable.values.map(value => ({ label: value, value }))"
           :aria-label="variable.label || variable.name"
           :loading="variablesLoading"
           class="w-field-sm max-w-full"
