@@ -27,8 +27,7 @@ function harness() {
     sessionId: 'session',
     accessToken: 'access',
     refreshToken: 'refresh',
-    rememberMe: true,
-    expiresAt: new Date(now.getTime() + 100000)
+    rememberMe: true
   }
   const flow: OAuthFlow = {
     provider: 'google',

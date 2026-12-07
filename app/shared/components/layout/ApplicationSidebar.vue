@@ -35,6 +35,7 @@ const navigation = useAppNavigation()
       />
     </template>
     <template #footer="{ collapsed: isCollapsed }">
+      <SidebarHelp :collapsed="isCollapsed" />
       <div
         class="flex flex-col gap-space-xs"
         :class="isCollapsed ? 'w-sidebar-item' : undefined"

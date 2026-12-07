@@ -9,6 +9,7 @@ export const product = {
   language: 'en',
   locale: 'en_US',
   logo: '/logo-full.png',
+  supportUrl: 'https://amti.co.id',
   emailLogo: 'https://res.cloudinary.com/do8klrf5z/image/upload/v1795765045/logo-full_ypfg5v.png'
 } as const
 

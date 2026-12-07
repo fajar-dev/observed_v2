@@ -239,3 +239,5 @@ bun run docs:check
 ```
 
 Do not edit generated `swagger.yml` by hand. Checks compare all current handler signatures, unique operation IDs, runtime public-route policy, request examples, component references, generated artifact drift and OpenAPI syntax. They run offline without accessing an application database or resolving remote specification references. CI rejects missing/stale operations or schemas. Run the production Swagger browser test after UI/transport changes.
+
+Session list items contain `id`, `createdAt`, `current`, and `userAgent`; there is no absolute `expiresAt` field. Access tokens expire after 600 seconds and refresh tokens rotate on use. Server sessions have no absolute or inactivity deadline; current account state and revocation remain authoritative.

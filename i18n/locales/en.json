@@ -458,7 +458,10 @@
     "youDoNotHavePermissionToViewThisPageAskAnAdministratorFor": "You do not have permission to view this page. Ask an administrator for access.",
     "save": "Save",
     "edit": "Edit",
-    "poweredBy": "Powered By"
+    "poweredBy": "Powered By",
+    "contactSupport": "Contact Us",
+    "monitoringSupportDescription": "Need assistance or have a question? Our team is here to help.",
+    "needHelp": "Need help?"
   },
   "configuration": {
     "actions": "Actions",

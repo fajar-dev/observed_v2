@@ -68,8 +68,7 @@ test('sign-in writes secure HTTP-only session cookies for an HTTPS request', () 
   writeSession(event, {
     user: {},
     accessToken: 'access',
-    refreshToken: 'refresh',
-    expiresAt: new Date(Date.now() + 60000)
+    refreshToken: 'refresh'
   } as SessionCredentials)
   const cookies = event.node.res.getHeader('set-cookie') as string[]
   assert.equal(cookies.length, 2)
@@ -93,8 +92,7 @@ test('Remember me controls cookie persistence without changing authentication co
       user: {},
       accessToken: 'access',
       refreshToken: 'refresh',
-      rememberMe,
-      expiresAt: new Date(Date.now() + 86400000)
+      rememberMe
     } as SessionCredentials)
     const cookies = event.node.res.getHeader('set-cookie') as string[]
     assert.equal(cookies.length, 2)
@@ -115,4 +113,23 @@ test('Remember me controls cookie persistence without changing authentication co
       rememberMe
     )
   }
+})
+
+test('persistent refresh cookie is renewed from the current time rather than a session creation deadline', () => {
+  const event = request({ 'x-forwarded-proto': 'https' })
+  const now = Date.now()
+  writeSession(event, {
+    user: {},
+    accessToken: 'access',
+    refreshToken: 'rotated-refresh',
+    rememberMe: true
+  } as SessionCredentials)
+  const cookies = event.node.res.getHeader('set-cookie') as string[]
+  const refresh = cookies.find(cookie => cookie.startsWith('observe_refresh='))!
+  const expiration = new Date(/Expires=([^;]+)/.exec(refresh)![1]!).getTime()
+  assert.ok(expiration >= now + 364 * 24 * 60 * 60 * 1000)
+  assert.ok(expiration <= Date.now() + 365 * 24 * 60 * 60 * 1000)
+  assert.ok(
+    cookies.some(cookie => cookie.startsWith('observe_access=') && cookie.includes('Max-Age=600'))
+  )
 })

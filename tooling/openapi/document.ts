@@ -361,7 +361,6 @@ const responseExamples: Record<string, unknown> = {
     {
       id,
       createdAt: instant,
-      expiresAt: '2026-01-11T09:00:00Z',
       current: true,
       userAgent: 'Example browser'
     }

@@ -15,7 +15,6 @@ export type SessionRecord = {
   user: AuthUser
   sessionId: string
   rememberMe: boolean
-  expiresAt: Date
 }
 export interface AuthenticationRepository {
   isSetupComplete(): Promise<boolean>

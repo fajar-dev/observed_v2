@@ -17,7 +17,6 @@ export type AuthUser = {
 export type AuthSession = {
   id: string
   createdAt: string
-  expiresAt: string
   current: boolean
   userAgent: string
 }

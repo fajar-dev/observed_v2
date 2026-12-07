@@ -203,19 +203,14 @@ export function catalogDefinition(
           id: authSessions.id,
           userAgent: authSessions.user_agent,
           current: sql<boolean>`${authSessions.id} = ${scope.sessionId}::uuid`,
-          createdAt: authSessions.created_at,
-          expiresAt: authSessions.expires_at
+          createdAt: authSessions.created_at
         },
         id: sql`${authSessions.id}`,
         name: sql`${authSessions.user_agent}`,
         updated: sql`${authSessions.created_at}`,
         created: sql`${authSessions.created_at}`,
         text: [sql`${authSessions.user_agent}`],
-        conditions: [
-          eq(authSessions.user_id, scope.userId!),
-          isNull(authSessions.revoked_at),
-          sql`${authSessions.expires_at} > now()`
-        ]
+        conditions: [eq(authSessions.user_id, scope.userId!), isNull(authSessions.revoked_at)]
       }
     case 'versions':
       return {

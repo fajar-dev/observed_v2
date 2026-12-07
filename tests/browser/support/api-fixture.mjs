@@ -136,6 +136,12 @@ export function fixturePage(path, records, params) {
 export function fulfillApi(route, options) {
   const request = route.request()
   const url = new URL(request.url())
+
+  // Vite dependency paths can also contain /api/; never mock development modules.
+  if (url.pathname.startsWith('/_nuxt/')) {
+    return route.fallback()
+  }
+
   const path = url.pathname.replace('/api/', '')
 
   if (path.startsWith('_nuxt_icon/')) {

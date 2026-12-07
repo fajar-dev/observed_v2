@@ -458,7 +458,10 @@
     "youDoNotHavePermissionToViewThisPageAskAnAdministratorFor": "Anda tidak memiliki izin untuk melihat halaman ini. Hubungi administrator untuk meminta akses.",
     "save": "Simpan",
     "edit": "Edit",
-    "poweredBy": "Powered By"
+    "poweredBy": "Powered By",
+    "contactSupport": "Hubungi Kami",
+    "monitoringSupportDescription": "Butuh bantuan atau memiliki pertanyaan? Tim kami siap membantu Anda.",
+    "needHelp": "Butuh bantuan?"
   },
   "configuration": {
     "actions": "Tindakan",

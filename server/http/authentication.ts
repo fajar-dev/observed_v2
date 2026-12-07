@@ -56,7 +56,8 @@ export function writeSession(event: H3Event, session: SessionCredentials) {
   setCookie(event, refreshCookie, session.refreshToken, {
     ...cookieOptions(event),
     path: '/api/auth',
-    ...(session.rememberMe ? { expires: session.expiresAt } : {})
+    // Browser persistence is renewed on every rotation, independently of server session validity.
+    ...(session.rememberMe ? { expires: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000) } : {})
   })
 
   return {

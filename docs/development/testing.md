@@ -165,3 +165,5 @@ Unit tests reject malformed, repeated, unbounded and unsupported pagination inpu
 The pinned Nuxt Icon compatibility patch replaces its deprecated DevTools custom-tab registration with `onDevtoolsReady` and `docks.register`. It does not change icon rendering or suppress diagnostics. Keep the patch in `patches` and remove it when the upstream module adopts that API; verify fresh dependency installation and Nuxt preparation after upgrading.
 
 Collection contract browser tests use `COLLECTION_TEST_DATABASE_URL` pointing to the isolated application database, with a name ending in `_test`. Run `tests/browser/server-collections.test.mjs` against that server to verify bounded summaries, strict query validation, complete minimal select options, and lazy dashboard details. The console audit visits desktop/light and mobile/dark application routes and fails on browser warnings, errors, or uncaught exceptions.
+
+Session lifetime regressions cover authentication/rotation for sessions created over a year earlier, refreshed persistent-cookie expiry, replay/sign-out invalidation, and upgrading the prior schema while retaining session records, revoked state and token hashes.

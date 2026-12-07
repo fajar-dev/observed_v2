@@ -6,7 +6,7 @@ On desktop, the sign-in form is on the left and a SHMS sensor-dashboard banner i
 
 Use your email and password, or an enabled Google or Microsoft sign-in option. If you do not have access, ask an administrator to create an account.
 
-**Remember me** is off by default for email/password sign-in. Leave it off to use browser-session cookies, or turn it on to keep the sign-in for up to 30 days. The choice is retained through MFA verification and token refresh. Signing out or revoking the session ends it earlier. Browser session-restore settings can restore session cookies; sign out when you need to explicitly end access.
+**Remember me** is off by default for email/password sign-in. Leave it off to use browser-session cookies, or turn it on to retain cookies across browser restarts. The choice is retained through MFA verification and token refresh. Sessions have no absolute lifetime or inactivity timeout. Access tokens still expire after 10 minutes; successful refresh rotates both tokens, and renews remembered cookie persistence for one year from that refresh. Browser limits or clearing cookies can still require signing in again. Signing out or revoking the session ends it earlier. Browser session-restore settings can restore session cookies; sign out when you need to explicitly end access.
 
 The first administrator is created during initial setup. Signing out does not reopen setup. For a forgotten local password, contact an administrator.
 
