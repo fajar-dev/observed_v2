@@ -163,12 +163,55 @@ test(
         name: 'Import dashboard',
         exact: true
       })
+      await dialog.locator('input[type="file"]').setInputFiles({
+        name: 'too-large.json',
+        mimeType: 'application/json',
+        buffer: Buffer.alloc(2 * 1024 * 1024 + 1)
+      })
+      await page
+        .getByText('Select a dashboard JSON file smaller than 2 MB.', { exact: true })
+        .waitFor()
+      await dialog.locator('input[type="file"]').setInputFiles({
+        name: 'structure.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(definition))
+      })
+      await dialog.getByText('structure.json', { exact: true }).waitFor()
+      await dialog
+        .getByRole('tab', {
+          name: 'Paste',
+          exact: true
+        })
+        .click()
+      assert.ok(
+        (
+          await dialog
+            .getByRole('textbox', {
+              name: 'Dashboard JSON',
+              exact: true
+            })
+            .innerText()
+        ).includes(definition.name)
+      )
+      await dialog
+        .getByRole('tab', {
+          name: 'Upload',
+          exact: true
+        })
+        .click()
+      await dialog.getByText('structure.json', { exact: true }).waitFor()
+      await dialog
+        .getByRole('tab', {
+          name: 'Paste',
+          exact: true
+        })
+        .click()
       await dialog
         .getByRole('textbox', {
           name: 'Dashboard JSON',
           exact: true
         })
-        .fill('{')
+        .fill('invalid JSON')
       await dialog
         .getByRole('button', {
           name: 'Preview import',

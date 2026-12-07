@@ -14,10 +14,24 @@ const {
   preview,
   sourceOptions,
   readFile,
+  readingFile,
   inspect,
   checkImport,
   importDashboard
 } = importer
+const method = ref('upload')
+const file = shallowRef<File | null>(null)
+watch(open, (value) => {
+  if (value && !json.value) {
+    file.value = null
+  }
+})
+
+function paste(value: string) {
+  file.value = null
+  json.value = value
+}
+
 useErrorToast(
   () => (open.value ? error.value || sourcesError.value : ''),
   () => t('dashboards.dashboardImportFailed')
@@ -33,27 +47,47 @@ useErrorToast(
   >
     <template #body>
       <div class="space-y-space-lg">
-        <div class="space-y-space-sm">
-          <UFormField :label="t('dashboards.jsonFile')">
-            <UInput
-              :placeholder="t('dashboards.chooseADashboardJsonFile')"
-              class="w-full"
-              :disabled="busy || checking"
-              type="file"
-              accept=".json,application/json"
-              @change="readFile"
-            />
-          </UFormField>
-          <UFormField :label="t('dashboards.dashboardJson')">
-            <UTextarea
-              v-model="json"
-              :disabled="busy || checking"
-              :placeholder="t('dashboards.pasteDashboardJsonHere')"
-              :rows="5"
-              class="w-full font-mono"
-            />
-          </UFormField>
-        </div>
+        <UTabs
+          v-model="method"
+          :items="[{ label: t('dashboards.upload'), value: 'upload', icon: 'i-lucide-upload', disabled: busy || checking || readingFile }, { label: t('dashboards.paste'), value: 'paste', icon: 'i-lucide-code', disabled: busy || checking || readingFile }]"
+          :unmount-on-hide="false"
+          class="w-full"
+        >
+          <template #content="{ item }">
+            <UFormField
+              v-if="item.value === 'upload'"
+              :label="t('dashboards.jsonFile')"
+              class="pt-space-md"
+            >
+              <UFileUpload
+                v-model="file"
+                :label="t('dashboards.chooseADashboardJsonFile')"
+                :description="t('dashboards.jsonUploadHelp')"
+                icon="i-lucide-file-json"
+                accept=".json,application/json"
+                layout="list"
+                :disabled="busy || checking || readingFile"
+                :file-image="false"
+                class="min-h-placeholder w-full"
+                @update:model-value="readFile"
+                @reject="error = t('dashboards.jsonFileRequired')"
+              />
+            </UFormField>
+            <UFormField
+              v-else
+              :label="t('dashboards.dashboardJson')"
+              class="pt-space-md"
+            >
+              <JsonCodeEditor
+                :model-value="json"
+                :label="t('dashboards.dashboardJson')"
+                :placeholder="t('dashboards.pasteDashboardJsonHere')"
+                :disabled="busy || checking || readingFile"
+                @update:model-value="paste"
+              />
+            </UFormField>
+          </template>
+        </UTabs>
         <UFormField :label="t('dashboards.defaultDataSource')">
           <USelect
             v-model="dataSourceId"
@@ -158,7 +192,8 @@ useErrorToast(
             v-else
             size="sm"
             :label="t('dashboards.previewImport')"
-            :loading="busy"
+            :loading="busy || readingFile"
+            :disabled="readingFile"
             @click="inspect"
           />
         </div>
