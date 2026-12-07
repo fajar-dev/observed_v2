@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { PostgresDatabase } from '~~/server/platform/database/database'
+import { createAuthenticationRepository } from '~~/server/bootstrap/authentication'
 import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { DataSourceService } from '~~/server/features/data-sources/application/data-source.service'
 import { AlertHookService } from '~~/server/features/alert-hooks/application/alert-hook.service'
@@ -278,7 +279,7 @@ test('failed migrations roll back their DDL and marker and can be retried withou
   const pool = new pg.Pool({ connectionString: connection })
   const baseline = new PostgresDatabase(connection!)
   const pending = {
-    folderMillis: migrationFiles()[0]!.folderMillis + 1,
+    folderMillis: migrationFiles().at(-1)!.folderMillis + 1,
     hash: 'rollback-test',
     bps: true,
     sql: ['-- Custom SQL migration file, put your code below! --']
@@ -371,6 +372,70 @@ test('unknown migration history fails without changing application records', asy
   } finally {
     await database.close()
     await baseline.close()
+    await pool.end()
+  }
+})
+
+test('session lifetime migration preserves existing sessions and revocations without an age deadline', async () => {
+  const pool = new pg.Pool({ connectionString: connection })
+  const previous = new PostgresDatabase(
+    connection!,
+    undefined,
+    undefined,
+    new PostgresSchemaMigrator(migrationFiles().slice(0, 1))
+  )
+  const current = new PostgresDatabase(connection!)
+  const userId = randomUUID()
+  const activeId = randomUUID()
+  const expiredId = randomUUID()
+  const revokedId = randomUUID()
+
+  try {
+    await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
+    await previous.ready()
+    await pool.query(
+      'INSERT INTO observe.users(id,email,name,role) VALUES($1,\'migration@example.test\',\'Migration user\',\'viewer\')',
+      [userId]
+    )
+    await pool.query(
+      `INSERT INTO observe.auth_sessions(id,user_id,created_at,expires_at,revoked_at,user_agent)
+       VALUES($1,$4,now()-interval '29 days',now()+interval '1 day',null,'Active'),
+             ($2,$4,now()-interval '31 days',now()-interval '1 day',null,'Expired'),
+             ($3,$4,now(),now()+interval '30 days','2026-01-01T00:00:00Z','Revoked')`,
+      [activeId, expiredId, revokedId, userId]
+    )
+    await pool.query(
+      'INSERT INTO observe.auth_refresh_tokens(token_hash,session_id) VALUES(\'retained-token-hash\',$1)',
+      [activeId]
+    )
+    await current.ready()
+    assert.equal(
+      (
+        await pool.query(
+          'SELECT count(*)::int AS total FROM information_schema.columns WHERE table_schema=\'observe\' AND table_name=\'auth_sessions\' AND column_name=\'expires_at\''
+        )
+      ).rows[0].total,
+      0
+    )
+    const rows = (await pool.query('SELECT id,revoked_at FROM observe.auth_sessions')).rows
+    assert.equal(rows.length, 3)
+    assert.equal(rows.find(row => row.id === activeId).revoked_at, null)
+    assert.equal(rows.find(row => row.id === expiredId).revoked_at, null)
+    assert.equal(
+      rows.find(row => row.id === revokedId).revoked_at.toISOString(),
+      '2026-01-01T00:00:00.000Z'
+    )
+    assert.equal(
+      (await pool.query('SELECT token_hash FROM observe.auth_refresh_tokens')).rows[0].token_hash,
+      'retained-token-hash'
+    )
+    const sessions = createAuthenticationRepository(current)
+    assert.equal((await sessions.sessionUser(userId, activeId))?.id, userId)
+    assert.equal((await sessions.sessionUser(userId, expiredId))?.id, userId)
+    assert.equal(await sessions.sessionUser(userId, revokedId), undefined)
+  } finally {
+    await previous.close()
+    await current.close()
     await pool.end()
   }
 })

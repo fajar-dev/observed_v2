@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import {
-  and, eq, gt, inArray, isNull, lt, sql
+  and, eq, inArray, isNull, lt, sql
 } from 'drizzle-orm'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
 import {
@@ -55,16 +55,12 @@ export class PostgresSessionRepository implements Pick<
       }
 
       const sessionId = randomUUID()
-      const [session] = await db
-        .insert(sessions)
-        .values({
-          id: sessionId,
-          user_id: userId,
-          expires_at: sql`now()+interval '30 days'`,
-          user_agent: userAgent.slice(0, 300),
-          remember_me: rememberMe
-        })
-        .returning({ expires_at: sessions.expires_at })
+      await db.insert(sessions).values({
+        id: sessionId,
+        user_id: userId,
+        user_agent: userAgent.slice(0, 300),
+        remember_me: rememberMe
+      })
       await db.insert(tokens).values({
         token_hash: tokenHash,
         session_id: sessionId
@@ -74,14 +70,12 @@ export class PostgresSessionRepository implements Pick<
         .set({ last_sign_in_at: sql`now()` })
         .where(eq(users.id, userId))
         .returning()
-      await db.delete(sessions).where(lt(sessions.expires_at, sql`now()-interval '1 day'`))
       await db.delete(authThrottles).where(lt(authThrottles.resets_at, sql`now()`))
 
       return {
         user: mapUser(user!),
         sessionId,
-        rememberMe,
-        expiresAt: session!.expires_at
+        rememberMe
       }
     })
   }
@@ -93,7 +87,6 @@ export class PostgresSessionRepository implements Pick<
           consumed_at: tokens.consumed_at,
           id: sessions.id,
           user_id: sessions.user_id,
-          expires_at: sessions.expires_at,
           remember_me: sessions.remember_me,
           revoked_at: sessions.revoked_at
         })
@@ -102,7 +95,7 @@ export class PostgresSessionRepository implements Pick<
         .where(eq(tokens.token_hash, tokenHash))
         .for('update')
 
-      if (!record || record.revoked_at || record.expires_at <= new Date()) {
+      if (!record || record.revoked_at) {
         return undefined
       }
 
@@ -136,8 +129,7 @@ export class PostgresSessionRepository implements Pick<
       return {
         user: mapUser(user),
         sessionId: record.id,
-        rememberMe: record.remember_me,
-        expiresAt: record.expires_at
+        rememberMe: record.remember_me
       }
     })
   }
@@ -153,8 +145,7 @@ export class PostgresSessionRepository implements Pick<
             eq(users.id, userId),
             eq(sessions.id, sessionId),
             eq(users.enabled, true),
-            isNull(sessions.revoked_at),
-            gt(sessions.expires_at, sql`now()`)
+            isNull(sessions.revoked_at)
           )
         )
 

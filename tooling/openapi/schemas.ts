@@ -175,7 +175,6 @@ const schemas = {
   AuthSession: z.object({
     id: uuid,
     createdAt: instant,
-    expiresAt: instant,
     current: z.boolean(),
     userAgent: z.string()
   }),

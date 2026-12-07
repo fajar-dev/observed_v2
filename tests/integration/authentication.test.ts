@@ -100,9 +100,17 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
       true
     )
     assert.equal(remembered.rememberMe, true)
+    // Session age never expires an otherwise valid account/session.
+    await pool.query(
+      'UPDATE observe.auth_sessions SET created_at = now() - interval \'400 days\' WHERE id = $1',
+      [remembered.sessionId]
+    )
+    assert.equal((await auth.authenticate(remembered.accessToken)).user.id, admin.user.id)
     const rememberedRotation = await auth.refresh(remembered.refreshToken)
     assert.equal(rememberedRotation.rememberMe, true)
-    assert.equal(rememberedRotation.expiresAt.getTime(), remembered.expiresAt.getTime())
+    assert.equal('expiresAt' in rememberedRotation, false)
+    assert.notEqual(rememberedRotation.refreshToken, remembered.refreshToken)
+    assert.equal((await auth.authenticate(rememberedRotation.accessToken)).user.id, admin.user.id)
     await auth.signOut(rememberedRotation.refreshToken)
     await auth.signOut(second.refreshToken)
     await assert.rejects(auth.authenticate(second.accessToken))

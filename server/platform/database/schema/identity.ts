@@ -69,7 +69,6 @@ export const authSessions = observe.table(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     created_at: instant('created_at').notNull().defaultNow(),
-    expires_at: instant('expires_at').notNull(),
     revoked_at: instant('revoked_at'),
     user_agent: text().notNull(),
     remember_me: boolean().notNull().default(true)

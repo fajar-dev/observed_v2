@@ -8,6 +8,13 @@
       "when": 1796619438146,
       "tag": "0000_shms_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796634488976,
+      "tag": "0001_remove_session_expiration",
+      "breakpoints": true
     }
   ]
 }

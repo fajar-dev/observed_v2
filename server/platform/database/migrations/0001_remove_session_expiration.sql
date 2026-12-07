@@ -1,0 +1,1 @@
+ALTER TABLE "observe"."auth_sessions" DROP COLUMN "expires_at";

@@ -67,14 +67,12 @@ test('SQL collections search and page complete results, project summaries, scope
         {
           id: sessionId,
           user_id: userId,
-          user_agent: 'Owned browser',
-          expires_at: new Date(Date.now() + 60000)
+          user_agent: 'Owned browser'
         },
         {
           id: otherSessionId,
           user_id: otherUserId,
-          user_agent: 'Other browser',
-          expires_at: new Date(Date.now() + 60000)
+          user_agent: 'Other browser'
         }
       ])
       await db.insert(dashboardFolders).values({
