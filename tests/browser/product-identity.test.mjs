@@ -154,7 +154,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
     assert.equal(await page.title(), 'Sign in · Observed')
     assert.match(await page.locator('.auth-story').innerText(), /AMTI/)
     assert.match(await page.locator('.auth-story').innerText(), /receive alerts/i)
-    assert.match(await page.locator('.auth-story').innerText(), /Structure Health/)
+    assert.match(await page.locator('.auth-story').innerText(), /Structural Health/)
     assert.match(
       await page.locator('meta[name="description"]').getAttribute('content'),
       /Structural Health Monitoring System \(SHMS\)/
@@ -212,7 +212,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       )
       assert.match(
         await page.locator('meta[name="description"]').getAttribute('content'),
-        /metric|dashboard|InfluxDB|Observed/i
+        /sensor|monitoring|metric|dashboard|InfluxDB|Observed/i
       )
       const brand = page.getByRole('link', {
         name: 'Observed overview',

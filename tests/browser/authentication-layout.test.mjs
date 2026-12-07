@@ -91,7 +91,7 @@ test('authentication controls fit all supported viewport sizes', async () => {
         assert.ok(formBounds.x + formBounds.width <= bannerBounds.x)
         assert.ok(bannerBounds.y > 0 && bannerBounds.x + bannerBounds.width < 1600)
         assert.equal(await page.locator('.auth-story').getByRole('list').count(), 0)
-        assert.equal(await page.locator('.auth-sensor-charts svg').count(), 5)
+        assert.equal(await page.locator('.auth-sensor-charts svg').count(), 3)
 
         for (const width of [1440, 390]) {
           await page.setViewportSize({

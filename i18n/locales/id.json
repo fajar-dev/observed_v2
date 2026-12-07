@@ -238,12 +238,10 @@
     "yourName": "Nama Anda",
     "yourSignedInBrowsersAppearHere": "Browser yang digunakan untuk masuk ditampilkan di sini.",
     "strainGauge": "Strain Gauge",
+    "structureHealthHeadline": "Kesehatan Struktur",
+    "monitoringSystemHeadline": "Sistem Pemantauan",
     "accelerometer": "Accelerometer",
-    "temperature": "Suhu",
-    "tiltMeter": "Tilt Meter",
-    "laserDistanceMeter": "Laser Distance Meter",
-    "structureHealthHeadline": "Structure Health",
-    "monitoringSystemHeadline": "Monitoring System"
+    "temperature": "Suhu"
   },
   "choices": {
     "auto": "Otomatis",

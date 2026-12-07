@@ -18,6 +18,7 @@ const labels = {
     size="md"
     color="neutral"
     variant="soft"
+    class="bg-accented text-highlighted hover:bg-accented/80"
     block
   >
     <template #leading>
