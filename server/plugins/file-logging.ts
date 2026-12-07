@@ -13,11 +13,11 @@ function routeName(event: H3Event) {
 
   const path = getRequestURL(event).pathname
 
-  if (path === '/api/health') {
+  if (path === '/health') {
     return path
   }
 
-  return path.startsWith('/api/observe/') ? '/api/observe/[unmatched]' : '/[unmatched]'
+  return path.startsWith('/api/') ? '/api/[unmatched]' : '/[unmatched]'
 }
 
 export default defineNitroPlugin((app) => {

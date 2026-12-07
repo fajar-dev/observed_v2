@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -29,15 +30,17 @@ test(
       let signedIn = false
       const requests = []
       const challengeToken = 'A'.repeat(64)
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'UTC' } })
+          return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 
         if (path === 'auth/config') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               setupRequired,
               providers: setupRequired ? [] : ['google', 'microsoft']
@@ -46,7 +49,7 @@ test(
         }
 
         if (path === 'auth/session') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               user: signedIn ? account : null,
               canRefresh: false
@@ -62,7 +65,7 @@ test(
           })
 
           if (path === 'auth/sign-in') {
-            return route.fulfill({
+            return fulfillApi(route, {
               json: {
                 mfaRequired: true,
                 challengeToken,
@@ -74,17 +77,17 @@ test(
           setupRequired = false
           signedIn = true
 
-          return route.fulfill({ json: { user: account } })
+          return fulfillApi(route, { json: { user: account } })
         }
 
         if (path === 'auth/sign-out') {
           signedIn = false
 
-          return route.fulfill({ json: {} })
+          return fulfillApi(route, { json: {} })
         }
 
         if (path === 'notifications') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               items: [],
               cursor: '0'
@@ -92,7 +95,7 @@ test(
           })
         }
 
-        return route.fulfill({ json: [] })
+        return fulfillApi(route, { json: [] })
       })
       const page = await context.newPage()
       const errors = []
@@ -162,7 +165,7 @@ test(
             exact: true
           })
           .getAttribute('href'),
-        '/api/observe/auth/oauth/google'
+        '/api/auth/oauth/google'
       )
       await page
         .getByRole('checkbox', {

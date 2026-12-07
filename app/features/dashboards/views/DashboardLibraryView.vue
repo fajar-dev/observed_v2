@@ -2,7 +2,7 @@
 import { formatDate } from '~/shared/utils/date-time'
 
 import type { TableColumn } from '@nuxt/ui'
-import type { Dashboard } from '#shared/domain/dashboard'
+import type { DashboardSummary } from '#shared/domain/catalog'
 
 const { t } = useLocalization()
 
@@ -25,16 +25,16 @@ const {
   folderName,
   removeOpen,
   selected,
-  folderNames,
-  filtered,
+  page,
+  limit,
+  total,
   startImport,
   rowMenu,
   createFolder,
   remove
 } = provideDashboardLibrary()
-const { page, limit, total, items: pageItems } = useListPagination(filtered, [filter, folder, sort])
 const { open } = importer
-const columns: TableColumn<Dashboard>[] = [
+const columns: TableColumn<DashboardSummary>[] = [
   {
     accessorKey: 'name',
     get header() {
@@ -105,11 +105,13 @@ useErrorToast(
           :aria-label="t('dashboards.searchDashboards')"
           class="w-full sm:max-w-search sm:flex-fill"
         />
-        <USelect
+        <ResourceSelect
           v-model="folder"
+          path="dashboard-folders"
+          value-key="name"
           :placeholder="t('dashboards.filterByFolder')"
           size="sm"
-          :items="[{ label: t('dashboards.allFolders'), value: '@all' }, { label: t('dashboards.general'), value: 'folder:General' }, ...folderNames.filter(name => name !== 'General').map(name => ({ label: name, value: 'folder:' + name }))]"
+          :extra-items="[{ label: t('dashboards.allFolders'), value: '@all' }, { label: t('dashboards.general'), value: '' }]"
           :aria-label="t('dashboards.filterFolder')"
         />
       </div>
@@ -130,18 +132,18 @@ useErrorToast(
       class="h-placeholder rounded-lg"
     />
     <UEmpty
-      v-else-if="!filtered.length"
+      v-else-if="!dashboards.length"
       variant="naked"
       icon="i-lucide-layout-dashboard"
       size="sm"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
-      :title="dashboards.length ? t('dashboards.noMatchingDashboards') : t('dashboards.createYourFirstDashboard')"
-      :description="dashboards.length ? t('dashboards.tryADifferentSearchOrFilter') : t('dashboards.visualizeYourDataOrImportDashboardJson')"
-      :actions="dashboards.length || !canWrite ? [] : [{ label: 'Create dashboard', disabled: !hasDataSources, to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
+      :title="filter || folder !== '@all' ? t('dashboards.noMatchingDashboards') : t('dashboards.createYourFirstDashboard')"
+      :description="filter || folder !== '@all' ? t('dashboards.tryADifferentSearchOrFilter') : t('dashboards.visualizeYourDataOrImportDashboardJson')"
+      :actions="filter || folder !== '@all' || !canWrite ? [] : [{ label: 'Create dashboard', disabled: !hasDataSources, to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
     />
     <ContentPanel v-else-if="view === 'list'">
       <UTable
-        :data="pageItems"
+        :data="dashboards"
         :columns="columns"
       >
         <template #name-cell="{ row }">
@@ -186,7 +188,7 @@ useErrorToast(
       class="grid gap-space-md sm:grid-cols-pair xl:grid-cols-trio"
     >
       <UCard
-        v-for="item in pageItems"
+        v-for="item in dashboards"
         :key="item.id"
       >
         <div class="flex items-center gap-space-md">
@@ -219,7 +221,7 @@ useErrorToast(
           {{ item.description }}
         </p>
         <div class="mt-space-sm flex flex-wrap items-center gap-space-sm text-xs text-dimmed">
-          <span>{{ item.folder || t('dashboards.general') }}</span><span>·</span><span>{{ item.panels.length }} {{ t('common.panels') }}</span>
+          <span>{{ item.folder || t('dashboards.general') }}</span><span>·</span><span>{{ item.panelCount }} {{ t('common.panels') }}</span>
         </div>
       </UCard>
     </div>

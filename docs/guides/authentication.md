@@ -2,7 +2,7 @@
 
 ## Sign in
 
-On desktop, the sign-in form is on the left and a SHMS sensor-dashboard banner is on the right. The same layout supports first-administrator setup and MFA verification. Mobile keeps the form full-width. A larger AMTI logo sits at the far left of the form area, without an adjacent wordmark or divider. Authentication pages omit Appearance and Language controls while retaining the saved browser preferences.
+On desktop, the sign-in form is on the left and a SHMS sensor-dashboard banner is on the right. The same layout supports first-administrator setup and MFA verification. The banner presents five static illustrative sensor charts and readings, without motion or live data requests. Mobile keeps the form full-width. A larger AMTI logo sits at the far left of the form area, without an adjacent wordmark or divider. Authentication pages omit Appearance and Language controls while retaining the saved browser preferences.
 
 Use your email and password, or an enabled Google or Microsoft sign-in option. If you do not have access, ask an administrator to create an account.
 

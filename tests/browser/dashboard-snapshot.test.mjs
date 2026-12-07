@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
@@ -85,15 +86,17 @@ test(
       })
       let allowImageExport = true
       await context.route('**/snapshot-image.png', route =>
-        route.fulfill({
+        fulfillApi(route, {
           status: !allowImageExport && route.request().resourceType() === 'fetch' ? 503 : 200,
           contentType: 'image/svg+xml',
           body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40" fill="#356f9f"/></svg>'
         })
       )
       let queries = 0
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
         const empty = {
           items: [],
           events: [],
@@ -101,7 +104,7 @@ test(
         }
 
         if (path === 'notifications/stream') {
-          return route.fulfill({
+          return fulfillApi(route, {
             contentType: 'text/event-stream',
             body: 'event: notifications\ndata: ' + JSON.stringify(empty) + '\n\n'
           })
@@ -110,7 +113,7 @@ test(
         if (path === 'queries') {
           queries++
 
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               columns: ['_time', 'value'],
               rows: [
@@ -151,7 +154,7 @@ test(
           'notifications': empty
         }
 
-        return route.fulfill({ json: records[path] ?? [] })
+        return fulfillApi(route, { json: records[path] ?? [] })
       })
       const page = await context.newPage()
       const errors = []

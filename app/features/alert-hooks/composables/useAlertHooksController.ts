@@ -5,21 +5,22 @@ import type { AlertHook, AlertHookInput } from '#shared/domain/alert-hook'
 export function useAlertHooksController() {
   const { t } = useLocalization()
   const api = useApiRequest()
-  const { data: hooks, error: loadError, refresh, status } = useAlertHooks()
+  const {
+    data: hooks,
+    error: loadError,
+    refresh,
+    status,
+    search,
+    page,
+    limit,
+    total
+  } = useServerCollection<AlertHook>('alert-hooks')
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
   const open = ref(false)
   const removeOpen = ref(false)
   const editing = ref<AlertHook>()
   const testing = ref('')
-  const search = ref('')
-  const filteredHooks = computed(() =>
-    hooks.value.filter(hook =>
-      `${hook.name} ${hook.type} ${hook.type === 'email' ? hook.recipients.join(' ') : hook.chatIds.join(' ')}`
-        .toLowerCase()
-        .includes(search.value.trim().toLowerCase())
-    )
-  )
   const defaults = (type: AlertHookInput['type'] = 'email'): AlertHookInput =>
     type === 'email'
       ? {
@@ -90,7 +91,7 @@ export function useAlertHooksController() {
       form.value = defaults()
       open.value = false
       await refresh()
-      await refreshNuxtData('observe:alert-hooks/options')
+      await refreshNuxtData('observe:options:alert-hooks/options')
       toast.add({
         title: t('alertHooks.saved'),
         description: t('alertHooks.savedDescription'),
@@ -125,7 +126,7 @@ export function useAlertHooksController() {
       await api(`alert-hooks/${editing.value!.id}`, { method: 'DELETE' })
       removeOpen.value = false
       await refresh()
-      await refreshNuxtData('observe:alert-hooks/options')
+      await refreshNuxtData('observe:options:alert-hooks/options')
     })
   }
 
@@ -146,7 +147,9 @@ export function useAlertHooksController() {
     editing,
     testing,
     search,
-    filteredHooks,
+    page,
+    limit,
+    total,
     form,
     change,
     edit,

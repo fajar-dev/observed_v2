@@ -239,16 +239,8 @@ export class AuthService {
     return this.repository.updateNotificationPreferences(userId, input)
   }
 
-  listUsers() {
-    return this.repository.listUsers()
-  }
-
   deleteUser(id: string, actorId: string) {
     return this.repository.deleteUser(id, actorId)
-  }
-
-  listSessions(userId: string, current: string) {
-    return this.repository.listSessions(userId, current)
   }
 
   revokeSession(userId: string, id?: string) {

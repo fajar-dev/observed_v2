@@ -19,7 +19,7 @@ function createDashboardEditor() {
     hasDataSources
   } = useDataSourceRequirement(computed(() => canWrite.value && !kiosk.value))
   const { data: folders } = useDashboardFolders()
-  const { refresh: refreshList } = useDashboards()
+  const refreshList = () => refreshNuxtData()
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
   const emptyDraft: DashboardDefinition = {
@@ -58,6 +58,10 @@ function createDashboardEditor() {
     jsonDocument,
     versionLoading,
     versions,
+    versionPage,
+    versionLimit,
+    versionTotal,
+    restoreVersion,
     settingsError,
     openSettings,
     addVariable,
@@ -265,6 +269,10 @@ function createDashboardEditor() {
     jsonDocument,
     versionLoading,
     versions,
+    versionPage,
+    versionLimit,
+    versionTotal,
+    restoreVersion,
     settingsError,
     dirty,
     refreshOptions,

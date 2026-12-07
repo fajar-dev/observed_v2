@@ -25,13 +25,14 @@ const {
   selected,
   form,
   password,
-  filtered,
+  page,
+  limit,
+  total,
   edit,
   save,
   menu,
   remove
 } = useUsers()
-const { page, limit, total, items: pageItems } = useListPagination(filtered, [search])
 const columns: TableColumn<AuthUser>[] = [
   {
     accessorKey: 'name',
@@ -139,7 +140,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
     />
     <ContentPanel v-else>
       <UTable
-        :data="pageItems"
+        :data="users"
         :columns="columns"
       >
         <template #name-cell="{ row }">

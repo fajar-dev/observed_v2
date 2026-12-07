@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -71,15 +72,17 @@ test('rows collapse, reorder and persist panel drag/resize without losing layout
         height: 1100
       }
     })
-    await context.route('**/api/observe/**', async (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       if (path === 'auth/session') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             user: {
               id: randomUUID(),
@@ -95,11 +98,11 @@ test('rows collapse, reorder and persist panel drag/resize without losing layout
       }
 
       if (path === 'data-sources') {
-        return route.fulfill({ json: [state.source] })
+        return fulfillApi(route, { json: [state.source] })
       }
 
       if (path === 'dashboards') {
-        return route.fulfill({ json: [saved] })
+        return fulfillApi(route, { json: [saved] })
       }
 
       if (path === 'dashboards/' + saved.id) {
@@ -112,11 +115,11 @@ test('rows collapse, reorder and persist panel drag/resize without losing layout
           writes.push(structuredClone(saved))
         }
 
-        return route.fulfill({ json: saved })
+        return fulfillApi(route, { json: saved })
       }
 
       if (path === 'variables/resolve') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             variables: [],
             selections: {},
@@ -129,7 +132,7 @@ test('rows collapse, reorder and persist panel drag/resize without losing layout
       if (path === 'queries') {
         queryCount++
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             columns: ['_time', '_value'],
             rows: [
@@ -144,7 +147,7 @@ test('rows collapse, reorder and persist panel drag/resize without losing layout
         })
       }
 
-      return route.fulfill({ json: [] })
+      return fulfillApi(route, { json: [] })
     })
     const page = await context.newPage()
     page.on('pageerror', error => issues.push(error.message))
@@ -166,9 +169,7 @@ test('rows collapse, reorder and persist panel drag/resize without losing layout
     assert.equal(await row(second).locator('.panel-surface').count(), 1)
     assert.equal(writes.length, 0, 'Viewer collapse must not persist or alter panel geometry')
     const beforeRefresh = queryCount
-    const refreshed = page.waitForResponse(response =>
-      response.url().endsWith('/api/observe/queries')
-    )
+    const refreshed = page.waitForResponse(response => response.url().endsWith('/api/queries'))
     await page
       .getByRole('button', {
         name: 'Refresh panels',

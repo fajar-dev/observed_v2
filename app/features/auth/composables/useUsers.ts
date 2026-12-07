@@ -9,13 +9,13 @@ export function useUsers() {
     data: users,
     status,
     error: loadError,
-    refresh
-  } = useAsyncData('observe:users', () => apiRequest<AuthUser[]>('users'), {
-    server: false,
-    default: () => []
-  })
+    refresh,
+    search,
+    page,
+    limit,
+    total
+  } = useServerCollection<AuthUser>('users')
   const { busy, error, perform } = useAsyncAction()
-  const search = ref('')
   const open = ref(false)
   const deleting = ref(false)
   const selected = ref<AuthUser>()
@@ -27,13 +27,6 @@ export function useUsers() {
     password: undefined
   })
   const password = ref('')
-  const filtered = computed(() =>
-    users.value.filter(user =>
-      `${user.name} ${user.email} ${user.role}`
-        .toLowerCase()
-        .includes(search.value.trim().toLowerCase())
-    )
-  )
 
   function edit(user?: AuthUser) {
     selected.value = user
@@ -122,7 +115,9 @@ export function useUsers() {
     selected,
     form,
     password,
-    filtered,
+    page,
+    limit,
+    total,
     edit,
     save,
     menu,

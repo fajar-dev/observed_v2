@@ -38,7 +38,7 @@ test(
       }
     })
     const request = (context, path, method = 'GET', data) =>
-      context.request.fetch(baseUrl + '/api/observe/' + path, {
+      context.request.fetch(baseUrl + '/api/' + path, {
         method,
         ...(data === undefined ? {} : { data })
       })
@@ -151,8 +151,8 @@ test(
         const session = await api(context, 'auth/me')
         assert.equal(session.role, user.role)
         assert.equal('permissions' in session, false)
-        assert.ok((await api(context, 'dashboards')).some(item => item.id === dashboard.id))
-        assert.ok((await api(context, 'alert-rules')).some(item => item.id === rule.id))
+        assert.ok((await api(context, 'dashboards')).items.some(item => item.id === dashboard.id))
+        assert.ok((await api(context, 'alert-rules')).items.some(item => item.id === rule.id))
         assert.equal((await api(context, 'dashboards/' + dashboard.id)).id, dashboard.id)
         assert.equal('createdBy' in (await api(context, 'dashboards/' + dashboard.id)), false)
         assert.ok((await api(context, 'notifications')).items.some(item => item.id === eventId))
@@ -211,13 +211,15 @@ test(
       })
       assert.equal(renamed.revision, dashboard.revision + 1)
       assert.equal((await api(viewer.context, 'dashboards/' + dashboard.id)).name, renamed.name)
-      assert.ok((await api(viewer.context, 'dashboards/' + dashboard.id + '/versions')).length)
+      assert.ok(
+        (await api(viewer.context, 'dashboards/' + dashboard.id + '/versions')).items.length
+      )
       await api(editor.context, 'alert-rules/' + rule.id, 'PUT', {
         ...rule,
         summary: 'Edited without ownership restrictions'
       })
       assert.equal(
-        (await api(viewer.context, 'alert-rules')).find(item => item.id === rule.id).summary,
+        (await api(viewer.context, 'alert-rules')).items.find(item => item.id === rule.id).summary,
         'Edited without ownership restrictions'
       )
       await api(editor.context, 'alert-rules/preview', 'POST', rule)
@@ -374,7 +376,7 @@ test(
         email: editor.user.email,
         password
       })
-      assert.ok((await api(changed, 'dashboards')).some(item => item.id === dashboard.id))
+      assert.ok((await api(changed, 'dashboards')).items.some(item => item.id === dashboard.id))
       assert.equal(
         (await request(changed, 'dashboards/' + dashboard.id, 'PUT', renamed)).status(),
         403

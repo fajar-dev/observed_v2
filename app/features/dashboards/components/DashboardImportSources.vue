@@ -8,7 +8,6 @@ const { t } = useLocalization()
 
 const dashboard = defineModel<DashboardDefinition>({ required: true })
 defineProps<{ disabled?: boolean }>()
-const { data: sources } = useDataSources()
 const editableQueries = new Set(
   dashboard.value.panels.filter(panel => !panel.query.trim()).map(panel => panel.id)
 )
@@ -17,11 +16,7 @@ const localItems = computed(() => [
   {
     label: 'Select a data source',
     value: '@none'
-  },
-  ...sources.value.map(source => ({
-    label: source.name,
-    value: source.id
-  }))
+  }
 ])
 const items = computed(() => [
   ...localItems.value,
@@ -68,20 +63,22 @@ function assign(value: Panel | DashboardVariable, selection: string) {
         class="space-y-space-sm rounded-md bg-muted p-space-md"
       >
         <UFormField :label="t('dashboards.sourceForVariable') + variable.name">
-          <USelect
+          <ResourceSelect
             v-if="variable.type === 'datasource'"
+            path="data-sources"
             :model-value="variable.current || '@none'"
-            :items="localItems"
+            :extra-items="localItems"
             :disabled="disabled"
             :aria-label="t('dashboards.sourceForVariable') + variable.name"
             :placeholder="t('common.selectADataSource')"
             class="w-full"
             @update:model-value="variable.current = $event === '@none' ? '' : $event"
           />
-          <USelect
+          <ResourceSelect
             v-else
+            path="data-sources"
             :model-value="choice(variable)"
-            :items="items"
+            :extra-items="items"
             :disabled="disabled"
             :aria-label="t('dashboards.sourceForVariable') + variable.name"
             :placeholder="t('common.selectASourceOrVariable')"
@@ -113,9 +110,10 @@ function assign(value: Panel | DashboardVariable, selection: string) {
         class="space-y-space-sm"
       >
         <UFormField :label="panel.title">
-          <USelect
+          <ResourceSelect
+            path="data-sources"
             :model-value="choice(panel)"
-            :items="items"
+            :extra-items="items"
             :disabled="disabled"
             :aria-label="t('dashboards.mapSourceFor') + panel.title"
             :placeholder="t('common.selectASourceOrVariable')"

@@ -17,13 +17,13 @@ const {
   testing,
   connectionStatus,
   search,
-  filteredSources,
+  page,
+  limit,
+  total,
   edit,
   test,
   remove
 } = provideDataSourceManagement()
-
-const { page, limit, total, items: pageItems } = useListPagination(filteredSources, [search, tab])
 
 const columns: TableColumn<DataSource>[] = [
   {
@@ -133,7 +133,7 @@ useErrorToast(loadError, () => t('configuration.couldNotLoadConfiguration'))
       />
       <ContentPanel v-else>
         <UTable
-          :data="pageItems"
+          :data="sources"
           :columns="columns"
         >
           <template #name-cell="{ row }">

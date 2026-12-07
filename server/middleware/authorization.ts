@@ -7,7 +7,8 @@ import { isPublicAuthRoute } from '~~/server/http/access-policy'
 export default defineApplicationHandler(async (event) => {
   const pathname = getRequestURL(event).pathname
 
-  if (!pathname.startsWith('/api/observe/')) {
+  // Nuxt Icon serves bundled public assets here, including on sign-in and documentation pages.
+  if (!pathname.startsWith('/api/') || /^\/api\/_nuxt_icon\/[a-z0-9-]+\.json$/.test(pathname)) {
     return
   }
 
@@ -26,7 +27,7 @@ export default defineApplicationHandler(async (event) => {
     return
   }
 
-  const path = pathname.slice('/api/observe/'.length).replace(/\/$/, '')
+  const path = pathname.slice('/api/'.length).replace(/\/$/, '')
 
   if (isPublicAuthRoute(path, method)) {
     return

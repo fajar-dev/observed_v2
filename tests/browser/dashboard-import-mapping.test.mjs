@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -47,22 +48,24 @@ test(
       }
       let phase = 'variable-error'
       let writes = 0
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'UTC' } })
+          return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 
         if (path === 'notifications/stream') {
-          return route.fulfill({
+          return fulfillApi(route, {
             contentType: 'text/event-stream',
             body: 'event: notifications\ndata: {"items":[],"events":[],"cursor":"0"}\n\n'
           })
         }
 
         if (path === 'dashboard-imports/preview') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               dashboard: definition,
               warnings: []
@@ -73,7 +76,7 @@ test(
         if (path === 'dashboard-imports/check') {
           const dashboard = route.request().postDataJSON()
 
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               variables: {
                 variables: dashboard.variables,
@@ -98,7 +101,7 @@ test(
         if (path === 'dashboards' && route.request().method() === 'POST') {
           writes++
 
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               ...route.request().postDataJSON(),
               id: definition.id
@@ -139,7 +142,7 @@ test(
           }
         }
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
         })
       })

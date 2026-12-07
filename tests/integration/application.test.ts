@@ -85,7 +85,7 @@ test('fresh schema initializes all current capabilities and restarts without rep
     await restarted.ready()
     const records = createResourceRepository(restarted)
     assert.deepEqual(await records.get('dashboards', dashboard.id), saved)
-    assert.equal((await records.versions(dashboard.id))[0]?.snapshot.name, 'Service metrics')
+    assert.equal((await records.list('dashboardVersions'))[0]?.snapshot.name, 'Service metrics')
     assert.equal(
       (await pool.query('SELECT count(*)::integer AS count FROM observe.drizzle_migrations'))
         .rows[0].count,
@@ -207,7 +207,7 @@ test('relational application CRUD, foreign keys, snapshots and concurrent revisi
       name: 'Updated'
     })
     assert.equal(revised.revision, 2)
-    assert.equal((await repository.versions(dashboard.id))[0]?.snapshot.name, 'Overview')
+    assert.equal((await repository.list('dashboardVersions'))[0]?.snapshot.name, 'Overview')
     await assert.rejects(
       repository.saveDashboard(dashboard.id, {
         ...dashboard,
@@ -262,7 +262,7 @@ test('relational application CRUD, foreign keys, snapshots and concurrent revisi
     await assert.rejects(repository.delete('dashboardFolders', folders[0]!.id), conflict)
     await repository.delete('alertRules', rule.id)
     await repository.delete('dashboards', dashboard.id)
-    assert.equal((await repository.versions(dashboard.id)).length, 0)
+    assert.equal((await repository.list('dashboardVersions')).length, 0)
     await repository.delete('dataSources', source.id)
     await repository.delete('alertHooks', destination.id)
     await repository.delete('alertHooks', telegramDestination.id)

@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -34,17 +35,19 @@ for (const publicOrigin of [
         await context.route('**/*', async (route) => {
           const url = new URL(route.request().url())
           const response = await route.fetch({ url: baseUrl + url.pathname + url.search })
-          await route.fulfill({ response })
+          await fulfillApi(route, { response })
         })
-        await context.route('**/api/observe/**', async (route) => {
-          const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+        await context.route('**/api/**', async (route) => {
+          const path = new URL(route.request().url()).pathname
+            .replace('/api/', '')
+            .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
           if (path === 'auth/time-zone') {
-            return route.fulfill({ json: { timeZone: 'UTC' } })
+            return fulfillApi(route, { json: { timeZone: 'UTC' } })
           }
 
           if (path === 'notifications/stream') {
-            return route.fulfill({
+            return fulfillApi(route, {
               contentType: 'text/event-stream',
               body: 'event: notifications\ndata: {"items":[],"events":[],"cursor":"0"}\n\n'
             })
@@ -58,7 +61,7 @@ for (const publicOrigin of [
             }
             writes.push(structuredClone(saved))
 
-            return route.fulfill({ json: saved })
+            return fulfillApi(route, { json: saved })
           }
 
           if (path === 'dashboards/' + saved.id) {
@@ -71,7 +74,7 @@ for (const publicOrigin of [
               writes.push(structuredClone(saved))
             }
 
-            return route.fulfill({ json: saved })
+            return fulfillApi(route, { json: saved })
           }
 
           const records = {
@@ -114,7 +117,7 @@ for (const publicOrigin of [
             }
           }
 
-          return route.fulfill({
+          return fulfillApi(route, {
             json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
           })
         })
@@ -242,8 +245,7 @@ for (const publicOrigin of [
           .fill('from(bucket: "service-metrics") |> range(start: -1h)')
         const queried = page.waitForResponse(
           response =>
-            response.url().endsWith('/api/observe/queries')
-            && response.request().method() === 'POST'
+            response.url().endsWith('/api/queries') && response.request().method() === 'POST'
         )
         await editor
           .getByRole('button', {

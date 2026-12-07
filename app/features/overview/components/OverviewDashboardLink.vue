@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { formatDate } from '~/shared/utils/date-time'
 
-import type { Dashboard } from '#shared/domain/dashboard'
+import type { DashboardSummary } from '#shared/domain/catalog'
 
 const { t } = useLocalization()
 
-defineProps<{ dashboard: Dashboard }>()
+defineProps<{ dashboard: DashboardSummary }>()
 </script>
 
 <template>
@@ -26,8 +26,8 @@ defineProps<{ dashboard: Dashboard }>()
         class="mt-space-xs truncate text-xs text-muted"
       >{{ dashboard.description }}</p>
       <p class="mt-space-xs truncate text-xs text-dimmed">
-        {{ dashboard.folder || t('overview.general') }} · {{ dashboard.panels.length }}
-        {{ dashboard.panels.length === 1 ? 'panel' : 'panels' }}
+        {{ dashboard.folder || t('overview.general') }} · {{ dashboard.panelCount }}
+        {{ dashboard.panelCount === 1 ? 'panel' : 'panels' }}
       </p>
     </div>
     <time

@@ -189,7 +189,7 @@ test('OIDC validates PKCE state nonce and verified Google email using a simulate
       assert.ok(params.get('code_verifier'))
       assert.equal(
         params.get('redirect_uri'),
-        'https://observe.example.test/api/observe/auth/oauth/google/callback'
+        'https://observe.example.test/api/auth/oauth/google/callback'
       )
       const idToken = await new SignJWT({
         nonce,
@@ -226,7 +226,7 @@ test('OIDC validates PKCE state nonce and verified Google email using a simulate
     },
     fakeFetch
   )
-  const callback = 'https://observe.example.test/api/observe/auth/oauth/google/callback'
+  const callback = 'https://observe.example.test/api/auth/oauth/google/callback'
   const { flow, url } = await providers.start('google', callback)
   nonce = flow.nonce
   assert.equal(new URL(url).searchParams.get('code_challenge_method'), 'S256')
@@ -330,7 +330,7 @@ test('Microsoft OIDC restricts tenant and validates signed ID tokens before retu
     },
     fakeFetch
   )
-  const callback = 'https://observe.example.test/api/observe/auth/oauth/microsoft/callback'
+  const callback = 'https://observe.example.test/api/auth/oauth/microsoft/callback'
   const { flow } = await providers.start('microsoft', callback)
   nonce = flow.nonce
   const url = new URL(callback + '?code=test&state=' + flow.state)

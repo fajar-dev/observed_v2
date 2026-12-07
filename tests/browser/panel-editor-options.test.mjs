@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -981,14 +982,14 @@ test(
       const view = await fixture(browser, definition)
       const { page } = view
       await page.context().route('https://images.example.test/plan.png', route =>
-        route.fulfill({
+        fulfillApi(route, {
           contentType: 'image/png',
           body: png
         })
       )
       let queryRequests = 0
       page.on('request', (request) => {
-        if (new URL(request.url()).pathname === '/api/observe/queries') {
+        if (new URL(request.url()).pathname === '/api/queries') {
           queryRequests++
         }
       })

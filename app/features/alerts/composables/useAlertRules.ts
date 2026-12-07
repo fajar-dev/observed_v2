@@ -1,3 +1,4 @@
+import type { AlertRuleSummary } from '#shared/domain/catalog'
 import { alertRuleSchema } from '#shared/domain/alert-rule'
 import { createAlertRuleDraft } from '../domain/alert-editor'
 import { alertPresentation } from '../domain/alert-presentation'
@@ -13,19 +14,30 @@ function createAlertRules() {
     () => t('alerts.alerts'),
     () => t('alerts.manageAlertRulesInObserved')
   )
-  const { data: alerts, error: loadError, status, refresh } = useAlertRuleRecords()
+  const stateFilter = ref('all')
+  const {
+    data: alerts,
+    error: loadError,
+    status,
+    refresh,
+    search,
+    page,
+    limit,
+    total
+  } = useServerCollection<AlertRuleSummary>('alert-rules', () => ({
+    state: stateFilter.value === 'all' ? undefined : stateFilter.value
+  }))
   const { data: sources, error: sourcesError } = useDataSources()
   const { data: alertHooks, error: alertHooksError } = useAlertHookOptions()
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
   const route = useRoute()
   const router = useRouter()
-  const search = ref('')
-  const stateFilter = ref('all')
   const open = ref(false)
   const removeOpen = ref(false)
   const historyOpen = ref(false)
   const editing = ref<AlertRule>()
+  const removing = ref<Pick<AlertRuleSummary, 'id' | 'name'>>()
   const evaluating = ref('')
   const form = reactive<AlertRuleInput>(createAlertRuleDraft())
   const { preview, previewLoading, previewCondition, resetPreview } = useAlertRulePreview(
@@ -33,19 +45,6 @@ function createAlertRules() {
     error
   )
   const source = computed(() => sources.value.find(item => item.id === form.dataSourceId))
-  const sourceOptions = computed(() =>
-    sources.value.map(item => ({
-      label: item.name,
-      value: item.id
-    }))
-  )
-  const hookOptions = (type: 'email' | 'telegram') =>
-    alertHooks.value
-      .filter(hook => hook.type === type && hook.recipientCount > 0)
-      .map(item => ({
-        label: item.name,
-        value: item.id
-      }))
   const operators = [
     {
       label: 'Is above',
@@ -64,29 +63,25 @@ function createAlertRules() {
       value: 'lte'
     }
   ]
-  const filtered = computed(() =>
-    alerts.value.filter(
-      rule =>
-        rule.name.toLowerCase().includes(search.value.toLowerCase())
-        && (stateFilter.value === 'all' || indicator(rule).state === stateFilter.value)
-    )
-  )
 
-  function edit(rule?: AlertRule) {
-    editing.value = rule
-    Object.assign(
-      form,
-      createAlertRuleDraft(),
-      rule
-        ? cloneValue(rule)
-        : {
-            dataSourceId: sources.value[0]?.id ?? '',
-            delivery: { method: 'in-app' }
-          }
-    )
-    error.value = ''
-    resetPreview()
-    open.value = true
+  async function edit(summary?: AlertRuleSummary) {
+    await perform(async () => {
+      const rule = summary ? await apiRequest<AlertRule>('alert-rules/' + summary.id) : undefined
+      editing.value = rule
+      Object.assign(
+        form,
+        createAlertRuleDraft(),
+        rule
+          ? cloneValue(rule)
+          : {
+              dataSourceId: sources.value[0]?.id ?? '',
+              delivery: { method: 'in-app' }
+            }
+      )
+      error.value = ''
+      resetPreview()
+      open.value = true
+    })
   }
 
   const indicator = alertPresentation
@@ -109,7 +104,7 @@ function createAlertRules() {
     })
   }
 
-  async function evaluate(rule: AlertRule) {
+  async function evaluate(rule: AlertRuleSummary) {
     evaluating.value = rule.id
 
     try {
@@ -126,12 +121,12 @@ function createAlertRules() {
     }
   }
 
-  async function updateRule(rule: AlertRule, patch: Partial<AlertRuleInput>) {
+  async function updateRule(rule: AlertRuleSummary, patch: Partial<AlertRuleInput>) {
     await perform(async () => {
       await apiRequest('alert-rules/' + rule.id, {
         method: 'PUT',
         body: alertRuleSchema.parse({
-          ...rule,
+          ...(await apiRequest<AlertRule>('alert-rules/' + rule.id)),
           ...patch
         })
       })
@@ -140,18 +135,25 @@ function createAlertRules() {
   }
 
   async function remove() {
-    if (!editing.value) {
+    if (!removing.value) {
       return
     }
 
     await perform(async () => {
-      await apiRequest('alert-rules/' + editing.value!.id, { method: 'DELETE' })
+      await apiRequest('alert-rules/' + removing.value!.id, { method: 'DELETE' })
       removeOpen.value = false
       await refresh()
     })
   }
 
-  function menu(rule: AlertRule) {
+  async function showHistory(rule: AlertRuleSummary) {
+    await perform(async () => {
+      editing.value = await apiRequest<AlertRule>('alert-rules/' + rule.id)
+      historyOpen.value = true
+    })
+  }
+
+  function menu(rule: AlertRuleSummary) {
     const muted = rule.muteUntil && Date.parse(rule.muteUntil) > Date.now()
 
     if (!canWrite.value) {
@@ -159,10 +161,7 @@ function createAlertRules() {
         {
           label: 'Evaluation history',
           icon: 'i-lucide-history',
-          onSelect: () => {
-            editing.value = rule
-            historyOpen.value = true
-          }
+          onSelect: () => showHistory(rule)
         }
       ]
     }
@@ -189,10 +188,7 @@ function createAlertRules() {
       {
         label: 'Evaluation history',
         icon: 'i-lucide-history',
-        onSelect: () => {
-          editing.value = rule
-          historyOpen.value = true
-        }
+        onSelect: () => showHistory(rule)
       },
       ...(canWrite.value
         ? [
@@ -201,7 +197,10 @@ function createAlertRules() {
               icon: 'i-lucide-trash-2',
               color: 'error' as const,
               onSelect: () => {
-                editing.value = rule
+                removing.value = {
+                  id: rule.id,
+                  name: rule.name
+                }
                 error.value = ''
                 removeOpen.value = true
               }
@@ -268,15 +267,16 @@ function createAlertRules() {
     removeOpen,
     historyOpen,
     editing,
+    removing,
     evaluating,
     preview,
     previewLoading,
     form,
     source,
-    sourceOptions,
-    hookOptions,
     operators,
-    filtered,
+    page,
+    limit,
+    total,
     edit,
     indicator,
     save,

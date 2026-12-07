@@ -36,7 +36,7 @@ test(
     assert.ok(directory.includes('observed-production-'), 'Use the isolated logging harness')
     const privateQuery = 'query-private-logging-value'
     const secretPassword = 'body-private-logging-password'
-    const response = await fetch(baseUrl + '/api/observe/auth/config?code=' + privateQuery)
+    const response = await fetch(baseUrl + '/api/auth/config?code=' + privateQuery)
     assert.equal(response.status, 200)
 
     if (!enabled) {
@@ -50,7 +50,7 @@ test(
 
     const requestId = response.headers.get('x-request-id')
     assert.match(requestId, /^[a-f0-9-]{36}$/)
-    const failed = await fetch(baseUrl + '/api/observe/auth/sign-in?code=' + privateQuery, {
+    const failed = await fetch(baseUrl + '/api/auth/sign-in?code=' + privateQuery, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -63,7 +63,7 @@ test(
       })
     })
     assert.equal(failed.status, 401)
-    const setup = await fetch(baseUrl + '/api/observe/auth/setup', {
+    const setup = await fetch(baseUrl + '/api/auth/setup', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -78,7 +78,7 @@ test(
       .getSetCookie()
       .map(value => value.split(';')[0])
       .join('; ')
-    const me = await fetch(baseUrl + '/api/observe/auth/me', { headers: { cookie } })
+    const me = await fetch(baseUrl + '/api/auth/me', { headers: { cookie } })
     assert.equal(me.status, 200)
 
     const upstream = createServer((request, reply) => {
@@ -91,7 +91,7 @@ test(
     await new Promise(resolve => upstream.listen(0, '127.0.0.1', resolve))
 
     try {
-      const source = await fetch(baseUrl + '/api/observe/data-sources', {
+      const source = await fetch(baseUrl + '/api/data-sources', {
         method: 'POST',
         headers: {
           cookie,
@@ -108,7 +108,7 @@ test(
       })
       assert.equal(source.status, 200)
       const { id } = await source.json()
-      const query = await fetch(baseUrl + '/api/observe/queries', {
+      const query = await fetch(baseUrl + '/api/queries', {
         method: 'POST',
         headers: {
           cookie,
@@ -141,7 +141,7 @@ test(
         record => record.event === 'http.request.completed' && record.data.requestId === requestId
       )
       assert.equal(request.data.status, 200)
-      assert.ok(request.data.route.includes('/api/observe/auth/config'))
+      assert.ok(request.data.route.includes('/api/auth/config'))
       assert.ok(request.data.durationMs >= 0)
       assert.ok(
         logged.some(

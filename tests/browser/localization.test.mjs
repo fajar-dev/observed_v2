@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -19,15 +20,17 @@ test(
         locale: 'id-ID'
       })
       let signedIn = true
-      await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await context.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'UTC' } })
+          return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 
         if (path === 'auth/session') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               user: signedIn
                 ? {
@@ -45,7 +48,7 @@ test(
         }
 
         if (path === 'auth/config') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               setupRequired: false,
               providers: []
@@ -53,8 +56,30 @@ test(
           })
         }
 
+        if (path === 'overview') {
+          return fulfillApi(route, {
+            json: {
+              dashboards: 1,
+              activeRules: 0,
+              alertHooks: 0,
+              dataSources: 1,
+              recent: [
+                {
+                  id: state.dashboard.id,
+                  name: 'My custom dashboard',
+                  description: state.dashboard.description,
+                  folder: state.dashboard.folder,
+                  revision: 1,
+                  updatedAt: state.dashboard.updatedAt,
+                  panelCount: state.dashboard.panels.length
+                }
+              ]
+            }
+          })
+        }
+
         if (path === 'dashboards') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: [
               {
                 ...state.dashboard,
@@ -65,11 +90,11 @@ test(
         }
 
         if (path === 'data-sources') {
-          return route.fulfill({ json: [state.source] })
+          return fulfillApi(route, { json: [state.source] })
         }
 
         if (path === 'notifications') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               items: [],
               cursor: '0'
@@ -77,7 +102,7 @@ test(
           })
         }
 
-        return route.fulfill({ json: [] })
+        return fulfillApi(route, { json: [] })
       })
       const page = await context.newPage()
       const errors = []

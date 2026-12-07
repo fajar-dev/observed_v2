@@ -175,7 +175,6 @@ test('alert delivery retries individual recipients and emits recovery only after
   await alerts.evaluateAlert(rule.id)
   assert.equal(deliveries.filter(message => message.endsWith(':recovery')).length, 2)
   assert.equal('notifiedTargets' in (await alerts.get(rule.id)), false)
-  assert.equal('notifiedTargets' in (await alerts.list())[0]!, false)
 })
 
 test('alert preview returns its query data from one execution without sending notifications', async () => {

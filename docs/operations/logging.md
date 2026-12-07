@@ -30,7 +30,7 @@ The daily filename follows `OBSERVE_TIMEZONE`, defaulting to UTC. Every record's
 Files are appended as `observed-YYYY-MM-DD.log`. Each line is an independent JSON object; newlines inside text are JSON-escaped. Restarting on the same day appends to the same file instead of replacing it.
 
 ```json
-{"timestamp":"2026-11-29T10:00:00.000Z","level":"info","service":"observed","event":"http.request.completed","pid":123,"instance":"observed-app","data":{"requestId":"a-generated-request-id","method":"GET","route":"/api/observe/dashboards/:id","status":200,"durationMs":12.5,"userId":"an-account-id","role":"viewer"}}
+{"timestamp":"2026-11-29T10:00:00.000Z","level":"info","service":"observed","event":"http.request.completed","pid":123,"instance":"observed-app","data":{"requestId":"a-generated-request-id","method":"GET","route":"/api/dashboards/:id","status":200,"durationMs":12.5,"userId":"an-account-id","role":"viewer"}}
 ```
 
 The precise route template depends on the runtime matcher. Unknown routes are grouped rather than recording arbitrary incoming URLs.

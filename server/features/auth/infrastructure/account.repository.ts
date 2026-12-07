@@ -15,7 +15,6 @@ export class PostgresAccountRepository implements Pick<
   | 'isSetupComplete'
   | 'findUser'
   | 'getUser'
-  | 'listUsers'
   | 'saveUser'
   | 'deleteUser'
   | 'updateProfile'
@@ -52,12 +51,6 @@ export class PostgresAccountRepository implements Pick<
   getUser(id: string) {
     return this.database.read(async db =>
       this.record((await db.select().from(users).where(eq(users.id, id)).limit(1))[0])
-    )
-  }
-
-  listUsers() {
-    return this.database.read(async db =>
-      (await db.select().from(users).orderBy(users.name, users.id)).map(mapUser)
     )
   }
 

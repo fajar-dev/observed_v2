@@ -43,3 +43,6 @@ export type DataSource = Omit<DataSourceInput, 'secret'> & {
   id: string
   hasSecret: boolean
 }
+
+/** Metadata required to choose a source and compose an Influx query, without connection settings. */
+export type DataSourceOption = Pick<DataSource, 'id' | 'name' | 'queryLanguage'>

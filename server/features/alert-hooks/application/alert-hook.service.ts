@@ -30,19 +30,6 @@ export class AlertHookService {
     private readonly telegram: TelegramTransport
   ) {}
 
-  async list() {
-    return (await this.repository.list('alertHooks')).map(publicHook)
-  }
-
-  async options() {
-    return (await this.list()).map(hook => ({
-      id: hook.id,
-      name: hook.name,
-      type: hook.type,
-      recipientCount: hook.type === 'email' ? hook.recipients.length : hook.chatIds.length
-    }))
-  }
-
   async save(input: AlertHookInput, id?: string) {
     const previous = id ? await this.repository.get('alertHooks', id) : undefined
 
@@ -112,12 +99,11 @@ export class AlertHookService {
       return
     }
 
-    const hooks = await this.options()
-
     for (const selected of selectedHooks) {
-      const hook = hooks.find(hook => hook.id === selected.id && hook.type === selected.type)
+      const hook = await this.repository.find('alertHooks', selected.id)
+      const recipientCount = hook?.type === 'email' ? hook.recipients.length : hook?.chatIds.length
 
-      if (!hook?.recipientCount) {
+      if (!hook || hook.type !== selected.type || !recipientCount) {
         throw new ApplicationError({
           statusCode: 422,
           statusMessage: `Select an existing ${selected.type} hook with recipients.`
@@ -127,12 +113,15 @@ export class AlertHookService {
   }
 
   async targets(delivery: AlertDelivery): Promise<AlertDeliveryTarget[]> {
-    const hooks = await this.list()
+    const selectedHooks = selectedAlertHooks(delivery)
+    const hooks = await Promise.all(
+      selectedHooks.map(selected => this.repository.find('alertHooks', selected.id))
+    )
 
-    return selectedAlertHooks(delivery).flatMap((selected) => {
-      const hook = hooks.find(hook => hook.id === selected.id && hook.type === selected.type)
+    return selectedHooks.flatMap((selected, index) => {
+      const hook = hooks[index]
 
-      if (!hook) {
+      if (!hook || hook.type !== selected.type) {
         throw new ApplicationError({
           statusCode: 422,
           statusMessage: 'An alert hook is unavailable.'

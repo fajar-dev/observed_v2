@@ -1,3 +1,5 @@
+import { CatalogService } from '~~/server/features/catalog/application/catalog.service'
+import { PostgresCatalogRepository } from '~~/server/features/catalog/infrastructure/catalog.repository'
 import { sql } from 'drizzle-orm'
 import { HttpAccessPolicy } from '~~/server/http/access-policy'
 import { getApplicationLogger } from './logging'
@@ -93,6 +95,7 @@ export function createApplication(configuration: ApplicationConfiguration) {
   const oauth = new OAuthService(auth, new OidcProviders(configuration.environment), vault, clock)
 
   return {
+    catalog: new CatalogService(new PostgresCatalogRepository(database)),
     company: configuration.company,
     database,
     health,

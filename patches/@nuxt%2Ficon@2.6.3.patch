@@ -1,0 +1,30 @@
+diff --git a/dist/module.mjs b/dist/module.mjs
+index 0f26e5e395ea533c1267c7d13008718a48bf5954..80d31b22cd9f36cc12d271796be9b8359b467c7d 100644
+--- a/dist/module.mjs
++++ b/dist/module.mjs
+@@ -1,6 +1,6 @@
+ import fs from 'node:fs/promises';
+ import { addVitePlugin, getLayerDirectories, addTemplate, logger, defineNuxtModule, createResolver, getNuxtVersion, addPlugin, addComponent, addServerHandler, hasNuxtModule, resolvePath as resolvePath$1, updateTemplates } from '@nuxt/kit';
+-import { addCustomTab } from '@nuxt/devtools-kit';
++import { onDevtoolsReady } from '@nuxt/devtools-kit';
+ import { resolvePath } from 'mlly';
+ import { relative } from 'node:path';
+ import { resolveModule } from 'local-pkg';
+@@ -662,7 +662,7 @@ export { createError } from 'h3'`;
+     });
+     registerServerBundle(ctx);
+     registerClientBundle(ctx);
+-    addCustomTab({
++    onDevtoolsReady((devtools) => devtools.docks.register({
+       name: "icones",
+       title: "Ic\xF4nes",
+       icon: "https://icones.js.org/favicon.svg",
+@@ -670,7 +670,7 @@ export { createError } from 'h3'`;
+         type: "iframe",
+         src: "https://icones.js.org"
+       }
+-    });
++    }));
+     options.serverKnownCssClasses ||= [];
+     const serverKnownCssClasses = options.serverKnownCssClasses || [];
+     nuxt.options.runtimeConfig.icon = {

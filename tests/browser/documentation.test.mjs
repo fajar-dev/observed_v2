@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -17,10 +18,14 @@ test('public documentation uses its own responsive layout without application ch
         }
       })
       const apiRequests = []
-      await context.route('**/api/observe/**', (route) => {
+      await context.route('**/api/**', (route) => {
+        if (new URL(route.request().url()).pathname.startsWith('/api/_nuxt_icon/')) {
+          return route.continue()
+        }
+
         apiRequests.push(new URL(route.request().url()).pathname)
 
-        return route.fulfill({
+        return fulfillApi(route, {
           status: 503,
           json: { statusMessage: 'Application API unavailable for this documentation test' }
         })

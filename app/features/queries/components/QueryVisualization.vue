@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRawQueryCell } from '~/features/queries/domain/query-result'
 import type { TimeSeries } from '~/features/queries/domain/time-series'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
@@ -28,12 +29,15 @@ const props = withDefaults(
     type: Panel['type']
     options?: PanelOptions
     compact?: boolean
+    raw?: boolean
   }>(),
   { compact: false }
 )
 const tableViewport = useTemplateRef<HTMLDivElement>('tableViewport')
 const configuration = computed(() => props.options ?? defaultPanelOptions())
-const transformed = computed(() => transformResults(props.results, configuration.value))
+const transformed = computed(() =>
+  props.raw ? props.results : transformResults(props.results, configuration.value)
+)
 const rows = computed(() => transformed.value.flatMap(result => result.rows))
 const tableVirtualization = computed(() =>
   rows.value.length > 500
@@ -78,6 +82,20 @@ const tableColumns = computed(() =>
         },
         cell: ({ getValue }: { getValue: () => unknown }) => {
           const value = getValue()
+
+          if (props.raw) {
+            const formatted = formatRawQueryCell(value)
+
+            return h(
+              'span',
+              {
+                title: formatted,
+                class: 'block px-space-xs font-mono tabular-nums'
+              },
+              formatted
+            )
+          }
+
           const formatted = formatTableCell(key, value, configuration.value)
           const mode = appearance.cellMode ?? configuration.value.tableCellMode
           const settings = fieldMetricOptions(key, configuration.value)

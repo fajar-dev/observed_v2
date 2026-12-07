@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -29,11 +30,13 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
       enabled: true,
       hasPassword: true
     }
-    await context.route('**/api/observe/**', async (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       const records = {
@@ -63,7 +66,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
         }
       }
 
-      return route.fulfill({
+      return fulfillApi(route, {
         json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
       })
     })
@@ -85,7 +88,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
       await page.waitForTimeout(250)
       assert.equal(
         await dialog.locator(':scope > [data-slot="header"] [data-slot="description"]').count(),
-        name === 'Dashboard settings' ? 1 : 0,
+        0,
         name + ' subtitle'
       )
       const edges = await dialog.locator(':scope > [data-slot]').evaluateAll(elements =>
@@ -305,11 +308,13 @@ test('empty Alert Hook and user lists open their creation forms on desktop and m
 
   try {
     const context = await browser.newContext()
-    await context.route('**/api/observe/**', (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       const notifications = {
@@ -319,7 +324,7 @@ test('empty Alert Hook and user lists open their creation forms on desktop and m
       }
 
       if (path === 'notifications/stream') {
-        return route.fulfill({
+        return fulfillApi(route, {
           contentType: 'text/event-stream',
           body: 'event: notifications\ndata: ' + JSON.stringify(notifications) + '\n\n'
         })
@@ -339,7 +344,7 @@ test('empty Alert Hook and user lists open their creation forms on desktop and m
         'notifications': notifications
       }
 
-      return route.fulfill({
+      return fulfillApi(route, {
         json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
       })
     })

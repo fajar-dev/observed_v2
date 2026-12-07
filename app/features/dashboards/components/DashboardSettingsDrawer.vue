@@ -14,18 +14,20 @@ const {
   error,
   draft,
   original,
-  editing,
   settings,
   settingsTab,
   removeOpen,
   jsonDocument,
   versionLoading,
   versions,
+  versionPage,
+  versionLimit,
+  versionTotal,
+  restoreVersion,
   settingsError,
   save,
   exportDashboard,
-  applyJson,
-  cloneValue
+  applyJson
 } = useDashboardEditor()
 
 useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
@@ -35,7 +37,6 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
   <USlideover
     v-model:open="settings"
     :title="t('dashboards.dashboardSettings')"
-    :description="t('dashboards.settingsDraftHelp')"
     :ui="{ content: 'sm:max-w-modal' }"
   >
     <template #body>
@@ -111,7 +112,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           >
             <div>
               <p class="text-sm font-medium">
-                {{ t('dashboards.version') }} {{ version.snapshot.revision || 1 }}
+                {{ t('dashboards.version') }} {{ version.revision }}
               </p><p class="mt-space-xs text-xs text-muted">
                 {{ formatDateTime(version.updatedAt) }}
               </p>
@@ -121,15 +122,20 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               :label="t('dashboards.restore')"
               color="neutral"
               variant="soft"
-              @click="draft = cloneValue({ ...version.snapshot, revision: original?.revision ?? 1 }); settings = false; editing = true"
+              @click="restoreVersion(version.id)"
             />
           </div>
+          <ListPagination
+            v-model:page="versionPage"
+            v-model:limit="versionLimit"
+            :total="versionTotal"
+          />
         </template>
         <template v-else>
           <p class="text-sm text-muted">
             {{ t('dashboards.advancedJsonHelp') }}
           </p>
-          <JsonCodeEditor
+          <CodeEditor
             v-model="jsonDocument"
             :label="t('dashboards.dashboardJson')"
             :disabled="busy"

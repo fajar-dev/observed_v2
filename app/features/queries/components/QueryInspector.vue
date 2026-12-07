@@ -24,7 +24,7 @@ const tab = ref('stats')
         :content="false"
         :items="[{ label: t('queries.stats'), value: 'stats' }, { label: t('queries.query'), value: 'query' }, { label: 'JSON', value: 'json' }, { label: t('queries.data'), value: 'data' }]"
       />
-      <div class="mt-space-lg">
+      <div class="mt-space-lg space-y-space-lg text-sm">
         <dl
           v-if="tab === 'stats'"
           class="space-y-space-lg"
@@ -96,6 +96,7 @@ const tab = ref('stats')
           <QueryVisualization
             :results="results"
             type="table"
+            raw
           />
         </template>
       </div>

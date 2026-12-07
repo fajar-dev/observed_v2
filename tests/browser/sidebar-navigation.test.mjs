@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -15,15 +16,17 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
         height: 1000
       }
     })
-    await context.route('**/api/observe/**', (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       if (path === 'auth/session') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             user: {
               id: randomUUID(),
@@ -39,7 +42,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       }
 
       if (path === 'auth/config') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             company: 'Example Structural Monitoring Indonesia',
             setupRequired: false,
@@ -49,19 +52,19 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       }
 
       if (path === 'data-sources') {
-        return route.fulfill({ json: [state.source] })
+        return fulfillApi(route, { json: [state.source] })
       }
 
       if (path === 'dashboards') {
-        return route.fulfill({ json: [state.dashboard] })
+        return fulfillApi(route, { json: [state.dashboard] })
       }
 
       if (path === 'dashboards/' + state.dashboard.id) {
-        return route.fulfill({ json: state.dashboard })
+        return fulfillApi(route, { json: state.dashboard })
       }
 
       if (path === 'variables/resolve') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             variables: [],
             values: {},
@@ -72,7 +75,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       }
 
       if (path === 'queries') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             columns: ['_time', '_value'],
             rows: [
@@ -87,7 +90,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
         })
       }
 
-      return route.fulfill({ json: [] })
+      return fulfillApi(route, { json: [] })
     })
     const page = await context.newPage()
     const issues = []

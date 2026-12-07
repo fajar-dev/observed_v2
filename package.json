@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
@@ -83,5 +84,8 @@
     "node-forge": "^1.4.4",
     "tar": "^8.0.5",
     "terser": "^5.51.4"
+  },
+  "patchedDependencies": {
+    "@nuxt/icon@2.6.3": "patches/@nuxt%2Ficon@2.6.3.patch"
   }
 }

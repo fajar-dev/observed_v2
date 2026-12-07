@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -39,7 +40,7 @@ test(
         'https://res.cloudinary.com/do8klrf5z/image/upload/v1795765045/logo-full_ypfg5v.png'
       const context = await browser.newContext({ offline: true })
       await context.route(logo, route =>
-        route.fulfill({
+        fulfillApi(route, {
           contentType: 'image/png',
           body: readFileSync('public/logo-full.png')
         })

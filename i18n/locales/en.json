@@ -241,7 +241,9 @@
     "structureHealthHeadline": "Structural Health",
     "monitoringSystemHeadline": "Monitoring System",
     "accelerometer": "Accelerometer",
-    "temperature": "Temperature"
+    "temperature": "Temperature",
+    "tiltMeter": "Tilt Meter",
+    "laserDistanceMeter": "Laser Distance Meter"
   },
   "choices": {
     "auto": "auto",
@@ -556,7 +558,6 @@
     "importJson": "Import JSON",
     "includeAllOption": "Include All option",
     "influxdbDataSource": "InfluxDB data source",
-    "inspectData": "Inspect data",
     "instance": "Sensor",
     "invalidDashboardJson": "Invalid dashboard JSON",
     "jsonFile": "JSON file",
@@ -660,7 +661,6 @@
     "advanced": "Advanced",
     "defaultTimeRange": "Default time range",
     "defaultTimeRangeHelp": "Used when opening this dashboard without a time-range override.",
-    "settingsDraftHelp": "Changes update the draft. Save the dashboard to keep them.",
     "advancedJsonHelp": "Edit the complete configuration only when needed. Apply JSON to the draft, then save the dashboard.",
     "removeDashboardHelp": "Delete this dashboard through the confirmation dialog.",
     "manualValues": "Manual values",
@@ -891,7 +891,6 @@
     "preparingImage": "Preparing image…",
     "queries": "Queries",
     "query": "Query ",
-    "queryInspector": "Query inspector",
     "range": "Range",
     "removeImage": "Remove image",
     "removeMapping": "Remove mapping ",

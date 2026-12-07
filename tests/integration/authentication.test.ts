@@ -51,7 +51,10 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
     const admin = (
       successful[0] as PromiseFulfilledResult<Awaited<ReturnType<AuthService['setup']>>>
     ).value
-    assert.equal((await store.listUsers()).length, 1)
+    assert.equal(
+      (await pool.query('SELECT count(*)::int AS total FROM observe.users')).rows[0].total,
+      1
+    )
     assert.equal(admin.user.role, 'admin')
     assert.equal(admin.user.realtimeAlertToasts, true)
     assert.equal('passwordHash' in admin.user, false)

@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -25,15 +26,17 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
       ]
     }
     let queries = 0
-    await context.route('**/api/observe/**', async (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       if (path === 'auth/session') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             user: {
               id: crypto.randomUUID(),
@@ -47,7 +50,7 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
       }
 
       if (path === 'dashboards') {
-        return route.fulfill({ json: [dashboard] })
+        return fulfillApi(route, { json: [dashboard] })
       }
 
       if (path === 'dashboards/' + dashboard.id) {
@@ -60,15 +63,15 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
           }
         }
 
-        return route.fulfill({ json: dashboard })
+        return fulfillApi(route, { json: dashboard })
       }
 
       if (path === 'data-sources') {
-        return route.fulfill({ json: [state.source] })
+        return fulfillApi(route, { json: [state.source] })
       }
 
       if (path === 'notifications') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             items: [],
             events: [],
@@ -80,7 +83,7 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
       if (path === 'queries') {
         queries++
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             rows: [{ _value: 42 }],
             columns: ['_value'],
@@ -90,7 +93,7 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
         })
       }
 
-      return route.fulfill({ json: [] })
+      return fulfillApi(route, { json: [] })
     })
     const page = await context.newPage()
     const errors = []
@@ -116,7 +119,7 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
       '2h',
       '1d'
     ])
-    const tick = page.waitForResponse(response => response.url().endsWith('/api/observe/queries'), {
+    const tick = page.waitForResponse(response => response.url().endsWith('/api/queries'), {
       timeout: 10000
     })
     await page
@@ -150,9 +153,7 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
         exact: true
       })
       .click()
-    const rangeChanged = page.waitForResponse(response =>
-      response.url().endsWith('/api/observe/queries')
-    )
+    const rangeChanged = page.waitForResponse(response => response.url().endsWith('/api/queries'))
     await page
       .getByRole('button', {
         name: 'Last 5 minutes',
@@ -160,10 +161,9 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
       })
       .click()
     await rangeChanged
-    const autoTick = page.waitForResponse(
-      response => response.url().endsWith('/api/observe/queries'),
-      { timeout: 10000 }
-    )
+    const autoTick = page.waitForResponse(response => response.url().endsWith('/api/queries'), {
+      timeout: 10000
+    })
     await autoTick
     await page
       .getByRole('button', {

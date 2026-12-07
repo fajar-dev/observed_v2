@@ -77,10 +77,11 @@ const routes = filesIn(path.join(root, 'server/api'))
 
     return `${method.toUpperCase()} /api/${segments.map(segment => segment.replace(/^\[(.+)\]$/, ':$1')).join('/')}`
   })
+routes.push('GET /health')
 const catalog = fs.readFileSync(path.join(root, 'docs/reference/api.md'), 'utf8')
-const documented = [...catalog.matchAll(/\| `(GET|POST|PUT|DELETE|PATCH) (\/api\/[^`]+)` \|/g)].map(
-  match => match[1] + ' ' + match[2]
-)
+const documented = [
+  ...catalog.matchAll(/\| `(GET|POST|PUT|DELETE|PATCH) (\/(?:api\/[^`]+|health))` \|/g)
+].map(match => match[1] + ' ' + match[2])
 
 for (const route of routes) {
   if (!documented.includes(route)) {

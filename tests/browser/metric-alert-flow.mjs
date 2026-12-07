@@ -35,7 +35,7 @@ export async function exerciseMetricAlertFlow(browser) {
       }
     })
     const api = async (path, data, method = 'POST') => {
-      const response = await context.request.fetch(baseUrl + '/api/observe/' + path, {
+      const response = await context.request.fetch(baseUrl + '/api/' + path, {
         method,
         headers: { origin: baseUrl },
         ...(data === undefined ? {} : { data })
@@ -187,7 +187,7 @@ export async function exerciseMetricAlertFlow(browser) {
         ['data-sources', source]
       ]) {
         if (item) {
-          await context.request.delete(baseUrl + '/api/observe/' + resource + '/' + item.id, {
+          await context.request.delete(baseUrl + '/api/' + resource + '/' + item.id, {
             headers: { origin: baseUrl }
           })
         }

@@ -20,7 +20,7 @@ export function oauthCallbackUrl(event: H3Event, provider: AuthProvider) {
     getRequestURL(event, {
       xForwardedHost: true,
       xForwardedProto: true
-    }).origin + `/api/observe/auth/oauth/${provider}/callback`
+    }).origin + `/api/auth/oauth/${provider}/callback`
   )
 }
 
@@ -35,7 +35,7 @@ export function cookieOptions(event: H3Event) {
 export function clearSessionCookies(event: H3Event) {
   deleteCookie(event, oauthCookie, {
     ...cookieOptions(event),
-    path: '/api/observe/auth/oauth'
+    path: '/api/auth/oauth'
   })
   deleteCookie(event, accessCookie, {
     ...cookieOptions(event),
@@ -43,7 +43,7 @@ export function clearSessionCookies(event: H3Event) {
   })
   deleteCookie(event, refreshCookie, {
     ...cookieOptions(event),
-    path: '/api/observe/auth'
+    path: '/api/auth'
   })
 }
 
@@ -55,7 +55,7 @@ export function writeSession(event: H3Event, session: SessionCredentials) {
   })
   setCookie(event, refreshCookie, session.refreshToken, {
     ...cookieOptions(event),
-    path: '/api/observe/auth',
+    path: '/api/auth',
     ...(session.rememberMe ? { expires: session.expiresAt } : {})
   })
 

@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -28,14 +29,16 @@ test(
           height: 1000
         }
       })
-      await context.route('**/api/observe/**', async (route) => {
+      await context.route('**/api/**', async (route) => {
         const request = route.request()
         const url = new URL(request.url())
-        const path = url.pathname.replace('/api/observe/', '')
+        const path = url.pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/notification-preferences') {
           if (failSave) {
-            return route.fulfill({
+            return fulfillApi(route, {
               status: 503,
               json: { statusMessage: 'Unable to save notification preferences' }
             })
@@ -46,7 +49,7 @@ test(
             ...request.postDataJSON()
           }
 
-          return route.fulfill({ json: user })
+          return fulfillApi(route, { json: user })
         }
 
         if (path === 'auth/profile') {
@@ -55,7 +58,7 @@ test(
             name: request.postDataJSON().name
           }
 
-          return route.fulfill({ json: user })
+          return fulfillApi(route, { json: user })
         }
 
         const after = url.searchParams.get('after')
@@ -66,7 +69,7 @@ test(
         }
 
         if (path === 'notifications/stream') {
-          return route.fulfill({
+          return fulfillApi(route, {
             contentType: 'text/event-stream',
             body: 'event: notifications\ndata: ' + JSON.stringify(snapshot) + '\n\n'
           })
@@ -86,7 +89,7 @@ test(
           'notifications': snapshot
         }
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
         })
       })

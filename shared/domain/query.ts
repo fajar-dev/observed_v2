@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { DataSource } from './data-source'
+import type { DataSourceOption } from './data-source'
 import { queryText, variableName } from './common'
 
 export const ranges = [
@@ -74,7 +74,7 @@ export interface QueryResponse {
   }
 }
 
-export function starterQuery(source: DataSource) {
+export function starterQuery(source: DataSourceOption) {
   return source.queryLanguage === 'flux'
     ? 'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> limit(n: 500)'
     : 'SHOW MEASUREMENTS LIMIT 100'

@@ -92,7 +92,7 @@ const menu = computed(() => [
       ? [
           {
             get label() {
-              return t('dashboards.inspectData')
+              return t('queries.queryInspector')
             },
             icon: 'i-lucide-scan-search',
             onSelect: () => {

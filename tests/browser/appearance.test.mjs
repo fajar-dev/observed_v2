@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -15,15 +16,17 @@ test('Appearance defaults to System, follows device changes, and remembers expli
       colorScheme: 'dark'
     })
     let signedIn = true
-    await context.route('**/api/observe/**', (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       if (path === 'auth/config') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             setupRequired: false,
             providers: []
@@ -32,7 +35,7 @@ test('Appearance defaults to System, follows device changes, and remembers expli
       }
 
       if (path === 'auth/session') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             user: signedIn
               ? {
@@ -50,7 +53,7 @@ test('Appearance defaults to System, follows device changes, and remembers expli
       }
 
       if (path === 'notifications') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             items: [],
             cursor: '0'
@@ -58,7 +61,7 @@ test('Appearance defaults to System, follows device changes, and remembers expli
         })
       }
 
-      return route.fulfill({ json: [] })
+      return fulfillApi(route, { json: [] })
     })
     const page = await context.newPage()
     const errors = []

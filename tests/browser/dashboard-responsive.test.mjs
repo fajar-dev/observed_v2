@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -42,15 +43,17 @@ async function fixture(context) {
       panels: [panel('Host CPU', 0, 1), panel('Host memory', 6, 1), panel('VM CPU', 0, 7)]
     }
   }
-  await context.route('**/api/observe/**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+  await context.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+      .replace('/api/', '')
+      .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
     if (path === 'auth/time-zone') {
-      return route.fulfill({ json: { timeZone: 'UTC' } })
+      return fulfillApi(route, { json: { timeZone: 'UTC' } })
     }
 
     if (path === 'auth/session') {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           user: {
             id: randomUUID(),
@@ -66,11 +69,11 @@ async function fixture(context) {
     }
 
     if (path === 'data-sources') {
-      return route.fulfill({ json: [state.source] })
+      return fulfillApi(route, { json: [state.source] })
     }
 
     if (path === 'dashboards') {
-      return route.fulfill({ json: [saved.dashboard] })
+      return fulfillApi(route, { json: [saved.dashboard] })
     }
 
     if (path === 'dashboards/' + saved.dashboard.id) {
@@ -82,11 +85,11 @@ async function fixture(context) {
         }
       }
 
-      return route.fulfill({ json: saved.dashboard })
+      return fulfillApi(route, { json: saved.dashboard })
     }
 
     if (path === 'variables/resolve') {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           variables: [],
           selections: {},
@@ -97,7 +100,7 @@ async function fixture(context) {
     }
 
     if (path === 'queries') {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           columns: ['_time', '_value'],
           rows: [
@@ -112,7 +115,7 @@ async function fixture(context) {
       })
     }
 
-    return route.fulfill({ json: [] })
+    return fulfillApi(route, { json: [] })
   })
 
   return saved

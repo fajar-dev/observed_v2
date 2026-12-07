@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -37,15 +38,17 @@ test('authentication controls fit all supported viewport sizes', async () => {
           height: 900
         }
       })
-      await ctx.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      await ctx.route('**/api/**', (route) => {
+        const path = new URL(route.request().url()).pathname
+          .replace('/api/', '')
+          .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
         if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'UTC' } })
+          return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 
         if (path === 'auth/session') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               user: null,
               canRefresh: false
@@ -54,7 +57,7 @@ test('authentication controls fit all supported viewport sizes', async () => {
         }
 
         if (path === 'auth/config') {
-          return route.fulfill({
+          return fulfillApi(route, {
             json: {
               company: 'AMTI',
               setupRequired: scenario === 'setup',
@@ -63,7 +66,7 @@ test('authentication controls fit all supported viewport sizes', async () => {
           })
         }
 
-        return route.fulfill({
+        return fulfillApi(route, {
           status: 401,
           json: { statusMessage: 'Authentication required' }
         })
@@ -91,7 +94,22 @@ test('authentication controls fit all supported viewport sizes', async () => {
         assert.ok(formBounds.x + formBounds.width <= bannerBounds.x)
         assert.ok(bannerBounds.y > 0 && bannerBounds.x + bannerBounds.width < 1600)
         assert.equal(await page.locator('.auth-story').getByRole('list').count(), 0)
-        assert.equal(await page.locator('.auth-sensor-charts svg').count(), 3)
+        assert.equal(await page.locator('.auth-sensor-charts svg').count(), 5)
+
+        const preview = page.locator('.auth-sensor-charts')
+        assert.deepEqual(
+          await preview
+            .locator(':scope > div > div')
+            .evaluateAll(rows => rows.map(row => row.children.length)),
+          [2, 3]
+        )
+        const readings = await preview.innerText()
+        assert.equal(
+          await preview.evaluate(element => element.getAnimations({ subtree: true }).length),
+          0
+        )
+        await page.waitForTimeout(1400)
+        assert.equal(await preview.innerText(), readings)
 
         for (const width of [1440, 390]) {
           await page.setViewportSize({

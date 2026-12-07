@@ -12,10 +12,10 @@ export class SessionRenewal {
 
   renew(): Promise<void> {
     this.pending ??= this.lock(async () => {
-      const session = await this.fetcher<{ user: unknown }>('/api/observe/auth/session')
+      const session = await this.fetcher<{ user: unknown }>('/api/auth/session')
 
       if (!session.user) {
-        await this.fetcher('/api/observe/auth/refresh', { method: 'POST' })
+        await this.fetcher('/api/auth/refresh', { method: 'POST' })
       }
     }).finally(() => {
       this.pending = undefined

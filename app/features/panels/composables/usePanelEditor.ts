@@ -32,8 +32,8 @@ export function usePanelEditor(
 ) {
   const { t } = useLocalization()
 
-  const { data: sources } = useDataSources()
   const draft = ref<Panel>(cloneValue(props.panel))
+  const { data: sources } = useDataSources()
   draft.value.options = {
     ...defaultPanelOptions(),
     ...draft.value.options
@@ -72,10 +72,6 @@ export function usePanelEditor(
       label: t('common.selectADataSource'),
       value: '@none'
     },
-    ...sources.value.map(item => ({
-      label: item.name,
-      value: item.id
-    })),
     ...(props.sourceVariables ?? []).map(item => ({
       label: t('panels.variable') + (item.label || item.name),
       value: 'variable:' + item.name

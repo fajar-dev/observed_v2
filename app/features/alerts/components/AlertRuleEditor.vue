@@ -14,7 +14,6 @@ const {
   previewLoading,
   form,
   source,
-  sourceOptions,
   save,
   previewCondition,
   alertRuleSchema,
@@ -98,7 +97,6 @@ useNotice(() =>
     v-model:open="open"
     fullscreen
     :title="editing ? t('alerts.editAlertRule') : t('alerts.newAlertRule')"
-    :description="t('alerts.previewAlertCondition')"
     :close="false"
     :dismissible="!busy"
     :ui="{ content: 'rounded-none', header: 'hidden', body: 'flex min-h-none flex-col p-none sm:p-none' }"
@@ -194,10 +192,10 @@ useNotice(() =>
                     :label="t('alerts.dataSource')"
                     class="w-full sm:w-field"
                   >
-                    <USelect
+                    <ResourceSelect
                       v-model="form.dataSourceId"
+                      path="data-sources"
                       :placeholder="t('common.selectADataSource')"
-                      :items="sourceOptions"
                       class="w-full"
                     />
                   </UFormField>

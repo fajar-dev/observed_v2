@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
-import type { DataSource } from '#shared/domain/data-source'
+import type { DataSourceOption } from '#shared/domain/data-source'
 import type { Panel } from '#shared/domain/panel'
 import { defaultPanelOptions } from '#shared/domain/panel'
 import { DashboardLayout } from '#shared/utils/dashboard-layout'
@@ -10,7 +10,7 @@ import { createUuid } from '~/shared/utils/create-uuid'
 
 export function useDashboardPanelEditing(
   draft: Ref<DashboardDefinition>,
-  sources: Ref<DataSource[]>,
+  sources: Ref<DataSourceOption[]>,
   editing: Ref<boolean>
 ) {
   const { t } = useLocalization()

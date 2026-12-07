@@ -12,7 +12,7 @@ export type OperationDefinition = {
   public?: boolean
 }
 
-const api = '/api/observe'
+const api = '/api'
 const signedIn = 'Any signed-in user.'
 const admin = 'Administrator only.'
 const manageContent = 'Administrator or Editor.'
@@ -32,7 +32,7 @@ function op(
 ): OperationDefinition {
   return {
     method,
-    path: path.startsWith('/api/') ? path : api + path,
+    path: path === '/health' || path.startsWith('/api/') ? path : api + path,
     id,
     tag,
     summary,
@@ -49,7 +49,51 @@ function op(
 export const operations: OperationDefinition[] = [
   op(
     'get',
-    '/api/health',
+    '/data-sources/options',
+    'listDataSourceOptions',
+    'Data sources',
+    'List source choices',
+    signedIn,
+    'DataSourceOption[]',
+    undefined,
+    'All source choices, without pagination. Only id, name and queryLanguage are returned for selection and query composition; no URL, username, credential flags or settings.'
+  ),
+  op(
+    'get',
+    '/dashboard-folders/options',
+    'listFolderOptions',
+    'Dashboards',
+    'List folder choices',
+    signedIn,
+    'FolderOption[]',
+    undefined,
+    'All folder IDs and names, without pagination or table metadata.'
+  ),
+  op(
+    'get',
+    '/overview',
+    'getOverview',
+    'Dashboards',
+    'Read monitoring summary',
+    signedIn,
+    'Overview',
+    undefined,
+    'Counts and four recent dashboard summaries, computed in one database snapshot without loading dashboard definitions or alert queries.'
+  ),
+  op(
+    'get',
+    '/dashboards/{id}/versions/{versionId}',
+    'getDashboardVersion',
+    'Dashboards',
+    'Read one dashboard version',
+    signedIn,
+    'DashboardVersion',
+    undefined,
+    'Loads one selected snapshot scoped to its parent dashboard. No redundant dashboardId field.'
+  ),
+  op(
+    'get',
+    '/health',
     'getHealth',
     'Health',
     'Check application readiness',
@@ -192,9 +236,9 @@ export const operations: OperationDefinition[] = [
     'Profile',
     'List your active sessions',
     signedIn,
-    'AuthSession[]',
+    'SessionPage',
     undefined,
-    'Returns a JSON array. current identifies the request session. No server-side page/limit parameters are supported.'
+    'Server-paged active sessions owned by the principal. current identifies the request session and sorts first; all filtering, counts and pagination happen in PostgreSQL.'
   ),
   op(
     'delete',
@@ -323,9 +367,9 @@ export const operations: OperationDefinition[] = [
     'Users',
     'List users',
     admin,
-    'AuthUser[]',
+    'UserPage',
     undefined,
-    'Returns account metadata including mfaEnabled, without credential hashes. No server-side pagination parameters.'
+    'Server-paged account metadata including mfaEnabled, without credential hashes. Supports q, page, limit, sort, order, role and enabled.'
   ),
   op(
     'post',
@@ -370,7 +414,7 @@ export const operations: OperationDefinition[] = [
     'Data sources',
     'List InfluxDB sources',
     signedIn,
-    'DataSource[]',
+    'DataSourcePage',
     undefined,
     'All signed-in roles can list/query all sources without source grants. Returns metadata and hasSecret only; never secret/ciphertext.'
   ),
@@ -453,7 +497,7 @@ export const operations: OperationDefinition[] = [
     'Alert Hooks',
     'List Email and Telegram hooks',
     admin,
-    'AlertHook[]',
+    'AlertHookPage',
     undefined,
     'Returns administrator-visible settings and recipients with hasSecret. Passwords, bot tokens, and ciphertext are never returned.'
   ),
@@ -523,7 +567,7 @@ export const operations: OperationDefinition[] = [
     'Dashboard folders',
     'List folders',
     signedIn,
-    'Folder[]',
+    'FolderPage',
     undefined,
     'All signed-in roles see every folder. Only administrators can create, rename, or remove folders.'
   ),
@@ -558,9 +602,9 @@ export const operations: OperationDefinition[] = [
     'Dashboards',
     'List all dashboards',
     signedIn,
-    'Dashboard[]',
+    'DashboardPage',
     undefined,
-    'Complete JSON array for all signed-in roles. There is no server-side page/limit/search contract; list pagination/filtering belongs to the client.'
+    'Server-paged dashboard summaries for all signed-in roles. Supports q, page, limit, sort, order and folder (empty means the default folder). Lists never return panels, variables, query text, sections or import metadata. Fetch GET /dashboards/{id} only when opening, duplicating or exporting a dashboard.'
   ),
   op(
     'post',
@@ -614,9 +658,9 @@ export const operations: OperationDefinition[] = [
     'Dashboards',
     'List saved dashboard versions',
     signedIn,
-    'DashboardVersion[]',
+    'DashboardVersionPage',
     undefined,
-    'Returns at most 100 previous snapshots, newest first. No page/limit arguments. To apply an old snapshot, read it and submit its definition with the current revision to PUT the dashboard.'
+    'Server-paged version summaries without snapshots or redundant parent IDs. Fetch a selected snapshot from GET /dashboards/{id}/versions/{versionId}, then submit its definition with the current dashboard revision to restore.'
   ),
   op(
     'post',
@@ -672,9 +716,9 @@ export const operations: OperationDefinition[] = [
     'Alert rules',
     'List all alert rules',
     signedIn,
-    'AlertRule[]',
+    'AlertRulePage',
     undefined,
-    'Complete JSON array with evaluation state/history when available. No server-side page/limit/filter parameters.'
+    'Server-paged rule summaries with the latest evaluation and one dataSource object. Query text, variables and evaluation history load only through the detail endpoint. Supports q, page, limit, sort, order, state and enabled.'
   ),
   op(
     'post',

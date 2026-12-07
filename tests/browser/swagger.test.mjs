@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -33,10 +34,14 @@ test('Swagger serves the full local contract without initializing the applicatio
       const apiCalls = []
       const external = []
       const errors = []
-      await context.route('**/api/observe/**', (route) => {
+      await context.route('**/api/**', (route) => {
+        if (new URL(route.request().url()).pathname.startsWith('/api/_nuxt_icon/')) {
+          return route.continue()
+        }
+
         apiCalls.push(route.request().url())
 
-        return route.fulfill({
+        return fulfillApi(route, {
           status: 401,
           json: { statusCode: 401 }
         })
@@ -57,7 +62,7 @@ test('Swagger serves the full local contract without initializing the applicatio
       assert.match(spec.headers()['content-type'], /application\/yaml/)
       const yaml = await spec.text()
       assert.match(yaml, /openapi: ['"]?3\.1\.0/)
-      assert.equal([...yaml.matchAll(/\boperationId:/g)].length, 61)
+      assert.equal([...yaml.matchAll(/\boperationId:/g)].length, 65)
       assert.doesNotMatch(
         yaml,
         /users\/\{id\}\/permissions|UserPermissions|\bcreatedBy:|notifications\/read|NotificationReadInput|\breadAt:|\bunread:/
@@ -131,21 +136,25 @@ test('Swagger sends only explicitly executed requests and keeps Bearer authoriza
   try {
     const context = await browser.newContext()
     const calls = []
-    await context.route('**/api/observe/**', (route) => {
+    await context.route('**/api/**', (route) => {
+      if (new URL(route.request().url()).pathname.startsWith('/api/_nuxt_icon/')) {
+        return route.continue()
+      }
+
       calls.push({
         path: new URL(route.request().url()).pathname,
         headers: route.request().headers(),
         method: route.request().method()
       })
 
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           id: '11111111-1111-4111-8111-111111111111',
           name: 'Synthetic user'
         }
       })
     })
-    await context.route('**/api/health', route => route.fulfill({ json: { status: 'ok' } }))
+    await context.route('**/health', route => fulfillApi(route, { json: { status: 'ok' } }))
     const page = await context.newPage()
     await page.goto(baseUrl + '/swagger')
     await page.locator('.swagger-ui .info .title').waitFor()
@@ -183,7 +192,7 @@ test('Swagger sends only explicitly executed requests and keeps Bearer authoriza
       .click()
     await me.locator('.response-col_status').filter({ hasText: '200' }).first().waitFor()
     assert.equal(calls.length, 1)
-    assert.equal(calls[0].path, '/api/observe/auth/me')
+    assert.equal(calls[0].path, '/api/auth/me')
     assert.equal(calls[0].method, 'GET')
     assert.equal(calls[0].headers.authorization, 'Bearer ' + token)
     const health = await openOperation(page, 'Health', 'getHealth')

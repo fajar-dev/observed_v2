@@ -25,7 +25,6 @@ export function createResourceRepository(
     delete: records.delete.bind(records),
     isReferenced: records.isReferenced.bind(records),
     saveDashboard: dashboards.saveDashboard.bind(dashboards),
-    versions: dashboards.versions.bind(dashboards),
     saveAlertEvaluation: alerts.saveAlertEvaluation.bind(alerts),
     dueAlerts: alerts.dueAlerts.bind(alerts),
     withLock: alerts.withLock.bind(alerts)

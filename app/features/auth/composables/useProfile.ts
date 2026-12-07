@@ -24,11 +24,10 @@ export function useProfile() {
     data: sessions,
     error: sessionsError,
     status: sessionsStatus,
-    refresh
-  } = useAsyncData('auth-sessions', () => apiRequest<AuthSession[]>('auth/sessions'), {
-    server: false,
-    default: () => []
-  })
+    refresh,
+    page: sessionsPage,
+    total: sessionsTotal
+  } = useServerCollection<AuthSession>('auth/sessions', {}, { limit: 10 })
   const { busy, error, perform } = useAsyncAction()
   const {
     busy: preferencesBusy,
@@ -140,6 +139,8 @@ export function useProfile() {
     revoke,
     preferencesBusy,
     setRealtimeAlertToasts,
+    sessionsPage,
+    sessionsTotal,
     sessionsStatus
   }
 }

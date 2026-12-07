@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -23,11 +24,9 @@ test(
           height: 900
         }
       })
-      const configuration = await (
-        await context.request.get(baseUrl + '/api/observe/auth/config')
-      ).json()
+      const configuration = await (await context.request.get(baseUrl + '/api/auth/config')).json()
       const login = await context.request.post(
-        baseUrl + '/api/observe/auth/' + (configuration.setupRequired ? 'setup' : 'sign-in'),
+        baseUrl + '/api/auth/' + (configuration.setupRequired ? 'setup' : 'sign-in'),
         {
           headers: { origin: baseUrl },
           data: {
@@ -117,20 +116,15 @@ test(
       await event('Request latency', 'firing')
       await page.getByText('Firing · Request latency', { exact: true }).waitFor({ timeout: 10000 })
       await inboxPanel.getByText('Request latency', { exact: true }).waitFor()
-      const delivered = await (
-        await context.request.get(baseUrl + '/api/observe/notifications')
-      ).json()
+      const delivered = await (await context.request.get(baseUrl + '/api/notifications')).json()
       assert.equal(delivered.items.length, 2)
       assert.equal('unread' in delivered, false)
       assert.ok(delivered.items.every(item => !('readAt' in item)))
       assert.equal(await inboxPanel.getByRole('button', { name: /mark.*read/i }).count(), 0)
-      const removedAction = await context.request.post(
-        baseUrl + '/api/observe/notifications/read',
-        {
-          headers: { origin: baseUrl },
-          data: { through: delivered.cursor }
-        }
-      )
+      const removedAction = await context.request.post(baseUrl + '/api/notifications/read', {
+        headers: { origin: baseUrl },
+        data: { through: delivered.cursor }
+      })
       assert.equal(removedAction.status(), 403)
 
       for (const width of [1440, 390, 320]) {
@@ -159,8 +153,7 @@ test(
         .waitFor({ timeout: 10000 })
       await inboxPanel.getByText('Recovered', { exact: true }).waitFor()
       assert.equal(
-        (await (await context.request.get(baseUrl + '/api/observe/notifications')).json()).items
-          .length,
+        (await (await context.request.get(baseUrl + '/api/notifications')).json()).items.length,
         3
       )
       await page.reload()
@@ -183,7 +176,7 @@ test(
       assert.equal(await page.getByText('Recovered · Request latency', { exact: true }).count(), 0)
       // All roles receive alert history independently of email delivery.
       const userEmail = randomUUID() + '@example.test'
-      const createUser = await context.request.post(baseUrl + '/api/observe/users', {
+      const createUser = await context.request.post(baseUrl + '/api/users', {
         headers: { origin: baseUrl },
         data: {
           name: 'Asset owner',
@@ -197,7 +190,7 @@ test(
       const createdViewer = await createUser.json()
       assert.equal(createdViewer.role, 'viewer')
       const viewer = await browser.newContext()
-      const viewerLogin = await viewer.request.post(baseUrl + '/api/observe/auth/sign-in', {
+      const viewerLogin = await viewer.request.post(baseUrl + '/api/auth/sign-in', {
         headers: { origin: baseUrl },
         data: {
           email: userEmail,
@@ -205,9 +198,9 @@ test(
         }
       })
       assert.ok(viewerLogin.ok())
-      const inbox = await (await viewer.request.get(baseUrl + '/api/observe/notifications')).json()
+      const inbox = await (await viewer.request.get(baseUrl + '/api/notifications')).json()
       assert.equal(inbox.items.length, 3)
-      const forbidden = await viewer.request.post(baseUrl + '/api/observe/data-sources', {
+      const forbidden = await viewer.request.post(baseUrl + '/api/data-sources', {
         headers: { origin: baseUrl },
         data: {}
       })
@@ -218,7 +211,7 @@ test(
         width: 1440,
         height: 900
       })
-      const source = await context.request.post(baseUrl + '/api/observe/data-sources', {
+      const source = await context.request.post(baseUrl + '/api/data-sources', {
         headers: { origin: baseUrl },
         data: {
           name: 'Service metrics ' + randomUUID(),
@@ -230,15 +223,17 @@ test(
         }
       })
       assert.ok(source.ok(), await source.text())
-      await page.route('**/api/observe/queries', route =>
-        route.fulfill({
-          json: {
-            columns: [],
-            rows: [],
-            duration: 1,
-            truncated: false
-          }
-        })
+      await page.route(
+        url => url.pathname === '/api/queries',
+        route =>
+          fulfillApi(route, {
+            json: {
+              columns: [],
+              rows: [],
+              duration: 1,
+              truncated: false
+            }
+          })
       )
       await page.goto(baseUrl + '/alerts?new=1')
       const editor = page.getByRole('dialog', {
@@ -267,9 +262,9 @@ test(
         })
         .click()
       await editor.waitFor({ state: 'hidden' })
-      const rules = await (await context.request.get(baseUrl + '/api/observe/alert-rules')).json()
+      const rules = await (await context.request.get(baseUrl + '/api/alert-rules')).json()
       assert.deepEqual(
-        rules.find(rule => rule.name === ruleName).delivery,
+        rules.items.find(rule => rule.name === ruleName).delivery,
         { method: 'in-app' },
         'UI saves an alert without any Email configuration'
       )

@@ -1,3 +1,4 @@
+import { fulfillApi } from './api-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { baseUrl } from '../environment.mjs'
 import { state } from '../fixtures.mjs'
@@ -12,15 +13,17 @@ export async function fixture(browser, definition, readings = [40, 70, 90], quer
     }
   })
   const issues = []
-  await context.route('**/api/observe/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+  await context.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+      .replace('/api/', '')
+      .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
     if (path === 'auth/time-zone') {
-      return route.fulfill({ json: { timeZone: 'UTC' } })
+      return fulfillApi(route, { json: { timeZone: 'UTC' } })
     }
 
     if (path === 'auth/session') {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           user: {
             id: randomUUID(),
@@ -35,7 +38,7 @@ export async function fixture(browser, definition, readings = [40, 70, 90], quer
     }
 
     if (path === 'auth/config') {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           company: 'Example Structural Monitoring',
           setupRequired: false,
@@ -45,11 +48,11 @@ export async function fixture(browser, definition, readings = [40, 70, 90], quer
     }
 
     if (path === 'data-sources') {
-      return route.fulfill({ json: [state.source] })
+      return fulfillApi(route, { json: [state.source] })
     }
 
     if (path === 'dashboards') {
-      return route.fulfill({ json: [saved] })
+      return fulfillApi(route, { json: [saved] })
     }
 
     if (path === 'dashboards/' + saved.id) {
@@ -61,17 +64,17 @@ export async function fixture(browser, definition, readings = [40, 70, 90], quer
         }
       }
 
-      return route.fulfill({ json: saved })
+      return fulfillApi(route, { json: saved })
     }
 
     if (path === 'queries') {
       queryCount++
 
       if (queryResult) {
-        return route.fulfill({ json: queryResult })
+        return fulfillApi(route, { json: queryResult })
       }
 
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           columns: ['_time', 'value', 'device'],
           rows: readings.map((value, index) => ({
@@ -86,7 +89,7 @@ export async function fixture(browser, definition, readings = [40, 70, 90], quer
     }
 
     if (path === 'variables/resolve') {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           variables: [],
           values: {},
@@ -97,14 +100,14 @@ export async function fixture(browser, definition, readings = [40, 70, 90], quer
     }
 
     if (path === 'notifications/stream') {
-      return route.fulfill({
+      return fulfillApi(route, {
         contentType: 'text/event-stream',
         body: 'event: notifications\ndata: {"items":[],"events":[],"cursor":"0"}\n\n'
       })
     }
 
     if (path === 'notifications') {
-      return route.fulfill({
+      return fulfillApi(route, {
         json: {
           items: [],
           events: [],
@@ -113,7 +116,7 @@ export async function fixture(browser, definition, readings = [40, 70, 90], quer
       })
     }
 
-    return route.fulfill({ json: [] })
+    return fulfillApi(route, { json: [] })
   })
   const page = await context.newPage()
   page.on('pageerror', (error) => {

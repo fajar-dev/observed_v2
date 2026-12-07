@@ -69,22 +69,4 @@ export class PostgresDashboardRepository implements DashboardPersistence {
       return saved
     })
   }
-
-  async versions(dashboardId: string) {
-    const rows = await this.database.read(db =>
-      db
-        .select()
-        .from(dashboardVersions)
-        .where(eq(dashboardVersions.dashboard_id, dashboardId))
-        .orderBy(desc(dashboardVersions.updated_at), desc(dashboardVersions.id))
-        .limit(100)
-    )
-
-    return rows.map(row =>
-      decodeResource<{
-        dashboardId: string
-        snapshot: DashboardDefinition
-      }>(resourceMappings.dashboardVersions, row)
-    )
-  }
 }

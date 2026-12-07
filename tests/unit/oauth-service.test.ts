@@ -90,7 +90,7 @@ function harness() {
     }
   }
   const service = new OAuthService(accounts, providers, vault, { now: () => now })
-  const callback = 'https://observed.example.test/api/observe/auth/oauth/google/callback'
+  const callback = 'https://observed.example.test/api/auth/oauth/google/callback'
   const complete = (value: Partial<OAuthFlow> = {}) =>
     service.complete({
       provider: 'google',

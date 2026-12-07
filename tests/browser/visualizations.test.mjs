@@ -1,3 +1,4 @@
+import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -65,17 +66,19 @@ test('application pages, nine visualizations and panel editor fit their containe
       query: 'fixture_' + type,
       additionalQueries: []
     }))
-    await context.route('**/api/observe/**', async (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    await context.route('**/api/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+        .replace('/api/', '')
+        .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
       if (path === 'auth/time-zone') {
-        return route.fulfill({ json: { timeZone: 'UTC' } })
+        return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
       const body = route.request().postDataJSON()
 
       if (path === 'auth/session') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             user: {
               id: '32bb0196-d9cd-4cfa-9b78-7d09c21f0fdc',
@@ -95,7 +98,7 @@ test('application pages, nine visualizations and panel editor fit their containe
       if (path === 'data-sources') {
         sourceRequests++
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: [
             {
               ...state.source,
@@ -106,15 +109,15 @@ test('application pages, nine visualizations and panel editor fit their containe
       }
 
       if (path === 'dashboards') {
-        return route.fulfill({ json: [original] })
+        return fulfillApi(route, { json: [original] })
       }
 
       if (path === 'dashboards/' + original.id) {
-        return route.fulfill({ json: original })
+        return fulfillApi(route, { json: original })
       }
 
       if (path === 'dashboard-folders') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: [
             {
               id: crypto.randomUUID(),
@@ -125,7 +128,7 @@ test('application pages, nine visualizations and panel editor fit their containe
       }
 
       if (path === 'alert-rules') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: [
             {
               ...state.alert,
@@ -142,11 +145,11 @@ test('application pages, nine visualizations and panel editor fit their containe
       }
 
       if (path === 'alert-hooks' || path === 'alert-hooks/options') {
-        return route.fulfill({ json: [state.first, state.second] })
+        return fulfillApi(route, { json: [state.first, state.second] })
       }
 
       if (path === 'variables/resolve') {
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             variables: original.variables,
             selections: { host: 'server-01' },
@@ -175,7 +178,7 @@ test('application pages, nine visualizations and panel editor fit their containe
                 }))
               ).flat()
 
-        return route.fulfill({
+        return fulfillApi(route, {
           json: {
             columns: Object.keys(rows[0]),
             rows,
@@ -189,7 +192,7 @@ test('application pages, nine visualizations and panel editor fit their containe
         })
       }
 
-      return route.fulfill({ json: [] })
+      return fulfillApi(route, { json: [] })
     })
     const page = await context.newPage()
     const errors = []

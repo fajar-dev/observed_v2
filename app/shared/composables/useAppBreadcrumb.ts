@@ -24,7 +24,6 @@ export function useAppBreadcrumb() {
   const { t } = useLocalization()
   const route = useRoute()
   const titles = useBreadcrumbTitles()
-  const { data: dashboards } = useDashboards()
 
   return computed<BreadcrumbItem[]>(() => {
     if (route.path === '/dashboards') {
@@ -35,9 +34,7 @@ export function useAppBreadcrumb() {
       const title =
         route.params.id === 'new'
           ? titles.value[route.path] || t('common.newDashboard')
-          : titles.value[route.path]
-            || dashboards.value.find(dashboard => dashboard.id === route.params.id)?.name
-            || t('common.loadingDashboard')
+          : titles.value[route.path] || t('common.loadingDashboard')
 
       return [
         {
