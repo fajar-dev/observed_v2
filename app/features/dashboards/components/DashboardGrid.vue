@@ -136,7 +136,6 @@ function actions(section: DashboardSection) {
           size="sm"
           @click="toggle(group.section)"
         />
-        <span class="shrink-none text-xs text-dimmed">{{ group.panels.length }} {{ group.panels.length === 1 ? 'panel' : 'panels' }}</span>
         <UDropdownMenu
           v-if="editing && !kiosk"
           :items="actions(group.section)"

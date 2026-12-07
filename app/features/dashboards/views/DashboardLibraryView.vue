@@ -220,9 +220,9 @@ useErrorToast(
         >
           {{ item.description }}
         </p>
-        <div class="mt-space-sm flex flex-wrap items-center gap-space-sm text-xs text-dimmed">
-          <span>{{ item.folder || t('dashboards.general') }}</span><span>·</span><span>{{ item.panelCount }} {{ t('common.panels') }}</span>
-        </div>
+        <p class="mt-space-sm text-xs text-dimmed">
+          {{ item.folder || t('dashboards.general') }}
+        </p>
       </UCard>
     </div>
     <ListPagination

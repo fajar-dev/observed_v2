@@ -88,8 +88,8 @@ useNotice(() =>
   >
     <template #body>
       <div class="space-y-space-lg">
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-muted">{{ dashboard.panels.length }} {{ t('common.panels') }}</span><UButton
+        <div class="flex items-center justify-end">
+          <UButton
             size="sm"
             :label="t('dashboards.runChecks')"
             icon="i-lucide-refresh-cw"
