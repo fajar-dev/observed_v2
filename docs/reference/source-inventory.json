@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 349,
+  "runtimeModules": 355,
   "styleSheets": 7,
   "featureModules": [
     "alert-hooks",
@@ -94,18 +94,23 @@
       "reachable": true
     },
     {
+      "path": "app/features/alerts/components/AlertConditionForm.vue",
+      "lines": 111,
+      "reachable": true
+    },
+    {
       "path": "app/features/alerts/components/AlertHistoryDrawer.vue",
       "lines": 48,
       "reachable": true
     },
     {
       "path": "app/features/alerts/components/AlertRuleEditor.vue",
-      "lines": 338,
+      "lines": 263,
       "reachable": true
     },
     {
       "path": "app/features/alerts/components/AlertRuleSettings.vue",
-      "lines": 162,
+      "lines": 191,
       "reachable": true
     },
     {
@@ -275,7 +280,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardImportDialog.vue",
-      "lines": 168,
+      "lines": 203,
       "reachable": true
     },
     {
@@ -300,7 +305,12 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardSettingsDrawer.vue",
-      "lines": 316,
+      "lines": 190,
+      "reachable": true
+    },
+    {
+      "path": "app/features/dashboards/components/DashboardVariableSettings.vue",
+      "lines": 216,
       "reachable": true
     },
     {
@@ -315,12 +325,12 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardEditor.ts",
-      "lines": 299,
+      "lines": 295,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardImport.ts",
-      "lines": 279,
+      "lines": 306,
       "reachable": true
     },
     {
@@ -350,7 +360,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardSettings.ts",
-      "lines": 147,
+      "lines": 135,
       "reachable": true
     },
     {
@@ -375,7 +385,7 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardEditorView.vue",
-      "lines": 182,
+      "lines": 183,
       "reachable": true
     },
     {
@@ -485,27 +495,27 @@
     },
     {
       "path": "app/features/panels/components/PanelAppearanceForm.vue",
-      "lines": 111,
+      "lines": 154,
       "reachable": true
     },
     {
-      "path": "app/features/panels/components/PanelChartOptions.vue",
-      "lines": 126,
+      "path": "app/features/panels/components/PanelAxisOptions.vue",
+      "lines": 73,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelDisplayOptions.vue",
-      "lines": 81,
+      "lines": 75,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 188,
+      "lines": 189,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelFieldOptions.vue",
-      "lines": 262,
+      "lines": 249,
       "reachable": true
     },
     {
@@ -519,38 +529,48 @@
       "reachable": true
     },
     {
+      "path": "app/features/panels/components/PanelLegendOptions.vue",
+      "lines": 62,
+      "reachable": true
+    },
+    {
       "path": "app/features/panels/components/PanelNumberField.vue",
       "lines": 34,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelPaletteOptions.vue",
-      "lines": 63,
+      "lines": 39,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelStandardOptions.vue",
-      "lines": 50,
+      "lines": 56,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelThresholdOptions.vue",
-      "lines": 100,
+      "lines": 133,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelUnitField.vue",
-      "lines": 38,
+      "lines": 52,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelValueMappings.vue",
-      "lines": 194,
+      "lines": 190,
       "reachable": true
     },
     {
       "path": "app/features/panels/composables/usePanelEditor.ts",
-      "lines": 239,
+      "lines": 246,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/domain/visualization-capabilities.ts",
+      "lines": 42,
       "reachable": true
     },
     {
@@ -560,7 +580,7 @@
     },
     {
       "path": "app/features/panels/utils/panel-options.ts",
-      "lines": 197,
+      "lines": 278,
       "reachable": true
     },
     {
@@ -570,7 +590,7 @@
     },
     {
       "path": "app/features/queries/components/QueryChart.vue",
-      "lines": 252,
+      "lines": 231,
       "reachable": true
     },
     {
@@ -630,7 +650,7 @@
     },
     {
       "path": "app/features/queries/domain/time-series.ts",
-      "lines": 283,
+      "lines": 285,
       "reachable": true
     },
     {
@@ -811,6 +831,11 @@
     {
       "path": "app/shared/components/ui/FormDialog.vue",
       "lines": 57,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/ui/JsonCodeEditor.vue",
+      "lines": 116,
       "reachable": true
     },
     {
@@ -1460,7 +1485,7 @@
     },
     {
       "path": "server/features/dashboards/infrastructure/dashboard-json-importer.ts",
-      "lines": 378,
+      "lines": 399,
       "reachable": true
     },
     {
@@ -1579,28 +1604,18 @@
       "reachable": true
     },
     {
-      "path": "server/platform/database/migrations/0000_current_schema.sql",
-      "lines": 187,
-      "reachable": null
-    },
-    {
-      "path": "server/platform/database/migrations/0001_alert_hooks.sql",
-      "lines": 71,
+      "path": "server/platform/database/migrations/0000_shms_schema.sql",
+      "lines": 186,
       "reachable": null
     },
     {
       "path": "server/platform/database/migrations/meta/0000_snapshot.json",
-      "lines": 1308,
-      "reachable": null
-    },
-    {
-      "path": "server/platform/database/migrations/meta/0001_snapshot.json",
       "lines": 1318,
       "reachable": null
     },
     {
       "path": "server/platform/database/migrations/meta/_journal.json",
-      "lines": 19,
+      "lines": 12,
       "reachable": null
     },
     {
@@ -1615,7 +1630,7 @@
     },
     {
       "path": "server/platform/database/schema-migrator.ts",
-      "lines": 265,
+      "lines": 63,
       "reachable": true
     },
     {
@@ -1750,7 +1765,7 @@
     },
     {
       "path": "shared/domain/panel.ts",
-      "lines": 208,
+      "lines": 201,
       "reachable": true
     },
     {
@@ -1791,6 +1806,11 @@
     {
       "path": "shared/utils/dashboard-source-mapping.ts",
       "lines": 167,
+      "reachable": true
+    },
+    {
+      "path": "shared/utils/dashboard-variable-settings.ts",
+      "lines": 27,
       "reachable": true
     },
     {

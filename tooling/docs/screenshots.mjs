@@ -239,6 +239,17 @@ try {
   async function capture(name) {
     await page.waitForLoadState('networkidle')
     await page.evaluate(() => document.fonts.ready)
+
+    if (name.endsWith('-editor') || name === 'json-import-paste') {
+      await page.getByRole('dialog').evaluate((dialog) => {
+        for (const element of dialog.querySelectorAll('*')) {
+          if (element.scrollTop) {
+            element.scrollTop = 0
+          }
+        }
+      })
+    }
+
     await page.screenshot({
       path: output + name + '.png',
       animations: 'disabled'
@@ -307,7 +318,29 @@ try {
     })
     .waitFor()
   await capture('json-import')
-  await page.keyboard.press('Escape')
+  const importer = page.getByRole('dialog', {
+    name: 'Import dashboard',
+    exact: true
+  })
+  await importer
+    .getByRole('tab', {
+      name: 'Paste',
+      exact: true
+    })
+    .click()
+  await importer
+    .getByRole('textbox', {
+      name: 'Dashboard JSON',
+      exact: true
+    })
+    .fill(JSON.stringify(dashboard, null, 2))
+  await capture('json-import-paste')
+  await importer
+    .getByRole('button', {
+      name: 'Close',
+      exact: true
+    })
+    .click()
 
   await page.goto(baseUrl + '/dashboards/' + dashboard.id)
   await page
@@ -389,6 +422,32 @@ try {
     })
     .click()
 
+  await page
+    .getByRole('button', {
+      name: 'Dashboard actions',
+      exact: true
+    })
+    .click()
+  await page
+    .getByRole('menuitem', {
+      name: 'Dashboard settings',
+      exact: true
+    })
+    .click()
+  const settings = page.getByRole('dialog', {
+    name: 'Dashboard settings',
+    exact: true
+  })
+  await settings.waitFor()
+  await capture('dashboard-settings')
+  await settings
+    .getByRole('button', {
+      name: 'Close',
+      exact: true
+    })
+    .first()
+    .click()
+
   await page.goto(baseUrl + '/alerts')
   await page
     .getByRole('button', {
@@ -414,7 +473,12 @@ try {
       exact: true
     })
     .click()
-  await editor.getByLabel('Query', { exact: true }).fill(panel.query)
+  await editor
+    .getByRole('textbox', {
+      name: 'Query',
+      exact: true
+    })
+    .fill(panel.query)
   await editor.getByLabel('Threshold', { exact: true }).fill('35')
   await editor.getByLabel('Pending period (seconds)', { exact: true }).fill('300')
   await editor
@@ -424,6 +488,12 @@ try {
     })
     .click()
   await editor.getByText('normal · 1.8', { exact: true }).waitFor()
+  await editor
+    .getByRole('button', {
+      name: 'Query',
+      exact: true
+    })
+    .click()
   await capture('alert-editor')
   await page
     .getByRole('button', {

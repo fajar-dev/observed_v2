@@ -6,7 +6,7 @@ Variables are reusable dashboard filters. They let you switch between structures
 
 1. Open **Dashboard settings → Variables**.
 2. Choose a short, unique name and a clear label.
-3. Select how its choices are supplied: a fixed list, a query, typed text, a time interval, or a data source.
+3. Expand its accordion and choose Manual values, InfluxDB query, or Data source. Imported configurations can retain additional variable types.
 4. Set a default choice. Allow multiple selections or an All option when appropriate.
 5. Use the variable in the relevant panel queries and save the dashboard.
 

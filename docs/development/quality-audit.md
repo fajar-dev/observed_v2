@@ -14,7 +14,7 @@ The architecture inventory checks local imports, frontend/backend separation, do
 
 ## Database baseline
 
-Typed Drizzle tables define identity, resources, and notifications. Repositories use ORM builders; generated Drizzle Kit SQL and snapshots define migrations. A locked transaction runner applies pending SQL and standard hash/timestamp journal entries. Compatible existing schemas are validated and adopted with key names aligned, while historical version rows and application records remain intact. Incompatible shapes fail without reset. Release output carries the migration assets.
+Typed Drizzle tables define identity, resources, and notifications. Repositories use ORM builders; one generated current-schema baseline and snapshot start the migration history. A locked transaction runner applies pending SQL and standard hash/timestamp journal entries, requiring an exact ordered history prefix. Startup contains no historical schema adoption, constraint renaming, retired-table cleanup, or SMTP conversion SQL. The current local installation was backed up and reconciled explicitly, with catalog comparison and transactional row fingerprints preserving every application record. Release output carries the same migration assets.
 
 The baseline includes MFA, persistent sessions, per-user notification preferences, Alert Hooks, and dashboard revisions directly. Role capabilities, refresh replay protection, one-time setup, encrypted credentials, concurrent dashboard updates, notification history, and bigint string cursors remain enforced. Integration tests use disposable databases.
 
@@ -26,33 +26,38 @@ Visualization domain modules separately own field appearance, metric formatting,
 
 ## Shared presentation
 
-Application layout, toolbars, controls, gutters, pagination, and navigation use Nuxt UI slots and semantic Tailwind utilities. Data sources, Alert Hooks, and sessions use Nuxt UI tables. Nuxt configuration derives class-merger scales from the same CSS tokens so semantic overrides replace component defaults predictably. Redundant table/layout wrappers and their custom CSS have been removed. Custom styles remain for dynamic GridStack geometry, visualization containers, documentation prose, semantic tokens, and the authentication illustration.
+Application layout, toolbars, controls, gutters, pagination, and navigation use Nuxt UI slots and semantic Tailwind utilities. Data sources, Alert Hooks, and sessions use Nuxt UI tables. Nuxt configuration derives class-merger scales from the same CSS tokens so semantic overrides replace component defaults predictably. Redundant table/layout wrappers and their custom CSS have been removed. Custom styles remain for dynamic GridStack geometry, visualization containers, documentation prose, semantic tokens, the authentication illustration, and the CodeMirror adapter, whose theme uses existing semantic tokens.
 
 Desktop retains its inset content frame, collapsible sidebar, solid active navigation, search, and sidebar utilities. Mobile retains header Documentation/account controls, flat full-width content, and bottom navigation. A visual regression caught a Tailwind token collision that reduced container width to zero; full-width containers now use an explicit supported width constraint. Browser layout checks cover usable bounds and toolbar controls.
 
 ## Contracts and verification
 
-Notification responses now expose event history and realtime updates without read-state fields or a mutation endpoint. Other `/api/observe` routes, documented configuration identifiers, native dashboard JSON, and shared monitoring visibility now follow role-based authorization. The generated OpenAPI specification covers 61 HTTP operations and 64 schemas. Documentation describes the rewritten structure and validated schema adoption; synthetic screenshots illustrate the shared UI.
+Notification responses now expose event history and realtime updates without read-state fields or a mutation endpoint. Other `/api/observe` routes, documented configuration identifiers, native dashboard JSON, and shared monitoring visibility now follow role-based authorization. The generated OpenAPI specification covers 61 HTTP operations and 64 schemas. Documentation describes the rewritten structure and explicit baseline transition; synthetic screenshots illustrate the shared UI.
 
 Run the commands in [Testing and quality checks](testing.md). Checks include formatting, lint, TypeScript, unit tests, architecture inventory, documentation/OpenAPI validation, advisory audit, compiled output, PostgreSQL integration, browser fixtures, and isolated live flows. Report observed results for the current revision rather than reusing historical counts.
 
-## Observed verification
+## Current review
 
-The Drizzle persistence rewrite was verified locally on December 4, 2026:
+The December 7, 2026 review examines every runtime module through the architecture inventory, lint/type checks, and source scans, with focused behavioral tests for application services and user flows. New work includes visualization-aware panel forms, focused alert condition/settings components, FileUpload/CodeMirror import tabs, reusable JSON editing, dashboard variable accordions, and the clean Drizzle baseline. English and Indonesian catalogs remain aligned.
 
-| Check | Result |
+Database integration tests cover fresh initialization/restart, encrypted configuration, foreign keys, concurrent revisions, atomic migration rollback/retry, unknown-history rejection, authentication/refresh/MFA, role visibility, and notification persistence. CI now provisions an isolated PostgreSQL service and runs these files sequentially.
+
+Browser verification uses synthetic API fixtures and disposable live databases. Real external provider consent, customer metric servers, Telegram delivery, and customer SMTP recipients are not exercised. Exact results are recorded in the pull request after all current checks complete; old test counts are not used as evidence for this checkout.
+
+## Verified results — December 7, 2026
+
+| Check | Observed result |
 | --- | --- |
-| Architecture inventory | 334 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
-| Unit tests | 149 passed across 34 files |
-| PostgreSQL integration | Nine passed across five files using an isolated fresh database |
-| Browser coverage | Four isolated live checks passed against compiled production output: roles, MFA, notifications, and resource forms |
-| Live browser flows | Shared content across all roles, cross-creator editing/deletion, session revocation after role changes, source/SMTP forms, JSON import, firing/recovery, and inbox history |
-| Dependencies | Drizzle ORM and Drizzle Kit added; advisory audit found no vulnerabilities among 980 checked packages |
-| Documentation and OpenAPI | Links/examples validated; 61 HTTP operations and 64 schemas checked |
+| Source inventory | 355 reachable runtime modules, seven style sheets, no unresolved imports or boundary violations |
+| Unit tests | 164 passed across 37 files |
+| PostgreSQL integration | Eight passed across five isolated-database files |
+| Fixture browsers | 56 checks passed, including desktop/mobile, light/dark, public documentation, editor workflows, layouts, and HTTP/HTTPS origins |
+| Live browsers | Six executions passed: roles, MFA, realtime inbox, local SMTP/resource forms, and file logging enabled/disabled |
+| Dependencies | No advisories among 1,054 checked packages |
+| Documentation/API | 41 Markdown guides, five examples, 61 HTTP operations, and 64 schemas validated |
+| Database transition | Private backup, catalog comparison, and transactional application-row fingerprints; no application records deleted |
 
-Browser regressions exposed stale CSS selectors, an obsolete desktop account-location assertion, and a sidebar measurement that ran before its transition finished. Tests now use semantic roles/data hooks and wait for actual animations. A calculated-style assertion compares page-description typography across routes. Real form saves, encrypted credential retention, and local SMTP delivery were exercised rather than inferred from screenshots.
-
-Formatting, lint, type checking, Drizzle journal validation, explicit migration execution, compiled build preparation, and release-output validation also completed. The compiled server initialized fresh isolated databases from a release directory without repository sources. Integration tests covered historical-schema adoption with account, connection, dashboard, alert, revision, notification, session, and MFA records preserved, as well as incompatible-schema rollback. Screenshot fixtures contain synthetic data. No active installation database was reset, and no external email was sent.
+The broad browser run exposed outdated selectors for the new Add panel title, mobile editor tabs, documentation image descriptions, and the intentionally removed authentication Appearance control. Those tests were corrected and rerun successfully. File-upload inspection now excludes its hidden native input and distinguishes the upload description from modal subtitles.
 
 ## Verification limits and retained decisions
 

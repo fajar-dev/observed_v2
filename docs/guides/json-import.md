@@ -9,10 +9,12 @@ Use JSON files to reuse or move dashboard configurations.
 *Example screen using demonstration data. Select the image to open it at full size.*
 
 1. Open **Dashboards → New dashboard → Import JSON**.
-2. Upload a file or paste its contents.
+2. Choose **Upload** to drop or browse for a dashboard JSON file (maximum 2 MB), or **Paste** to edit its contents in the JSON code editor. The tabs share the current JSON content; switching tabs does not discard it. The editor provides syntax highlighting, line numbers, bracket matching, and undo/redo.
 3. Choose a default data source for references that do not exist in this installation, then preview the dashboard. Existing local connections are retained.
 4. Review **Variable sources** and **Panel sources**. Choose a local source or a source variable for each connection. Run **Test dashboard queries** and fix reported issues.
 5. Create the dashboard and review its values, units, legends, tables, and layout.
+
+![Paste tab with the JSON code editor](../assets/screenshots/json-import-paste.png)
 
 Observed accepts its own dashboard files and supported parts of classic Grafana dashboard files. Some features may need manual adjustment. Importing by a catalog ID or URL is not supported.
 
@@ -34,7 +36,7 @@ For empty panels, check the source, time range, filters, and queries. Use **Chec
 
 ## Export or edit a configuration
 
-Choose **Export JSON** from the dashboard menu to download its configuration. **Dashboard settings → JSON** lets you edit the draft directly; save the dashboard after applying your changes.
+Choose **Export JSON** from the dashboard menu to download its configuration. **Dashboard settings → Advanced** lets you edit the draft directly; save the dashboard after applying your changes.
 
 Keep passwords and connection secrets out of queries and exported files. People who can view a dashboard may be able to read its queries.
 

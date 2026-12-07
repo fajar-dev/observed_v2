@@ -4,18 +4,18 @@ Panels display the information within a dashboard. Each panel has its own data s
 
 ## Add or edit a panel
 
-![Panel editor with query preview, query text, layout, and standard options](../assets/screenshots/panel-editor.png)
+![Panel editor with query preview, InfluxDB query text and visualization-specific options](../assets/screenshots/panel-editor.png)
 
 *Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
 1. Open a dashboard and choose **Edit dashboard**.
 2. Add a panel, or choose **Edit** from an existing panel's menu.
-3. Select a data source and choose the measurements you want to display. Use the query builder where available, or enter a query.
+3. Select an InfluxDB source and choose the measurement, numeric field, and sensor/tag filters. Use the Flux or InfluxQL builder, or enter a query.
 4. Preview the result and check the selected time range.
-5. Choose a visualization, title, units, and other display settings.
+5. Choose a visualization in the header. Set the title and unit; expand only the appearance groups you need. On mobile, switch between **Data & preview** and **Appearance**.
 6. Apply the panel, then **Save** the dashboard.
 
-You can combine multiple queries in a panel when you need to compare related metrics. Give each query a display name to make the results easier to identify. If the dashboard has a data source variable, you can select it from the source list. Applying a panel updates the draft; saving the dashboard makes the change permanent.
+You can combine multiple queries in a panel when you need to compare related metrics. Name returned sensor fields in **Field settings → Sensor label** (or **Column label** for tables). There is one editable label per field; query letters identify query tabs, not another naming setting. If the dashboard has a data source variable, you can select it from the source list. Applying a panel updates the draft; saving the dashboard makes the change permanent.
 
 ## Choose a visualization
 
@@ -25,7 +25,6 @@ You can combine multiple queries in a panel when you need to compare related met
 | Bar chart | Comparing values |
 | Metric | A single summary value |
 | Gauge / Bar gauge | A value within a chosen range |
-| Pie chart | Proportions |
 | Table | Detailed results |
 | Text | Notes and context |
 | Image | Photos, diagrams, and plans |
@@ -59,7 +58,7 @@ Absolute mode uses the metric's actual value. Percentage mode uses its position 
 
 ## Value mappings
 
-Use **Value mappings → Add mapping** to show a label instead of a reading:
+Use **Value labels → Add mapping** to show a label instead of a reading:
 
 - **Value** matches one number, status text, or boolean. For example, show `Offline` for `0`.
 - **Range** matches numbers between From and To, including both limits. Leave a limit empty for an open-ended range.
@@ -80,7 +79,7 @@ A null reading is different from an empty result: an empty query still shows **N
 - **Graph and axes** controls line style, stacking, and axis labels.
 - **Table display** controls headers, spacing, alignment, and colored cells.
 - **Field settings** lets you hide, rename, reorder, or format individual fields, and assign chart fields to the right axis. Choose **Reset field** to remove its custom settings.
-- **Panel layout** controls the panel's width and height within its row.
+- Drag and resize panels directly in the dashboard. The panel form preserves the existing position and size and has no separate layout fields.
 
 Preview updates as you change appearance settings. Apply the panel and save the dashboard to keep your changes. Closing without applying leaves the original panel unchanged.
 
@@ -96,7 +95,7 @@ Advanced query authors can use the [query reference](../reference/query-behavior
 
 The query area lets you work with the language configured on the selected source. In the builder, choose a measurement, value field, aggregation, and any device/tag filters offered by the source. Switch to the code view when you need to inspect or write the generated query. The available measurements and fields come from your source; Observed does not invent them.
 
-Use **Run queries** to refresh the preview. If a selection list is empty, refresh the source metadata and check the connection. Changing the display title does not change which measurement is queried. A query's display name identifies its result in the visualization and can use supported variable/tag placeholders; see the [query reference](../reference/query-behavior.md).
+Use **Run queries** to refresh the preview. If a selection list is empty, refresh the source metadata and check the connection. Changing the display title does not change which measurement is queried. Use **Field settings** for readable sensor labels. Existing imported labels remain readable; there is no second query display-name input.
 
 When adding multiple queries, keep their time range and units compatible if they share an axis. A query can fail while another returns data. Read the error for the failed query rather than assuming every series came from the same result.
 
@@ -107,9 +106,8 @@ When adding multiple queries, keep their time range and units compatible if they
 | Unit | Format the stored value using an appropriate unit; verify any scaling expected by that unit |
 | Min / Max | Leave automatic for a data-derived range, or set explicit limits for consistent charts/gauges |
 | Decimals | Control displayed precision; this does not change stored readings |
-| Calculation | Choose which summary a metric, gauge, pie slice, legend calculation, or series color should use |
-| Display name | Give a field a readable name instead of its returned identifier |
-| Panel width / height | Reserve enough space for the visualization within its dashboard group |
+| Calculation | Select the summary for a Metric, Gauge, or Bar gauge; chart threshold colors and legend summaries have their own context-specific calculations |
+| Sensor label / Column label | Give the selected returned field one readable name in Field settings |
 
 **Latest value** keeps the final returned value, including a null. **Latest non-null value** skips missing values. Mean, minimum, maximum, sum, and count serve different purposes; choose the calculation that answers the question you are asking. The latest returned reading is not necessarily a reading taken now.
 
@@ -169,4 +167,15 @@ Charts adapt the number of drawn points to the panel width while retaining peaks
 
 ## Sensor measurement context
 
-For SHMS panels, include the sensor or sensor group in the title and choose a display unit that matches the stored quantity. For example, use a custom millimetre suffix for a field stored in millimetres. Display formatting does not calibrate sensors or convert the source measurement. Use explicit structure/sensor filters and verify their results before comparing series.
+For SHMS panels, include the sensor or sensor group in the title and choose a display unit that matches the stored quantity. For example, choose **Displacement (mm)** for a field stored in millimetres. Display formatting does not calibrate sensors or convert the source measurement. Use explicit structure/sensor filters and verify their results before comparing series.
+
+
+## SHMS units and focused appearance groups
+
+The unit selector offers displacement (mm), distance (m), strain (µε), acceleration (g, Gal, or m/s²), vibration velocity (mm/s), frequency (Hz), temperature (°C), inclination (°), force (kN), stress (MPa), percentage, and ratio. Choose **Custom unit** for another physical unit. Physical unit labels do not convert readings: convert upstream when the stored scale differs. Percentage and ratio formats intentionally have different scales.
+
+**Value format** starts open. Graph/axes and legend groups appear only for Time series, Area, and Bar charts. Metric, Gauge, and Bar gauge expose their calculation; Table exposes column/cell settings. Text and Image expose only their content settings. Unsupported settings are omitted when applying the panel. Changing between query visualizations reuses the preview results.
+
+All series-color controls live in **Colors and thresholds**. With **Palette**, choose a color for each returned sensor field or restore Automatic. **Fixed color** and **By thresholds** use their own controls; switching mode clears explicit sensor colors so the selected mode takes effect. For tables, color settings appear when colored cells or cell gauges are enabled. Field settings handles labels, units, precision, visibility, and relevant column/axis overrides rather than duplicating color controls. Flux sensor fields come from `_field`; time and query metadata are not offered as sensor fields. Table settings still expose the actual returned columns.
+
+Pie is no longer a supported visualization. Native/Grafana JSON imports convert Pie to Bar with a warning. Previously saved local Pie panels and revision snapshots were converted before the clean database baseline was adopted. Panel identifiers, queries, options, and grid coordinates are preserved.

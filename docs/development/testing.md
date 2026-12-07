@@ -38,7 +38,7 @@ export TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/ob
 )
 ```
 
-The `set -e` subshell propagates failures. `test:integration` is also available, but do not run mutually destructive schema-reset files concurrently on one database. Coverage includes the clean schema baseline and idempotent restart, one-time setup, refresh/sessions, resource persistence/revisions, encryption, role-based access, atomic notifications, and per-user pop-up preferences. Migration coverage includes fresh initialization, restart, concurrent adoption of historical version ledgers, retained monitoring/account records, and atomic rollback/retry after a failed DDL statement.
+The `set -e` subshell propagates failures. `test:integration` is also available, but do not run mutually destructive schema-reset files concurrently on one database. Coverage includes the clean schema baseline and idempotent restart, one-time setup, refresh/sessions, resource persistence/revisions, encryption, role-based access, atomic notifications, and per-user pop-up preferences. Migration coverage includes fresh initialization, restart, concurrent initialization, exact journal validation, retained monitoring/account records, and atomic rollback/retry after a failed DDL statement. Historical schema adoption is outside application startup.
 
 ## Fixture browser tests
 
@@ -59,7 +59,7 @@ Image panel coverage checks URL/base64/signature/size validation, native JSON ro
 
 Value mapping coverage checks exact/range/null precedence, field inheritance, raw-value calculations, native JSON round trips, Grafana conversion warnings, preview colors, validation, persistence, and mobile overflow.
 
-Panel editor coverage includes threshold boundaries, metric/table options, field overrides, validation, persistence, and half-width row placement with mobile stacking.
+Panel editor coverage includes visualization-specific accordion groups, SHMS units, Influx sensor-field discovery, stable query batches across visualization changes, preserved drag-and-drop geometry, Pie import conversion, threshold boundaries, metric/table options, field overrides, validation, persistence, and half-width row placement with mobile stacking.
 
 Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Overview coverage includes shared counts for every role, paused rules, no-source onboarding, load failures, long names at viewport widths from 320 to 1920 px, and opening both editors through Quick access on desktop and mobile. Source prerequisite coverage checks Admin/Editor notices, disabled creation without a configured source, direct dashboard editor controls, delayed import opening, and source fetch errors without misleading empty-source messages. Temporary screenshots go to `/tmp`, not committed artifacts.
 
@@ -145,7 +145,7 @@ Query capacity tests cover configurable row/byte/time budgets, complete results 
 
 Unit coverage verifies superseded/cancelled request behavior, including stale errors, and OAuth orchestration with fake provider/account/vault/clock ports. Query batches retain their original query indices after partial failures. Alert previews and connection tests abort invalidated requests rather than applying stale results after an edit or dismissal.
 
-Notification regressions verify direct event delivery without read-state fields or mutation controls, retained history after reopening/reload, shared access for all roles, deduplicated reconnects, and adoption of historical schemas into the Drizzle journal without losing events or accounts.
+Notification regressions verify direct event delivery without read-state fields or mutation controls, retained history after reopening/reload, shared access for all roles, deduplicated reconnects, and shared event history without per-user read state.
 
 
 ## Localization regressions
@@ -156,4 +156,4 @@ Catalog tests compare English/Indonesian message keys and interpolation paramete
 
 Hook coverage validates Email/Telegram inputs, encrypted credentials and blank-edit preservation, administrator-only management, limited signed-in options, immutable hook types, and per-channel rule selection. Telegram transport tests use a fake fetch adapter to exercise `getMe`, `getChat`, `sendMessage`, bounded text, timeouts, and sanitized failures without contacting Telegram. Multi-destination tests cover partial failures, independent retries, recovery, and in-app-only delivery.
 
-Isolated PostgreSQL tests exercise baseline adoption, upgrade from SMTP senders with different rule recipient lists, preserved ciphertext and delivery receipts, foreign-key restrictions for both hook types, and restart/rollback behavior. Fixture browser tests cover both hook forms and all four delivery choices on desktop/mobile. Live Email checks use a disposable database, simulated InfluxDB, and a local SMTP capture server; they never relay real email.
+Isolated PostgreSQL tests exercise fresh baseline initialization, preserved ciphertext and delivery receipts, foreign-key restrictions for both hook types, and restart/rollback behavior. Fixture browser tests cover both hook forms and all four delivery choices on desktop/mobile. Live Email checks use a disposable database, simulated InfluxDB, and a local SMTP capture server; they never relay real email.
