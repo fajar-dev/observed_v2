@@ -166,37 +166,6 @@
   font-size: calc(var(--text-xs) * 0.85);
   color: color-mix(in srgb, var(--color-white) 45%, transparent);
 }
-@keyframes auth-strain-flow {
-  to {
-    transform: translateX(-480px);
-  }
-}
-@keyframes auth-acceleration-flow {
-  to {
-    transform: translateX(-240px);
-  }
-}
-@keyframes auth-temperature-flow {
-  from {
-    transform: scaleY(0.75);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (width > 64rem) and (height > 36rem) {
-  .auth-sensor-charts [data-motion='strain'] {
-    animation: auth-strain-flow 14s linear infinite;
-  }
-  .auth-sensor-charts [data-motion='acceleration'] {
-    animation: auth-acceleration-flow 5s linear infinite;
-  }
-  .auth-sensor-charts [data-motion='temperature'] {
-    transform-box: fill-box;
-    transform-origin: bottom;
-    animation: auth-temperature-flow 3s ease-in-out infinite alternate;
-  }
-}
 @media (max-width: 64rem) {
   .auth-layout {
     grid-template-columns: minmax(0, 1fr);

@@ -241,7 +241,9 @@
     "structureHealthHeadline": "Kesehatan Struktur",
     "monitoringSystemHeadline": "Sistem Pemantauan",
     "accelerometer": "Accelerometer",
-    "temperature": "Suhu"
+    "temperature": "Suhu",
+    "tiltMeter": "Tilt Meter",
+    "laserDistanceMeter": "Laser Distance Meter"
   },
   "choices": {
     "auto": "Otomatis",
@@ -556,7 +558,6 @@
     "importJson": "Impor JSON",
     "includeAllOption": "Sertakan pilihan Semua",
     "influxdbDataSource": "Sumber data InfluxDB",
-    "inspectData": "Periksa data",
     "instance": "Sensor",
     "invalidDashboardJson": "JSON dashboard tidak valid",
     "jsonFile": "File JSON",
@@ -660,7 +661,6 @@
     "advanced": "Lanjutan",
     "defaultTimeRange": "Rentang waktu default",
     "defaultTimeRangeHelp": "Digunakan saat membuka dashboard tanpa rentang waktu pengganti.",
-    "settingsDraftHelp": "Perubahan memperbarui draf. Simpan dashboard untuk menyimpannya.",
     "advancedJsonHelp": "Edit konfigurasi lengkap hanya jika diperlukan. Terapkan JSON ke draf, lalu simpan dashboard.",
     "removeDashboardHelp": "Hapus dashboard ini melalui dialog konfirmasi.",
     "manualValues": "Nilai manual",
@@ -891,7 +891,6 @@
     "preparingImage": "Menyiapkan gambar…",
     "queries": "Query",
     "query": "Query ",
-    "queryInspector": "Pemeriksa query",
     "range": "Rentang",
     "removeImage": "Hapus gambar",
     "removeMapping": "Hapus pemetaan ",
