@@ -441,7 +441,8 @@
     "xxxxxXxxxxXxxxxXxxxx": "xxxxx-xxxxx-xxxxx-xxxxx",
     "youDoNotHavePermissionToViewThisPageAskAnAdministratorFor": "Anda tidak memiliki izin untuk melihat halaman ini. Hubungi administrator untuk meminta akses.",
     "save": "Simpan",
-    "edit": "Edit"
+    "edit": "Edit",
+    "poweredBy": "Powered By"
   },
   "configuration": {
     "actions": "Tindakan",

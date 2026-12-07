@@ -441,7 +441,8 @@
     "xxxxxXxxxxXxxxxXxxxx": "xxxxx-xxxxx-xxxxx-xxxxx",
     "youDoNotHavePermissionToViewThisPageAskAnAdministratorFor": "You do not have permission to view this page. Ask an administrator for access.",
     "save": "Save",
-    "edit": "Edit"
+    "edit": "Edit",
+    "poweredBy": "Powered By"
   },
   "configuration": {
     "actions": "Actions",

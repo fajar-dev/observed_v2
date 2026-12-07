@@ -422,6 +422,7 @@
   "xxxxx-xxxxx-xxxxx-xxxxx": "common.xxxxxXxxxxXxxxxXxxxx",
   "You do not have permission to view this page. Ask an administrator for access.": "common.youDoNotHavePermissionToViewThisPageAskAnAdministratorFor",
   "Save": "dashboards.save",
+  "Powered By": "common.poweredBy",
   "Add data source": "dataSources.addDataSource",
   "Add alert hook": "alertHooks.addHook",
   "Connect sensor data sources and manage Email/Telegram alert hooks.": "configuration.connectInfluxdbAndManageAlertHooks",

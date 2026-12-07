@@ -27,9 +27,12 @@ const { kiosk } = useDashboardKiosk()
         :aria-label="t('common.mainContent')"
         tabindex="0"
         class="min-h-none min-w-none flex-fill overflow-y-auto overscroll-y-contain focus-visible:outline-primary"
-        :class="!kiosk ? 'scroll-pt-header pt-header' : undefined"
+        :class="!kiosk ? 'flex flex-col scroll-pt-header pt-header' : undefined"
       >
-        <slot />
+        <div :class="kiosk ? 'contents' : 'min-w-none flex-fill'">
+          <slot />
+        </div>
+        <ApplicationFooter v-if="!kiosk" />
       </main>
     </section>
     <ApplicationBottomNavigation v-if="!kiosk" />
