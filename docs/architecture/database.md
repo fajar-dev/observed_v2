@@ -17,7 +17,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `users` | Account identity, role, enabled state, optional password hash, MFA status, alert pop-up preference |
 | `auth_setup` | Durable singleton setup-completion marker |
 | `auth_identities` | Provider + subject bindings to users |
-| `auth_sessions` | Sessions, expiration, revocation, user agent, cookie persistence |
+| `auth_sessions` | Sessions, revocation, user agent, cookie persistence |
 | `auth_refresh_tokens` | Hashed refresh tokens and consumed state |
 | `auth_mfa` | Encrypted active/pending authenticator secrets, MFA revision, replay counter, and hashed recovery codes |
 | `auth_mfa_challenges` | Hashed short-lived password-login challenges bound to password and MFA revision |
@@ -26,7 +26,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 
 [schema.ts](../../server/platform/database/schema.ts) exports the typed Drizzle model, composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Edit these definitions for a new schema change and generate its SQL with Drizzle Kit. [drizzle.config.ts](../../drizzle.config.ts) scopes generation to `observe`; [migrations](../../server/platform/database/migrations) contain generated SQL, snapshots, and the Drizzle journal. There is no independent source or notification ACL.
 
-Fresh installations start from the single generated `0000_shms_schema.sql` baseline and use `observe.drizzle_migrations`. The active migration folder contains only the current schema, its snapshot, and its journal. Historical SMTP, resource-permission, notification-read-state, and placeholder migrations are not replayed.
+Fresh installations start from the generated `0000_shms_schema.sql` baseline followed by reviewed incremental migrations and use `observe.drizzle_migrations`. The active migration folder contains only the current schema, its snapshot, and its journal. Historical SMTP, resource-permission, notification-read-state, and placeholder migrations are not replayed.
 
 ## Relationships and deletion
 
@@ -80,3 +80,5 @@ See the [Drizzle PostgreSQL guide](https://orm.drizzle.team/docs/get-started/pos
 Dashboard versions retain up to 100 snapshots; evaluation history retains 50 entries per rule. Notifications are not automatically capped at 50 database rows: 50 is the inbox display limit. No configurable notification-retention job is implemented. Plan database maintenance for event volume.
 
 Back up the database and its matching encryption key, storing them securely and separately. [Backup and recovery](../operations/backup-and-recovery.md) covers ownership restoration and credential verification.
+
+The session-lifetime migration removes `auth_sessions.expires_at`. Existing session records, refresh-token hashes, and revocations are retained. The new policy applies to every non-revoked session regardless of its previous age deadline. It does not alter account, dashboard, alert, connection, or notification data. Session validity is based on revocation and current account state rather than session age.

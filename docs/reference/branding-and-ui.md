@@ -96,3 +96,5 @@ The Language dropdown sits beside Appearance in the same sidebar/header location
 Standalone Appearance and Language icon buttons use the neutral soft variant and standard `md` button size. The mobile application header uses `sm` to match its adjacent controls. Sidebar utilities use ghost menu rows with the existing navigation sizing.
 
 Alert Hook recipient editors use the shared soft Nuxt UI InputTags variant, semantic spacing, and wrapping tags. Inner tag text inputs keep their intrinsic height while the complete control has the shared minimum control height.
+
+The desktop sidebar footer includes a compact soft-blue help banner above its utility menus. Contact Us opens the public AMTI website in a new tab; a tooltip-labelled help button replaces the banner in the collapsed rail. Copy follows the selected English/Indonesian locale, and colors follow semantic theme tokens.

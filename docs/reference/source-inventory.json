@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 367,
+  "runtimeModules": 368,
   "styleSheets": 7,
   "featureModules": [
     "alert-hooks",
@@ -781,7 +781,12 @@
     },
     {
       "path": "app/shared/components/layout/ApplicationSidebar.vue",
-      "lines": 89,
+      "lines": 90,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/layout/SidebarHelp.vue",
+      "lines": 57,
       "reachable": true
     },
     {
@@ -1426,7 +1431,7 @@
     },
     {
       "path": "server/features/auth/domain/authentication.ports.ts",
-      "lines": 72,
+      "lines": 71,
       "reachable": true
     },
     {
@@ -1476,7 +1481,7 @@
     },
     {
       "path": "server/features/auth/infrastructure/session.repository.ts",
-      "lines": 192,
+      "lines": 183,
       "reachable": true
     },
     {
@@ -1501,7 +1506,7 @@
     },
     {
       "path": "server/features/catalog/infrastructure/catalog-definition.ts",
-      "lines": 237,
+      "lines": 232,
       "reachable": true
     },
     {
@@ -1601,7 +1606,7 @@
     },
     {
       "path": "server/http/authentication.ts",
-      "lines": 103,
+      "lines": 104,
       "reachable": true
     },
     {
@@ -1655,13 +1660,23 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/0001_remove_session_expiration.sql",
+      "lines": 0,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/0000_snapshot.json",
       "lines": 1318,
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/meta/0001_snapshot.json",
+      "lines": 1312,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/_journal.json",
-      "lines": 12,
+      "lines": 19,
       "reachable": null
     },
     {
@@ -1686,7 +1701,7 @@
     },
     {
       "path": "server/platform/database/schema/identity.ts",
-      "lines": 126,
+      "lines": 125,
       "reachable": true
     },
     {
@@ -1756,7 +1771,7 @@
     },
     {
       "path": "shared/config/product.ts",
-      "lines": 17,
+      "lines": 18,
       "reachable": true
     },
     {
@@ -1776,7 +1791,7 @@
     },
     {
       "path": "shared/domain/auth.ts",
-      "lines": 84,
+      "lines": 83,
       "reachable": true
     },
     {

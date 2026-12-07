@@ -2,6 +2,18 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-07 (Sidebar support)
+
+Tracking issue: [#24 — Remove absolute session expiry and add sidebar support](https://github.com/fajar-dev/observed_v2/issues/24).
+
+- Added a localized sidebar help banner linking to AMTI, with a compact help button when the sidebar is collapsed.
+
+## Unreleased — 2026-12-07 (Continuous authenticated sessions)
+
+- Removed the absolute 30-day session deadline. Access tokens retain their 10-minute lifetime, and refresh-token rotation, replay detection, sign-out and account/session revocation remain enforced.
+- Remembered browser cookie persistence is renewed at each successful refresh. Browser-session cookies remain the default when Remember me is unchecked.
+- Added a reviewed Drizzle migration that preserves session records, token hashes and revocations, and removes the obsolete session-expiry column. Session API contracts no longer advertise an expiry date.
+
 ## Unreleased — 2026-12-07 (Server-side collection contracts)
 
 Tracking issue: [#22 — Standardize API contracts and SHMS editing workflows](https://github.com/fajar-dev/observed_v2/issues/22).

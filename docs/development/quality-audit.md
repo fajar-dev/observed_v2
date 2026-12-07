@@ -66,3 +66,12 @@ The broad browser run exposed four outdated fixture expectations for overlay sub
 - The existing permissive Origin and forwarded-header policy remains documented in the [security review](security-review.md).
 - Nuxt Icon DevTools registration is patched to the current dock API. Application chunks have an enforced 500,000-byte limit; isolated lazy ELK and Swagger distributions have a 2,000,000-byte limit. The verified build emitted no warnings.
 - Reachability checks do not prove every export is used or eliminate the need for runtime monitoring and future regression tests.
+
+
+## Session and sidebar follow-up — December 7, 2026
+
+The continuous-session and support-banner changes passed 174 unit tests, ten isolated PostgreSQL integration tests, lint, TypeScript, formatting, documentation/OpenAPI, architecture and Drizzle checks. The inventory contains 368 runtime modules. The compiled build emitted no warnings and the dependency audit found no advisories among 1,055 packages.
+
+Three existing browser regressions passed for authentication/MFA forms, localization, and sidebar navigation. A focused visual check covered the support banner, collapsed action, light/dark themes, external-link target and mobile visibility. An isolated live-browser flow verified non-persistent cookies, remembered browser restoration, automatic renewal without an access cookie, refresh-token rotation, the session response without an expiry field, and sign-out invalidation. Those exercised browser flows reported no warnings, errors or uncaught exceptions. This follow-up did not rerun the entire fixture suite or test real external provider consent/delivery.
+
+The incremental migration retains session records, refresh hashes and revoked state while removing the age deadline. Existing non-revoked sessions follow the new policy regardless of their previous expiration timestamp. The local database journal and removed column were verified; normalized fingerprints on all 16 application tables remained unchanged during verification, and a private backup was retained. The session fingerprint excludes the obsolete expiry field and revocation timestamps; retained revoked state was checked separately. Migration regressions also exercise the preceding schema in a disposable database.
