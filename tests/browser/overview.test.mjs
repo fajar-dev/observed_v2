@@ -542,7 +542,7 @@ test(
           })
           .click()
         const panel = page.getByRole('dialog', {
-          name: 'Edit panel',
+          name: 'Add panel',
           exact: true
         })
         await panel.waitFor()

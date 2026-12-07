@@ -18,6 +18,8 @@ Admins and Editors can create rules when a data source is available. Admins and 
 6. Choose how often to check and how long the condition must remain true before firing.
 7. Choose In-app only, Email, Telegram, or both. Select a matching hook for each external method, then save.
 
+**Query**, **Alert condition**, **Rule settings**, **Evaluation**, and **Notifications** use collapsible accordion groups. They start open so the required settings are visible; collapse groups while focusing on another part of the rule. Fields remain mounted, and failed form validation reopens the groups so errors can be corrected.
+
 In-app notifications work automatically for users who can view the rule. External Email/Telegram delivery is optional.
 
 ## Choose a useful condition

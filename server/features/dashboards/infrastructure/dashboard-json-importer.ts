@@ -26,7 +26,7 @@ const panelTypes: Record<string, Panel['type']> = {
   histogram: 'bar',
   table: 'table',
   tableold: 'table',
-  piechart: 'pie',
+  piechart: 'bar',
   text: 'text'
 }
 
@@ -67,12 +67,29 @@ export class DashboardJsonImporter {
   } {
     const root = object(document)
     const model = object(root.dashboard ?? root.spec ?? root)
-    const native = dashboardSchema.safeParse(model)
+    const convertedPie =
+      Array.isArray(model.panels) && model.panels.some(panel => object(panel).type === 'pie')
+    const normalized = convertedPie
+      ? {
+          ...model,
+          panels: (model.panels as unknown[]).map(panel =>
+            object(panel).type === 'pie'
+              ? {
+                  ...object(panel),
+                  type: 'bar'
+                }
+              : panel
+          )
+        }
+      : model
+    const native = dashboardSchema.safeParse(normalized)
 
     if (native.success) {
       return {
         dashboard: native.data,
-        warnings: []
+        warnings: convertedPie
+          ? ['Retired pie panels were converted to bar charts; queries and layout were preserved.']
+          : []
       }
     }
 
@@ -221,6 +238,10 @@ export class DashboardJsonImporter {
 
       if (!Object.hasOwn(panelTypes, string(item.type))) {
         notes.push(`Visualization "${string(item.type).slice(0, 80)}" was converted to a table.`)
+      }
+
+      if (item.type === 'piechart') {
+        notes.push('Pie charts are not supported for SHMS; converted to a bar chart.')
       }
 
       const targets = Array.isArray(item.targets)

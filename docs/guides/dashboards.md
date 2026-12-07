@@ -117,3 +117,16 @@ Wait for queries to finish before exporting. Very large dashboards may exceed br
 ## Organizing SHMS dashboards
 
 Use recognizable structure and sensor names in dashboard titles and descriptions. Group related displacement, strain, vibration, tilt, or temperature panels in rows, and use filters supported by your stored sensor tags. Keep measurement units visible and use the query inspector to check the source readings and timestamps. Folders organize dashboards; they do not create separate structure records or access boundaries.
+
+The content footer remains visible in kiosk mode, showing the configured company and the AMTI credit below the dashboard.
+
+
+## Dashboard settings
+
+![Dashboard settings with structural context and a default time range](../assets/screenshots/dashboard-settings.png)
+
+**General** contains the dashboard name, structural context, an existing folder when available, and the default relative time range. The default applies when opening without a time-range override; the toolbar still controls the current viewing range and refresh interval.
+
+**Variables** groups each shared sensor/structure selector into an accordion. New variables use Manual values, InfluxDB query, or Data source. Data-source selectors allow one connection; query selectors use a configured Influx source. Existing imported variable types remain readable.
+
+**Versions** is available after the dashboard has been created. Restoring a version changes the draft and retains the current revision guard; review and save it. **Advanced** contains the JSON code editor, export, and the existing delete confirmation. Apply JSON to the draft before saving; the Advanced tab does not show a misleading Save action for unapplied JSON text.

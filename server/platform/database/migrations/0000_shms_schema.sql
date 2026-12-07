@@ -1,3 +1,44 @@
+CREATE TABLE "observe"."alert_hooks" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"name" text NOT NULL,
+	"type" text NOT NULL,
+	"configuration" jsonb NOT NULL,
+	"credential_ciphertext" text,
+	CONSTRAINT "alert_hooks_type_check" CHECK ("observe"."alert_hooks"."type" in ('email','telegram')),
+	CONSTRAINT "alert_hooks_configuration_check" CHECK (jsonb_typeof("observe"."alert_hooks"."configuration") = 'object')
+);
+--> statement-breakpoint
+CREATE TABLE "observe"."alert_notifications" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"sequence" bigint GENERATED ALWAYS AS IDENTITY (sequence name "observe"."alert_notifications_sequence_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
+	"alert_rule_id" uuid NOT NULL,
+	"occurred_at" timestamp with time zone NOT NULL,
+	"payload" jsonb NOT NULL,
+	CONSTRAINT "alert_notifications_sequence_unique" UNIQUE("sequence"),
+	CONSTRAINT "alert_notifications_payload_check" CHECK (jsonb_typeof("observe"."alert_notifications"."payload") = 'object')
+);
+--> statement-breakpoint
+CREATE TABLE "observe"."alert_rules" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"name" text NOT NULL,
+	"data_source_id" uuid NOT NULL,
+	"folder_name" text,
+	"email_hook_id" uuid,
+	"telegram_hook_id" uuid,
+	"enabled" boolean NOT NULL,
+	"next_evaluation_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"evaluation_interval" integer NOT NULL,
+	"configuration" jsonb NOT NULL,
+	"runtime" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	CONSTRAINT "alert_rules_evaluation_interval_check" CHECK ("observe"."alert_rules"."evaluation_interval" between 30 and 86400),
+	CONSTRAINT "alert_rules_configuration_check" CHECK (jsonb_typeof("observe"."alert_rules"."configuration") = 'object'),
+	CONSTRAINT "alert_rules_runtime_check" CHECK (jsonb_typeof("observe"."alert_rules"."runtime") = 'object')
+);
+--> statement-breakpoint
 CREATE TABLE "observe"."auth_identities" (
 	"provider" text NOT NULL,
 	"subject" text NOT NULL,
@@ -55,40 +96,6 @@ CREATE TABLE "observe"."auth_throttles" (
 	"resets_at" timestamp with time zone NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "observe"."users" (
-	"id" uuid PRIMARY KEY NOT NULL,
-	"email" text NOT NULL,
-	"name" text NOT NULL,
-	"role" text NOT NULL,
-	"enabled" boolean DEFAULT true NOT NULL,
-	"password_hash" text,
-	"realtime_alert_toasts" boolean DEFAULT true NOT NULL,
-	"mfa_enabled" boolean DEFAULT false NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"last_sign_in_at" timestamp with time zone,
-	CONSTRAINT "users_email_unique" UNIQUE("email"),
-	CONSTRAINT "users_email_check" CHECK ("observe"."users"."email" = lower("observe"."users"."email")),
-	CONSTRAINT "users_role_check" CHECK ("observe"."users"."role" in ('admin','editor','viewer'))
-);
---> statement-breakpoint
-CREATE TABLE "observe"."alert_rules" (
-	"id" uuid PRIMARY KEY NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"name" text NOT NULL,
-	"data_source_id" uuid NOT NULL,
-	"folder_name" text,
-	"smtp_account_id" uuid,
-	"enabled" boolean NOT NULL,
-	"next_evaluation_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"evaluation_interval" integer NOT NULL,
-	"configuration" jsonb NOT NULL,
-	"runtime" jsonb DEFAULT '{}'::jsonb NOT NULL,
-	CONSTRAINT "alert_rules_evaluation_interval_check" CHECK ("observe"."alert_rules"."evaluation_interval" between 30 and 86400),
-	CONSTRAINT "alert_rules_configuration_check" CHECK (jsonb_typeof("observe"."alert_rules"."configuration") = 'object'),
-	CONSTRAINT "alert_rules_runtime_check" CHECK (jsonb_typeof("observe"."alert_rules"."runtime") = 'object')
-);
---> statement-breakpoint
 CREATE TABLE "observe"."dashboard_data_sources" (
 	"dashboard_id" uuid NOT NULL,
 	"data_source_id" uuid NOT NULL,
@@ -139,50 +146,42 @@ CREATE TABLE "observe"."data_sources" (
 	CONSTRAINT "data_sources_query_language_check" CHECK ("observe"."data_sources"."query_language" in ('flux','influxql'))
 );
 --> statement-breakpoint
-CREATE TABLE "observe"."smtp_accounts" (
+CREATE TABLE "observe"."users" (
 	"id" uuid PRIMARY KEY NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"email" text NOT NULL,
 	"name" text NOT NULL,
-	"host" text NOT NULL,
-	"port" integer NOT NULL,
-	"security" text NOT NULL,
-	"username" text DEFAULT '' NOT NULL,
-	"password_ciphertext" text,
-	"from_address" text NOT NULL,
-	"from_name" text DEFAULT 'Observed' NOT NULL,
-	CONSTRAINT "smtp_accounts_port_check" CHECK ("observe"."smtp_accounts"."port" between 1 and 65535),
-	CONSTRAINT "smtp_accounts_security_check" CHECK ("observe"."smtp_accounts"."security" in ('starttls','tls','none'))
+	"role" text NOT NULL,
+	"enabled" boolean DEFAULT true NOT NULL,
+	"password_hash" text,
+	"realtime_alert_toasts" boolean DEFAULT true NOT NULL,
+	"mfa_enabled" boolean DEFAULT false NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"last_sign_in_at" timestamp with time zone,
+	CONSTRAINT "users_email_unique" UNIQUE("email"),
+	CONSTRAINT "users_email_check" CHECK ("observe"."users"."email" = lower("observe"."users"."email")),
+	CONSTRAINT "users_role_check" CHECK ("observe"."users"."role" in ('admin','editor','viewer'))
 );
 --> statement-breakpoint
-CREATE TABLE "observe"."alert_notifications" (
-	"id" uuid PRIMARY KEY NOT NULL,
-	"sequence" bigint GENERATED ALWAYS AS IDENTITY (sequence name "observe"."alert_notifications_sequence_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
-	"alert_rule_id" uuid NOT NULL,
-	"occurred_at" timestamp with time zone NOT NULL,
-	"payload" jsonb NOT NULL,
-	CONSTRAINT "alert_notifications_sequence_unique" UNIQUE("sequence"),
-	CONSTRAINT "alert_notifications_payload_check" CHECK (jsonb_typeof("observe"."alert_notifications"."payload") = 'object')
-);
---> statement-breakpoint
+ALTER TABLE "observe"."alert_rules" ADD CONSTRAINT "alert_rules_data_source_id_data_sources_id_fk" FOREIGN KEY ("data_source_id") REFERENCES "observe"."data_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "observe"."alert_rules" ADD CONSTRAINT "alert_rules_folder_name_dashboard_folders_name_fk" FOREIGN KEY ("folder_name") REFERENCES "observe"."dashboard_folders"("name") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "observe"."alert_rules" ADD CONSTRAINT "alert_rules_email_hook_id_alert_hooks_id_fk" FOREIGN KEY ("email_hook_id") REFERENCES "observe"."alert_hooks"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "observe"."alert_rules" ADD CONSTRAINT "alert_rules_telegram_hook_id_alert_hooks_id_fk" FOREIGN KEY ("telegram_hook_id") REFERENCES "observe"."alert_hooks"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."auth_identities" ADD CONSTRAINT "auth_identities_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "observe"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."auth_mfa" ADD CONSTRAINT "auth_mfa_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "observe"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."auth_mfa_challenges" ADD CONSTRAINT "auth_mfa_challenges_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "observe"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."auth_refresh_tokens" ADD CONSTRAINT "auth_refresh_tokens_session_id_auth_sessions_id_fk" FOREIGN KEY ("session_id") REFERENCES "observe"."auth_sessions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."auth_sessions" ADD CONSTRAINT "auth_sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "observe"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "observe"."alert_rules" ADD CONSTRAINT "alert_rules_data_source_id_data_sources_id_fk" FOREIGN KEY ("data_source_id") REFERENCES "observe"."data_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "observe"."alert_rules" ADD CONSTRAINT "alert_rules_folder_name_dashboard_folders_name_fk" FOREIGN KEY ("folder_name") REFERENCES "observe"."dashboard_folders"("name") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "observe"."alert_rules" ADD CONSTRAINT "alert_rules_smtp_account_id_smtp_accounts_id_fk" FOREIGN KEY ("smtp_account_id") REFERENCES "observe"."smtp_accounts"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."dashboard_data_sources" ADD CONSTRAINT "dashboard_data_sources_dashboard_id_dashboards_id_fk" FOREIGN KEY ("dashboard_id") REFERENCES "observe"."dashboards"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."dashboard_data_sources" ADD CONSTRAINT "dashboard_data_sources_data_source_id_data_sources_id_fk" FOREIGN KEY ("data_source_id") REFERENCES "observe"."data_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."dashboard_versions" ADD CONSTRAINT "dashboard_versions_dashboard_id_dashboards_id_fk" FOREIGN KEY ("dashboard_id") REFERENCES "observe"."dashboards"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "observe"."dashboards" ADD CONSTRAINT "dashboards_folder_name_dashboard_folders_name_fk" FOREIGN KEY ("folder_name") REFERENCES "observe"."dashboard_folders"("name") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+CREATE INDEX "alert_rules_next_evaluation" ON "observe"."alert_rules" USING btree ("next_evaluation_at") WHERE "observe"."alert_rules"."enabled";--> statement-breakpoint
+CREATE INDEX "alert_rules_email_hook" ON "observe"."alert_rules" USING btree ("email_hook_id") WHERE "observe"."alert_rules"."email_hook_id" is not null;--> statement-breakpoint
+CREATE INDEX "alert_rules_telegram_hook" ON "observe"."alert_rules" USING btree ("telegram_hook_id") WHERE "observe"."alert_rules"."telegram_hook_id" is not null;--> statement-breakpoint
 CREATE INDEX "auth_mfa_challenges_expiry" ON "observe"."auth_mfa_challenges" USING btree ("expires_at");--> statement-breakpoint
 CREATE INDEX "auth_mfa_challenges_user" ON "observe"."auth_mfa_challenges" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "auth_refresh_session" ON "observe"."auth_refresh_tokens" USING btree ("session_id");--> statement-breakpoint
 CREATE INDEX "auth_sessions_user" ON "observe"."auth_sessions" USING btree ("user_id");--> statement-breakpoint
-CREATE INDEX "alert_rules_next_evaluation" ON "observe"."alert_rules" USING btree ("next_evaluation_at") WHERE "observe"."alert_rules"."enabled";--> statement-breakpoint
-CREATE INDEX "alert_rules_smtp_account" ON "observe"."alert_rules" USING btree ("smtp_account_id") WHERE "observe"."alert_rules"."smtp_account_id" is not null;--> statement-breakpoint
 CREATE UNIQUE INDEX "dashboard_folders_name_normalized" ON "observe"."dashboard_folders" USING btree (lower("name"));--> statement-breakpoint
 CREATE INDEX "dashboard_versions_lookup" ON "observe"."dashboard_versions" USING btree ("dashboard_id","updated_at" DESC NULLS LAST);--> statement-breakpoint
 CREATE INDEX "dashboards_updated" ON "observe"."dashboards" USING btree ("updated_at" DESC NULLS LAST,"id");

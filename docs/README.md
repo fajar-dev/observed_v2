@@ -21,7 +21,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 - [Local installation and production builds](installation/local.md)
 - [Environment reference](configuration/environment.md)
 - [Configuration: InfluxDB](configuration/data-sources.md)
-- [Configuration: Email](configuration/alert-hooks.md)
+- [Configuration: Alert Hooks](configuration/alert-hooks.md)
 
 ## User guides
 

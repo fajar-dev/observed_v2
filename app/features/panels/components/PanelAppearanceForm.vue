@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { Panel } from '#shared/domain/panel'
-import { visualizationCatalog, panelUsesQueries } from '#shared/domain/panel'
+import {
+  visualizationCapabilities,
+  visualizationUsesColors
+} from '../domain/visualization-capabilities'
 
-const { t, translate } = useLocalization()
-
-defineProps<{ columns: 12 | 24 }>()
+const { t } = useLocalization()
+defineProps<{ fields: string[] }>()
 const draft = defineModel<Panel>({ required: true })
 const options = computed({
   get: () => draft.value.options!,
@@ -12,28 +14,65 @@ const options = computed({
     draft.value.options = value
   }
 })
-const chart = computed(() => ['line', 'area', 'bar', 'pie'].includes(draft.value.type))
+const capabilities = computed(() => visualizationCapabilities(draft.value.type))
+const expanded = ref(['format', 'display'])
+const sections = computed(() => [
+  {
+    label: t('panels.valueFormat'),
+    value: 'format',
+    slot: 'format'
+  },
+  ...(capabilities.value.metric || capabilities.value.table
+    ? [
+        {
+          label: t(capabilities.value.metric ? 'panels.metricDisplay' : 'panels.tableDisplay'),
+          value: 'display',
+          slot: 'display'
+        }
+      ]
+    : []),
+  ...(capabilities.value.axes
+    ? [
+        {
+          label: t('panels.graphAndAxes'),
+          value: 'graph',
+          slot: 'graph'
+        }
+      ]
+    : []),
+  ...(capabilities.value.legend
+    ? [
+        {
+          label: t('panels.legendAndTooltip'),
+          value: 'legend',
+          slot: 'legend'
+        }
+      ]
+    : []),
+  ...(visualizationUsesColors(draft.value.type, options.value)
+    ? [
+        {
+          label: t('panels.colorsAndThresholds'),
+          value: 'colors',
+          slot: 'colors'
+        }
+      ]
+    : []),
+  {
+    label: t('panels.valueLabels'),
+    value: 'labels',
+    slot: 'labels'
+  }
+])
 </script>
 
 <template>
   <aside
-    class="min-w-none border-l border-default bg-default lg:min-h-none lg:overflow-y-auto"
+    class="min-w-none bg-default lg:min-h-none lg:overflow-y-auto lg:border-l lg:border-default"
     :aria-label="t('panels.panelAppearance')"
   >
     <div class="space-y-space-lg p-space-lg">
-      <UFormField :label="t('panels.visualization')">
-        <USelect
-          v-model="draft.type"
-          :items="visualizationCatalog.map(item => ({ label: translate(item.label), value: item.value, icon: item.icon }))"
-          :placeholder="t('common.selectAVisualization')"
-          :aria-label="t('common.selectVisualization')"
-          class="w-full"
-        />
-      </UFormField>
-      <section class="space-y-space-md border-t border-default pt-space-lg">
-        <h3 class="text-sm font-semibold text-highlighted">
-          {{ t('panels.panelOptions') }}
-        </h3>
+      <section class="space-y-space-md">
         <UFormField :label="t('panels.title')">
           <UInput
             v-model="draft.title"
@@ -50,62 +89,66 @@ const chart = computed(() => ['line', 'area', 'bar', 'pie'].includes(draft.value
             :rows="2"
           />
         </UFormField>
-        <UFormField
-          v-if="draft.type === 'text'"
-          :label="t('panels.textContent')"
-        >
-          <UTextarea
-            v-model="options.text"
-            :placeholder="t('panels.addNotesOrContext')"
-            :rows="8"
-            class="w-full"
-          />
-        </UFormField>
       </section>
-      <section class="space-y-space-md border-t border-default pt-space-lg">
-        <h3 class="text-sm font-semibold text-highlighted">
-          {{ t('panels.panelLayout') }}
-        </h3>
-        <div class="grid grid-cols-pair gap-space-sm">
-          <PanelNumberField
-            v-model="draft.span"
-            :label="t('panels.width')"
-            :placeholder="t('panels.gridColumns')"
-            :min="1"
-            :max="columns"
-            :step="1"
-          />
-          <PanelNumberField
-            v-model="draft.height"
-            :label="t('panels.height')"
-            placeholder="5"
-            :min="2"
-            :max="100"
-            :step="1"
-          />
-        </div>
-      </section>
+      <UFormField
+        v-if="draft.type === 'text'"
+        :label="t('panels.textContent')"
+      >
+        <UTextarea
+          v-model="options.text"
+          :placeholder="t('panels.addNotesOrContext')"
+          :rows="8"
+          class="w-full"
+        />
+      </UFormField>
       <PanelImageOptions
         v-if="draft.type === 'image'"
         v-model="options"
       />
-      <template v-if="panelUsesQueries(draft.type)">
-        <PanelStandardOptions v-model="options" />
-        <PanelValueMappings v-model="options.valueMappings" />
-        <PanelThresholdOptions
-          v-model="options"
-          :allow-palette="chart"
-        />
-        <PanelChartOptions
-          v-if="chart"
-          v-model="options"
-          :type="draft.type"
-        />
-        <PanelDisplayOptions
-          v-model="options"
-          :type="draft.type"
-        />
-      </template>
+      <UAccordion
+        v-if="capabilities.queries"
+        v-model="expanded"
+        :items="sections"
+        type="multiple"
+        :unmount-on-hide="false"
+        :ui="{ trigger: 'py-space-md text-sm font-medium', body: 'pb-space-lg text-sm' }"
+      >
+        <template #format-body>
+          <PanelStandardOptions
+            v-model="options"
+            :type="draft.type"
+          />
+        </template>
+        <template #display-body>
+          <PanelDisplayOptions
+            v-model="options"
+            :type="draft.type"
+          />
+        </template>
+        <template #graph-body>
+          <PanelAxisOptions
+            v-model="options"
+            :type="draft.type"
+          />
+        </template>
+        <template #legend-body>
+          <PanelLegendOptions v-model="options" />
+        </template>
+        <template #colors-body>
+          <PanelThresholdOptions
+            v-model="options"
+            :fields="fields"
+            :allow-palette="capabilities.legend"
+            :show-calculation="!capabilities.calculation"
+          />
+        </template>
+        <template #labels-body>
+          <PanelValueMappings
+            v-model="options.valueMappings"
+            :allow-color="capabilities.metric || capabilities.gauge || capabilities.table"
+          />
+        </template>
+      </UAccordion>
     </div>
   </aside>
 </template>

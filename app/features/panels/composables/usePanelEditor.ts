@@ -13,6 +13,7 @@ import type { Ref } from 'vue'
 
 export interface PanelEditorInput {
   panel: Panel
+  creating?: boolean
   range: QueryRequest['range']
   from?: string
   to?: string
@@ -33,7 +34,10 @@ export function usePanelEditor(
 
   const { data: sources } = useDataSources()
   const draft = ref<Panel>(cloneValue(props.panel))
-  draft.value.options ??= defaultPanelOptions()
+  draft.value.options = {
+    ...defaultPanelOptions(),
+    ...draft.value.options
+  }
   const options = computed(() => draft.value.options!)
   options.value.colorMode ??= ['stat', 'gauge', 'bargauge', 'table'].includes(draft.value.type)
     ? 'thresholds'
@@ -42,7 +46,7 @@ export function usePanelEditor(
   watch(
     () => draft.value.type,
     (type) => {
-      if (!['line', 'area', 'bar', 'pie'].includes(type) && options.value.colorMode === 'palette') {
+      if (!['line', 'area', 'bar'].includes(type) && options.value.colorMode === 'palette') {
         options.value.colorMode = 'thresholds'
       }
     }
@@ -58,14 +62,14 @@ export function usePanelEditor(
     queries.value.flatMap((query, index) => (query.trim() ? [index] : []))
   )
   const previewOptions = computed(() => ({
-    ...options.value,
+    ...optionsForVisualization(draft.value.type, options.value),
     queryAliases: reindexQueryAliases(options.value.queryAliases, activeQueryIndices.value)
   }))
   const effectiveSourceId = computed(() => panelDataSourceId(draft.value, props.variables))
   const source = computed(() => sources.value.find(item => item.id === effectiveSourceId.value))
   const sourceItems = computed(() => [
     {
-      label: 'Select a data source',
+      label: t('common.selectADataSource'),
       value: '@none'
     },
     ...sources.value.map(item => ({
@@ -104,7 +108,8 @@ export function usePanelEditor(
     panelFieldNames(
       results.value.flatMap(result => result.columns),
       results.value.flatMap(result => result.rows),
-      options.value
+      options.value,
+      draft.value.type
     )
   )
   let previewTimer: ReturnType<typeof setTimeout> | undefined
@@ -129,17 +134,24 @@ export function usePanelEditor(
   }
 
   watch(
-    () => [
-      effectiveSourceId.value,
-      draft.value.type,
-      draft.value.query,
-      draft.value.additionalQueries
-    ],
+    () =>
+      JSON.stringify([
+        effectiveSourceId.value,
+        panelUsesQueries(draft.value.type),
+        ...queries.value
+      ]),
     () => {
       clearTimeout(previewTimer)
+      cancel()
+
+      if (!panelUsesQueries(draft.value.type)) {
+        void run()
+
+        return
+      }
+
       previewTimer = setTimeout(run, 800)
-    },
-    { deep: true }
+    }
   )
   watch(open, (value) => {
     if (!value) {
@@ -169,12 +181,6 @@ export function usePanelEditor(
 
     const staticPanel = !panelUsesQueries(draft.value.type)
 
-    if (draft.value.span > (props.columns ?? 12)) {
-      error.value = t('panels.panelWidthCannotExceedColumns', { value1: props.columns ?? 12 })
-
-      return
-    }
-
     if (draft.value.type === 'image' && !options.value.imageSource?.trim()) {
       error.value = t('panels.enterAnImageUrlOrUploadAnImage')
 
@@ -186,6 +192,7 @@ export function usePanelEditor(
     const statements = retained.map(index => queries.value[index]!)
     const validated = panelSchema.safeParse({
       ...draft.value,
+      span: Math.min(draft.value.span, props.columns ?? 12),
       ...(staticPanel
         ? {
             dataSourceId: null,

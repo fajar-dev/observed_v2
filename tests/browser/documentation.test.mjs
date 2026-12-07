@@ -204,7 +204,7 @@ test('public documentation uses its own responsive layout without application ch
       assert.ok(bounds.scroll <= bounds.width + 1, JSON.stringify(bounds))
       await page.goto(baseUrl + '/docs/guides/panels-and-queries')
       const screenshot = page.getByRole('article').getByRole('img', {
-        name: 'Panel editor with query preview, query text, layout, and standard options',
+        name: 'Panel editor with query preview, InfluxDB query text and visualization-specific options',
         exact: true
       })
       await screenshot.scrollIntoViewIfNeeded()

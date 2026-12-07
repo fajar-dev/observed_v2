@@ -2,6 +2,18 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-07 (SHMS workflow and database refactor)
+
+Tracking issue: [#20 — Refactor SHMS editors and consolidate database baseline](https://github.com/fajar-dev/observed_v2/issues/20).
+
+- Rebuilt panel forms with visualization-specific Nuxt UI accordion groups, curated SHMS units, one sensor/column label, centralized colors, and mobile Data/Appearance tabs. Removed manual geometry inputs and Pie rendering; dashboard drag/resize preserves layout. Pie JSON imports convert to Bar with a warning.
+- Split alert editing into focused condition/settings components with accordion groups that reopen on validation errors.
+- Added Upload/Paste import tabs with Nuxt UI FileUpload and a reusable CodeMirror JSON editor. Preserved the file-size limit, source mapping, validation, and diagnostic invalidation.
+- Simplified dashboard settings around General, accordion variables, saved Versions, and Advanced JSON/export/delete actions. Removed unused settings state and duplicate range actions.
+- Replaced historical upgrade/placeholder migrations and runtime adoption/repair code with one generated current-schema Drizzle baseline and an ordered, immutable migration runner that rejects unfinished templates before recording them. The local database was backed up and deliberately reconciled; transactional fingerprints verified every application record was retained.
+- Added PostgreSQL integration coverage to CI and verified 164 unit tests, eight isolated database tests, 56 fixture browser checks, and six isolated live-browser executions. Local SMTP capture and simulated upstreams were used; no customer notifications were sent.
+- Retained company and AMTI footer branding in kiosk mode. Updated English/Indonesian catalogs, user/developer guides, API contracts, editor screenshots, and source inventory.
+
 ## Unreleased — 2026-12-07 (Authentication banner and company footer)
 
 Tracking issue: [#18 — Refresh SHMS authentication banner and add company content footer](https://github.com/fajar-dev/observed_v2/issues/18).

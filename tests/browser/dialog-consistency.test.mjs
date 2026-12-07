@@ -83,7 +83,11 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
       })
       await dialog.waitFor()
       await page.waitForTimeout(250)
-      assert.equal(await dialog.locator('[data-slot="description"]').count(), 0, name + ' subtitle')
+      assert.equal(
+        await dialog.locator(':scope > [data-slot="header"] [data-slot="description"]').count(),
+        name === 'Dashboard settings' ? 1 : 0,
+        name + ' subtitle'
+      )
       const edges = await dialog.locator(':scope > [data-slot]').evaluateAll(elements =>
         elements.map((element) => {
           const style = getComputedStyle(element)
@@ -109,7 +113,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
       assert.match(effect.tint, /(?:\/|,)\s*0\.2\)/)
       const prompts = await dialog
         .locator(
-          'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea'
+          'input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea'
         )
         .evaluateAll(elements =>
           elements.map(element => ({

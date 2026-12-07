@@ -15,6 +15,8 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
   const json = ref('')
   const dataSourceId = ref('@none')
   const checking = ref(false)
+  const readingFile = ref(false)
+  let fileGeneration = 0
   const preview = ref<{
     dashboard: DashboardDefinition
     warnings: string[]
@@ -32,7 +34,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
   )
   const sourceOptions = computed(() => [
     {
-      label: 'Select a data source',
+      label: t('common.selectADataSource'),
       value: '@none'
     },
     ...sources.value.map(item => ({
@@ -59,25 +61,43 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
     open.value = true
   }
 
-  async function readFile(event: Event) {
-    const input = event.target as HTMLInputElement
-    const file = input.files?.[0]
+  async function readFile(file: File | null | undefined) {
+    const current = ++fileGeneration
+    json.value = ''
+    error.value = ''
+    readingFile.value = false
+    await nextTick()
+
+    if (current !== fileGeneration || !open.value) {
+      return
+    }
 
     if (!file) {
       return
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      error.value = 'Select a dashboard JSON file smaller than 2 MB.'
+      error.value = t('dashboards.jsonFileTooLarge')
 
       return
     }
 
+    readingFile.value = true
+
     try {
-      json.value = await file.text()
-      error.value = ''
+      const text = await file.text()
+
+      if (current === fileGeneration && open.value) {
+        json.value = text
+      }
     } catch {
-      error.value = t('dashboards.theFileCouldNotBeReadSelectItAgainOrPasteItsJson')
+      if (current === fileGeneration && open.value) {
+        error.value = t('dashboards.theFileCouldNotBeReadSelectItAgainOrPasteItsJson')
+      }
+    } finally {
+      if (current === fileGeneration) {
+        readingFile.value = false
+      }
     }
   }
 
@@ -247,15 +267,21 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
     })
   }
 
-  watch([json, dataSourceId], () => {
-    generation++
-    preview.value = undefined
-    checkState.value = undefined
-    error.value = ''
-  })
+  watch(
+    [json, dataSourceId],
+    () => {
+      generation++
+      preview.value = undefined
+      checkState.value = undefined
+      error.value = ''
+    },
+    { flush: 'sync' }
+  )
   watch(open, (value) => {
     if (!value) {
       generation++
+      fileGeneration++
+      readingFile.value = false
     }
   })
 
@@ -272,6 +298,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
     sourceOptions,
     startImport,
     readFile,
+    readingFile,
     inspect,
     checkImport,
     importDashboard

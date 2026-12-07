@@ -46,13 +46,15 @@ export function transformResults(results: QueryResponse[], options: PanelOptions
 
         return (first < 0 ? 1000 : first) - (second < 0 ? 1000 : second)
       }),
-    rows: result.rows.map(row =>
-      Object.fromEntries(
-        Object.entries(row)
-          .filter(([key]) => !hidden.has(key))
-          .map(([key, value]) => [dictionaryValue(options.renameFields, key) || key, value])
+    rows: result.rows
+      .filter(row => typeof row._field !== 'string' || !hidden.has(row._field))
+      .map(row =>
+        Object.fromEntries(
+          Object.entries(row)
+            .filter(([key]) => !hidden.has(key))
+            .map(([key, value]) => [dictionaryValue(options.renameFields, key) || key, value])
+        )
       )
-    )
   }))
 }
 

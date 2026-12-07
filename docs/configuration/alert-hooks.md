@@ -59,7 +59,7 @@ A hook referenced by a rule cannot be deleted. Select another hook or **In-app o
 
 ## Migration from SMTP accounts
 
-The reviewed Drizzle migration preserves existing sender settings and encrypted passwords. Rule-level email recipients move into Email hooks. When rules shared a sender but used different recipient lists, separate hooks preserve those lists instead of merging audiences. Successful firing-delivery tracking and shared in-app event history remain intact. The migration supports historical SMTP foreign-key names as well as the generated baseline names. Unused sender accounts become hooks without recipients and must be completed before use.
+The current database baseline creates Alert Hooks directly. Each rule stores hook references rather than recipient lists. Connections and credentials must be configured before external delivery is selected.
 
 ## Email presentation
 

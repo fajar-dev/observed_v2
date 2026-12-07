@@ -13,7 +13,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `dashboards` | Name, description, folder, JSONB definition, revision |
 | `dashboard_versions` | Previous snapshots |
 | `dashboard_data_sources` | Source references enforcing dashboard integrity |
-| `alert_rules` | JSONB configuration/runtime, Alert Hook reference, recipient list, enabled state, next evaluation |
+| `alert_rules` | JSONB configuration/runtime, Email and Telegram hook references, enabled state, next evaluation |
 | `users` | Account identity, role, enabled state, optional password hash, MFA status, alert pop-up preference |
 | `auth_setup` | Durable singleton setup-completion marker |
 | `auth_identities` | Provider + subject bindings to users |
@@ -26,7 +26,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 
 [schema.ts](../../server/platform/database/schema.ts) exports the typed Drizzle model, composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Edit these definitions for a new schema change and generate its SQL with Drizzle Kit. [drizzle.config.ts](../../drizzle.config.ts) scopes generation to `observe`; [migrations](../../server/platform/database/migrations) contain generated SQL, snapshots, and the Drizzle journal. There is no independent source or notification ACL.
 
-Existing `schema_migrations` tables remain as archived history after adoption. Fresh installations use only `observe.drizzle_migrations`; the old numeric ledger is never reset or reused.
+Fresh installations start from the single generated `0000_shms_schema.sql` baseline and use `observe.drizzle_migrations`. The active migration folder contains only the current schema, its snapshot, and its journal. Historical SMTP, resource-permission, notification-read-state, and placeholder migrations are not replayed.
 
 ## Relationships and deletion
 
@@ -56,7 +56,9 @@ Each instance has a main pool of up to 12 connections and a lock pool of up to f
 
 The runner reads generated migrations through Drizzle's migration reader, obtains a schema advisory lock, and applies pending statements and their standard hash/timestamp journal entries in one transaction. Failures roll back DDL and the marker; a later call can retry. Applied SQL is immutable: modified hashes and unknown journal entries fail rather than silently changing history.
 
-A supported existing schema is adopted without recreating tables. The runner checks column types/nullability, primary/unique/foreign keys, expected checks and indexes, and foreign-key actions. Equivalent historical key/constraint names are aligned to the Drizzle model so future generated migrations can address them reliably. The initial SQL migration is then recorded as applied. Adoption validates the immutable first migration snapshot before applying later migrations. The Alert Hooks migration moves SMTP senders and rule recipients into typed hooks, preserves separate audiences and delivery receipts, and retires the old SMTP table/column. Retired grant/read-state tables and creator metadata are removed. Accounts, MFA, setup completion, identities, sessions, encrypted connections, dashboards, alerts, revisions, notification events, and archived migration rows remain intact. Incompatible schemas fail transactionally without recording a baseline or resetting data.
+Initialization does not adopt, rename, repair, or delete historical tables. An existing journal must be an exact ordered prefix of this release's migration history. Unknown, modified, duplicate, or out-of-order entries fail before any pending statement is applied. Empty/comment-only generated migrations are rejected before they can be recorded, including during development reloads. An unjournaled populated schema also fails rather than being silently reinterpreted.
+
+This release deliberately starts a new migration baseline. Existing installations require an explicit operator-reviewed transition before deployment: create a private verified backup, compare columns/constraints/indexes against a fresh installation, align schema metadata if needed, and deliberately adopt the new baseline journal. Do not point startup at an incompatible history and expect automatic conversion. The current local installation was reconciled separately with transactional row fingerprints; all application records were retained. Historical dumps and migration files are stored privately outside the repository.
 
 ## Migration workflow
 
@@ -66,7 +68,7 @@ bun run db:check
 bun run db:migrate
 ```
 
-Generate after editing the typed schema, inspect the SQL and snapshot, then test it against an isolated PostgreSQL database before applying it. `db:check` checks migration-history consistency, not the contents of a live installation. `db:migrate` uses the same adoption-aware locked runner as startup. Never edit an applied migration or use a schema-push operation to bypass reviewed migrations. Maintain the matching encryption key and a tested backup before operational changes.
+Generate after editing the typed schema, inspect the SQL and snapshot, then test it against an isolated PostgreSQL database before applying it. `db:check` checks migration-history consistency, not the contents of a live installation. `db:migrate` uses the same locked runner as startup. Never edit an applied migration or use a schema-push operation to bypass reviewed migrations. Maintain the matching encryption key and a tested backup before operational changes.
 
 The build packages migration assets beside the server entry point. Runtime initialization works without the repository source tree. Application services receive repository ports and retain no dependency on Drizzle; dependency composition remains in `server/bootstrap`.
 

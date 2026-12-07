@@ -45,7 +45,7 @@ Typography uses Inter for body text, navigation, forms, and actions; Manrope for
 
 Mobile header actions use consistent neutral ghost buttons, including Appearance and Language.
 
-The authenticated content footer displays the public `APP_COMPANY` name on the left and a semibold “Powered By AMTI” credit on the right, with AMTI linking to `https://amti.co.id` in a new tab. Use the shared small text size, muted company text, and a semibold neutral credit prefix with a primary-blue AMTI link. Omit separators and icons, match the content's horizontal padding, and let long company names wrap on mobile. The footer follows page content inside the scroll area, sits at the bottom on short pages, and is omitted in kiosk mode. Reuse the public authentication configuration; do not expose environment files to the browser.
+The authenticated content footer displays the public `APP_COMPANY` name on the left and a semibold “Powered By AMTI” credit on the right, with AMTI linking to `https://amti.co.id` in a new tab. Use the shared small text size, muted company text, and a semibold neutral credit prefix with a primary-blue AMTI link. Omit separators and icons, match the content's horizontal padding, and let long company names wrap on mobile. The footer follows page content inside the scroll area, sits at the bottom on short pages, and remains visible in kiosk mode. Reuse the public authentication configuration; do not expose environment files to the browser.
 
 ## UI verification
 

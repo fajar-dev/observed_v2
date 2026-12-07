@@ -21,11 +21,12 @@ const conflict = (error: unknown) => (error as { statusCode: number }).statusCod
 test('fresh schema initializes all current capabilities and restarts without repairs', async () => {
   const pool = new pg.Pool({ connectionString: connection })
   const database = new PostgresDatabase(connection!)
+  const concurrent = new PostgresDatabase(connection!)
   let restarted: PostgresDatabase | undefined
 
   try {
     await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
-    await Promise.all([database.ready(), database.ready()])
+    await Promise.all([database.ready(), database.ready(), concurrent.ready()])
     assert.equal(
       (await pool.query('SELECT hash FROM observe.drizzle_migrations')).rows[0].hash,
       migrationFiles()[0]!.hash
@@ -91,211 +92,9 @@ test('fresh schema initializes all current capabilities and restarts without rep
       migrationFiles().length
     )
   } finally {
+    await concurrent.close()
     await restarted?.close()
     await database.close().catch(() => {})
-    await pool.end()
-  }
-})
-
-test('historical adoption and hook migration retain accounts, events, credentials, routes and successful deliveries', async () => {
-  const pool = new pg.Pool({ connectionString: connection })
-
-  try {
-    for (const version of [1, 2, 3, 15]) {
-      await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
-      await pool.query('CREATE SCHEMA observe')
-
-      for (const statement of migrationFiles()[0]!.sql) {
-        if (statement.trim()) {
-          await pool.query(statement)
-        }
-      }
-
-      const sourceId = randomUUID()
-      const senderId = randomUUID()
-      const userId = randomUUID()
-      const ruleId = randomUUID()
-      const secondRuleId = randomUUID()
-      const eventId = randomUUID()
-      const vault = new CredentialVault(randomBytes(32).toString('base64'))
-      const ciphertext = vault.encrypt('synthetic-smtp-secret')
-      await pool.query(
-        'INSERT INTO observe.users(id,email,name,role) VALUES($1,\'upgrade@example.test\',\'Owner\',\'admin\')',
-        [userId]
-      )
-      await pool.query('INSERT INTO observe.auth_setup(singleton) VALUES(true)')
-      await pool.query(
-        'INSERT INTO observe.data_sources(id,name,url,query_language,organization,database_name) VALUES($1,\'Sensors\',\'http://influx.example.test\',\'flux\',\'example\',\'sensors\')',
-        [sourceId]
-      )
-      await pool.query(
-        'INSERT INTO observe.smtp_accounts(id,name,host,port,security,username,password_ciphertext,from_address) VALUES($1,\'Monitoring\',\'smtp.example.test\',587,\'starttls\',\'fixture\',$2,\'alerts@example.test\')',
-        [senderId, ciphertext]
-      )
-      const config = {
-        query: 'readings',
-        range: '1h',
-        operator: 'gt',
-        reducer: 'last',
-        field: '',
-        threshold: 80,
-        emailRecipients: ['first@example.test']
-      }
-      const runtime = {
-        notificationFiring: true,
-        notifiedRecipients: ['first@example.test']
-      }
-
-      for (const [id, recipients] of [
-        [ruleId, ['first@example.test']],
-        [secondRuleId, ['second@example.test']]
-      ] as const) {
-        await pool.query(
-          'INSERT INTO observe.alert_rules(id,name,data_source_id,smtp_account_id,enabled,evaluation_interval,configuration,runtime) VALUES($1,$2,$3,$4,true,60,$5,$6)',
-          [
-            id,
-            'Preserved rule',
-            sourceId,
-            senderId,
-            {
-              ...config,
-              emailRecipients: recipients
-            },
-            runtime
-          ]
-        )
-      }
-
-      await pool.query(
-        'INSERT INTO observe.alert_notifications(id,alert_rule_id,occurred_at,payload) VALUES($1,$2,now(),$3)',
-        [eventId, ruleId, { alertName: 'Preserved event' }]
-      )
-      await pool.query(`CREATE TABLE observe.schema_migrations(version integer PRIMARY KEY);
-        INSERT INTO observe.schema_migrations VALUES(${version});
-        CREATE TABLE observe.notification_reads(user_id uuid);
-        CREATE TABLE observe.user_dashboard_permissions(user_id uuid);
-        CREATE TABLE observe.user_alert_permissions(user_id uuid);
-        CREATE TABLE observe.user_access(user_id uuid);
-        ALTER TABLE observe.dashboards ADD COLUMN created_by uuid;
-        ALTER TABLE observe.alert_rules ADD COLUMN created_by uuid;
-        ALTER TABLE observe.users RENAME CONSTRAINT users_email_unique TO users_email_key;
-        ALTER TABLE observe.dashboards RENAME CONSTRAINT dashboards_pkey TO dashboards_pkey1;
-        ALTER TABLE observe.auth_sessions RENAME CONSTRAINT auth_sessions_user_id_users_id_fk TO auth_sessions_user_id_fkey`)
-      const databases = [new PostgresDatabase(connection!), new PostgresDatabase(connection!)]
-
-      try {
-        await Promise.all(databases.map(db => db.ready()))
-        const repository = createResourceRepository(databases[0]!)
-        const hooks = await repository.list('alertHooks')
-        assert.equal(hooks.length, 2)
-
-        for (const hook of hooks) {
-          assert.equal(vault.decrypt(hook.ciphertext!), 'synthetic-smtp-secret')
-        }
-
-        const first = await repository.get('alertRules', ruleId)
-        const second = await repository.get('alertRules', secondRuleId)
-        assert.equal(first.delivery.method, 'email')
-        assert.equal(second.delivery.method, 'email')
-
-        if (first.delivery.method !== 'email' || second.delivery.method !== 'email') {
-          throw new Error('Missing migration routes')
-        }
-
-        assert.notEqual(first.delivery.emailHookId, second.delivery.emailHookId)
-        assert.deepEqual(
-          (await repository.get('alertHooks', first.delivery.emailHookId)).recipients,
-          ['first@example.test']
-        )
-        assert.deepEqual(
-          (await repository.get('alertHooks', second.delivery.emailHookId)).recipients,
-          ['second@example.test']
-        )
-        const { deliveryTargetKey } =
-          await import('~~/server/features/alert-hooks/application/alert-hook.service')
-        assert.deepEqual(first.notifiedTargets, [
-          deliveryTargetKey(first.delivery.emailHookId, 'email', 'first@example.test')
-        ])
-        assert.equal('emailRecipients' in first, false)
-        assert.equal('notifiedRecipients' in first, false)
-        assert.equal(first.notificationFiring, true)
-        assert.equal((await pool.query('SELECT id FROM observe.users')).rows[0].id, userId)
-        assert.equal(
-          (await pool.query('SELECT id FROM observe.alert_notifications')).rows[0].id,
-          eventId
-        )
-        assert.equal(
-          (await pool.query('SELECT version FROM observe.schema_migrations')).rows[0].version,
-          version
-        )
-        assert.equal(
-          (await pool.query('SELECT count(*)::integer AS count FROM observe.drizzle_migrations'))
-            .rows[0].count,
-          migrationFiles().length
-        )
-        assert.equal(
-          (await pool.query('SELECT to_regclass(\'observe.smtp_accounts\') AS relation')).rows[0]
-            .relation,
-          null
-        )
-        assert.equal(
-          (await pool.query('SELECT to_regclass(\'observe.notification_reads\') AS relation')).rows[0]
-            .relation,
-          null
-        )
-      } finally {
-        await Promise.all(databases.map(db => db.close()))
-      }
-    }
-  } finally {
-    await pool.end()
-  }
-})
-
-test('journaled SMTP baselines with historical constraint names upgrade without resetting records', async () => {
-  const pool = new pg.Pool({ connectionString: connection })
-  const database = new PostgresDatabase(connection!)
-
-  try {
-    await pool.query('DROP SCHEMA IF EXISTS observe CASCADE; CREATE SCHEMA observe')
-    const first = migrationFiles()[0]!
-
-    for (const statement of first.sql) {
-      if (statement.trim()) {
-        await pool.query(statement)
-      }
-    }
-
-    await pool.query(
-      'CREATE TABLE observe.drizzle_migrations(id serial PRIMARY KEY,hash text NOT NULL,created_at bigint)'
-    )
-    await pool.query('INSERT INTO observe.drizzle_migrations(hash,created_at) VALUES($1,$2)', [
-      first.hash,
-      first.folderMillis
-    ])
-    await pool.query(
-      'ALTER TABLE observe.alert_rules RENAME CONSTRAINT alert_rules_smtp_account_id_smtp_accounts_id_fk TO alert_rules_smtp_account_id_fkey'
-    )
-    const id = randomUUID()
-    await pool.query(
-      'INSERT INTO observe.smtp_accounts(id,name,host,port,security,from_address) VALUES($1,\'Unused sender\',\'smtp.example.test\',587,\'starttls\',\'alerts@example.test\')',
-      [id]
-    )
-    await database.ready()
-    const hook = await createResourceRepository(database).get('alertHooks', id)
-    assert.equal(hook.type, 'email')
-
-    if (hook.type === 'email') {
-      assert.deepEqual(hook.recipients, [])
-    }
-
-    assert.equal(
-      (await pool.query('SELECT count(*)::integer AS count FROM observe.drizzle_migrations'))
-        .rows[0].count,
-      migrationFiles().length
-    )
-  } finally {
-    await database.close()
     await pool.end()
   }
 })
@@ -482,7 +281,7 @@ test('failed migrations roll back their DDL and marker and can be retried withou
     folderMillis: migrationFiles()[0]!.folderMillis + 1,
     hash: 'rollback-test',
     bps: true,
-    sql: ['CREATE TABLE observe.migration_probe(id integer); SELECT 1/0;']
+    sql: ['-- Custom SQL migration file, put your code below! --']
   }
   const database = new PostgresDatabase(
     connection!,
@@ -504,6 +303,9 @@ test('failed migrations roll back their DDL and marker and can be retried withou
       revision: 1,
       panels: []
     })
+    await assert.rejects(database.ready(), { statusCode: 503 })
+    assert.deepEqual(await repository.get('dashboards', dashboard.id), dashboard)
+    pending.sql = ['CREATE TABLE observe.migration_probe(id integer); SELECT 1/0;']
     await assert.rejects(database.ready(), { statusCode: 503 })
     assert.equal(
       (await pool.query('SELECT to_regclass(\'observe.migration_probe\') AS relation')).rows[0]
@@ -539,7 +341,7 @@ test('failed migrations roll back their DDL and marker and can be retried withou
   }
 })
 
-test('incompatible existing schemas fail adoption without changing data or recording a baseline', async () => {
+test('unknown migration history fails without changing application records', async () => {
   const pool = new pg.Pool({ connectionString: connection })
   const baseline = new PostgresDatabase(connection!)
   const database = new PostgresDatabase(connection!)
@@ -553,7 +355,7 @@ test('incompatible existing schemas fail adoption without changing data or recor
       [id]
     )
     await pool.query(
-      'DROP TABLE observe.drizzle_migrations; ALTER TABLE observe.users RENAME COLUMN email TO address'
+      'INSERT INTO observe.drizzle_migrations(hash,created_at) VALUES (\'unknown-release\',9999999999999)'
     )
     await assert.rejects(database.ready(), { statusCode: 503 })
     assert.equal(
@@ -562,9 +364,9 @@ test('incompatible existing schemas fail adoption without changing data or recor
       1
     )
     assert.equal(
-      (await pool.query('SELECT to_regclass(\'observe.drizzle_migrations\') AS relation')).rows[0]
-        .relation,
-      null
+      (await pool.query('SELECT count(*)::integer AS count FROM observe.drizzle_migrations'))
+        .rows[0].count,
+      migrationFiles().length + 1
     )
   } finally {
     await database.close()

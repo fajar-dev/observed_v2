@@ -149,10 +149,20 @@ test('Appearance defaults to System, follows device changes, and remembers expli
       await theme('dark')
     }
 
+    await choose('Light')
     signedIn = false
     await page.goto(baseUrl + '/sign-in')
-    await selected('System')
-    await choose('Light')
+    await theme('light')
+    assert.equal(
+      await page
+        .getByRole('button', {
+          name: 'Appearance',
+          exact: true
+        })
+        .count(),
+      0
+    )
+    await page.emulateMedia({ colorScheme: 'dark' })
     await theme('light')
     assert.deepEqual(errors, [])
     await context.close()

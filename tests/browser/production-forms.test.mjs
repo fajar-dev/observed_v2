@@ -284,6 +284,12 @@ test(
         name: 'Import dashboard',
         exact: true
       })
+      await importer
+        .getByRole('tab', {
+          name: 'Paste',
+          exact: true
+        })
+        .click()
       const imageSource =
         'data:image/png;base64,'
         + readFileSync(new URL('../../public/icons/icon_192x192.png', import.meta.url)).toString(

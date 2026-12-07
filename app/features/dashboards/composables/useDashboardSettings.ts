@@ -25,21 +25,10 @@ export function useDashboardSettings(
     }[]
   >([])
   const settingsError = ref('')
-  const variableValues = ref<Record<string, string>>({})
-  const variableTypes = [
-    'custom',
-    'query',
-    'datasource',
-    'constant',
-    'textbox',
-    'interval'
-  ] as const
 
   function openSettings() {
     editing.value = true
-    variableValues.value = Object.fromEntries(
-      (draft.value.variables ?? []).map(variable => [variable.name, variable.values.join(', ')])
-    )
+    settingsTab.value = 'general'
     settingsError.value = ''
     settings.value = true
   }
@@ -48,15 +37,16 @@ export function useDashboardSettings(
     draft.value.variables ??= []
     let index = 1
 
-    while (draft.value.variables.some(item => item.name === 'variable' + index)) {
+    while (draft.value.variables.some(item => item.name === 'sensor' + index)) {
       index++
     }
 
     draft.value.variables.push({
-      name: 'variable' + index,
+      name: 'sensor' + index,
       label: '',
-      values: ['value'],
-      current: 'value'
+      type: 'custom',
+      values: ['Sensor-01'],
+      current: 'Sensor-01'
     })
   }
 
@@ -135,8 +125,6 @@ export function useDashboardSettings(
     versionLoading,
     versions,
     settingsError,
-    variableValues,
-    variableTypes,
     openSettings,
     addVariable,
     updateVariable,

@@ -3979,7 +3979,6 @@ components:
             - stat
             - gauge
             - bargauge
-            - pie
             - table
             - text
             - image

@@ -145,7 +145,7 @@ test(
           if (role === 'editor') {
             await page
               .getByText(
-                'Ask an administrator to connect InfluxDB before creating dashboards and alerts.',
+                'Ask an administrator to connect your sensor data source before creating dashboards and alerts.',
                 { exact: true }
               )
               .waitFor()

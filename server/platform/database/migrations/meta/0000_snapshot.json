@@ -1,9 +1,356 @@
 {
-  "id": "dfd5db85-24ca-4468-9a4c-79f6da006a63",
+  "id": "49db4344-cae8-49ec-856e-1ea989e1c819",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "observe.alert_hooks": {
+      "name": "alert_hooks",
+      "schema": "observe",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "configuration": {
+          "name": "configuration",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "credential_ciphertext": {
+          "name": "credential_ciphertext",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "alert_hooks_type_check": {
+          "name": "alert_hooks_type_check",
+          "value": "\"observe\".\"alert_hooks\".\"type\" in ('email','telegram')"
+        },
+        "alert_hooks_configuration_check": {
+          "name": "alert_hooks_configuration_check",
+          "value": "jsonb_typeof(\"observe\".\"alert_hooks\".\"configuration\") = 'object'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "observe.alert_notifications": {
+      "name": "alert_notifications",
+      "schema": "observe",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "sequence": {
+          "name": "sequence",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "alert_notifications_sequence_seq",
+            "schema": "observe",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "alert_rule_id": {
+          "name": "alert_rule_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "alert_notifications_sequence_unique": {
+          "name": "alert_notifications_sequence_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "sequence"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "alert_notifications_payload_check": {
+          "name": "alert_notifications_payload_check",
+          "value": "jsonb_typeof(\"observe\".\"alert_notifications\".\"payload\") = 'object'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "observe.alert_rules": {
+      "name": "alert_rules",
+      "schema": "observe",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_source_id": {
+          "name": "data_source_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "folder_name": {
+          "name": "folder_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_hook_id": {
+          "name": "email_hook_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telegram_hook_id": {
+          "name": "telegram_hook_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "next_evaluation_at": {
+          "name": "next_evaluation_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "evaluation_interval": {
+          "name": "evaluation_interval",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "configuration": {
+          "name": "configuration",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "runtime": {
+          "name": "runtime",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        }
+      },
+      "indexes": {
+        "alert_rules_next_evaluation": {
+          "name": "alert_rules_next_evaluation",
+          "columns": [
+            {
+              "expression": "next_evaluation_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"observe\".\"alert_rules\".\"enabled\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "alert_rules_email_hook": {
+          "name": "alert_rules_email_hook",
+          "columns": [
+            {
+              "expression": "email_hook_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"observe\".\"alert_rules\".\"email_hook_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "alert_rules_telegram_hook": {
+          "name": "alert_rules_telegram_hook",
+          "columns": [
+            {
+              "expression": "telegram_hook_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"observe\".\"alert_rules\".\"telegram_hook_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "alert_rules_data_source_id_data_sources_id_fk": {
+          "name": "alert_rules_data_source_id_data_sources_id_fk",
+          "tableFrom": "alert_rules",
+          "tableTo": "data_sources",
+          "schemaTo": "observe",
+          "columnsFrom": [
+            "data_source_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "alert_rules_folder_name_dashboard_folders_name_fk": {
+          "name": "alert_rules_folder_name_dashboard_folders_name_fk",
+          "tableFrom": "alert_rules",
+          "tableTo": "dashboard_folders",
+          "schemaTo": "observe",
+          "columnsFrom": [
+            "folder_name"
+          ],
+          "columnsTo": [
+            "name"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "alert_rules_email_hook_id_alert_hooks_id_fk": {
+          "name": "alert_rules_email_hook_id_alert_hooks_id_fk",
+          "tableFrom": "alert_rules",
+          "tableTo": "alert_hooks",
+          "schemaTo": "observe",
+          "columnsFrom": [
+            "email_hook_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "alert_rules_telegram_hook_id_alert_hooks_id_fk": {
+          "name": "alert_rules_telegram_hook_id_alert_hooks_id_fk",
+          "tableFrom": "alert_rules",
+          "tableTo": "alert_hooks",
+          "schemaTo": "observe",
+          "columnsFrom": [
+            "telegram_hook_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "alert_rules_evaluation_interval_check": {
+          "name": "alert_rules_evaluation_interval_check",
+          "value": "\"observe\".\"alert_rules\".\"evaluation_interval\" between 30 and 86400"
+        },
+        "alert_rules_configuration_check": {
+          "name": "alert_rules_configuration_check",
+          "value": "jsonb_typeof(\"observe\".\"alert_rules\".\"configuration\") = 'object'"
+        },
+        "alert_rules_runtime_check": {
+          "name": "alert_rules_runtime_check",
+          "value": "jsonb_typeof(\"observe\".\"alert_rules\".\"runtime\") = 'object'"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "observe.auth_identities": {
       "name": "auth_identities",
       "schema": "observe",
@@ -458,278 +805,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "observe.users": {
-      "name": "users",
-      "schema": "observe",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "role": {
-          "name": "role",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "enabled": {
-          "name": "enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "password_hash": {
-          "name": "password_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "realtime_alert_toasts": {
-          "name": "realtime_alert_toasts",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "mfa_enabled": {
-          "name": "mfa_enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "last_sign_in_at": {
-          "name": "last_sign_in_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "users_email_unique": {
-          "name": "users_email_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "users_email_check": {
-          "name": "users_email_check",
-          "value": "\"observe\".\"users\".\"email\" = lower(\"observe\".\"users\".\"email\")"
-        },
-        "users_role_check": {
-          "name": "users_role_check",
-          "value": "\"observe\".\"users\".\"role\" in ('admin','editor','viewer')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "observe.alert_rules": {
-      "name": "alert_rules",
-      "schema": "observe",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "data_source_id": {
-          "name": "data_source_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "folder_name": {
-          "name": "folder_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "smtp_account_id": {
-          "name": "smtp_account_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "enabled": {
-          "name": "enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "next_evaluation_at": {
-          "name": "next_evaluation_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "evaluation_interval": {
-          "name": "evaluation_interval",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "configuration": {
-          "name": "configuration",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "runtime": {
-          "name": "runtime",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        }
-      },
-      "indexes": {
-        "alert_rules_next_evaluation": {
-          "name": "alert_rules_next_evaluation",
-          "columns": [
-            {
-              "expression": "next_evaluation_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"observe\".\"alert_rules\".\"enabled\"",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "alert_rules_smtp_account": {
-          "name": "alert_rules_smtp_account",
-          "columns": [
-            {
-              "expression": "smtp_account_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"observe\".\"alert_rules\".\"smtp_account_id\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "alert_rules_data_source_id_data_sources_id_fk": {
-          "name": "alert_rules_data_source_id_data_sources_id_fk",
-          "tableFrom": "alert_rules",
-          "tableTo": "data_sources",
-          "schemaTo": "observe",
-          "columnsFrom": [
-            "data_source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "alert_rules_folder_name_dashboard_folders_name_fk": {
-          "name": "alert_rules_folder_name_dashboard_folders_name_fk",
-          "tableFrom": "alert_rules",
-          "tableTo": "dashboard_folders",
-          "schemaTo": "observe",
-          "columnsFrom": [
-            "folder_name"
-          ],
-          "columnsTo": [
-            "name"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "cascade"
-        },
-        "alert_rules_smtp_account_id_smtp_accounts_id_fk": {
-          "name": "alert_rules_smtp_account_id_smtp_accounts_id_fk",
-          "tableFrom": "alert_rules",
-          "tableTo": "smtp_accounts",
-          "schemaTo": "observe",
-          "columnsFrom": [
-            "smtp_account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "alert_rules_evaluation_interval_check": {
-          "name": "alert_rules_evaluation_interval_check",
-          "value": "\"observe\".\"alert_rules\".\"evaluation_interval\" between 30 and 86400"
-        },
-        "alert_rules_configuration_check": {
-          "name": "alert_rules_configuration_check",
-          "value": "jsonb_typeof(\"observe\".\"alert_rules\".\"configuration\") = 'object'"
-        },
-        "alert_rules_runtime_check": {
-          "name": "alert_rules_runtime_check",
-          "value": "jsonb_typeof(\"observe\".\"alert_rules\".\"runtime\") = 'object'"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "observe.dashboard_data_sources": {
       "name": "dashboard_data_sources",
       "schema": "observe",
@@ -1135,8 +1210,8 @@
       },
       "isRLSEnabled": false
     },
-    "observe.smtp_accounts": {
-      "name": "smtp_accounts",
+    "observe.users": {
+      "name": "users",
       "schema": "observe",
       "columns": {
         "id": {
@@ -1144,6 +1219,51 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "realtime_alert_toasts": {
+          "name": "realtime_alert_toasts",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "mfa_enabled": {
+          "name": "mfa_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -1152,144 +1272,34 @@
           "notNull": true,
           "default": "now()"
         },
-        "updated_at": {
-          "name": "updated_at",
+        "last_sign_in_at": {
+          "name": "last_sign_in_at",
           "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "host": {
-          "name": "host",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "port": {
-          "name": "port",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "security": {
-          "name": "security",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "username": {
-          "name": "username",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "password_ciphertext": {
-          "name": "password_ciphertext",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "from_address": {
-          "name": "from_address",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "from_name": {
-          "name": "from_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'Observed'"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "smtp_accounts_port_check": {
-          "name": "smtp_accounts_port_check",
-          "value": "\"observe\".\"smtp_accounts\".\"port\" between 1 and 65535"
-        },
-        "smtp_accounts_security_check": {
-          "name": "smtp_accounts_security_check",
-          "value": "\"observe\".\"smtp_accounts\".\"security\" in ('starttls','tls','none')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "observe.alert_notifications": {
-      "name": "alert_notifications",
-      "schema": "observe",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "sequence": {
-          "name": "sequence",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "alert_notifications_sequence_seq",
-            "schema": "observe",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "9223372036854775807",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "alert_rule_id": {
-          "name": "alert_rule_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "occurred_at": {
-          "name": "occurred_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "payload": {
-          "name": "payload",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
         }
       },
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "alert_notifications_sequence_unique": {
-          "name": "alert_notifications_sequence_unique",
+        "users_email_unique": {
+          "name": "users_email_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "sequence"
+            "email"
           ]
         }
       },
       "policies": {},
       "checkConstraints": {
-        "alert_notifications_payload_check": {
-          "name": "alert_notifications_payload_check",
-          "value": "jsonb_typeof(\"observe\".\"alert_notifications\".\"payload\") = 'object'"
+        "users_email_check": {
+          "name": "users_email_check",
+          "value": "\"observe\".\"users\".\"email\" = lower(\"observe\".\"users\".\"email\")"
+        },
+        "users_role_check": {
+          "name": "users_role_check",
+          "value": "\"observe\".\"users\".\"role\" in ('admin','editor','viewer')"
         }
       },
       "isRLSEnabled": false
