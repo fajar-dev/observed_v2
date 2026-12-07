@@ -1,3 +1,4 @@
+import { assertClientChunkBudget } from './tooling/release/client-chunk-budget'
 import { readFileSync } from 'node:fs'
 import { product } from './shared/config/product'
 
@@ -159,6 +160,18 @@ export default defineNuxtConfig({
   vite: {
     plugins: [
       {
+        name: 'observed-client-chunk-budgets',
+        enforce: 'post',
+        apply: 'build',
+        generateBundle(_options, bundle) {
+          for (const chunk of Object.values(bundle)) {
+            if (chunk.type === 'chunk') {
+              assertClientChunkBudget(chunk.fileName, chunk.code, Object.keys(chunk.modules))
+            }
+          }
+        }
+      },
+      {
         name: 'preserve-bundled-licenses',
         augmentChunkHash(chunk) {
           return licenseComments(chunk.moduleIds)
@@ -174,6 +187,25 @@ export default defineNuxtConfig({
     ],
     optimizeDeps: { include: ['beautiful-mermaid > elkjs/lib/elk.bundled.js'] },
     build: {
+      chunkSizeWarningLimit: 2000,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'documentation-layout-vendor',
+                test: /node_modules\/elkjs\//,
+                priority: 100
+              },
+              {
+                name: 'swagger-ui-vendor',
+                test: /node_modules\/swagger-ui-dist\//,
+                priority: 100
+              }
+            ]
+          }
+        }
+      },
       minify: true,
       sourcemap: false
     }
