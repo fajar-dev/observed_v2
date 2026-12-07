@@ -32,7 +32,7 @@ Separate commits by logical change, such as domain/API, UI, tests, and documenta
 
 ## Dependency installation
 
-The project installs the official Nuxt Icon package without a local dependency patch. Keep `bun.lock` committed and verify dependency changes with `bun install --frozen-lockfile` and `bun run build` in a clean checkout. The cross-spawn override resolves to the patched 7.1.x series for GHSA-ghv9-86vm-4v8m; keep the lockfile and dependency audit aligned when updating it.
+The project installs the official Nuxt Icon package without a local dependency patch. Keep `bun.lock` committed and verify dependency changes with `bun install --frozen-lockfile` and `bun run build` in a clean checkout. The minimatch override resolves to patched 11.0.10 for GHSA-3924-r96c-gp9w. The cross-spawn override resolves to the patched 7.1.x series for GHSA-ghv9-86vm-4v8m; keep the lockfile and dependency audit aligned when updating it.
 
 Nuxt Icon 2.6.3 may emit `NDT_DEP_0005` during preparation and build because its DevTools tab uses the deprecated `addCustomTab` API. Nuxt DevTools v4 retains a compatibility shim; this warning does not fail installation or the production build. Track the [upstream migration](https://nuxt.com/modules/devtools/module-migration#ndt_dep_0005) when updating the dependency rather than modifying installed packages or suppressing warnings.
 
