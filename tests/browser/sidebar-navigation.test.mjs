@@ -41,6 +41,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       if (path === 'auth/config') {
         return route.fulfill({
           json: {
+            company: 'Example Structural Monitoring Indonesia',
             setupRequired: false,
             providers: []
           }
@@ -183,6 +184,30 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
         assert.equal(frameBounds.width, width)
       }
 
+      const footer = page.locator('[data-application-footer]')
+      await footer.getByText('Example Structural Monitoring Indonesia', { exact: true }).waitFor()
+      const provider = footer.getByRole('link', {
+        name: 'AMTI',
+        exact: true
+      })
+      assert.equal(await provider.getAttribute('href'), 'https://amti.co.id')
+      assert.equal(await provider.getAttribute('target'), '_blank')
+      assert.match(await provider.getAttribute('rel'), /noopener/)
+      assert.equal(
+        await footer
+          .locator('p')
+          .last()
+          .evaluate(el => getComputedStyle(el).fontWeight),
+        '600'
+      )
+      assert.notEqual(
+        await provider.evaluate(el => getComputedStyle(el).color),
+        await footer
+          .locator('p')
+          .last()
+          .evaluate(el => getComputedStyle(el).color)
+      )
+
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.screenshot({ path: '/tmp/observed-header-docs-' + width + '.png' })
     }
@@ -302,6 +327,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
     await page.goto(baseUrl + '/dashboards/' + state.dashboard.id + '?kiosk=1', {
       waitUntil: 'load'
     })
+    assert.equal(await page.locator('[data-application-footer]').count(), 0)
     await page
       .getByRole('button', {
         name: 'Exit kiosk',

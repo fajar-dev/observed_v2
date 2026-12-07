@@ -93,10 +93,12 @@ const groups = computed(() => [
         />
       </UTooltip>
       <AppearanceMenu
+        variant="ghost"
         size="sm"
         class="lg:hidden"
       />
       <LanguageMenu
+        variant="ghost"
         size="sm"
         class="lg:hidden"
       />

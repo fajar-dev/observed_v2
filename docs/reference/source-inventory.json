@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 346,
+  "runtimeModules": 349,
   "styleSheets": 7,
   "featureModules": [
     "alert-hooks",
@@ -40,7 +40,7 @@
     },
     {
       "path": "app/assets/styles/auth.css",
-      "lines": 267,
+      "lines": 286,
       "reachable": null
     },
     {
@@ -150,7 +150,7 @@
     },
     {
       "path": "app/features/auth/components/AuthBanner.vue",
-      "lines": 28,
+      "lines": 29,
       "reachable": true
     },
     {
@@ -165,12 +165,17 @@
     },
     {
       "path": "app/features/auth/components/AuthProviderButton.vue",
-      "lines": 73,
+      "lines": 74,
       "reachable": true
     },
     {
-      "path": "app/features/auth/components/AuthSensorCharts.vue",
-      "lines": 225,
+      "path": "app/features/auth/components/AuthSignalChart.vue",
+      "lines": 113,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/AuthSignalPreview.vue",
+      "lines": 71,
       "reachable": true
     },
     {
@@ -191,6 +196,11 @@
     {
       "path": "app/features/auth/components/ProfileSessions.vue",
       "lines": 133,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/composables/useAuthSignalAnimation.ts",
+      "lines": 44,
       "reachable": true
     },
     {
@@ -645,7 +655,7 @@
     },
     {
       "path": "app/layouts/application.vue",
-      "lines": 37,
+      "lines": 40,
       "reachable": true
     },
     {
@@ -749,8 +759,13 @@
       "reachable": true
     },
     {
+      "path": "app/shared/components/layout/ApplicationFooter.vue",
+      "lines": 26,
+      "reachable": true
+    },
+    {
       "path": "app/shared/components/layout/ApplicationHeader.vue",
-      "lines": 119,
+      "lines": 121,
       "reachable": true
     },
     {
