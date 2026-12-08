@@ -25,7 +25,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 
 ## User guides
 
-Start with the [complete illustrated user guide](guides/user-manual.md) for the full workflow. Use [Dashboard design and sensor maps](guides/dashboard-design.md) for appearance and image-based sensors, and [Daily monitoring and handover](guides/daily-monitoring.md) for an operator checklist.
+Start with the [complete illustrated user guide](guides/user-manual.md) for the full workflow. Use [Dashboard design and sensor maps](guides/dashboard-design.md) for appearance, geographic maps and image-based sensors, and [Daily monitoring and handover](guides/daily-monitoring.md) for an operator checklist.
 
 1. [Getting started and navigation](guides/getting-started.md)
 2. [Overview and dashboard library](guides/overview-and-library.md)

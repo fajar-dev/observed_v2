@@ -4,7 +4,7 @@ Use this guide to make a monitoring dashboard readable, consistent, and easy to 
 
 ## Plan the information before styling
 
-Write down what the reader must answer: the current reading, a recent trend, a comparison, or a sensor's position. Use a Metric for a summary, Time series for changes, a Table for exact rows, and a Sensor map for positions on an image. Keep different engineering quantities identifiable with explicit labels and units.
+Write down what the reader must answer: the current reading, a recent trend, a comparison, or a sensor's position. Use a Metric for a summary, Time series for changes, a Table for exact rows, and a Sensor map for geographic locations or positions on an image. Keep different engineering quantities identifiable with explicit labels and units.
 
 For example, a useful layout can contain a structure image with markers, two trend panels, and a row of summary metrics. Do not add extra panels solely to fill empty space. A compact display still needs readable legends and enough chart height.
 
@@ -90,18 +90,18 @@ Keep labels and values available alongside color. Panel thresholds are display s
 | Bar gauge | Solid, gradient, segmented | Different automatic ranges presented as direct comparisons |
 | Table | Stripes, cell sizing, colored text/background, reading bars | Too many narrow columns with unreadable labels |
 | Text / Image | Text alignment/size; image fit or cover | Cropping important plan edges |
-| Sensor map | Shapes, labels, bound readings, image coordinates | Treating a picture as a surveyed geographic model |
+| Sensor map | Shapes, labels, bound readings, geographic or image coordinates | Treating a picture as a surveyed geographic model |
 
 ## Add a sensor map step by step
 
 ![Sensor map editor with a fictional plan and a bound sensor marker](../assets/screenshots/sensor-map-editor.png)
 
-Sensor maps put returned readings over a photo, schematic, or plan. They do not create geographic coordinates or a three-dimensional structural model.
+Sensor maps show returned readings over OpenStreetMap or an uploaded photo, schematic or plan. Choose **Map background** first. Geographic maps use verified latitude/longitude; image plans retain percentage coordinates. Neither mode creates a three-dimensional structural model. See [OpenStreetMap controls](panels-and-queries.md#openstreetmap) for geographic setup.
 
 1. Add a panel and select **Sensor map**.
 2. Choose the InfluxDB source and query the sensors needed for this plan.
 3. Run the query; verify that the series labels identify the intended sensors.
-4. Under image options, upload the plan or enter its direct HTTP/HTTPS image URL.
+4. Choose **Image or plan** under **Map background**, then upload the plan or enter its direct HTTP/HTTPS image URL.
 5. Add useful alternative text.
 6. Choose **Add sensor marker**.
 7. Give it a recognizable **Marker label** and choose its **Sensor series**.

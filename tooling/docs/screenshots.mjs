@@ -1,3 +1,4 @@
+import { mockMapTiles } from '../../tests/browser/support/map-tiles.mjs'
 import { fulfillApi } from '../../tests/browser/support/api-fixture.mjs'
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -290,6 +291,7 @@ try {
 
     return fulfillApi(route, { json: records[path] })
   })
+  await mockMapTiles(context)
   const page = await context.newPage()
   page.on('pageerror', error => issues.push(error.message))
 
@@ -565,6 +567,18 @@ try {
   await page
     .getByRole('option', {
       name: 'Sensor map',
+      exact: true
+    })
+    .click()
+  await panelEditor
+    .getByRole('combobox', {
+      name: 'Map background',
+      exact: true
+    })
+    .click()
+  await page
+    .getByRole('option', {
+      name: 'Image or plan',
       exact: true
     })
     .click()

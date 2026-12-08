@@ -28,7 +28,7 @@ You can combine multiple queries in a panel when you need to compare related met
 | Table | Detailed results |
 | Text | Notes and context |
 | Image | Photos, diagrams, and plans |
-| Sensor map | Live readings positioned on a structure photo or plan |
+| Sensor map | Live readings positioned on OpenStreetMap or a structure photo/plan |
 
 Use clear titles and units that match the data. Adjust colors, legends, decimals, and thresholds to make values easier to read. Display thresholds affect panel appearance; create an alert rule separately if you also want notifications.
 
@@ -64,9 +64,17 @@ Apply the panel, then save the dashboard. Preview changes do not change the unde
 
 ## Sensor maps
 
-Choose **Sensor map**, select an InfluxDB source and run a query returning the sensors to display. Upload a structure photo/plan or use an image URL. Choose **Add sensor marker**, bind its **Sensor series**, then click the image in the preview to position it. **Place on image** repositions an existing marker. Percentage coordinates allow precise adjustments and remain attached to the image when the panel is resized or letterboxed.
+Choose **Sensor map**, select an InfluxDB source and run a query returning the sensors to display. **Map background** offers **OpenStreetMap** or **Image or plan**. New empty maps start with OpenStreetMap; existing image plans keep their percentage coordinates. For a plan, upload a structure photo/plan or use an image URL. Choose **Add sensor marker**, bind its **Sensor series**, then click the image in the preview to position it. **Place on image** repositions an existing marker. Percentage coordinates allow precise adjustments and remain attached to the image when the panel is resized or letterboxed.
 
-Each marker has a label and circle, square, diamond or triangle shape. It displays the chosen calculation with the field's unit, decimals, value mappings and threshold colors. Toggle **Show marker labels** for a compact view; hovering/focusing a marker still reveals its reading. Missing series display a dash instead of a fabricated reading. Up to 50 markers can be configured per panel. The series selector includes all sensors returned by the query; the 50-marker limit does not hide later sensor series. The image remains fully visible; sensor maps do not crop the plan. These are image-based plans, not geographic or 3D models.
+Each marker has a label and circle, square, diamond or triangle shape. It displays the chosen calculation with the field's unit, decimals, value mappings and threshold colors. Toggle **Show marker labels** for a compact view; hovering/focusing a marker still reveals its reading. Missing series display a dash instead of a fabricated reading. Up to 50 markers can be configured per panel. The series selector includes all sensors returned by the query; the 50-marker limit does not hide later sensor series. The image remains fully visible; sensor maps do not crop the plan. Image mode uses percentages rather than geographic coordinates. Neither mode creates a 3D structural model.
+
+### OpenStreetMap
+
+Set the initial latitude, longitude and zoom, or pan/zoom the preview and choose **Use current map view**. Add a sensor marker and click the map, or enter both **Latitude** and **Longitude**. Dragging a marker in the editor updates its coordinates; viewing a saved dashboard does not move markers. **Fit sensor markers** changes the current view without saving it. Zoom buttons and touch gestures work; mouse-wheel zoom is disabled so scrolling a dashboard does not unexpectedly zoom a map.
+
+Markers require verified coordinates before applying an OpenStreetMap panel; the editor never invents coordinates from sensor names or image percentages. Up to 50 markers retain live calculations, mappings and threshold colors. Coordinates and viewport remain in dashboard JSON, revisions and native imports. See the [geographic example](../examples/geographic-dashboard.json).
+
+**Tile server** can point to a browser-accessible OSM-derived tile endpoint using `{z}`, `{x}` and `{y}`. Leave it blank for the standard OpenStreetMap endpoint. Additional provider credit is plain text; OpenStreetMap attribution remains visible. Standard public tiles require internet access and have no service guarantee; for an isolated installation, provide a reachable tile server containing the required map data. Do not put credentials in a tile URL or bulk-download public OSM tiles. See the [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/). Snapshot export of custom tiles also requires the provider to permit browser CORS access.
 
 ## Image panels
 

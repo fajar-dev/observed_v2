@@ -46,6 +46,7 @@ for (const file of markdown) {
 
 const examples = {
   'dashboard': dashboardSchema,
+  'geographic-dashboard': dashboardSchema,
   'query': querySchema,
   'alert-rule': alertRuleSchema,
   'no-data-alert': alertRuleSchema,

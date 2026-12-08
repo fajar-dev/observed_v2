@@ -247,3 +247,8 @@ Session list items contain `id`, `createdAt`, `current`, and `userAgent`; there 
 ## Activity history
 
 `GET /api/activity-logs?q=&page=1&limit=10` returns `ActivityPage` with items/pagination. Optional `area`, `outcome` (`success`/`failure`), `actorId` (UUID), and inclusive ISO timestamp `from`/`to` filters are evaluated in PostgreSQL. `sort=updated` means event time; `order=desc` is newest first. Repeated/unknown/invalid parameters or a reversed range return 422. Every item embeds its actor snapshot (or null for unauthenticated attempts), with no redundant actorId. Resource UUID, route template, method, status and outcome are metadata only. No saved credentials, request bodies, URL query parameters or raw errors are returned. The read endpoint is Admin-only; no edit/delete API is provided. Browser export reports accept only exportJson/exportPng/exportSvg/exportCsv and an optional resourceId, never a caller-supplied actor or message.
+
+
+## Geographic sensor maps
+
+Sensor-map panels accept `mapMode` (`openstreetmap` or `image`), optional `mapViewport` (`latitude`, `longitude`, integer `zoom` 2–19), optional HTTP/HTTPS `mapTileUrl` containing `{z}/{x}/{y}` placeholders, and plain-text `mapTileCredit`. Geographic markers use paired `latitude` (−85 to 85) and `longitude` (−180 to 180), retaining separate image `x/y` percentages. OpenStreetMap mode requires coordinates for every saved marker; incomplete/out-of-range values and unsafe tile URLs fail normal dashboard validation. Existing image-map JSON remains supported. Options are stored in the existing dashboard JSON/revision structure; no new endpoint or SQL migration is required. See the [validated example](../examples/geographic-dashboard.json).

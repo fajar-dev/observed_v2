@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 409,
+  "runtimeModules": 414,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -63,7 +63,7 @@
     },
     {
       "path": "app/assets/styles/visualizations.css",
-      "lines": 94,
+      "lines": 103,
       "reachable": null
     },
     {
@@ -582,6 +582,16 @@
       "reachable": true
     },
     {
+      "path": "app/features/panels/components/PanelGeographicMap.vue",
+      "lines": 218,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/PanelGeographicMapOptions.vue",
+      "lines": 92,
+      "reachable": true
+    },
+    {
       "path": "app/features/panels/components/PanelImage.vue",
       "lines": 45,
       "reachable": true
@@ -589,6 +599,11 @@
     {
       "path": "app/features/panels/components/PanelImageOptions.vue",
       "lines": 181,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/PanelImageSensorMap.vue",
+      "lines": 144,
       "reachable": true
     },
     {
@@ -608,12 +623,12 @@
     },
     {
       "path": "app/features/panels/components/PanelSensorMap.vue",
-      "lines": 165,
+      "lines": 23,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelSensorMapOptions.vue",
-      "lines": 123,
+      "lines": 172,
       "reachable": true
     },
     {
@@ -638,12 +653,17 @@
     },
     {
       "path": "app/features/panels/composables/usePanelEditor.ts",
-      "lines": 242,
+      "lines": 247,
       "reachable": true
     },
     {
       "path": "app/features/panels/composables/useSensorMapPlacement.ts",
-      "lines": 35,
+      "lines": 49,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/composables/useSensorMapReadings.ts",
+      "lines": 34,
       "reachable": true
     },
     {
@@ -2008,7 +2028,7 @@
     },
     {
       "path": "shared/domain/dashboard-design.ts",
-      "lines": 66,
+      "lines": 74,
       "reachable": true
     },
     {
@@ -2028,7 +2048,7 @@
     },
     {
       "path": "shared/domain/design-catalog.ts",
-      "lines": 684,
+      "lines": 686,
       "reachable": true
     },
     {
@@ -2048,7 +2068,7 @@
     },
     {
       "path": "shared/domain/panel.ts",
-      "lines": 231,
+      "lines": 247,
       "reachable": true
     },
     {
@@ -2059,6 +2079,11 @@
     {
       "path": "shared/domain/query.ts",
       "lines": 85,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/sensor-map.ts",
+      "lines": 79,
       "reachable": true
     },
     {
