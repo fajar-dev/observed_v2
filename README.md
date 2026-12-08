@@ -23,7 +23,7 @@ Configure `DATABASE_URL` and `OBSERVE_SECRET_KEY` in your private `.env`. The ke
 bun run dev
 ```
 
-Open [Observed](http://localhost:3000). Create the first administrator at `/sign-in`, then configure data sources and optional Alert Hooks through Configuration. Setup runs once per application database. Connecting a source does not create sample measurements.
+Open [Observed](http://localhost:3000). Create the first administrator at `/sign-in`, then configure data sources and optional Alert Hooks through Settings. Setup runs once per application database. Connecting a source does not create sample measurements.
 
 Use `PORT` in `.env` to choose a different local port. Restart the development process after changing environment settings. Stop it with Ctrl+C.
 
@@ -53,11 +53,14 @@ The build prepares `.output` and verifies that source maps are absent. `bun run 
 
 Open `/docs` for bundled guides or `/swagger` for the local API reference. Documentation is rebuilt with the application.
 
+- [Complete illustrated user guide](docs/guides/user-manual.md)
+- [Dashboard design and sensor maps](docs/guides/dashboard-design.md)
+- [Daily monitoring and handover](docs/guides/daily-monitoring.md)
 - [Documentation index](docs/README.md)
 - [Architecture](docs/architecture/overview.md)
-- [Environment settings](docs/configuration/environment.md)
-- [Data sources](docs/configuration/data-sources.md)
-- [Email](docs/configuration/alert-hooks.md)
+- [Environment settings](docs/settings/environment.md)
+- [Data sources](docs/settings/data-sources.md)
+- [Email](docs/settings/alert-hooks.md)
 - [Contributing](docs/development/contributing.md)
 - [Security](docs/security.md)
 

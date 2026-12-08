@@ -2,6 +2,8 @@
 
 ## Sign in
 
+![Sign-in with local and optional provider choices, using demonstration branding](../assets/screenshots/sign-in.png)
+
 On desktop, the sign-in form is on the left and a SHMS sensor-dashboard banner is on the right. The same layout supports first-administrator setup and MFA verification. The banner presents five static illustrative sensor charts and readings, without motion or live data requests. Mobile keeps the form full-width. A larger AMTI logo sits at the far left of the form area, without an adjacent wordmark or divider. Authentication pages omit Appearance and Language controls while retaining the saved browser preferences.
 
 Use your email and password, or an enabled Google or Microsoft sign-in option. If you do not have access, ask an administrator to create an account.
@@ -32,7 +34,7 @@ These options appear only when enabled by an administrator. To link an existing 
 
 New accounts created through an enabled provider can immediately view all dashboards, alerts, and notifications. Their role determines whether they can edit content or administer the installation.
 
-Administrators can find provider setup details in the [environment reference](../configuration/environment.md).
+Administrators can find provider setup details in the [environment reference](../settings/environment.md).
 
 
 **Profile → Notifications → Alert pop-ups** also controls the chime for new events. Use **Test sound** to check playback; a click or key press is required to unlock browser audio. See [Notifications](notifications.md#notification-sound).
@@ -98,4 +100,4 @@ A browser label is a clue, not proof of the physical device or person. If you su
 | Provider sign-in does not link an existing account | Sign in with the existing method first, then link the provider from Profile |
 | Setup page unavailable | The installation already has its first administrator; sign in or contact that administrator |
 
-See the [administrator environment reference](../configuration/environment.md) for provider setup, and [users and access](users-and-roles.md) for the role matrix.
+See the [administrator environment reference](../settings/environment.md) for provider setup, and [users and access](users-and-roles.md) for the role matrix.

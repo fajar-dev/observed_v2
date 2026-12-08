@@ -27,7 +27,7 @@ Use a dedicated QA database for built-server verification. Keep the application 
 curl --fail http://localhost:3000/health
 ```
 
-Inspect terminal output and test source/SMTP connections through Configuration. Never include environment secrets, credentials, password hashes, tokens, or raw cookies in issue reports.
+Inspect terminal output and test source/SMTP connections through Settings. Never include environment secrets, credentials, password hashes, tokens, or raw cookies in issue reports.
 
 ## Runtime behavior
 

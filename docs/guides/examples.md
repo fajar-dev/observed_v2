@@ -71,7 +71,7 @@ Removing a row keeps its panels. Removing a panel changes the draft until the da
 10. Return the test reading to normal and verify a recovery.
 11. Pause or remove the test rule when finished.
 
-**Preview condition** never sends notifications. **Evaluate now** can send real notifications. Do not replace live limits just to produce a screenshot or delivery test. Missing data and query errors are not recovery. See [alerts](alerts.md) and [alert delivery](../configuration/alert-hooks.md).
+**Preview condition** never sends notifications. **Evaluate now** can send real notifications. Do not replace live limits just to produce a screenshot or delivery test. Missing data and query errors are not recovery. See [alerts](alerts.md) and [alert delivery](../settings/alert-hooks.md).
 
 ## Move a dashboard to another installation
 

@@ -1,15 +1,17 @@
 # Getting started
 
+For the full illustrated workflow, read the [complete user guide](user-manual.md).
+
 ## First administrator
 
 1. Start Observed using [local installation](../installation/local.md).
 2. Open `/sign-in` and create the first administrator. Setup is available only before the installation has been initialized.
-3. Add a data source through **Configuration → Data sources** and test the connection.
+3. Add a data source through **Settings → Data sources** and test the connection.
 4. Create a dashboard through **Dashboards → New dashboard → Create new**.
 5. Add a panel, choose its source, build or write a query, run the preview, and configure its visualization and units.
 6. Apply the panel and **Save** the dashboard. Layout changes are not persistent until the dashboard is saved.
 7. Create a rule in **Alerts** using a verified numeric query, preview the condition, choose a threshold/schedule, and save.
-8. Optionally add an Alert Hook in Configuration, then select it and add recipient email addresses on the rule.
+8. Optionally add an Email or Telegram Alert Hook and its recipients in Settings, then select that hook on the rule.
 9. Add accounts through **Users**, and select Admin, Editor, or Viewer roles.
 
 ## Existing users
@@ -37,7 +39,7 @@ Have the installation address and your sign-in details ready. You do not need to
 | Change an existing resource | Admin or Editor role |
 | Connect data or email | Admin role and the connection details |
 | Receive in-app alerts | Any signed-in account; no delivery configuration |
-| Receive email alerts | Your email included in a rule's recipient list |
+| Receive email alerts | Your email included in the Email hook selected by the rule |
 
 ## Find your way around
 
@@ -47,10 +49,10 @@ Have the installation address and your sign-in details ready. You do not need to
 
 | Area | Use it to |
 | --- | --- |
-| Overview | Return to recent dashboards and review alert activity |
+| Overview | Return to recent dashboards and review resource counts |
 | Dashboards | Search, organize, open, and create dashboards |
 | Alerts | Review conditions, current states, and evaluation history |
-| Configuration | Manage data sources and Alert Hooks as an Admin |
+| Settings | Manage data sources and Alert Hooks as an Admin |
 | Users | Manage accounts and roles as an Admin |
 | Search in the header | Find available pages and dashboards |
 | Documentation in the desktop sidebar footer or mobile header | Open Docs in a new tab |
@@ -80,4 +82,4 @@ Before leaving an editor, check whether you applied a panel and saved its parent
 
 ## Continue by task
 
-Read [dashboard layouts](dashboards.md) for rows and kiosk, [panels](panels-and-queries.md) for query and display choices, [alerts](alerts.md) for automatic checks, and [notifications](notifications.md) for delivery and read status. [Step-by-step examples](examples.md) combine these tasks into complete workflows.
+Read [dashboard layouts](dashboards.md) for rows and kiosk, [panels](panels-and-queries.md) for query and display choices, [alerts](alerts.md) for automatic checks, and [notifications](notifications.md) for event history, pop-ups, and sound. [Step-by-step examples](examples.md) combine these tasks into complete workflows.

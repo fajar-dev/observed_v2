@@ -99,7 +99,7 @@ if (new Set(documented).size !== documented.length) {
   issues.push('Duplicate API catalog endpoint')
 }
 
-const environment = fs.readFileSync(path.join(root, 'docs/configuration/environment.md'), 'utf8')
+const environment = fs.readFileSync(path.join(root, 'docs/settings/environment.md'), 'utf8')
 
 for (const template of ['.env.example']) {
   for (const [, key] of fs

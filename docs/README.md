@@ -10,8 +10,8 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 
 | Audience | Start here | Continue with |
 | --- | --- | --- |
-| Users | [Introduction](introduction.md), [getting started](guides/getting-started.md) | Dashboards, panels, alerts, notifications |
-| Administrators | [Local installation](installation/local.md) | Configuration, accounts, permissions, operations |
+| Users | [Complete illustrated user guide](guides/user-manual.md), [Introduction](introduction.md), [getting started](guides/getting-started.md) | Dashboards, panels, alerts, notifications |
+| Administrators | [Local installation](installation/local.md) | Settings, accounts, permissions, operations |
 | Developers | [Architecture](architecture/overview.md), [contributing](development/contributing.md) | Database, API, contracts, testing |
 | AI coding agents | [AI guide](ai/README.md), [repository rules](../AGENTS.md) | Source map, invariants, verification workflow |
 
@@ -19,11 +19,13 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 
 - [Purpose, capabilities, and limitations](introduction.md)
 - [Local installation and production builds](installation/local.md)
-- [Environment reference](configuration/environment.md)
-- [Configuration: InfluxDB](configuration/data-sources.md)
-- [Configuration: Alert Hooks](configuration/alert-hooks.md)
+- [Environment reference](settings/environment.md)
+- [Settings: InfluxDB](settings/data-sources.md)
+- [Settings: Alert Hooks](settings/alert-hooks.md)
 
 ## User guides
+
+Start with the [complete illustrated user guide](guides/user-manual.md) for the full workflow. Use [Dashboard design and sensor maps](guides/dashboard-design.md) for appearance and image-based sensors, and [Daily monitoring and handover](guides/daily-monitoring.md) for an operator checklist.
 
 1. [Getting started and navigation](guides/getting-started.md)
 2. [Overview and dashboard library](guides/overview-and-library.md)
@@ -37,7 +39,8 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 10. [Sign-in, profile, MFA, sessions, Google, and Microsoft](guides/authentication.md)
 11. [Step-by-step examples](guides/examples.md)
 12. [User troubleshooting](guides/troubleshooting.md)
-13. [Terms and concepts](guides/glossary.md)
+13. [Activity log](guides/activity-log.md)
+14. [Terms and concepts](guides/glossary.md)
 
 ## Find the right guide
 
@@ -48,7 +51,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 | Choose chart colors, units, mappings, or table fields | [Panel editor](guides/panels-and-queries.md) |
 | Switch devices or sources using a filter | [Variables](guides/variables.md) |
 | Bring a dashboard from another installation | [JSON import](guides/json-import.md) |
-| Monitor a condition and receive alerts | [Alerts](guides/alerts.md), [Alert Hooks](configuration/alert-hooks.md) |
+| Monitor a condition and receive alerts | [Alerts](guides/alerts.md), [Alert Hooks](settings/alert-hooks.md) |
 | Read events or turn off pop-ups | [Notifications](guides/notifications.md) |
 | Manage account access | [Users and roles](guides/users-and-roles.md) |
 | Set up an authenticator or change my password | [Sign-in and Profile](guides/authentication.md) |

@@ -61,7 +61,7 @@ Example: `GET /api/dashboards?q=strain&page=2&limit=10&sort=name&order=asc`.
 | --- | --- |
 | `q` | Trimmed, case-insensitive literal substring, at most 200 characters; `%`, `_`, and backslashes are escaped rather than treated as SQL search operators. |
 | `page` | One-based integer, default 1, maximum 1,000,000. |
-| `limit` | Integer from 1 through 100, default 25. There is no unlimited mode. |
+| `limit` | Integer from 1 through 100, default 10. There is no unlimited mode. |
 | `sort` | `updated` (default), `name`, or `created`; sessions use their creation time for `updated`. |
 | `order` | `desc` (default) or `asc`. Every sort has an ID tie-breaker; the requesting session sorts first in the sessions list. |
 
@@ -77,7 +77,7 @@ Select catalogs are intentionally **unpaged arrays**, with no `q`, `page`, `limi
 | `GET /alert-hooks/options` | `id`, `name`, `type`, `recipientCount`; no recipients or transport settings. |
 | `GET /dashboard-folders/options` | `id`, `name`; no table timestamps or dashboard definitions. |
 
-Dashboard list items are `DashboardSummary`: `id`, `name`, `description`, `folder`, `revision`, and `updatedAt`. They exclude panels, queries, variables, rows, and import metadata. Opening, duplicating, or exporting a dashboard fetches `GET /dashboards/:id`. Overview uses `GET /overview` for counts and four recent summaries. Header search requests at most ten matching summaries and never fetches dashboard details for breadcrumbs.
+Dashboard list items are `DashboardSummary`: `id`, `name`, `description`, `folder`, `revision`, and `updatedAt`. They exclude panels, queries, variables, rows, and import metadata. Opening, duplicating, or exporting a dashboard fetches `GET /dashboards/:id`. Overview uses `GET /overview?recent=<comma-separated UUIDs>` for counts and up to four recently opened summaries. The optional parameter accepts up to 20 UUIDs in browser visit order. Missing slots are filled with newest-created unvisited dashboards; deleted IDs are ignored; repeated, malformed and unsupported parameters return 422. Header search requests at most ten matching summaries and never fetches dashboard details for breadcrumbs.
 
 Alert summaries omit query text, variables, and evaluation history. Their `dataSource` contains `id` and `name`; a second `dataSourceId` is not returned. Editing or changing a rule fetches its current detail first. Dashboard-version lists contain metadata; a selected version snapshot loads from `GET /dashboards/:id/versions/:versionId`, without repeating the parent dashboard ID. Commands use relation IDs when no expanded relation is present. Secret hashes, ciphertext, delivery receipts, and refresh tokens never belong in public resource lists.
 
@@ -89,6 +89,8 @@ Alert summaries omit query text, variables, and evaluation history. Their `dataS
 | --- | --- | --- | --- |
 | `GET /api/data-sources/options` | Signed-in | All compact source choices, without pagination | [handler](../../server/api/data-sources/options.get.ts) |
 | `GET /api/dashboard-folders/options` | Signed-in | All folder IDs/names, without pagination | [handler](../../server/api/dashboard-folders/options.get.ts) |
+| `GET /api/activity-logs` | Admin | Paginated user activity with q/page/limit, area, outcome, actorId, from/to and chronological order | [handler](../../server/api/activity-logs/index.get.ts) |
+| `POST /api/activity-logs/events` | Signed-in | Report a bounded browser export action; actor comes from session | [handler](../../server/api/activity-logs/events.post.ts) |
 | `GET /api/overview` | Signed-in | Counts and four recent DashboardSummary records | [handler](../../server/api/overview.get.ts) |
 | `GET /api/dashboards/:id/versions/:versionId` | View dashboard | One selected version snapshot, scoped to its parent | [handler](../../server/api/dashboards/[id]/versions/[versionId].get.ts) |
 | `GET /health` | Public | Database/migration readiness; 200 ok or 503 unavailable | [handler](../../server/routes/health.get.ts) |
@@ -241,3 +243,7 @@ bun run docs:check
 Do not edit generated `swagger.yml` by hand. Checks compare all current handler signatures, unique operation IDs, runtime public-route policy, request examples, component references, generated artifact drift and OpenAPI syntax. They run offline without accessing an application database or resolving remote specification references. CI rejects missing/stale operations or schemas. Run the production Swagger browser test after UI/transport changes.
 
 Session list items contain `id`, `createdAt`, `current`, and `userAgent`; there is no absolute `expiresAt` field. Access tokens expire after 600 seconds and refresh tokens rotate on use. Server sessions have no absolute or inactivity deadline; current account state and revocation remain authoritative.
+
+## Activity history
+
+`GET /api/activity-logs?q=&page=1&limit=10` returns `ActivityPage` with items/pagination. Optional `area`, `outcome` (`success`/`failure`), `actorId` (UUID), and inclusive ISO timestamp `from`/`to` filters are evaluated in PostgreSQL. `sort=updated` means event time; `order=desc` is newest first. Repeated/unknown/invalid parameters or a reversed range return 422. Every item embeds its actor snapshot (or null for unauthenticated attempts), with no redundant actorId. Resource UUID, route template, method, status and outcome are metadata only. No saved credentials, request bodies, URL query parameters or raw errors are returned. The read endpoint is Admin-only; no edit/delete API is provided. Browser export reports accept only exportJson/exportPng/exportSvg/exportCsv and an optional resourceId, never a caller-supplied actor or message.

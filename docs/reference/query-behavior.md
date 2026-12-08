@@ -67,7 +67,7 @@ An interrupted upstream body or malformed InfluxDB response is reported as a gat
 
 ## Query capacity and rendering
 
-The default per-query limits are 50,000 rows, 32 MiB of upstream response data, and 30 seconds. Environment settings can raise these to 250,000 rows, 128 MiB, and 120 seconds; see [query capacity](../configuration/environment.md#query-capacity). Results include the active `rowLimit`; `truncated` means only part of the result was returned. Limits apply across all returned series, rather than separately per series. A byte-limit or timeout failure is an error, not a successful partial response. Alerts reject truncated data.
+The default per-query limits are 50,000 rows, 32 MiB of upstream response data, and 30 seconds. Environment settings can raise these to 250,000 rows, 128 MiB, and 120 seconds; see [query capacity](../settings/environment.md#query-capacity). Results include the active `rowLimit`; `truncated` means only part of the result was returned. Limits apply across all returned series, rather than separately per series. A byte-limit or timeout failure is an error, not a successful partial response. Alerts reject truncated data.
 
 Line and unstacked area charts reduce drawing work to screen resolution with first/minimum/maximum/last samples per time bucket. This is a rendering optimization: the received rows, metric calculations, legends, inspector data, and table remain original. Sample times and peak values are retained; detail between plotted points can be omitted. Zoom into a shorter time range to inspect individual samples. Bars and stacked charts retain their original geometry without this reduction. Large tables use virtual scrolling rather than stopping at the first 500 rows.
 

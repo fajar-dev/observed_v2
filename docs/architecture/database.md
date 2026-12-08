@@ -8,7 +8,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | --- | --- |
 | `drizzle_migrations` | Applied Drizzle migration hashes and timestamps |
 | `data_sources` | InfluxDB connections and encrypted credentials |
-| `alert_hooks` | Email/Telegram type, recipient/configuration JSONB, and encrypted SMTP password or bot token |
+| `alert_hooks` | Email/Telegram type, recipient/settings JSONB, and encrypted SMTP password or bot token |
 | `dashboard_folders` | Unique folder names with normalized-name constraints |
 | `dashboards` | Name, description, folder, JSONB definition, revision |
 | `dashboard_versions` | Previous snapshots |
@@ -22,6 +22,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `auth_mfa` | Encrypted active/pending authenticator secrets, MFA revision, replay counter, and hashed recovery codes |
 | `auth_mfa_challenges` | Hashed short-lived password-login challenges bound to password and MFA revision |
 | `auth_throttles` | Authentication attempt counters |
+| `activity_logs` | Append-only application API history with actor snapshots, area/action, resource UUID, status, outcome and timestamp |
 | `alert_notifications` | Firing/recovery snapshots and bigint sequence |
 
 [schema.ts](../../server/platform/database/schema.ts) exports the typed Drizzle model, composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Edit these definitions for a new schema change and generate its SQL with Drizzle Kit. [drizzle.config.ts](../../drizzle.config.ts) scopes generation to `observe`; [migrations](../../server/platform/database/migrations) contain generated SQL, snapshots, and the Drizzle journal. There is no independent source or notification ACL.
@@ -82,3 +83,7 @@ Dashboard versions retain up to 100 snapshots; evaluation history retains 50 ent
 Back up the database and its matching encryption key, storing them securely and separately. [Backup and recovery](../operations/backup-and-recovery.md) covers ownership restoration and credential verification.
 
 The session-lifetime migration removes `auth_sessions.expires_at`. Existing session records, refresh-token hashes, and revocations are retained. The new policy applies to every non-revoked session regardless of its previous age deadline. It does not alter account, dashboard, alert, connection, or notification data. Session validity is based on revocation and current account state rather than session age.
+
+## User activity history
+
+The generated `0002_activity_log.sql` adds `observe.activity_logs` and event-time, actor/time, and area/time indexes. It does not alter or remove existing records. Actor IDs are indexed but deliberately have no user foreign key: historical name/email/role snapshots survive account deletion. The response embeds the actor once. The application exposes no history edit/delete operation. Activity retention is not automatically capped; include this table in capacity planning and database backups. This is operational history, not cryptographically tamper-evident storage against a database owner.

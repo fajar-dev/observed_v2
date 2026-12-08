@@ -35,7 +35,7 @@ Collapsing a row in view mode is temporary. Saving row configuration in edit mod
 
 ## Settings and versions
 
-**Dashboard settings** contains **General**, **Variables**, **Versions**, and **JSON** tabs. General controls the name, short description, and folder. [Variables](variables.md) are covered separately.
+**Dashboard settings** contains **General**, **Appearance**, **Variables**, **Versions**, and **Advanced** tabs. General controls the name, short description, and folder. [Variables](variables.md) are covered separately.
 
 If another user saves changes while you are editing, review the latest version before saving again. Keep a copy of your changes so you can reapply them.
 
@@ -48,6 +48,8 @@ Options are **Off**, **Auto**, **5s**, **10s**, **30s**, **1m**, **5m**, **15m**
 Auto chooses a refresh interval based on the selected time range. The panel timer pauses while the browser tab is hidden or the dashboard is being edited. Server alert evaluation is independent of dashboard refresh.
 
 ## Kiosk
+
+![Kiosk dashboard retaining its own toolbar, variables area, and footer](../assets/screenshots/dashboard-kiosk.png)
 
 Choose **Kiosk mode** or open a saved dashboard with `?kiosk=1`. The global sidebar/header are hidden, but the dashboard toolbar, variables, time range, refresh, and **Exit kiosk** remain available. Edit controls and action menus are hidden. Escape closes an active overlay first, or exits kiosk when no overlay is open. Kiosk still requires authentication; it is not a public link.
 
@@ -135,6 +137,10 @@ The transparent content footer remains inside the dashboard canvas in normal and
 
 ## Dashboard appearance
 
+![Dashboard theme choices in the Appearance settings tab](../assets/screenshots/dashboard-appearance.png)
+
 Open **Dashboard settings → Appearance** while editing. Choose one of 12 themes: Follow app, Paper, Ocean, Midnight, Graphite, Frost, Forest, Sand, Indigo, Sunrise, Mint or Blueprint. Themes combine a background, chart palette and default panel cards. Customize background/text/accent colors, dots/grid/blueprint patterns, and an uploaded or linked background image with adjustable opacity. Upload limits match image panels.
 
 **Default panel appearance** controls cards across the dashboard. Individual panel overrides take precedence. Switching themes retains panel-specific choices; **Reset dashboard design** returns dashboard defaults to Follow app. Theme changes are part of the draft until the dashboard is saved. They also apply in kiosk and are included in native JSON export/import, image snapshots and dashboard revisions. They do not change the application's global Appearance preference.
+
+Overview lists up to four dashboards in the order you last opened them successfully. Visit history is saved for your account in this browser and survives reloads and sign-in. New tabs share the history; other accounts have separate lists. Deleted dashboards are skipped. The list is filled to four entries with the newest-created unvisited dashboards, without duplicates. Without visit history, all entries use creation order. Clearing browser storage clears this history; it does not change dashboard data.

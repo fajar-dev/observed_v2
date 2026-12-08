@@ -2,6 +2,47 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-08 (Runtime audit and visualization rewrite)
+
+- Rewrote the visualization dispatcher with focused table and metric renderers. Tables no longer build unused chart series; raw inspector precision, field formatting, virtual scrolling, metric layouts and gauge styles remain supported.
+- Corrected metric sparklines to preserve irregular sensor time intervals and bounded, peak-preserving geometry. Gauge geometry handles missing and non-finite readings without invalid dimensions.
+- Propagated cancellation signals through resource-option requests and strengthened architecture checks against direct framework/persistence dependencies in domain/application code.
+- Stop notification streams/history and panel/variable queries before sign-out revokes the session, preventing background 401/refresh races. Failed sign-out retains the current account and allows retry.
+- Removed decorative identity icons from resource tables, Overview records and dashboard cards; retained concise title/metadata hierarchy and functional action buttons.
+- Aligned remaining credential/delivery messages and maintenance documentation with Settings and the validated migration journal. Documentation remains in English.
+
+## Unreleased — 2026-12-08 (Default table pagination)
+
+- Set all collection tables and API collection defaults to 10 rows through a shared constant, retaining 25/50/100 choices and the existing upper bound. Updated contracts, examples, fixtures and guides together.
+
+## Unreleased — 2026-12-08 (Activity table consistency)
+
+- Removed the Activity log refresh control and aligned its action menu, badge variants, metadata spacing, empty state and external pagination with other administration tables.
+- Extended the shared identity styling to recent dashboard links on Overview while retaining folder labels and dates.
+- Standardized dashboard, alert, source, hook, user, activity and session identity cells with one shared title/metadata component; dashboard icons now match navigation, and record identity leads the alert/activity tables.
+
+## Unreleased — 2026-12-08 (Unified Settings)
+
+- Replaced Configuration with a unified Admin Settings page at `/settings`, with independent Data sources, Alert Hooks and Activity log tabs.
+- Removed standalone Activity navigation/page and the old Configuration route; aligned labels, navigation, deep links, feature folders, guides, screenshots and regressions.
+- Only the selected settings section loads its data; activity history and existing monitoring data remain unchanged.
+
+## Unreleased — 2026-12-08 (User activity log)
+
+- Added an Admin-only Activity log page/menu with server-side search, pagination, area/result filters and event details.
+- Recorded authenticated API access/queries, monitoring/configuration/account changes, sign-in/MFA/provider/sign-out outcomes and browser exports using credential-free metadata and retained actor snapshots.
+- Added a reviewed, additive Drizzle activity-history migration, typed read/report contracts, localized UI, regression coverage and user documentation. Existing monitoring records remain unchanged.
+
+## Unreleased — 2026-12-08 (Illustrated user documentation)
+
+- Added a complete illustrated user manual covering sign-in, monitoring, dashboard authoring, queries, design, variables, imports, alerts, delivery, administration, security, mobile, kiosk and troubleshooting.
+- Added detailed dashboard-design/sensor-map and daily-monitoring/handover guides, refreshed synthetic screenshots, and corrected outdated recipient, notification and settings instructions.
+
+## Unreleased — 2026-12-08 (Recently opened dashboards)
+
+- Overview prioritizes successfully opened dashboards using per-account browser history, then fills remaining slots with newest-created unvisited dashboards, without duplicates. The section is labeled Recent dashboards.
+- Resolves at most four lightweight dashboard summaries on the server from a bounded visit-order parameter, without fetching full dashboard definitions or loading the entire library.
+
 ## Unreleased — 2026-12-08 (Repository audit)
 
 Tracking issue: [#28 — Expand SHMS dashboard design and resolve repository audit findings](https://github.com/fajar-dev/observed_v2/issues/28).

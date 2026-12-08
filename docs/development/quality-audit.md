@@ -4,7 +4,7 @@ This review covers the runtime source inventory, dependency boundaries, shared c
 
 ## Structure and dependency ownership
 
-The frontend now groups reusable presentation, composables, HTTP adapters, and pure request coordination under `app/shared`. Data sources and Alert Hooks own their components and collection access; Configuration composes navigation between them. Thin page entries mount feature views. No compatibility barrels remain for the moved modules.
+The frontend now groups reusable presentation, composables, HTTP adapters, and pure request coordination under `app/shared`. Data sources and Alert Hooks own their components and collection access; Settings composes their tabs together with the Admin-only Activity log. Thin page entries mount feature views. No compatibility barrels remain for the moved modules.
 
 Server composition lives in `server/bootstrap`. Feature-owned dashboard and alert repositories sit beside their application services, behind feature domain ports. Generic storage contracts restrict the allowed resource kinds. The authentication repository is composed from focused account, session, provider-identity, and attempt adapters, sharing user-row decoding. Services retain constructor injection, transactional locks, and testable ports.
 
@@ -106,7 +106,7 @@ Resolved findings:
 The intentionally retained credentialed-origin and forwarded-header policies in the [security review](security-review.md) are unchanged. External provider tenants, real Telegram/SMTP delivery, customer InfluxDB compatibility, production proxy behavior and sustained 24/7 load are not reproduced by local tests. Passing checks establish the exercised behavior, not a guarantee against every possible defect.
 
 
-### Verification for this working tree
+### Verification recorded before the Activity log changes
 
 | Check | Result |
 | --- | --- |
@@ -125,3 +125,47 @@ The intentionally retained credentialed-origin and forwarded-header policies in 
 The general browser run intentionally skips seven opt-in live scenarios when their database/logging variables are absent. Each of those scenarios was then executed explicitly against isolated QA servers; none remains untested solely because of that skip. The console fixture can initialize its own disposable catalog account and no longer depends on test filename order. MFA assertions wait until the recovery dialog closes before inspecting the session table.
 
 The audit itself did not commit, push, deploy or reset the active database. Publication is tracked separately in [issue #28](https://github.com/fajar-dev/observed_v2/issues/28), together with the previously uncommitted dashboard-design work.
+
+
+## Activity log follow-up — December 8, 2026
+
+Added read-only Admin activity history, bounded download reports, a typed Drizzle persistence adapter, additive migration, and a metadata-only Nitro capture adapter. Local verification passed 192 unit tests and 11 PostgreSQL integration tests in isolated databases. Ten related fixture browser scenarios passed across Activity, authentication layouts, snapshots, documentation, public-origin editing, sidebar navigation and Swagger; the opt-in live Activity API scenario passed separately against a fresh isolated database. The broad fixture suite was not completed for this feature; verification focused on affected paths.
+
+Lint, Nuxt TypeScript, formatting, architecture boundaries, Drizzle metadata, documentation/OpenAPI, production build and release-output checks passed. The API has 67 operations and 81 schemas; the runtime inventory contains 405 modules and 7 stylesheets. Two new synthetic screenshots document the Activity page and details. No real provider consent or external message delivery was tested.
+
+Activity persistence is separate from resource mutations and reports failures through operational logging. Browser export events are client reports rather than proof of a file's final destination. History begins on installation, remains outside resource/user deletion cascades, and has no automatic retention or application edit/delete control. Credential/body/query-string exclusion and actor identity boundaries are covered by regressions. No commit or push was performed.
+
+## Runtime rewrite and verification — December 8, 2026
+
+The current review indexes all 409 runtime modules and seven stylesheets, applies repository-wide formatting/lint/type/dependency checks, and reviews composition, persistence, session lifecycle, asynchronous requests, shared collections, visualizations and documentation. Automated module checks cover the complete inventory; manual inspection focuses on these feature boundaries and the findings below. This is not a claim that every execution path or deployment has been exhaustively proven correct.
+
+| Finding | Rewrite or correction |
+| --- | --- |
+| A renderer combined table cells/scrolling, metric reductions and chart dispatch | Focused `QueryResultTable` and `QueryStatistics` components; a thin dispatcher only constructs line/area/bar series when needed |
+| Metric sparkline positions assumed equally spaced samples | Shared bounded geometry retains actual sensor timestamps and sampled extrema; missing/non-finite gauge samples produce a valid track |
+| Sign-out could revoke a session before a notification reconnect stopped | A synchronous sign-out lifecycle cancels streams, history and panel/variable queries before revocation; failed sign-out retains the account and permits retry |
+| Option requests did not receive the async-data cancellation signal | Propagated cancellation to the HTTP adapter |
+| Settings rename missed backend delivery/credential messages and maintenance text | Consistent Settings terminology, explicit InfluxDB copy and current migration-journal documentation |
+| Repeated table identity icons added visual noise | Text-only shared identity cells and dashboard cards; functional action buttons remain |
+| Dependency checks could miss direct framework/database package imports | Added package-boundary checks for shared contracts and domain/application modules |
+
+The notification regression first reproduced HTTP 401 responses from `/api/notifications` and `/api/auth/refresh` by delaying the sign-out response after server-side revocation. The same delayed-response check passes after the rewrite. An initial broad browser run also caught generic Settings metadata that omitted the product domain; the copy now names InfluxDB explicitly. Screenshots use synthetic records and have been refreshed for the simplified tables. Documentation remains in English.
+
+No active installation database was reset or used for destructive testing. PostgreSQL integration and live flows use disposable databases. InfluxDB and SMTP behavior use local simulations/capture; real provider consent, customer InfluxDB installations, external Telegram/SMTP delivery and sustained 24/7 load remain outside local verification.
+
+### Final verification for this rewrite
+
+| Check | Observed result |
+| --- | --- |
+| Formatting / lint / Nuxt TypeScript | Passed; 545 source files require no formatting changes |
+| Architecture inventory | 409 runtime modules, seven stylesheets; no unresolved imports, unreachable runtime modules or checked dependency-boundary violations |
+| Unit tests | 195 passed across 46 files, zero failed |
+| PostgreSQL integration | 11 passed across seven files, zero failed; sequential disposable-database execution |
+| Complete fixture browser run | 67 passed, zero failed; eight opt-in live tests skipped in this run |
+| Explicit isolated live flows | Nine passed: roles, production forms/local SMTP, notifications/delayed sign-out, MFA, collections, console audit, Activity log, logging enabled and logging disabled |
+| Dependency advisory audit | No reported vulnerabilities among 1,055 locked packages |
+| Drizzle metadata | Passed; this runtime rewrite requires no additional migration |
+| Documentation / OpenAPI | Passed; 45 Markdown files, five examples, 67 operations and 81 schemas |
+| Production build / release preparation | Passed; 786 JavaScript files; source maps and debug directives excluded |
+
+The Activity live test also repeats its fixture case. The eight live opt-ins skipped by the general browser command were all executed separately, with logging tested in both configurations. Console auditing accepts no unexpected warnings/errors on the exercised pages. Headless audio checks establish browser scheduling rather than physical speaker output. These are local verification results, not a production-duration or external-provider guarantee.

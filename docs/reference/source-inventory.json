@@ -1,13 +1,13 @@
 {
-  "runtimeModules": 391,
+  "runtimeModules": 409,
   "styleSheets": 7,
   "featureModules": [
+    "activity",
     "alert-hooks",
     "alerts",
     "api-documentation",
     "auth",
     "catalog",
-    "configuration",
     "dashboards",
     "data-sources",
     "design",
@@ -16,7 +16,8 @@
     "notifications",
     "overview",
     "panels",
-    "queries"
+    "queries",
+    "settings"
   ],
   "unresolvedOrInvalid": [],
   "files": [
@@ -71,13 +72,23 @@
       "reachable": true
     },
     {
+      "path": "app/features/activity/composables/useActivityEvents.ts",
+      "lines": 28,
+      "reachable": true
+    },
+    {
+      "path": "app/features/activity/composables/useActivityLog.ts",
+      "lines": 21,
+      "reachable": true
+    },
+    {
       "path": "app/features/alert-hooks/components/AlertHookEditor.vue",
       "lines": 129,
       "reachable": true
     },
     {
       "path": "app/features/alert-hooks/components/AlertHooks.vue",
-      "lines": 175,
+      "lines": 163,
       "reachable": true
     },
     {
@@ -137,7 +148,7 @@
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 330,
+      "lines": 318,
       "reachable": true
     },
     {
@@ -207,7 +218,7 @@
     },
     {
       "path": "app/features/auth/components/ProfileSessions.vue",
-      "lines": 120,
+      "lines": 116,
       "reachable": true
     },
     {
@@ -217,7 +228,7 @@
     },
     {
       "path": "app/features/auth/composables/useAuthentication.ts",
-      "lines": 179,
+      "lines": 195,
       "reachable": true
     },
     {
@@ -227,7 +238,7 @@
     },
     {
       "path": "app/features/auth/composables/useProfile.ts",
-      "lines": 146,
+      "lines": 147,
       "reachable": true
     },
     {
@@ -257,17 +268,7 @@
     },
     {
       "path": "app/features/auth/views/UsersView.vue",
-      "lines": 273,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/composables/useConfigurationNavigation.ts",
-      "lines": 20,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/views/ConfigurationView.vue",
-      "lines": 235,
+      "lines": 272,
       "reachable": true
     },
     {
@@ -332,7 +333,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardEditor.ts",
-      "lines": 303,
+      "lines": 307,
       "reachable": true
     },
     {
@@ -347,7 +348,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardLibrary.ts",
-      "lines": 197,
+      "lines": 199,
       "reachable": true
     },
     {
@@ -367,12 +368,12 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardSettings.ts",
-      "lines": 156,
+      "lines": 158,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardSnapshot.ts",
-      "lines": 71,
+      "lines": 73,
       "reachable": true
     },
     {
@@ -382,7 +383,12 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardVariables.ts",
-      "lines": 124,
+      "lines": 142,
+      "reachable": true
+    },
+    {
+      "path": "app/features/dashboards/composables/useRecentDashboards.ts",
+      "lines": 40,
       "reachable": true
     },
     {
@@ -397,7 +403,7 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 286,
+      "lines": 276,
       "reachable": true
     },
     {
@@ -522,7 +528,7 @@
     },
     {
       "path": "app/features/notifications/composables/useAlertNotifications.ts",
-      "lines": 116,
+      "lines": 122,
       "reachable": true
     },
     {
@@ -537,12 +543,12 @@
     },
     {
       "path": "app/features/overview/components/OverviewDashboardLink.vue",
-      "lines": 41,
+      "lines": 40,
       "reachable": true
     },
     {
       "path": "app/features/overview/composables/useOverview.ts",
-      "lines": 64,
+      "lines": 65,
       "reachable": true
     },
     {
@@ -677,12 +683,22 @@
     },
     {
       "path": "app/features/queries/components/QueryInspector.vue",
-      "lines": 105,
+      "lines": 112,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/components/QueryResultTable.vue",
+      "lines": 123,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/components/QueryStatistics.vue",
+      "lines": 124,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryVisualization.vue",
-      "lines": 342,
+      "lines": 127,
       "reachable": true
     },
     {
@@ -707,7 +723,7 @@
     },
     {
       "path": "app/features/queries/composables/useQueryRunner.ts",
-      "lines": 38,
+      "lines": 54,
       "reachable": true
     },
     {
@@ -751,6 +767,31 @@
       "reachable": true
     },
     {
+      "path": "app/features/queries/utils/metric-geometry.ts",
+      "lines": 39,
+      "reachable": true
+    },
+    {
+      "path": "app/features/settings/components/ActivityLogSettings.vue",
+      "lines": 228,
+      "reachable": true
+    },
+    {
+      "path": "app/features/settings/components/DataSourceSettings.vue",
+      "lines": 185,
+      "reachable": true
+    },
+    {
+      "path": "app/features/settings/composables/useSettingsNavigation.ts",
+      "lines": 15,
+      "reachable": true
+    },
+    {
+      "path": "app/features/settings/views/SettingsView.vue",
+      "lines": 66,
+      "reachable": true
+    },
+    {
       "path": "app/layouts/application.vue",
       "lines": 41,
       "reachable": true
@@ -767,11 +808,6 @@
     },
     {
       "path": "app/pages/alerts.vue",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "app/pages/configuration.vue",
       "lines": 7,
       "reachable": true
     },
@@ -806,6 +842,11 @@
       "reachable": true
     },
     {
+      "path": "app/pages/settings.vue",
+      "lines": 7,
+      "reachable": true
+    },
+    {
       "path": "app/pages/sign-in.vue",
       "lines": 7,
       "reachable": true
@@ -822,7 +863,7 @@
     },
     {
       "path": "app/plugins/alert-notifications.client.ts",
-      "lines": 153,
+      "lines": 158,
       "reachable": true
     },
     {
@@ -946,6 +987,11 @@
       "reachable": true
     },
     {
+      "path": "app/shared/components/ui/TableRecord.vue",
+      "lines": 34,
+      "reachable": true
+    },
+    {
       "path": "app/shared/components/ui/ViewToggle.vue",
       "lines": 26,
       "reachable": true
@@ -1002,12 +1048,12 @@
     },
     {
       "path": "app/shared/composables/useResourceOptions.ts",
-      "lines": 9,
+      "lines": 13,
       "reachable": true
     },
     {
       "path": "app/shared/composables/useServerCollection.ts",
-      "lines": 89,
+      "lines": 90,
       "reachable": true
     },
     {
@@ -1064,6 +1110,16 @@
       "path": "app/types/swagger-ui.d.ts",
       "lines": 5,
       "reachable": null
+    },
+    {
+      "path": "server/api/activity-logs/events.post.ts",
+      "lines": 21,
+      "reachable": true
+    },
+    {
+      "path": "server/api/activity-logs/index.get.ts",
+      "lines": 17,
+      "reachable": true
     },
     {
       "path": "server/api/alert-hooks/[id].delete.ts",
@@ -1177,7 +1233,7 @@
     },
     {
       "path": "server/api/auth/oauth/[provider]/callback.get.ts",
-      "lines": 40,
+      "lines": 45,
       "reachable": true
     },
     {
@@ -1222,12 +1278,12 @@
     },
     {
       "path": "server/api/auth/sign-in.post.ts",
-      "lines": 19,
+      "lines": 25,
       "reachable": true
     },
     {
       "path": "server/api/auth/sign-out.post.ts",
-      "lines": 24,
+      "lines": 31,
       "reachable": true
     },
     {
@@ -1352,7 +1408,7 @@
     },
     {
       "path": "server/api/overview.get.ts",
-      "lines": 4,
+      "lines": 17,
       "reachable": true
     },
     {
@@ -1387,7 +1443,7 @@
     },
     {
       "path": "server/bootstrap/application.ts",
-      "lines": 127,
+      "lines": 130,
       "reachable": true
     },
     {
@@ -1448,6 +1504,26 @@
     {
       "path": "server/domain/resources.ts",
       "lines": 24,
+      "reachable": true
+    },
+    {
+      "path": "server/features/activity/application/activity.service.ts",
+      "lines": 23,
+      "reachable": true
+    },
+    {
+      "path": "server/features/activity/domain/activity-policy.ts",
+      "lines": 141,
+      "reachable": true
+    },
+    {
+      "path": "server/features/activity/domain/activity.repository.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/features/activity/infrastructure/activity.repository.ts",
+      "lines": 81,
       "reachable": true
     },
     {
@@ -1522,7 +1598,7 @@
     },
     {
       "path": "server/features/auth/application/oauth.service.ts",
-      "lines": 97,
+      "lines": 100,
       "reachable": true
     },
     {
@@ -1537,7 +1613,7 @@
     },
     {
       "path": "server/features/auth/domain/oauth.ts",
-      "lines": 65,
+      "lines": 68,
       "reachable": true
     },
     {
@@ -1607,7 +1683,7 @@
     },
     {
       "path": "server/features/catalog/infrastructure/catalog.repository.ts",
-      "lines": 152,
+      "lines": 165,
       "reachable": true
     },
     {
@@ -1692,7 +1768,7 @@
     },
     {
       "path": "server/http/access-policy.ts",
-      "lines": 105,
+      "lines": 113,
       "reachable": true
     },
     {
@@ -1702,7 +1778,7 @@
     },
     {
       "path": "server/http/authentication.ts",
-      "lines": 104,
+      "lines": 105,
       "reachable": true
     },
     {
@@ -1761,6 +1837,11 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/0002_activity_log.sql",
+      "lines": 16,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/0000_snapshot.json",
       "lines": 1318,
       "reachable": null
@@ -1771,8 +1852,13 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/meta/0002_snapshot.json",
+      "lines": 1455,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/_journal.json",
-      "lines": 19,
+      "lines": 26,
       "reachable": null
     },
     {
@@ -1792,7 +1878,12 @@
     },
     {
       "path": "server/platform/database/schema.ts",
-      "lines": 3,
+      "lines": 4,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/schema/activity.ts",
+      "lines": 30,
       "reachable": true
     },
     {
@@ -1832,12 +1923,17 @@
     },
     {
       "path": "server/platform/security/credential-vault.ts",
-      "lines": 42,
+      "lines": 41,
       "reachable": true
     },
     {
       "path": "server/platform/time/system-clock.ts",
       "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/plugins/activity.ts",
+      "lines": 62,
       "reachable": true
     },
     {
@@ -1876,6 +1972,11 @@
       "reachable": true
     },
     {
+      "path": "shared/domain/activity.ts",
+      "lines": 64,
+      "reachable": true
+    },
+    {
       "path": "shared/domain/alert-hook.ts",
       "lines": 120,
       "reachable": true
@@ -1892,12 +1993,12 @@
     },
     {
       "path": "shared/domain/catalog.ts",
-      "lines": 65,
+      "lines": 79,
       "reachable": true
     },
     {
       "path": "shared/domain/collection.ts",
-      "lines": 52,
+      "lines": 54,
       "reachable": true
     },
     {

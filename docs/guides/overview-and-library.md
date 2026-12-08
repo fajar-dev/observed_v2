@@ -2,9 +2,11 @@
 
 ## Your home page
 
-Overview shows monitoring summary cards and recently updated dashboards. All signed-in users see the same saved monitoring content.
+Overview shows monitoring summary cards and recently opened dashboards. All signed-in users see the same saved monitoring content.
 
-Use **Quick access** to create a dashboard or alert rule when your role allows it. A data source must be configured first. Recently updated dashboards help you return to your work. Use Alerts to review rule states and the header bell to view notifications.
+Use **Quick access** to create a dashboard or alert rule when your role allows it. A data source must be configured first. Recent dashboards prioritizes successful visits in this browser, then fills the four places with newest-created unvisited dashboards, without duplicates. Use Alerts to review rule states and the header bell to view notifications.
+
+Recent dashboard links use the same icon tile, title and secondary-text styling as the management tables, with the folder and update date retained.
 
 Counts summarize available resources; they do not confirm that data is current or that a connection is working. If a section cannot load, use its retry action.
 
@@ -16,11 +18,11 @@ Counts summarize available resources; they do not confirm that data is current o
 
 Open **Dashboards** to browse available dashboards. Search by name, filter by folder, sort the list, or switch between list and grid views.
 
-Folders help organize dashboards by project, location, device group, or another useful category. If a dashboard is missing, clear your filters and ask an administrator to check your access.
+Folders help organize dashboards by project, location, device group, or another useful category. If a dashboard is missing, clear your filters and confirm that you are using the correct installation and that the dashboard has not been removed.
 
 ## Create or reuse a dashboard
 
-**New dashboard** offers **Create new** and **Import JSON**. Admins and Editors can create dashboards once a data source is configured. If none is available, Administrators can add one in Configuration; Editors should contact an Administrator.
+**New dashboard** offers **Create new** and **Import JSON**. Admins and Editors can create dashboards once a data source is configured. If none is available, Administrators can add one in Settings; Editors should contact an Administrator.
 
 The action menu offers options such as open, duplicate, export, and remove, depending on your access. Administrators can also manage folders. Organizing a dashboard into a folder does not change who can access it.
 
@@ -28,15 +30,15 @@ Continue with [dashboard editing](dashboards.md) or [import and export](json-imp
 
 ## Browse longer lists
 
-Dashboard, alert, data source, Alert Hook, and user lists share pagination. The Showing range reports the visible records and filtered total, for example “Showing 1–25 of 80 records”. **Rows per page** offers 10, 25, 50, or 100 items (25 by default); use the page controls to move through results. Searching, filtering, sorting, or changing the limit returns to the first page. Dashboard grid and list views use the same page. Pagination is hidden when the list or filtered results are empty.
+Dashboard, alert, data source, Alert Hook, and user lists share pagination. The Showing range reports the visible records and filtered total, for example “Showing 1–10 of 80 records”. **Rows per page** offers 10, 25, 50, or 100 items (10 by default); use the page controls to move through results. Searching, filtering, sorting, or changing the limit returns to the first page. Dashboard grid and list views use the same page. Pagination is hidden when the list or filtered results are empty.
 
 On small screens, tables keep their columns and scroll horizontally within their container. Bottom navigation gives access to the pages allowed by your account. The Appearance menu is in the mobile header and desktop sidebar footer. Choose Light, Dark, or System; System is the default and follows your device theme. Your choice is remembered in the browser. Desktop navigation remains in the sidebar. Kiosk mode hides both navigation areas.
 
 ## Understand the summary cards
 
-Dashboard and alert information is limited to resources your account can access. Data sources are shared with signed-in users; account administration and connection settings still require an Admin. A count is a resource count, not a health or freshness guarantee. The Alert Hooks card counts reusable Email/Telegram hooks, not recipients or sensor health.
+Every signed-in role sees all saved dashboards and alert rules. Data sources are shared with signed-in users; account administration and connection settings still require an Admin. A count is a resource count, not a health or freshness guarantee. The Alert Hooks card counts reusable Email/Telegram hooks, not recipients or sensor health.
 
-**Dashboards** is a shortcut to recently updated dashboards, rather than a second dashboard library. Use **Browse all** for the complete list. Alert conditions and event history are available from Alerts and the notification bell.
+**Recent dashboards** is a shortcut to recently opened dashboards, rather than a second dashboard library. Use **Browse all** for the complete list. Alert conditions and event history are available from Alerts and the notification bell.
 
 ## Use search, filters, and sorting together
 
@@ -65,3 +67,7 @@ Available actions depend only on your role. Admins and Editors can remove any da
 
 
 Use Language beside Appearance to choose English or Bahasa Indonesia. English is the default, and the browser remembers your last choice across visits. Language changes do not alter saved dashboard names, descriptions, or queries.
+
+## Create and use a folder
+
+As an Admin, open **Dashboards → New folder**, enter a unique descriptive **Folder name**, then choose **Create folder**. Creating a folder does not move existing dashboards automatically. An Admin or Editor can open a dashboard, enter edit mode, choose its folder under **Dashboard settings → General**, and save the dashboard. Use **General** for no folder. The library folder filter only changes what you are browsing; it does not move dashboards.

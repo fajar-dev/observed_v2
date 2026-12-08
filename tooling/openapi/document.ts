@@ -1,3 +1,4 @@
+import { defaultCollectionLimit } from '../../shared/domain/collection'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -109,6 +110,15 @@ export const requestExamples: Record<
     }
   >
 > = {
+  ActivityInteractionInput: {
+    png: {
+      summary: 'Browser export report',
+      value: {
+        action: 'exportPng',
+        resourceId: id
+      }
+    }
+  },
   SignInInput: {
     password: {
       summary: 'Password sign-in (synthetic account)',
@@ -501,6 +511,23 @@ for (const key of [
 }
 
 for (const [model, item] of Object.entries({
+  ActivityPage: {
+    id,
+    occurredAt: instant,
+    actor: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role
+    },
+    area: 'dashboard',
+    action: 'update',
+    resourceId: id,
+    method: 'PUT',
+    route: '/api/dashboards/:id',
+    status: 200,
+    outcome: 'success'
+  },
   DashboardPage: dashboardSummary,
   AlertRulePage: alertSummary,
   DataSourcePage: responseExamples.DataSource,
@@ -519,7 +546,7 @@ for (const [model, item] of Object.entries({
     items: [item],
     pagination: {
       page: 1,
-      limit: 25,
+      limit: defaultCollectionLimit,
       total: 1,
       totalPages: 1
     }
@@ -802,6 +829,20 @@ export function buildDocument() {
       ...(entry.path.includes('{provider}') ? [parameter('Provider')] : [])
     ]
 
+    if (entry.id === 'getOverview') {
+      parameters.push({
+        name: 'recent',
+        in: 'query',
+        required: false,
+        schema: {
+          type: 'string',
+          maxLength: 739
+        },
+        description:
+          'Up to 20 comma-separated dashboard UUIDs in most-recently-opened order. Returns up to four existing summaries in that order; fills remaining slots with newest-created unvisited dashboards, without duplicates.'
+      })
+    }
+
     if (entry.response.endsWith('Page')) {
       parameters.push(
         {
@@ -835,7 +876,7 @@ export function buildDocument() {
             type: 'integer',
             minimum: 1,
             maximum: 100,
-            default: 25
+            default: defaultCollectionLimit
           }
         },
         {
@@ -844,7 +885,7 @@ export function buildDocument() {
           required: false,
           schema: {
             type: 'string',
-            enum: ['updated', 'name', 'created'],
+            enum: entry.id === 'listActivityLogs' ? ['updated'] : ['updated', 'name', 'created'],
             default: 'updated'
           }
         },
@@ -860,6 +901,40 @@ export function buildDocument() {
         }
       )
       const filters: Record<string, Record<string, unknown>> = {
+        listActivityLogs: {
+          area: {
+            type: 'string',
+            enum: [
+              'authentication',
+              'account',
+              'dashboard',
+              'alert',
+              'source',
+              'hook',
+              'user',
+              'folder',
+              'query',
+              'notification',
+              'overview'
+            ]
+          },
+          outcome: {
+            type: 'string',
+            enum: ['success', 'failure']
+          },
+          actorId: {
+            type: 'string',
+            format: 'uuid'
+          },
+          from: {
+            type: 'string',
+            format: 'date-time'
+          },
+          to: {
+            type: 'string',
+            format: 'date-time'
+          }
+        },
         listDashboards: {
           folder: {
             type: 'string',
