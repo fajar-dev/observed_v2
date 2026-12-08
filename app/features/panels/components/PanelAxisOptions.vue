@@ -1,14 +1,47 @@
 <script setup lang="ts">
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 
-const { t } = useLocalization()
+const { t, translate } = useLocalization()
 defineProps<{ type: Panel['type'] }>()
 const options = defineModel<PanelOptions>({ required: true })
 </script>
 
 <template>
   <section class="space-y-space-md">
-    <div class="grid grid-cols-pair gap-space-sm">
+    <USwitch
+      :model-value="options.showGrid !== false"
+      :label="translate('Show grid')"
+      @update:model-value="options.showGrid=$event"
+    />
+    <USwitch
+      :model-value="options.showAxes !== false"
+      :label="translate('Show axes')"
+      @update:model-value="options.showAxes=$event"
+    />
+    <USwitch
+      v-if="type!=='bar'"
+      v-model="options.showPoints"
+      :label="translate('Show sample points')"
+    />
+    <UFormField
+      v-if="type!=='bar'"
+      :label="translate('Stroke style')"
+    >
+      <USelect
+        v-model="options.strokeStyle"
+        :items="['solid', 'dashed', 'dotted'].map(value => ({ value, label: translate(value[0]!.toUpperCase()+value.slice(1)) }))"
+        :placeholder="translate('Solid')"
+        class="w-full"
+      />
+    </UFormField>
+    <PanelNumberField
+      v-if="type==='bar'"
+      v-model="options.barRadius"
+      :label="translate('Bar corner radius')"
+      :min="0"
+      :max="20"
+    />
+    <FormFieldGrid class="grid-cols-pair gap-space-sm">
       <PanelNumberField
         v-model="options.min"
         :label="t('panels.min')"
@@ -17,7 +50,7 @@ const options = defineModel<PanelOptions>({ required: true })
         v-model="options.max"
         :label="t('panels.max')"
       />
-    </div>
+    </FormFieldGrid>
     <template v-if="type !== 'bar'">
       <PanelNumberField
         v-model="options.lineWidth"

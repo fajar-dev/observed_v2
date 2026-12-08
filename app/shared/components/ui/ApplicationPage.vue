@@ -24,5 +24,11 @@ defineProps<{
     <div class="flex min-w-none flex-col gap-space-lg px-space-lg pb-space-lg lg:px-space-xl">
       <slot />
     </div>
+    <div
+      v-if="$slots.footer"
+      class="mt-auto"
+    >
+      <slot name="footer" />
+    </div>
   </UContainer>
 </template>

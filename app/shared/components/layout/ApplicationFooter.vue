@@ -7,7 +7,7 @@ const { data } = useAsyncData('auth-config', configuration, { server: false })
 <template>
   <footer
     data-application-footer
-    class="flex min-w-none shrink-none items-end justify-between gap-space-lg px-space-lg pb-space-lg pt-space-md text-xs text-muted lg:px-space-xl"
+    class="flex bg-transparent min-w-none shrink-none items-end justify-between gap-space-lg px-space-lg pb-space-lg pt-space-md text-xs text-muted lg:px-space-xl"
   >
     <p class="min-w-none break-words">
       {{ data?.company }}

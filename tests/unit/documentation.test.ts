@@ -43,7 +43,7 @@ test('documentation links resolve relative guides, indexes, anchors and examples
   assert.equal(link('/docs/guides/alerts#states'), '/docs/guides/alerts#states')
   assert.equal(
     link('../../server/domain/ports.ts'),
-    'https://github.com/amti-solution/observed/blob/main/server/domain/ports.ts'
+    'https://github.com/fajar-dev/observed_v2/blob/main/server/domain/ports.ts'
   )
   assert.equal(link('https://amti.co.id/'), 'https://amti.co.id/')
 

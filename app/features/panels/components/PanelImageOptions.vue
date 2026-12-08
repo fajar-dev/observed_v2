@@ -4,6 +4,10 @@ import { readPanelImage } from '~/features/panels/infrastructure/panel-image-fil
 
 const { t } = useLocalization()
 
+const props = defineProps<{
+  sourceOnly?: boolean
+  containOnly?: boolean
+}>()
 const options = defineModel<PanelOptions>({ required: true })
 const mode = ref(options.value.imageSource?.startsWith('data:') ? 'upload' : 'url')
 const url = ref(mode.value === 'url' ? (options.value.imageSource ?? '') : '')
@@ -23,7 +27,9 @@ watch(url, (value) => {
     options.value.imageSource = value
   }
 })
-watch(file, async (value) => {
+
+async function upload(value: File | null | undefined) {
+  file.value = value ?? null
   const current = ++generation
   error.value = ''
 
@@ -62,7 +68,26 @@ watch(file, async (value) => {
       busy.value = false
     }
   }
-})
+}
+
+watch(
+  () => options.value.imageSource,
+  (source) => {
+    const current = mode.value === 'url' ? url.value : embedded.value
+
+    if ((source ?? '') === (current ?? '')) {
+      return
+    }
+
+    generation++
+    busy.value = false
+    error.value = ''
+    file.value = null
+    embedded.value = source?.startsWith('data:') ? source : undefined
+    url.value = source && !source.startsWith('data:') ? source : ''
+    mode.value = source?.startsWith('data:') ? 'upload' : 'url'
+  }
+)
 onBeforeUnmount(() => {
   generation++
 })
@@ -102,13 +127,14 @@ function remove() {
     <template v-else>
       <UFormField :label="t('panels.imageFile')">
         <UFileUpload
-          v-model="file"
+          :model-value="file"
           accept="image/png,image/jpeg,image/webp,image/gif"
           :label="t('panels.chooseOrDropAnImage')"
           :description="t('panels.pngJpegWebpOrGifUpTo512Kb')"
           icon="i-lucide-image"
           :disabled="busy"
           class="w-full"
+          @update:model-value="upload"
         />
       </UFormField>
       <p
@@ -130,14 +156,20 @@ function remove() {
         {{ t('panels.uploadedImagesAreSavedWithTheDashboard') }}
       </p>
     </template>
-    <UFormField :label="t('panels.alternativeText')">
+    <UFormField
+      v-if="!props.sourceOnly"
+      :label="t('panels.alternativeText')"
+    >
       <UInput
         v-model="options.imageAlt"
         :placeholder="t('panels.describeTheImage')"
         class="w-full"
       />
     </UFormField>
-    <UFormField :label="t('panels.imageFit')">
+    <UFormField
+      v-if="!props.sourceOnly && !props.containOnly"
+      :label="t('panels.imageFit')"
+    >
       <USelect
         v-model="options.imageFit"
         :items="[{ label: t('panels.fitInsidePanel'), value: 'contain' }, { label: t('panels.fillPanel'), value: 'cover' }]"

@@ -11,11 +11,13 @@ function createDashboardLibrary() {
     () => t('overview.dashboards'),
     () => t('dashboards.buildAndOrganizeCustomDashboardsWithInfluxdbData')
   )
+  const { data: folders, refresh: refreshFolders } = useDashboardFolders()
   const filter = ref('')
   const folder = ref('@all')
   const sort = ref('updated')
   const collection = useServerCollection<DashboardSummary>('dashboards', () => ({
-    folder: folder.value === '@all' ? undefined : folder.value
+    folder:
+      folder.value === '@general' ? '' : folders.value.find(item => item.id === folder.value)?.name
   }))
   const {
     data: dashboards, error: loadError, status, refresh, page, limit, total
@@ -35,7 +37,6 @@ function createDashboardLibrary() {
   const folderName = ref('')
   const removeOpen = ref(false)
   const selected = ref<DashboardSummary>()
-  const { data: folders, refresh: refreshFolders } = useDashboardFolders()
   const route = useRoute()
   let openedFromRoute = false
   watch(

@@ -16,9 +16,9 @@ const { form, operators } = useAlertRules()
         class="w-full sm:w-field"
       />
     </UFormField>
-    <div
+    <FormFieldGrid
       v-if="form.condition === 'no_data'"
-      class="grid gap-space-md sm:grid-cols-pair"
+      class="gap-space-md sm:grid-cols-pair"
     >
       <UFormField
         :label="t('alerts.noDataForSeconds')"
@@ -54,13 +54,10 @@ const { form, operators } = useAlertRules()
           class="w-full"
         />
       </UFormField>
-      <p class="self-end text-xs text-muted">
-        {{ t('alerts.useTimeMacrosAndOriginalSampleTimestampsQueryErrorsDoNotCountAs') }}
-      </p>
-    </div>
-    <div
+    </FormFieldGrid>
+    <FormFieldGrid
       v-else
-      class="grid gap-space-md sm:grid-cols-pair xl:grid-cols-quartet"
+      class="gap-space-md sm:grid-cols-pair xl:grid-cols-quartet"
     >
       <UFormField
         name="field"
@@ -106,6 +103,12 @@ const { form, operators } = useAlertRules()
           class="w-full"
         />
       </UFormField>
-    </div>
+    </FormFieldGrid>
+    <p
+      v-if="form.condition === 'no_data'"
+      class="text-xs text-muted"
+    >
+      {{ t('alerts.useTimeMacrosAndOriginalSampleTimestampsQueryErrorsDoNotCountAs') }}
+    </p>
   </div>
 </template>

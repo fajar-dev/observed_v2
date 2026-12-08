@@ -177,7 +177,7 @@ export function usePanelEditor(
 
     const staticPanel = !panelUsesQueries(draft.value.type)
 
-    if (draft.value.type === 'image' && !options.value.imageSource?.trim()) {
+    if (['image', 'sensor-map'].includes(draft.value.type) && !options.value.imageSource?.trim()) {
       error.value = t('panels.enterAnImageUrlOrUploadAnImage')
 
       return

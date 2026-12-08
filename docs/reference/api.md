@@ -77,7 +77,7 @@ Select catalogs are intentionally **unpaged arrays**, with no `q`, `page`, `limi
 | `GET /alert-hooks/options` | `id`, `name`, `type`, `recipientCount`; no recipients or transport settings. |
 | `GET /dashboard-folders/options` | `id`, `name`; no table timestamps or dashboard definitions. |
 
-Dashboard list items are `DashboardSummary`: `id`, `name`, `description`, `folder`, `revision`, `updatedAt`, and `panelCount`. They exclude panels, queries, variables, rows, and import metadata. Opening, duplicating, or exporting a dashboard fetches `GET /dashboards/:id`. Overview uses `GET /overview` for counts and four recent summaries. Header search requests at most ten matching summaries and never fetches dashboard details for breadcrumbs.
+Dashboard list items are `DashboardSummary`: `id`, `name`, `description`, `folder`, `revision`, and `updatedAt`. They exclude panels, queries, variables, rows, and import metadata. Opening, duplicating, or exporting a dashboard fetches `GET /dashboards/:id`. Overview uses `GET /overview` for counts and four recent summaries. Header search requests at most ten matching summaries and never fetches dashboard details for breadcrumbs.
 
 Alert summaries omit query text, variables, and evaluation history. Their `dataSource` contains `id` and `name`; a second `dataSourceId` is not returned. Editing or changing a rule fetches its current detail first. Dashboard-version lists contain metadata; a selected version snapshot loads from `GET /dashboards/:id/versions/:versionId`, without repeating the parent dashboard ID. Commands use relation IDs when no expanded relation is present. Secret hashes, ciphertext, delivery receipts, and refresh tokens never belong in public resource lists.
 

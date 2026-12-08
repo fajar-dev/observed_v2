@@ -78,8 +78,7 @@ export function fixturePage(path, records, params) {
         description: item.description || '',
         folder: item.folder || '',
         revision: item.revision || 1,
-        updatedAt: item.updatedAt,
-        panelCount: item.panels?.length || 0
+        updatedAt: item.updatedAt
       }
     }
 
@@ -138,7 +137,7 @@ export function fulfillApi(route, options) {
   const url = new URL(request.url())
 
   // Vite dependency paths can also contain /api/; never mock development modules.
-  if (url.pathname.startsWith('/_nuxt/')) {
+  if (url.pathname.startsWith('/_nuxt/') && !options.response) {
     return route.fallback()
   }
 

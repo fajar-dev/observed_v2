@@ -17,12 +17,17 @@ test(
     const context = await browser.newContext()
 
     try {
-      const login = await context.request.post(baseUrl + '/api/auth/sign-in', {
-        data: {
-          email: 'catalog@example.test',
-          password: 'Isolated-catalog-password-123!'
+      const configuration = await (await context.request.get(baseUrl + '/api/auth/config')).json()
+      const login = await context.request.post(
+        baseUrl + '/api/auth/' + (configuration.setupRequired ? 'setup' : 'sign-in'),
+        {
+          data: {
+            name: 'Catalog QA',
+            email: 'catalog@example.test',
+            password: 'Isolated-catalog-password-123!'
+          }
         }
-      })
+      )
       assert.equal(login.status(), 200)
       const page = await context.newPage()
       const issues = []

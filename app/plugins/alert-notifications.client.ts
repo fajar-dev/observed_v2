@@ -80,7 +80,7 @@ export default defineNuxtPlugin({
           }
 
           if (changed) {
-            void app.runWithContext(() => refreshNuxtData('observe:alert-rules'))
+            void app.runWithContext(() => refreshServerCollections('alert-rules'))
           }
 
           for (const item of update.events) {

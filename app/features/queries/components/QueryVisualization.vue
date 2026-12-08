@@ -173,7 +173,8 @@ function sparklinePoints(item: TimeSeries) {
   >
     <div
       v-if="type === 'text'"
-      class="min-h-none flex-fill overflow-auto p-space-md text-sm leading-loose whitespace-pre-wrap"
+      class="min-h-none flex-fill overflow-auto p-space-md leading-loose whitespace-pre-wrap"
+      :class="[configuration.textSize === 'lg' ? 'text-display' : configuration.textSize === 'sm' ? 'text-xs' : 'text-sm', configuration.textAlign === 'center' ? 'text-center' : configuration.textAlign === 'right' ? 'text-right' : 'text-left']"
     >
       {{ configuration.text || t('queries.addTextInThePanelOptions') }}
     </div>
@@ -182,6 +183,11 @@ function sparklinePoints(item: TimeSeries) {
       :source="configuration.imageSource"
       :alt="configuration.imageAlt"
       :fit="configuration.imageFit"
+    />
+    <PanelSensorMap
+      v-else-if="type === 'sensor-map'"
+      :options="configuration"
+      :results="transformed"
     />
     <UEmpty
       v-else-if="!rows.length"
@@ -203,7 +209,7 @@ function sparklinePoints(item: TimeSeries) {
           :virtualize="tableVirtualization"
           :columns="tableColumns"
           class="min-w-full"
-          :ui="{ root: 'overflow-visible', thead: configuration.tableShowHeader === false ? 'hidden' : '', th: 'bg-default px-space-md py-space-sm text-xs whitespace-nowrap', td: 'px-space-md text-xs whitespace-nowrap ' + (configuration.tableCellHeight === 'lg' ? 'py-space-lg' : configuration.tableCellHeight === 'md' ? 'py-space-md' : 'py-space-sm') }"
+          :ui="{ root: 'overflow-visible', thead: configuration.tableShowHeader === false ? 'hidden' : '', th: 'bg-default px-space-md py-space-sm text-xs whitespace-nowrap', tr: configuration.tableStriped ? 'even:bg-muted/60' : '', td: 'px-space-md text-xs whitespace-nowrap ' + (configuration.tableCellHeight === 'lg' ? 'py-space-lg' : configuration.tableCellHeight === 'md' ? 'py-space-md' : 'py-space-sm') }"
           sticky
         />
       </div>
@@ -223,8 +229,8 @@ function sparklinePoints(item: TimeSeries) {
         <div
           v-for="item in statistics"
           :key="item.id ?? item.label"
-          class="relative min-w-none overflow-hidden rounded-sm px-space-xs text-center"
-          :class="statistics.length === 1 ? 'flex h-full flex-col justify-center' : 'py-space-sm'"
+          class="relative min-w-none overflow-hidden rounded-sm px-space-xs"
+          :class="[configuration.statLayout === 'left' ? 'text-left items-start' : 'text-center', configuration.statLayout === 'inline' ? 'flex h-full flex-row items-center justify-between gap-space-md' : statistics.length === 1 ? 'flex h-full flex-col justify-center' : 'py-space-sm']"
           :style="{ containerType: 'inline-size', backgroundColor: configuration.statColorMode === 'background' ? metricColor(item.value, item.settings) + '25' : undefined }"
         >
           <svg
@@ -276,7 +282,7 @@ function sparklinePoints(item: TimeSeries) {
           <div class="h-space-lg overflow-hidden rounded-sm bg-elevated">
             <div
               class="h-full rounded-sm"
-              :style="{ width: gaugePercent(item.value, item.settings) + '%', backgroundColor: metricColor(item.value, item.settings, false) }"
+              :style="{ width: gaugePercent(item.value, item.settings) + '%', backgroundColor: metricColor(item.value, item.settings, false), backgroundImage: configuration.barGaugeStyle === 'gradient' ? 'linear-gradient(90deg, color-mix(in srgb,' + metricColor(item.value, item.settings, false) + ' 35%, white),' + metricColor(item.value, item.settings, false) + ')' : undefined, maskImage: configuration.barGaugeStyle === 'segments' ? 'repeating-linear-gradient(90deg,#000 0,#000 calc(var(--spacing-space-lg) - 3px),transparent calc(var(--spacing-space-lg) - 3px),transparent var(--spacing-space-lg))' : undefined }"
             />
           </div>
         </div>
@@ -286,58 +292,16 @@ function sparklinePoints(item: TimeSeries) {
         class="gauge-grid grid min-h-none flex-fill items-center justify-items-center gap-space-md overflow-auto"
         :style="{ gridTemplateColumns: `repeat(${Math.min(statistics.length, 3)}, minmax(0, 1fr))` }"
       >
-        <div
+        <QueryGauge
           v-for="item in statistics"
           :key="item.id ?? item.label"
-          class="w-full min-w-none max-w-field text-center"
-        >
-          <svg
-            viewBox="0 0 200 120"
-            class="max-h-gauge w-full"
-            role="img"
-            :aria-label="item.label + ' gauge'"
-          >
-            <path
-              d="M 20 100 A 80 80 0 0 1 180 100"
-              fill="none"
-              stroke="var(--ui-bg-elevated)"
-              stroke-width="14"
-              pathLength="100"
-            />
-            <path
-              d="M 20 100 A 80 80 0 0 1 180 100"
-              fill="none"
-              :stroke="metricColor(item.value, item.settings, false)"
-              stroke-width="14"
-              pathLength="100"
-              :stroke-dasharray="gaugePercent(item.value, item.settings) + ' 100'"
-            />
-            <text
-              v-if="formatMetric(item.value, item.settings).length <= 18"
-              x="100"
-              y="100"
-              text-anchor="middle"
-              :fill="metricColor(item.value, item.settings)"
-              font-weight="600"
-              :font-size="Math.min(25, 230 / Math.max(1, formatMetric(item.value, item.settings).length))"
-            >
-              {{ formatMetric(item.value, item.settings) }}
-            </text>
-          </svg>
-          <p
-            v-if="formatMetric(item.value, item.settings).length > 18"
-            class="break-words text-sm font-semibold"
-            :style="{ color: metricColor(item.value, item.settings) }"
-          >
-            {{ formatMetric(item.value, item.settings) }}
-          </p>
-          <p
-            class="truncate text-xs text-muted"
-            :title="item.label"
-          >
-            {{ item.label }}
-          </p>
-        </div>
+          :label="item.label"
+          :value="formatMetric(item.value, item.settings)"
+          :color="metricColor(item.value, item.settings)"
+          :fill-color="metricColor(item.value, item.settings, false)"
+          :percent="gaugePercent(item.value, item.settings)"
+          :options="configuration"
+        />
       </div>
       <QueryChart
         v-else

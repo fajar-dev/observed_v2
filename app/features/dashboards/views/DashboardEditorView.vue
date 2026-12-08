@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { dashboardDesignStyle } from '~/features/design/utils/design-style'
+
 const { t } = useLocalization()
 
 const { canWrite } = useAuthentication()
@@ -65,6 +67,7 @@ const {
   setDashboard,
   refreshList
 } = provideDashboardEditor()
+provideDashboardDesign(computed(() => draft.value.appearance))
 useErrorToast(() => sourcesError.value || (!removeOpen.value && !settings.value ? error.value : ''))
 
 useNotice(() =>
@@ -91,6 +94,7 @@ useNotice(() =>
 <template>
   <ApplicationPage
     data-dashboard-snapshot
+    :style="dashboardDesignStyle(draft.appearance)"
     :data-snapshot-loading="!ready || variablesLoading"
     :title="draft.name"
   >
@@ -169,6 +173,9 @@ useNotice(() =>
       :dashboard="{ ...draft, id: String($route.params.id) }"
       @repaired="setDashboard($event); refreshList(); refreshVariables()"
     />
+    <template #footer>
+      <ApplicationFooter data-snapshot-ignore />
+    </template>
     <DashboardSettingsDrawer />
     <DashboardSectionEditor />
     <ConfirmDeleteDialog

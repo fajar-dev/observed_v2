@@ -43,7 +43,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
       <UTabs
         v-model="settingsTab"
         :content="false"
-        :items="[{ label: t('dashboards.general'), value: 'general' }, { label: t('dashboards.variables'), value: 'variables' }, ...(!isNew ? [{ label: t('dashboards.versions'), value: 'versions' }] : []), { label: t('dashboards.advanced'), value: 'json' }]"
+        :items="[{ label: t('dashboards.general'), value: 'general' }, { label: t('common.appearance'), value: 'appearance' }, { label: t('dashboards.variables'), value: 'variables' }, ...(!isNew ? [{ label: t('dashboards.versions'), value: 'versions' }] : []), { label: t('dashboards.advanced'), value: 'json' }]"
       />
       <div class="mt-space-lg space-y-space-lg">
         <template v-if="settingsTab === 'general'">
@@ -88,6 +88,10 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
             />
           </UFormField>
         </template>
+        <LazyDashboardDesignOptions
+          v-else-if="settingsTab === 'appearance'"
+          v-model="draft"
+        />
         <template v-else-if="settingsTab === 'variables'">
           <DashboardVariableSettings />
         </template>

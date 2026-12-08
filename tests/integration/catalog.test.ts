@@ -179,7 +179,7 @@ test('SQL collections search and page complete results, project summaries, scope
     assert.equal(first.pagination.totalPages, 6)
     assert.equal(first.items[0]!.name, 'Sensor 000')
     assert.equal(second.items[0]!.name, 'Sensor 010')
-    assert.equal(first.items[0]!.panelCount, 1)
+    assert.ok(!('panelCount' in first.items[0]!))
     assert.ok(
       !JSON.stringify(first).includes('PRIVATE_QUERY')
       && !JSON.stringify(first).includes('HEAVY_IMPORT')

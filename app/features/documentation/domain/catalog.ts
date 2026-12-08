@@ -1,3 +1,5 @@
+import { product } from '#shared/config/product'
+
 export interface DocumentationHeading {
   id: string
   text: string
@@ -128,7 +130,7 @@ export function resolveDocumentationLink(href: string, file: string, pages: Docu
     return page.path + url.search + url.hash
   }
 
-  return new URL(value, 'https://github.com/amti-solution/observed/blob/main/docs/' + file).href
+  return new URL(value, product.repositoryUrl + '/blob/main/docs/' + file).href
 }
 
 /** Resolve only bundled documentation images, without reading arbitrary paths. */

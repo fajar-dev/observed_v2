@@ -34,7 +34,7 @@ function setSecurity(security: EmailHookInput['security']) {
       @update:model-value="$emit('change', { host: String($event) })"
     />
   </UFormField>
-  <div class="grid grid-cols-pair gap-space-md">
+  <FormFieldGrid class="grid-cols-pair gap-space-md">
     <UFormField
       name="port"
       :label="t('alertHooks.port')"
@@ -63,7 +63,7 @@ function setSecurity(security: EmailHookInput['security']) {
         @update:model-value="setSecurity($event as EmailHookInput['security'])"
       />
     </UFormField>
-  </div>
+  </FormFieldGrid>
   <UFormField
     name="username"
     :label="t('alertHooks.username')"

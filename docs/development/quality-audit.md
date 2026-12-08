@@ -14,7 +14,7 @@ The architecture inventory checks local imports, frontend/backend separation, do
 
 ## Database baseline
 
-Typed Drizzle tables define identity, resources, and notifications. Repositories use ORM builders; one generated current-schema baseline and snapshot start the migration history. A locked transaction runner applies pending SQL and standard hash/timestamp journal entries, requiring an exact ordered history prefix. Startup contains no historical schema adoption, constraint renaming, retired-table cleanup, or SMTP conversion SQL. The current local installation was backed up and reconciled explicitly, with catalog comparison and transactional row fingerprints preserving every application record. Release output carries the same migration assets.
+Typed Drizzle tables define identity, resources, and notifications. Repositories use ORM builders; a generated current-schema baseline and snapshot start the migration history, followed by reviewed incremental migrations. A locked transaction runner applies pending SQL and standard hash/timestamp journal entries, requiring an exact ordered history prefix. Startup contains no historical schema adoption, constraint renaming, retired-table cleanup, or SMTP conversion SQL. The current local installation was backed up and reconciled explicitly, with catalog comparison and transactional row fingerprints preserving every application record. Release output carries the same migration assets.
 
 The baseline includes MFA, persistent sessions, per-user notification preferences, Alert Hooks, and dashboard revisions directly. Role capabilities, refresh replay protection, one-time setup, encrypted credentials, concurrent dashboard updates, notification history, and bigint string cursors remain enforced. Integration tests use disposable databases.
 
@@ -84,3 +84,44 @@ The notification chime, Profile card refinements and panel-count label removal p
 Four focused browser regressions passed for authentication viewports, row collapse/reorder/layout persistence, localization and notification preferences. Native Web Audio scheduling verifies new-event chimes, the shared pop-up/sound preference, mute with continued inbox updates, re-enabling without replay and Test sound. The preference test deliberately returns one 503 to check failed saves; no unexpected browser warnings/errors were accepted. Headless checks verify scheduled audio, not physical speaker output.
 
 Synthetic visual checks verified linked/unlinked providers, compact English/Indonesian link labels, danger actions, and mobile bounds at 320 and 390 pixels. Dashboard lists were checked for absent panel-count suffixes. Profile, Overview and dashboard-library screenshots were refreshed. The complete browser suite and external provider consent/delivery were not rerun for this presentation-focused change; PostgreSQL integration remains part of CI.
+
+
+## December 8, 2026 audit follow-up
+
+The [per-file runtime inventory](../reference/source-inventory.json) records reachability and dependency checks for every indexed module. The audit covers the complete runtime inventory and repository checks, with feature-by-feature review of transport/authorization, injected services, typed persistence, authentication/MFA, queries, dashboards/layout/import/design, alerts/hooks, notifications, documentation and shared UI. Existing monitoring records and applied migrations are retained. Verification uses disposable PostgreSQL databases, synthetic browser fixtures, simulated InfluxDB and a local SMTP capture server. No active installation data or real delivery destinations are used.
+
+Resolved findings:
+
+| Area | Correction | Regression evidence |
+| --- | --- | --- |
+| Collection lifecycle | Realtime alerts and MFA changes refresh mounted paginated collections using stable resource refresh keys. | Realtime collection browser regression; live MFA sessions regression |
+| Sensor maps | All returned sensors are available to bind; only selected-marker samples are collected. UUIDs work without a secure browser context. | Sensor catalog/reducer unit tests; synthetic HTTP/HTTPS editing |
+| Appearance | Background source inputs follow external reset, and pill corners use an explicit semantic token. | Dashboard design browser tests |
+| Contracts | Session-revocation/import-repair schemas are shared with OpenAPI; unused summary panel counts are removed. | Catalog integration, OpenAPI checks |
+| Query transport | Runtime options follow valid Flux package/import declarations. | Upstream request-body regressions |
+| Export | Formula-like column names and whitespace-prefixed text are neutralized in CSV; numeric values remain unchanged. | Raw query/CSV tests |
+| Localization/documentation | Variable and threshold prompts use complete localized messages; source links use the current repository. | Catalog parity, documentation tests/checks |
+| Test harness | Public-origin tests serve compiled assets through the fixture proxy. | HTTP/HTTPS production-runtime browser tests |
+
+The intentionally retained credentialed-origin and forwarded-header policies in the [security review](security-review.md) are unchanged. External provider tenants, real Telegram/SMTP delivery, customer InfluxDB compatibility, production proxy behavior and sustained 24/7 load are not reproduced by local tests. Passing checks establish the exercised behavior, not a guarantee against every possible defect.
+
+
+### Verification for this working tree
+
+| Check | Result |
+| --- | --- |
+| Formatting / lint / Nuxt TypeScript | Passed; 522 source files checked for formatting |
+| Architecture inventory | 391 runtime modules and 7 style sheets; no unresolved/invalid findings |
+| Unit tests | 186 passed, 0 failed |
+| PostgreSQL integration | 10 passed across 6 files, 0 failed; disposable databases |
+| Built-application fixture browsers | 64 passed, including the separately run reserved-folder regression |
+| Live API/browser checks | 7 passed: roles, production forms/local SMTP, notifications, MFA, collections, console audit and file logging |
+| Logging configurations | Enabled and disabled modes both passed |
+| Dependency advisory audit | No reported advisories among 1,055 packages |
+| Drizzle migration metadata | Passed without generating or applying a new migration |
+| Documentation / OpenAPI | Passed; 65 HTTP operations and 78 schemas |
+| Production build / output verification | Passed; 773 JavaScript files, no source-map artifacts/directives |
+
+The general browser run intentionally skips seven opt-in live scenarios when their database/logging variables are absent. Each of those scenarios was then executed explicitly against isolated QA servers; none remains untested solely because of that skip. The console fixture can initialize its own disposable catalog account and no longer depends on test filename order. MFA assertions wait until the recovery dialog closes before inspecting the session table.
+
+The audit itself did not commit, push, deploy or reset the active database. Publication is tracked separately in [issue #28](https://github.com/fajar-dev/observed_v2/issues/28), together with the previously uncommitted dashboard-design work.

@@ -85,6 +85,12 @@ test(
         mfaEnabled: true
       })
       assert.equal(viewer.mfaEnabled, false, 'MFA is not an administrator-assigned user field')
+      const otherSession = await browser.newContext()
+      await api(otherSession, 'auth/sign-in', 'POST', {
+        email,
+        password
+      })
+      await otherSession.close()
       const rememberClient = await browser.newContext()
 
       for (const rememberMe of [false, true]) {
@@ -135,6 +141,17 @@ test(
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
       await page.goto(baseUrl + '/profile')
+      const activeSessions = page.getByRole('region', {
+        name: 'Active sessions',
+        exact: true
+      })
+      await activeSessions
+        .getByRole('button', {
+          name: 'Revoke',
+          exact: true
+        })
+        .nth(1)
+        .waitFor()
       await page
         .getByRole('button', {
           name: 'Set up authenticator',
@@ -211,6 +228,30 @@ test(
           exact: true
         })
         .click()
+      await dialog.waitFor({ state: 'hidden' })
+      await activeSessions
+        .getByRole('button', {
+          name: 'Revoke',
+          exact: true
+        })
+        .first()
+        .waitFor()
+      await activeSessions
+        .getByRole('button', {
+          name: 'Revoke',
+          exact: true
+        })
+        .nth(1)
+        .waitFor({ state: 'hidden' })
+      assert.equal(
+        await activeSessions
+          .getByRole('button', {
+            name: 'Revoke',
+            exact: true
+          })
+          .count(),
+        1
+      )
       assert.deepEqual(await api(context, 'auth/mfa'), {
         enabled: true,
         hasPassword: true,

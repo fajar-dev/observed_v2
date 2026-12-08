@@ -1,6 +1,7 @@
 import { paginationSchema } from '../../shared/domain/collection'
 import { z } from 'zod'
 import {
+  sessionRevocationSchema,
   signInSchema,
   setupSchema,
   profileSchema,
@@ -21,6 +22,7 @@ import {
   emailAddressSchema
 } from '../../shared/domain/alert-hook'
 import {
+  dashboardRepairSchema,
   dashboardSchema,
   dashboardSectionSchema,
   folderSchema,
@@ -125,16 +127,13 @@ export const inputSchemas = {
   MfaConfirmInput: mfaConfirmSchema,
   MfaManageInput: mfaManageSchema,
   MfaVerifyInput: mfaSignInSchema,
-  SessionRevokeInput: z.object({ id: uuid.optional() }),
+  SessionRevokeInput: sessionRevocationSchema,
   DataSourceInput: dataSourceSchema,
   AlertHookInput: alertHookSchema,
   DashboardInput: dashboardSchema,
   FolderInput: folderSchema,
   ImportInput: importSchema,
-  RestoreImportInput: z.strictObject({
-    dataSourceId: uuid.nullable(),
-    restorePanelOptions: z.boolean().optional()
-  }),
+  RestoreImportInput: dashboardRepairSchema,
   QueryInput: querySchema,
   VariableResolutionInput: variableResolutionSchema,
   AlertRuleInput: alertRuleSchema,
@@ -272,8 +271,7 @@ const dashboardSummary = z.object({
   description: z.string(),
   folder: z.string(),
   revision: z.number().int().positive(),
-  updatedAt: instant,
-  panelCount: z.number().int().nonnegative()
+  updatedAt: instant
 })
 const versionSummary = z.object({
   id: uuid,

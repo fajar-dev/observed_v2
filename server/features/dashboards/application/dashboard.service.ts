@@ -3,7 +3,7 @@ import { mapDashboardSources, dashboardSourceIssues } from '#shared/utils/dashbo
 import { panelOptionsSchema } from '#shared/domain/panel'
 
 import { dashboardSchema } from '#shared/domain/dashboard'
-import type { DashboardDefinition } from '#shared/domain/dashboard'
+import type { DashboardDefinition, DashboardRepairInput } from '#shared/domain/dashboard'
 
 import type { VariableResolutionInput } from '#shared/domain/variable'
 import type {
@@ -55,13 +55,7 @@ export class DashboardService {
     })
   }
 
-  async repairDashboard(
-    id: string,
-    input: {
-      dataSourceId: string | null
-      restorePanelOptions?: boolean
-    }
-  ) {
+  async repairDashboard(id: string, input: DashboardRepairInput) {
     const current = await this.repository.get('dashboards', id)
     const sources = await this.dataSources.listSources()
     const dataSourceId =

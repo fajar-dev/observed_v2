@@ -62,7 +62,10 @@ function buildSeries(
   results: QueryResult[],
   displayName?: string,
   options?: PanelOptions,
-  includeValues = false
+  includeValues = false,
+  limit = 24,
+  selection?: ReadonlySet<string>,
+  metadataOnly = false
 ): TimeSeries[] {
   const groups = new Map<string, TimeSeries>()
   results.forEach((result, resultIndex) =>
@@ -118,6 +121,11 @@ function buildSeries(
         ]
           .filter(Boolean)
           .join(' · ')
+
+        if (selection && !selection.has(identity) && !selection.has(String(row._field ?? key))) {
+          continue
+        }
+
         const appearance = options ? fieldAppearance(String(row._field ?? key), options) : {}
 
         if (appearance.hideViz) {
@@ -139,19 +147,19 @@ function buildSeries(
             )
             .replaceAll('${__field.name}', String(row._field ?? key)) || identity
 
-        if (!groups.has(identity) && groups.size < 24) {
+        if (!groups.has(identity) && groups.size < limit) {
           groups.set(identity, {
             id: identity,
             label,
             field: String(row._field ?? key),
             points: [],
-            ...(includeValues ? { samples: [] } : {})
+            ...(includeValues && !metadataOnly ? { samples: [] } : {})
           })
         }
 
         const series = groups.get(identity)
 
-        if (typeof value === 'number' && Number.isFinite(value)) {
+        if (!metadataOnly && typeof value === 'number' && Number.isFinite(value)) {
           series?.points.push({
             x,
             y: value
@@ -181,8 +189,29 @@ export function toTimeSeries(
   return buildSeries(results, displayName, options)
 }
 
-export function toValueSeries(results: QueryResponse[], options: PanelOptions) {
-  return buildSeries(results, options.displayName, options, true)
+export function toValueSeries(results: QueryResponse[], options: PanelOptions, limit = 24) {
+  return buildSeries(results, options.displayName, options, true, Math.max(1, Math.min(50, limit)))
+}
+
+/** Discover every returned sensor, or reduce only bound markers without a chart-series cap. */
+export function toSensorMapSeries(
+  results: QueryResponse[],
+  options: PanelOptions,
+  selected?: readonly string[]
+) {
+  if (selected?.length === 0) {
+    return []
+  }
+
+  return buildSeries(
+    results,
+    options.displayName,
+    options,
+    true,
+    Infinity,
+    selected ? new Set(selected) : undefined,
+    selected === undefined
+  )
 }
 
 export function reduceDisplayValue(series: TimeSeries, reducer: PanelOptions['reducer']): Cell {

@@ -141,3 +141,14 @@ Password sign-in accepts `rememberMe: boolean`, defaulting to false. It controls
 Resource lists use the shared [collection contract](../../shared/domain/collection.ts) and [catalog types](../../shared/domain/catalog.ts). Pagination metadata describes the complete filtered result. List responses contain summaries rather than write definitions: dashboard panel counts replace full panel arrays, rule source references are represented once, and version lists omit snapshots. Detail reads are lazy. See [API collection parameters](api.md#collection-parameters) for bounds, filters, sorting, complete option catalogs, and cursor-specific notification behavior.
 
 Variable resolution intentionally distinguishes `selections` (the UI choice, including an All marker) from `values` (expanded query interpolation values). They can match for a single choice but are not interchangeable; clients must not replace one with the other.
+
+
+## Dashboard appearance and sensor plans
+
+`DashboardDefinition.appearance` is optional. It stores a theme identifier, validated six-digit hex background/foreground/accent colors, optional pattern and image/opacity, palette and default panel surface. `PanelOptions.surface` overrides the dashboard surface. Presentation resolution does not mutate saved configuration. Existing dashboards without appearance keep their original application appearance.
+
+Panel surface fields are optional: `style`, `opacity`, `background`, `secondary`, `foreground`, `accent`, `border`, `radius`, `shadow`, `padding`, `titleSize`, `titleAlign` and `hideTitle`. Style catalogs live in `shared/domain/design-catalog.ts`; runtime schemas and OpenAPI enforce bounded enums and colors.
+
+The query-backed `sensor-map` visualization uses `imageSource`, `imageAlt`, `sensorMarkers` and `markerLabels`. Each marker has a unique UUID, stable series identity, label, percentage `x`/`y` coordinates in [0,100] and optional shape. Up to 50 markers and 50 distinct series are supported; ordinary chart series retain their existing 24-series bound. Coordinates are relative to the contained image rather than its letterboxed container. Missing series display a dash. Image validation and upload limits match static image panels.
+
+Appearance and marker configuration reside in the existing dashboard JSONB document, including revision snapshots. No SQL schema migration is required. Collection summaries remain lightweight and exclude dashboard appearance/panels; details load through the existing detail endpoint. Native JSON import/export round trips all optional fields. Presets do not change query text, calibration, units, calculations or threshold values.

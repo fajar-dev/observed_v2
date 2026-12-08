@@ -255,6 +255,52 @@ for (const publicOrigin of [
           .click()
         await queried
         await editor
+          .getByRole('combobox', {
+            name: 'Select visualization',
+            exact: true
+          })
+          .click()
+        await page
+          .getByRole('option', {
+            name: 'Sensor map',
+            exact: true
+          })
+          .click()
+
+        if (width < 1024) {
+          await editor
+            .getByRole('tab', {
+              name: 'Appearance',
+              exact: true
+            })
+            .click()
+        }
+
+        await editor
+          .getByRole('button', {
+            name: 'Add sensor marker',
+            exact: true
+          })
+          .click()
+        await editor
+          .getByRole('button', {
+            name: '_value',
+            exact: true
+          })
+          .waitFor()
+        await editor
+          .getByRole('combobox', {
+            name: 'Select visualization',
+            exact: true
+          })
+          .click()
+        await page
+          .getByRole('option', {
+            name: 'Time series',
+            exact: true
+          })
+          .click()
+        await editor
           .getByRole('button', {
             name: 'Apply panel',
             exact: true

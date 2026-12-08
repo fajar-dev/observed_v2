@@ -193,6 +193,11 @@ export default defineNuxtConfig({
           codeSplitting: {
             groups: [
               {
+                name: 'ui-selection-vendor',
+                test: /node_modules\/reka-ui\/dist\/(Combobox|Listbox|Select)\//,
+                priority: 50
+              },
+              {
                 name: 'documentation-layout-vendor',
                 test: /node_modules\/elkjs\//,
                 priority: 100

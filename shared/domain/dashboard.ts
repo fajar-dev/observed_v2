@@ -1,10 +1,17 @@
 import { z } from 'zod'
+import { dashboardDesignSchema } from './dashboard-design'
 import { name } from './common'
 import { rangeSchema } from './query'
 import { dashboardRefreshSchema } from './dashboard-refresh'
 import { panelSchema } from './panel'
 import { variableSchema } from './variable'
 import type { VariableResolution } from './variable'
+
+export const dashboardRepairSchema = z.strictObject({
+  dataSourceId: z.uuid().nullable(),
+  restorePanelOptions: z.boolean().optional()
+})
+export type DashboardRepairInput = z.infer<typeof dashboardRepairSchema>
 
 export const rowWidths = [
   'full',
@@ -59,6 +66,7 @@ export const dashboardSectionSchema = z.object({
 export type DashboardSection = z.infer<typeof dashboardSectionSchema>
 
 export const dashboardSchema = z.object({
+  appearance: dashboardDesignSchema.optional(),
   name,
   description: z.string().max(1000),
   range: rangeSchema,

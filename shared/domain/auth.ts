@@ -26,6 +26,8 @@ export type AuthConfiguration = {
   setupRequired: boolean
   providers: AuthProvider[]
 }
+export const sessionRevocationSchema = z.object({ id: z.uuid().optional() })
+
 export const passwordSchema = z.string().min(12, 'Use at least 12 characters.').max(128)
 export const userInputSchema = z.object({
   email: z.email('Enter a valid email address.').trim().toLowerCase().max(254),

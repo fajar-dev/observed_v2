@@ -75,9 +75,13 @@ async function home(browser, options = {}) {
         recent: [...configuration.dashboards]
           .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
           .slice(0, 4)
-          .map(({ panels, ...dashboard }) => ({
-            ...dashboard,
-            panelCount: panels.length
+          .map(dashboard => ({
+            id: dashboard.id,
+            name: dashboard.name,
+            description: dashboard.description,
+            folder: dashboard.folder,
+            revision: dashboard.revision,
+            updatedAt: dashboard.updatedAt
           }))
       },
       'data-sources': configuration.sources,

@@ -5,8 +5,14 @@ import {
   visualizationUsesColors
 } from '../domain/visualization-capabilities'
 
-const { t } = useLocalization()
-defineProps<{ fields: string[] }>()
+const { t, translate } = useLocalization()
+defineProps<{
+  fields: string[]
+  sensorSeries?: {
+    label: string
+    value: string
+  }[]
+}>()
 const draft = defineModel<Panel>({ required: true })
 const options = computed({
   get: () => draft.value.options!,
@@ -22,10 +28,12 @@ const sections = computed(() => [
     value: 'format',
     slot: 'format'
   },
-  ...(capabilities.value.metric || capabilities.value.table
+  ...(capabilities.value.metric || capabilities.value.table || capabilities.value.gauge
     ? [
         {
-          label: t(capabilities.value.metric ? 'panels.metricDisplay' : 'panels.tableDisplay'),
+          label: capabilities.value.gauge
+            ? translate('Gauge style')
+            : t(capabilities.value.metric ? 'panels.metricDisplay' : 'panels.tableDisplay'),
           value: 'display',
           slot: 'display'
         }
@@ -72,6 +80,7 @@ const sections = computed(() => [
     :aria-label="t('panels.panelAppearance')"
   >
     <div class="space-y-space-lg p-space-lg">
+      <LazyPanelStyleOptions v-model="draft" />
       <section class="space-y-space-md">
         <UFormField :label="t('panels.title')">
           <UInput
@@ -105,6 +114,30 @@ const sections = computed(() => [
         v-if="draft.type === 'image'"
         v-model="options"
       />
+      <PanelSensorMapOptions
+        v-if="draft.type==='sensor-map'"
+        v-model="options"
+        :series="sensorSeries ?? []"
+      />
+      <FormFieldGrid
+        v-if="draft.type==='text'"
+        class="grid-cols-pair gap-space-sm"
+      >
+        <UFormField :label="translate('Text size')">
+          <USelect
+            v-model="options.textSize"
+            :items="[{ label: translate('Small'), value: 'sm' }, { label: translate('Normal'), value: 'md' }, { label: translate('Large'), value: 'lg' }]"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField :label="translate('Alignment')">
+          <USelect
+            v-model="options.textAlign"
+            :items="['left', 'center', 'right'].map(value => ({ value, label: translate(value[0]!.toUpperCase()+value.slice(1)) }))"
+            class="w-full"
+          />
+        </UFormField>
+      </FormFieldGrid>
       <UAccordion
         v-if="capabilities.queries"
         v-model="expanded"

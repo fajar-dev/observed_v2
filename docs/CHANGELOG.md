@@ -2,6 +2,41 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-08 (Repository audit)
+
+Tracking issue: [#28 — Expand SHMS dashboard design and resolve repository audit findings](https://github.com/fajar-dev/observed_v2/issues/28).
+
+- Kept dashboard folder filters stable with folder identities, including user-authored folder names matching internal filter choices.
+- Coordinated targeted refreshes for paginated alert/session/user collections, including realtime notification updates and MFA changes.
+- Allowed sensor-map markers to bind any returned series while collecting reading samples only for selected markers; retained the 50-marker configuration limit and ordinary chart-series bounds. Marker creation now uses the shared UUID helper on HTTP installations.
+- Kept image-source controls synchronized with external resets, supplied a semantic pill-radius token, and localized coordinate/threshold and dashboard-variable prompts consistently.
+- Removed unused panel counts from dashboard summaries and reused shared request schemas for session revocation and dashboard import repair in both handlers and OpenAPI.
+- Preserved Flux package/import declarations, including aliased imports and trailing comments, before injecting runtime time-window options.
+- Neutralized spreadsheet formulas in CSV headers and whitespace-prefixed text cells without changing numeric readings or exact integer strings.
+- Corrected documentation source links to the configured repository and repaired the synthetic-origin browser harness so it serves application assets instead of falling through to DNS.
+
+## Unreleased — 2026-12-08 (Form alignment)
+
+- Aligned paired field labels and controls with a shared subgrid layout across panel options, dashboard appearance, alert conditions, Alert Hook connection fields, data sources and profile forms. Long labels no longer stagger neighboring inputs.
+- Grouped sensor-marker actions with equal widths, consistent spacing and wrapping labels; retained complete labels in narrow sidebars.
+
+## Unreleased — 2026-12-08 (Dashboard collections)
+
+- Used the standard select for dashboard folder filtering, with stable folder options and explicit All folders and General choices, to avoid recursive menu updates.
+- Added a fictional bridge illustration and a concept sensor-plan asset for locally configured monitoring dashboards. These images do not represent surveyed installations.
+
+## Unreleased — 2026-12-08 (Panel style sidebar)
+
+- Moved Browse styles into the Add/Edit panel sidebar with an inline, scrollable preset grid that follows the visualization selected in the header, without a filter dropdown. Selecting a style keeps the gallery and preview open; mobile uses the existing Appearance tab.
+- Kept content footers transparent and placed the dashboard footer inside its themed canvas, including kiosk, so no separate footer background interrupts the page.
+
+## Unreleased — 2026-12-07 (Dashboard design)
+
+- Added a visual gallery with 38 panel presets, 12 dashboard themes and 12 color palettes, preserving sensor queries, units, threshold values and layout.
+- Added configurable card backgrounds, gradients, glass, borders, corners, spacing and titles; expanded graph, metric, gauge, bar gauge, table and text styling.
+- Added image-based sensor maps with live readings, field formatting and click-to-place markers. Background images support upload or URLs.
+- Kept appearance optional in the existing dashboard JSON configuration, including native import/export, revisions and kiosk, without a database migration.
+
 ## Unreleased — 2026-12-07 (Dashboard labels)
 
 Tracking issue: [#26 — Add realtime alert sounds and refine monitoring views](https://github.com/fajar-dev/observed_v2/issues/26).
