@@ -87,7 +87,7 @@ export function useMfa() {
 
   async function sync() {
     await auth.refreshAccount()
-    await Promise.all([refresh(), refreshNuxtData(['auth-sessions', 'observe:users'])])
+    await Promise.all([refresh(), refreshServerCollections('auth/sessions', 'users')])
   }
 
   async function submit() {

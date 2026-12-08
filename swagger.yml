@@ -147,7 +147,6 @@ paths:
                     folder: ""
                     revision: 1
                     updatedAt: 2026-01-10T09:00:00Z
-                    panelCount: 3
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -259,6 +258,13 @@ paths:
                         imageSource: https://example.com/reference-image.png
                         imageAlt: Replace this link with your reference image
                         imageFit: contain
+                  appearance:
+                    &appearance
+                    theme: paper
+                    pattern: dots
+                    surface:
+                      style: elevated
+                      radius: rounded
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2517,6 +2523,8 @@ paths:
                     *sections
                   panels:
                     *panels
+                  appearance:
+                    *appearance
                   revision: 1
       responses:
         "200":
@@ -2536,6 +2544,8 @@ paths:
                   *sections
                 panels:
                   *panels
+                appearance:
+                  *appearance
                 id: 11111111-1111-4111-8111-111111111111
                 revision: 1
                 updatedAt: 2026-01-10T09:00:00Z
@@ -4008,6 +4018,121 @@ components:
     DashboardInput:
       type: object
       properties:
+        appearance:
+          type: object
+          properties:
+            theme:
+              type: string
+              enum:
+                - auto
+                - paper
+                - ocean
+                - midnight
+                - graphite
+                - frost
+                - forest
+                - sand
+                - indigo
+                - sunrise
+                - mint
+                - engineering
+            background:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            foreground:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            accent:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            pattern:
+              type: string
+              enum:
+                - none
+                - grid
+                - dots
+                - blueprint
+            image:
+              type: string
+              maxLength: 699116
+            imageOpacity:
+              type: number
+              minimum: 0
+              maximum: 100
+            palette:
+              minItems: 1
+              maxItems: 30
+              type: array
+              items:
+                type: string
+                pattern: "^#[0-9a-fA-F]{6}$"
+            surface:
+              type: object
+              properties:
+                style:
+                  type: string
+                  enum:
+                    - default
+                    - flat
+                    - soft
+                    - outline
+                    - elevated
+                    - glass
+                    - accent
+                    - filled
+                    - gradient
+                opacity:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                background:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                secondary:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                foreground:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                accent:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                border:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                radius:
+                  type: string
+                  enum:
+                    - square
+                    - subtle
+                    - rounded
+                    - pill
+                shadow:
+                  type: string
+                  enum:
+                    - none
+                    - soft
+                    - raised
+                padding:
+                  type: string
+                  enum:
+                    - compact
+                    - normal
+                    - spacious
+                titleSize:
+                  type: string
+                  enum:
+                    - small
+                    - normal
+                    - large
+                titleAlign:
+                  type: string
+                  enum:
+                    - left
+                    - center
+                    - right
+                hideTitle:
+                  type: boolean
         name:
           type: string
           minLength: 1
@@ -4586,6 +4711,7 @@ components:
             - table
             - text
             - image
+            - sensor-map
         span:
           type: integer
           minimum: 1
@@ -4649,6 +4775,168 @@ components:
     PanelOptions:
       type: object
       properties:
+        surface:
+          type: object
+          properties:
+            style:
+              type: string
+              enum:
+                - default
+                - flat
+                - soft
+                - outline
+                - elevated
+                - glass
+                - accent
+                - filled
+                - gradient
+            opacity:
+              type: number
+              minimum: 0
+              maximum: 100
+            background:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            secondary:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            foreground:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            accent:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            border:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            radius:
+              type: string
+              enum:
+                - square
+                - subtle
+                - rounded
+                - pill
+            shadow:
+              type: string
+              enum:
+                - none
+                - soft
+                - raised
+            padding:
+              type: string
+              enum:
+                - compact
+                - normal
+                - spacious
+            titleSize:
+              type: string
+              enum:
+                - small
+                - normal
+                - large
+            titleAlign:
+              type: string
+              enum:
+                - left
+                - center
+                - right
+            hideTitle:
+              type: boolean
+        showGrid:
+          type: boolean
+        showAxes:
+          type: boolean
+        showPoints:
+          type: boolean
+        strokeStyle:
+          type: string
+          enum:
+            - solid
+            - dashed
+            - dotted
+        barRadius:
+          type: number
+          minimum: 0
+          maximum: 20
+        gaugeStyle:
+          type: string
+          enum:
+            - arc
+            - ring
+            - segmented
+            - dial
+        gaugeThickness:
+          type: string
+          enum:
+            - thin
+            - normal
+            - bold
+        barGaugeStyle:
+          type: string
+          enum:
+            - solid
+            - gradient
+            - segments
+        statLayout:
+          type: string
+          enum:
+            - center
+            - left
+            - inline
+        tableStriped:
+          type: boolean
+        textSize:
+          type: string
+          enum:
+            - sm
+            - md
+            - lg
+        textAlign:
+          type: string
+          enum:
+            - left
+            - center
+            - right
+        sensorMarkers:
+          maxItems: 50
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              series:
+                type: string
+                minLength: 1
+                maxLength: 1000
+              label:
+                type: string
+                maxLength: 120
+              x:
+                type: number
+                minimum: 0
+                maximum: 100
+              "y":
+                type: number
+                minimum: 0
+                maximum: 100
+              shape:
+                type: string
+                enum:
+                  - circle
+                  - square
+                  - diamond
+                  - triangle
+            required:
+              - id
+              - series
+              - label
+              - x
+              - "y"
+        markerLabels:
+          type: boolean
         valueMappings:
           maxItems: 100
           type: array
@@ -5446,6 +5734,121 @@ components:
     Dashboard:
       type: object
       properties:
+        appearance:
+          type: object
+          properties:
+            theme:
+              type: string
+              enum:
+                - auto
+                - paper
+                - ocean
+                - midnight
+                - graphite
+                - frost
+                - forest
+                - sand
+                - indigo
+                - sunrise
+                - mint
+                - engineering
+            background:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            foreground:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            accent:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            pattern:
+              type: string
+              enum:
+                - none
+                - grid
+                - dots
+                - blueprint
+            image:
+              type: string
+              maxLength: 699116
+            imageOpacity:
+              type: number
+              minimum: 0
+              maximum: 100
+            palette:
+              minItems: 1
+              maxItems: 30
+              type: array
+              items:
+                type: string
+                pattern: "^#[0-9a-fA-F]{6}$"
+            surface:
+              type: object
+              properties:
+                style:
+                  type: string
+                  enum:
+                    - default
+                    - flat
+                    - soft
+                    - outline
+                    - elevated
+                    - glass
+                    - accent
+                    - filled
+                    - gradient
+                opacity:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                background:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                secondary:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                foreground:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                accent:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                border:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                radius:
+                  type: string
+                  enum:
+                    - square
+                    - subtle
+                    - rounded
+                    - pill
+                shadow:
+                  type: string
+                  enum:
+                    - none
+                    - soft
+                    - raised
+                padding:
+                  type: string
+                  enum:
+                    - compact
+                    - normal
+                    - spacious
+                titleSize:
+                  type: string
+                  enum:
+                    - small
+                    - normal
+                    - large
+                titleAlign:
+                  type: string
+                  enum:
+                    - left
+                    - center
+                    - right
+                hideTitle:
+                  type: boolean
         name:
           type: string
           minLength: 1
@@ -6192,10 +6595,6 @@ components:
           type: string
           format: date-time
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        panelCount:
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
       required:
         - id
         - name
@@ -6203,7 +6602,6 @@ components:
         - folder
         - revision
         - updatedAt
-        - panelCount
     AlertRuleSummary:
       type: object
       properties:

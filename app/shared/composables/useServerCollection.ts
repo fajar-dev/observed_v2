@@ -58,6 +58,13 @@ export function useServerCollection<T>(
       })
     }
   )
+  const app = useNuxtApp()
+  const stopRefresh = app.hook('app:data:refresh', async (keys) => {
+    if (keys?.includes('observe:collection:' + toValue(path))) {
+      await state.refresh()
+    }
+  })
+  onScopeDispose(stopRefresh)
   const items = computed(() => state.data.value.items)
   const total = computed(() => state.data.value.pagination.total)
   watch(

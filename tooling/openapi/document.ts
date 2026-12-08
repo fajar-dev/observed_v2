@@ -474,8 +474,7 @@ const dashboardSummary = {
   description: dashboard.description,
   folder: dashboard.folder || '',
   revision: 1,
-  updatedAt: instant,
-  panelCount: dashboard.panels.length
+  updatedAt: instant
 }
 const alertSummary = {
   ...alert,

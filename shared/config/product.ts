@@ -10,6 +10,7 @@ export const product = {
   locale: 'en_US',
   logo: '/logo-full.png',
   supportUrl: 'https://amti.co.id',
+  repositoryUrl: 'https://github.com/fajar-dev/observed_v2',
   emailLogo: 'https://res.cloudinary.com/do8klrf5z/image/upload/v1795765045/logo-full_ypfg5v.png'
 } as const
 

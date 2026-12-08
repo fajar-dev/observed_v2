@@ -20,8 +20,7 @@ export const dashboardFields = {
   description: dashboards.description,
   folder: sql<string>`coalesce(${dashboards.folder_name}, '')`,
   revision: dashboards.revision,
-  updatedAt: dashboards.updated_at,
-  panelCount: sql<number>`jsonb_array_length(coalesce(${dashboards.definition}->'panels', '[]'::jsonb))`
+  updatedAt: dashboards.updated_at
 }
 /** Whitelist presentation fields instead of spreading persisted JSON into public responses. */
 const jsonProjection = (configuration: SQL, keys: string[]) =>

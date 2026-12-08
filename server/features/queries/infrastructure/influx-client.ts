@@ -1,3 +1,4 @@
+import { withFluxPrelude } from '#shared/utils/flux-prelude'
 import { assertReadOnlyInfluxQl } from '../domain/read-only-influxql'
 import { ApplicationError } from '~~/server/domain/application-error'
 import { parse } from 'csv-parse/sync'
@@ -226,11 +227,7 @@ export class InfluxClient {
       url.pathname = `${url.pathname.replace(/\/$/, '')}/api/v2/query`
       url.searchParams.set('org', source.organization)
       const prelude = `option v = {timeRangeStart: time(v: "${start}"), timeRangeStop: time(v: "${stop}"), windowPeriod: ${interval}, defaultBucket: ${fluxString(source.database)}}`
-      // Flux imports must precede option declarations.
-      const query = statement.replace(
-        /^((?:(?:\s|\/\/[^\n]*\n)*import\s+(?:\w+\s+)?"[^"\n]+"[ \t]*\r?\n)*)/,
-        (_match, imports: string) => imports + prelude + '\n'
-      )
+      const query = withFluxPrelude(statement, prelude)
       const response = await this.read(url, {
         method: 'POST',
         headers: {

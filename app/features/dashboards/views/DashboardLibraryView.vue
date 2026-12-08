@@ -10,6 +10,7 @@ const { canWrite } = useAuthentication()
 const { isAdmin } = useAuthentication()
 const {
   dashboards,
+  folders,
   loadError,
   sourcesError,
   hasDataSources,
@@ -34,6 +35,20 @@ const {
   remove
 } = provideDashboardLibrary()
 const { open } = importer
+const folderFilterItems = computed(() => [
+  {
+    label: t('dashboards.allFolders'),
+    value: '@all'
+  },
+  {
+    label: t('dashboards.general'),
+    value: '@general'
+  },
+  ...folders.value.map(item => ({
+    label: item.name,
+    value: item.id
+  }))
+])
 const columns: TableColumn<DashboardSummary>[] = [
   {
     accessorKey: 'name',
@@ -105,13 +120,11 @@ useErrorToast(
           :aria-label="t('dashboards.searchDashboards')"
           class="w-full sm:max-w-search sm:flex-fill"
         />
-        <ResourceSelect
+        <USelect
           v-model="folder"
-          path="dashboard-folders"
-          value-key="name"
           :placeholder="t('dashboards.filterByFolder')"
           size="sm"
-          :extra-items="[{ label: t('dashboards.allFolders'), value: '@all' }, { label: t('dashboards.general'), value: '' }]"
+          :items="folderFilterItems"
           :aria-label="t('dashboards.filterFolder')"
         />
       </div>

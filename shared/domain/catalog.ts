@@ -7,7 +7,7 @@ import type { AlertHook, AlertHookOption } from './alert-hook'
 export type DashboardSummary = Pick<
   Dashboard,
   'id' | 'name' | 'description' | 'folder' | 'updatedAt' | 'revision'
-> & { panelCount: number }
+>
 export type AlertRuleSummary = Pick<
   AlertRule,
   | 'id'
