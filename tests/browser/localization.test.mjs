@@ -70,8 +70,7 @@ test(
                   description: state.dashboard.description,
                   folder: state.dashboard.folder,
                   revision: 1,
-                  updatedAt: state.dashboard.updatedAt,
-                  panelCount: state.dashboard.panels.length
+                  updatedAt: state.dashboard.updatedAt
                 }
               ]
             }

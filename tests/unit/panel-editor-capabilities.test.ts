@@ -44,7 +44,7 @@ test('editor capabilities distinguish time charts, summaries, tables and static 
     const support = visualizationCapabilities(type)
     assert.equal(support.queries, type !== 'text' && type !== 'image')
     assert.equal(support.axes, ['line', 'area', 'bar'].includes(type))
-    assert.equal(support.calculation, ['stat', 'gauge', 'bargauge'].includes(type))
+    assert.equal(support.calculation, ['stat', 'gauge', 'bargauge', 'sensor-map'].includes(type))
     assert.equal(support.lines, type === 'line' || type === 'area')
   }
 

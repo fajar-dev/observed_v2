@@ -91,3 +91,37 @@ test('unexpected successful envelopes do not masquerade as empty readings', asyn
     []
   )
 })
+
+test('Flux options follow package/import declarations including aliased and commented imports', async () => {
+  const scripts = [
+    'import "math" // Sensor transformation\nfrom(bucket: v.defaultBucket)',
+    'package main\n// Sensor utilities\nimport calc "math"\nimport "strings" // Labels\nfrom(bucket: v.defaultBucket)',
+    'import "math"'
+  ]
+
+  for (const query of scripts) {
+    let sent = ''
+    const client = new InfluxClient(async (_url, input) => {
+      sent = JSON.parse(String(input?.body)).query
+
+      return ''
+    })
+    await client.query(
+      {
+        ...source,
+        queryLanguage: 'flux'
+      },
+      {
+        query,
+        range: '1h'
+      }
+    )
+    const option = sent.indexOf('option v =')
+    assert.ok(option > sent.lastIndexOf('import '), sent)
+    assert.ok(sent.includes('from(bucket: v.defaultBucket)') || query === 'import "math"')
+
+    if (query.startsWith('package')) {
+      assert.ok(sent.startsWith('package main'))
+    }
+  }
+})

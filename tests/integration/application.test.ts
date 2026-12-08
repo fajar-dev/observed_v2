@@ -9,6 +9,7 @@ import { DataSourceService } from '~~/server/features/data-sources/application/d
 import { AlertHookService } from '~~/server/features/alert-hooks/application/alert-hook.service'
 import { migrationFiles } from '~~/server/platform/database/migration-files'
 import { PostgresSchemaMigrator } from '~~/server/platform/database/schema-migrator'
+import { defaultPanelOptions } from '#shared/domain/panel'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
 
 const connection = process.env.TEST_DATABASE_URL
@@ -75,7 +76,35 @@ test('fresh schema initializes all current capabilities and restarts without rep
       range: '1h',
       refresh: 15,
       revision: 1,
-      panels: []
+      appearance: {
+        theme: 'midnight',
+        imageOpacity: 18,
+        surface: { style: 'glass' }
+      },
+      panels: [
+        {
+          id: randomUUID(),
+          title: 'Sensor plan',
+          type: 'sensor-map',
+          span: 12,
+          dataSourceId: null,
+          query: '',
+          additionalQueries: [],
+          options: {
+            ...defaultPanelOptions(),
+            imageSource: 'https://example.test/bridge.png',
+            sensorMarkers: [
+              {
+                id: randomUUID(),
+                series: 'strain',
+                label: 'Pier 1',
+                x: 25,
+                y: 70
+              }
+            ]
+          }
+        }
+      ]
     })
     const saved = await repository.saveDashboard(dashboard.id, {
       ...dashboard,
@@ -87,6 +116,14 @@ test('fresh schema initializes all current capabilities and restarts without rep
     const records = createResourceRepository(restarted)
     assert.deepEqual(await records.get('dashboards', dashboard.id), saved)
     assert.equal((await records.list('dashboardVersions'))[0]?.snapshot.name, 'Service metrics')
+    assert.deepEqual(
+      (await records.get('dashboards', dashboard.id)).appearance,
+      dashboard.appearance
+    )
+    assert.deepEqual(
+      (await records.list('dashboardVersions'))[0]?.snapshot.appearance,
+      dashboard.appearance
+    )
     assert.equal(
       (await pool.query('SELECT count(*)::integer AS count FROM observe.drizzle_migrations'))
         .rows[0].count,
