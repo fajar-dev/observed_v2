@@ -186,7 +186,7 @@ On mobile, **Data & preview** and **Appearance** separate the workspace. Query c
 | Table | What are the returned rows and fields? | Visible columns, order, labels, cell style |
 | Text | What context does the reader need? | Concise text, alignment, readable size |
 | Image | What photo or diagram should be shown? | Fit/cover, alternative text, image availability |
-| Sensor map | Where are these sensor readings on a plan? | Image, series binding, marker coordinates |
+| Sensor map | Where are these sensors located? | OpenStreetMap or image/plan, series binding, marker coordinates |
 
 Only controls supported by the selected visualization are shown. Query tabs identify separate queries; **Sensor label** or **Column label** is the editable label for an individual returned field. There is no second query display-name setting.
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sensorMapMode } from '#shared/domain/sensor-map'
 import type { PanelOptions } from '#shared/domain/panel'
 
 const { translate } = useLocalization()
@@ -10,8 +11,17 @@ const props = defineProps<{
   }[]
 }>()
 const placement = useSensorMapPlacement()
+const expanded = ref<string[]>([])
+const mode = computed({
+  get: () => sensorMapMode(options.value),
+  set: (value: 'image' | 'openstreetmap') => {
+    options.value.mapMode = value
+    placement?.select(null)
+  }
+})
 
 function add() {
+  options.value.mapMode = mode.value
   options.value.sensorMarkers ??= []
 
   if (options.value.sensorMarkers.length >= 50) {
@@ -28,16 +38,32 @@ function add() {
     shape: 'circle'
   })
   placement?.select(id)
+  expanded.value = [...expanded.value, id]
 }
 </script>
 
 <template>
   <section class="space-y-space-md">
+    <UFormField :label="translate('Map background')">
+      <USelect
+        v-model="mode"
+        :items="[{ label: 'OpenStreetMap', value: 'openstreetmap' }, { label: translate('Image or plan'), value: 'image' }]"
+        class="w-full"
+      />
+    </UFormField>
+    <PanelGeographicMapOptions
+      v-if="mode === 'openstreetmap'"
+      v-model="options"
+    />
     <PanelImageOptions
+      v-else
       v-model="options"
       contain-only
     />
-    <p class="text-xs text-muted">
+    <p
+      v-if="mode === 'image'"
+      class="text-xs text-muted"
+    >
       {{ translate('Select a sensor series and position its marker in percentages of the image. Coordinates stay correct when the panel is resized.') }}
     </p>
     <USwitch
@@ -46,6 +72,7 @@ function add() {
       @update:model-value="options.markerLabels=$event"
     />
     <UAccordion
+      v-model="expanded"
       :items="(options.sensorMarkers ?? []).map(item => ({ label: item.label, value: item.id, marker: item }))"
       type="multiple"
     >
@@ -65,7 +92,29 @@ function add() {
               class="w-full"
             />
           </UFormField>
-          <FormFieldGrid class="grid-cols-pair gap-space-sm">
+          <FormFieldGrid
+            v-if="mode === 'openstreetmap'"
+            class="grid-cols-pair gap-space-sm"
+          >
+            <PanelNumberField
+              v-model="item.marker.latitude"
+              :label="translate('Latitude')"
+              :placeholder="translate('Place on map')"
+              :min="-85"
+              :max="85"
+            />
+            <PanelNumberField
+              v-model="item.marker.longitude"
+              :label="translate('Longitude')"
+              :placeholder="translate('Place on map')"
+              :min="-180"
+              :max="180"
+            />
+          </FormFieldGrid>
+          <FormFieldGrid
+            v-else
+            class="grid-cols-pair gap-space-sm"
+          >
             <PanelNumberField
               v-model="item.marker.x"
               :label="translate('Horizontal position (%)')"
@@ -89,7 +138,7 @@ function add() {
           <div class="grid grid-cols-pair items-stretch gap-space-sm">
             <UButton
               v-if="placement"
-              :label="placement.active.value===item.marker.id ? translate('Cancel placement') : translate('Place on image')"
+              :label="placement.active.value===item.marker.id ? translate('Cancel placement') : mode === 'openstreetmap' ? translate('Place on map') : translate('Place on image')"
               icon="i-lucide-mouse-pointer-2"
               color="primary"
               variant="soft"

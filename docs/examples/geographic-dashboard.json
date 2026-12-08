@@ -1,0 +1,32 @@
+{
+  "name": "Structure locations",
+  "description": "Synthetic geographic example. Replace the source UUID, measurement and sensor binding; verify every installation coordinate.",
+  "range": "1h",
+  "refresh": 30,
+  "panels": [{
+    "id": "11111111-1111-4111-8111-111111111111",
+    "title": "Pier sensors",
+    "type": "sensor-map",
+    "span": 12,
+    "height": 10,
+    "dataSourceId": "22222222-2222-4222-8222-222222222222",
+    "queryLanguage": "influxql",
+    "query": "SELECT last(\"strain\") AS \"strain\" FROM \"structure_sensors\" WHERE $timeFilter",
+    "options": {
+      "mapMode": "openstreetmap",
+      "mapViewport": { "latitude": -6.2, "longitude": 106.816666, "zoom": 15 },
+      "markerLabels": true,
+      "unit": "suffix:µε",
+      "sensorMarkers": [{
+        "id": "33333333-3333-4333-8333-333333333333",
+        "label": "Pier 1",
+        "series": "structure_sensors · strain",
+        "latitude": -6.2,
+        "longitude": 106.816666,
+        "x": 50,
+        "y": 50,
+        "shape": "circle"
+      }]
+    }
+  }]
+}

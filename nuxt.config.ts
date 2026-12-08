@@ -8,6 +8,14 @@ const bundledLicenses = [
     files: ['LICENSE']
   },
   {
+    name: 'leaflet',
+    files: ['LICENSE']
+  },
+  {
+    name: '@vue-leaflet/vue-leaflet',
+    files: ['LICENSE']
+  },
+  {
     name: 'swagger-ui-dist',
     files: ['LICENSE', 'NOTICE', 'swagger-ui-bundle.js.LICENSE.txt']
   }
@@ -40,7 +48,7 @@ for (const [, namespace, name] of readFileSync(
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@comark/vue', '@nuxt/eslint', '@nuxt/ui', '@nuxtjs/i18n'],
+  modules: ['@comark/vue', '@nuxt/eslint', '@nuxt/ui', '@nuxtjs/i18n', '@nuxtjs/leaflet'],
   ssr: false,
 
   components: [

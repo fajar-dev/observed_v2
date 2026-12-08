@@ -2,6 +2,13 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-08 (OpenStreetMap sensor maps)
+
+- Integrated `@nuxtjs/leaflet` with a dedicated geographic renderer and shared sensor-reading bindings.
+- Added map/image background selection, coordinate entry, click/drag marker placement, saved viewport, fit-to-markers and custom OSM tile configuration for on-prem installations.
+- Preserved existing image-plan coordinates, formatting, thresholds, imports and revisions; validated geographic coordinates/tile URLs and escaped additional provider attribution.
+- Updated English/Indonesian forms, OpenAPI contracts, examples, guides and regression coverage. No SQL migration is needed.
+
 ## Unreleased — 2026-12-08 (Runtime audit and visualization rewrite)
 
 - Rewrote the visualization dispatcher with focused table and metric renderers. Tables no longer build unused chart series; raw inspector precision, field formatting, virtual scrolling, metric layouts and gauge styles remain supported.
