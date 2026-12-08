@@ -83,5 +83,13 @@
         "imageFit": "contain"
       }
     }
-  ]
+  ],
+  "appearance": {
+    "theme": "paper",
+    "pattern": "dots",
+    "surface": {
+      "style": "elevated",
+      "radius": "rounded"
+    }
+  }
 }

@@ -146,8 +146,7 @@ const records = {
         description: dashboard.description,
         folder: dashboard.folder,
         updatedAt: dashboard.updatedAt,
-        revision: 1,
-        panelCount: dashboard.panels.length
+        revision: 1
       }
     ]
   },
@@ -438,6 +437,13 @@ try {
     })
     .waitFor()
   await capture('panel-editor')
+  await page
+    .getByRole('region', {
+      name: 'Browse styles',
+      exact: true
+    })
+    .waitFor()
+  await capture('panel-styles')
   await page
     .getByRole('button', {
       name: 'Discard',

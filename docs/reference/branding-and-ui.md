@@ -47,6 +47,8 @@ Mobile header actions use consistent neutral ghost buttons, including Appearance
 
 The authenticated content footer displays the public `APP_COMPANY` name on the left and a semibold “Powered By AMTI” credit on the right, with AMTI linking to `https://amti.co.id` in a new tab. Use the shared small text size, muted company text, and a semibold neutral credit prefix with a primary-blue AMTI link. Omit separators and icons, match the content's horizontal padding, and let long company names wrap on mobile. The footer follows page content inside the scroll area, sits at the bottom on short pages, and remains visible in kiosk mode. Reuse the public authentication configuration; do not expose environment files to the browser.
 
+Paired form fields use the shared `FormFieldGrid` layout: labels share a row and controls share the next row, so wrapped labels and validation/help text do not offset neighboring inputs. Keep labels visible, use full-width controls, and separate related actions with the shared gap tokens. In narrow editors, action labels wrap and buttons share the same row height instead of truncating their meaning.
+
 ## UI verification
 
 Check desktop/mobile, long titles, many series, wide tables, empty states, restricted roles, keyboard focus, dialog closing, and kiosk. Make shared style changes in tokens/component configuration instead of per-view overrides. Semantic UI lint rules live in [semantic-ui.mjs](../../tooling/eslint/semantic-ui.mjs).

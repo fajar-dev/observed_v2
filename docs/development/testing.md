@@ -59,6 +59,8 @@ Image panel coverage checks URL/base64/signature/size validation, native JSON ro
 
 Value mapping coverage checks exact/range/null precedence, field inheritance, raw-value calculations, native JSON round trips, Grafana conversion warnings, preview colors, validation, persistence, and mobile overflow.
 
+Form alignment coverage checks wrapped sensor-marker labels, equal-width/equal-height actions, mobile bounds at 320–1600 px and saved marker coordinates.
+
 Panel editor coverage includes visualization-specific accordion groups, SHMS units, Influx sensor-field discovery, stable query batches across visualization changes, preserved drag-and-drop geometry, Pie import conversion, threshold boundaries, metric/table options, field overrides, validation, persistence, and half-width row placement with mobile stacking.
 
 Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Overview coverage includes shared counts for every role, paused rules, no-source onboarding, load failures, long names at viewport widths from 320 to 1920 px, and opening both editors through Quick access on desktop and mobile. Source prerequisite coverage checks Admin/Editor notices, disabled creation without a configured source, direct dashboard editor controls, delayed import opening, and source fetch errors without misleading empty-source messages. Temporary screenshots go to `/tmp`, not committed artifacts.
@@ -169,3 +171,9 @@ Collection contract browser tests use `COLLECTION_TEST_DATABASE_URL` pointing to
 Session lifetime regressions cover authentication/rotation for sessions created over a year earlier, refreshed persistent-cookie expiry, replay/sign-out invalidation, and upgrading the prior schema while retaining session records, revoked state and token hashes.
 
 Notification sound tests cover deferred user activation, silent unsupported/blocked audio, burst coalescing and disposal during pending playback. The browser preference regression instruments native Web Audio scheduling to verify new-event chimes, a shared pop-up/sound preference, muted announcements with live inbox updates, saved account preference, re-enabling without replay, and Test sound. Headless scheduling checks do not measure physical speaker output.
+
+
+Dashboard design regressions validate every preset, preserve data/geometry settings, reject unsafe colors/images/coordinates and duplicate markers, and verify native import and optional schema compatibility. Isolated PostgreSQL restart/revision tests retain dashboard appearance and sensor-map panels. The fixture browser tests in `dashboard-design.test.mjs` exercise inline chart-specific presets without an extra modal/filter, palette/theme selection, save/reload, a transparent footer within the themed canvas in normal/kiosk modes, click-to-place coordinates, live marker readings and mobile bounds without external InfluxDB queries or notifications.
+
+
+Repository-audit regressions cover targeted realtime collection refreshes, MFA session-list invalidation, sensor selection beyond the first 50 returned series, synchronized background-image resets, explicit pill radii, Flux package/aliased/commented imports, spreadsheet-safe CSV headers/text, and lightweight summaries without unused panel counts. Synthetic-origin browser tests serve both application assets and API fixtures through the proxy harness, including HTTP marker creation with the shared UUID generator.

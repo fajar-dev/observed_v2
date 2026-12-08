@@ -28,6 +28,7 @@ You can combine multiple queries in a panel when you need to compare related met
 | Table | Detailed results |
 | Text | Notes and context |
 | Image | Photos, diagrams, and plans |
+| Sensor map | Live readings positioned on a structure photo or plan |
 
 Use clear titles and units that match the data. Adjust colors, legends, decimals, and thresholds to make values easier to read. Display thresholds affect panel appearance; create an alert rule separately if you also want notifications.
 
@@ -36,6 +37,36 @@ Bar and area charts include zero in their automatic range. Set Min/Max to focus 
 Give charts enough space for labels and legends. Wide tables scroll within their panels. For a large number of series, filter the data or increase the panel size.
 
 Time-series and area outlines use a thin 1 px default. Adjust **Graph and axes → Line width** in quarter-pixel steps. When samples are crowded together, outlines become thinner automatically to reduce overlap; saved width settings and original samples remain unchanged. Small nonzero axis readings receive extra decimal precision so they do not all appear as `0` or `-0`. Metric values, tables, and tooltips keep their configured decimals.
+
+## Start with a style
+
+![Panel style gallery with demonstration previews](../assets/screenshots/panel-styles.png)
+
+*Example gallery using demonstration data. Select the image to open it at full size.*
+
+**Browse styles** is shown directly in the Add/Edit panel sidebar. Select a preset there while keeping the query and preview visible; no additional dialog opens. On mobile, open the editor's **Appearance** tab. The gallery includes 38 starting points across time series, areas, columns, metrics, gauges, bar gauges, tables, text, images and sensor maps. Only presets for the visualization selected in the editor header are shown; no separate style filter is needed. Selecting a preset changes the visualization and presentation; queries, source bindings, sensor units, calculations, threshold values and panel positions stay intact. Inactive appearance settings are removed when the panel is applied.
+
+Expand **Card and background** to choose a default, flat, soft, outlined, elevated, glass, accent, filled or gradient card. Customize background, text, accent and border colors, background opacity, corners, shadow, padding and title size/alignment. Hide the title in view mode for a photo or heading panel; its actions remain available outside kiosk. **Use inherited appearance** clears card overrides.
+
+**Color palettes** offers 12 coordinated palettes. Selecting a panel palette replaces its base/threshold colors and field color overrides, while preserving threshold values, field labels and units. Individual colors can then be adjusted under **Colors and thresholds** or **Field settings**. Dashboard palettes supply defaults for charts without a panel palette; explicit fixed colors and threshold colors continue to apply.
+
+Visualization controls adapt to the selected type:
+
+- Time series and areas: grid/axes visibility, sample points, solid/dashed/dotted strokes, interpolation, line width and area opacity.
+- Columns: rounded corners, grid/axes visibility and stacking.
+- Metrics: centered, left-aligned or inline layouts, value/background color and optional sparkline.
+- Gauges: arc, ring, segmented ring or instrument dial, with three thicknesses.
+- Bar gauges: solid, gradient or segmented bars.
+- Tables: striped rows, cell sizing, threshold colors and reading bars.
+- Text: size and alignment; images: fit or cover.
+
+Apply the panel, then save the dashboard. Preview changes do not change the underlying measurements or create alert rules.
+
+## Sensor maps
+
+Choose **Sensor map**, select an InfluxDB source and run a query returning the sensors to display. Upload a structure photo/plan or use an image URL. Choose **Add sensor marker**, bind its **Sensor series**, then click the image in the preview to position it. **Place on image** repositions an existing marker. Percentage coordinates allow precise adjustments and remain attached to the image when the panel is resized or letterboxed.
+
+Each marker has a label and circle, square, diamond or triangle shape. It displays the chosen calculation with the field's unit, decimals, value mappings and threshold colors. Toggle **Show marker labels** for a compact view; hovering/focusing a marker still reveals its reading. Missing series display a dash instead of a fabricated reading. Up to 50 markers can be configured per panel. The series selector includes all sensors returned by the query; the 50-marker limit does not hide later sensor series. The image remains fully visible; sensor maps do not crop the plan. These are image-based plans, not geographic or 3D models.
 
 ## Image panels
 
@@ -85,7 +116,7 @@ Preview updates as you change appearance settings. Apply the panel and save the 
 
 ## Inspect results
 
-Open the panel menu and choose **Inspect data** to review the query, results, and summary information. Use **Download CSV** when you need a copy of the displayed results.
+Open the panel menu and choose **Query inspector** to review the query, results, and summary information. Use **Download CSV** when you need a copy of the displayed results.
 
 If a panel is empty, check its time range, filters, source, and data selection. If the results are incomplete, use a shorter time range or summarize the data. Ask an administrator to check the connection if queries continue to fail.
 
@@ -156,7 +187,7 @@ For Image panels, use descriptive alternative text and test both a desktop and a
 
 ## Read the query inspector
 
-Open **Inspect data** to check the returned fields and rows, query details, duration, and truncation information. Compare the raw result with the formatted panel value. Download CSV when you need a local copy of the displayed result; it is not a full database export.
+Open **Query inspector** to check the returned fields and rows, query details, duration, and truncation information. Compare the raw result with the formatted panel value. Download CSV when you need a local copy of the displayed result; it is not a full database export.
 
 If the panel shows **No data**, start with the range and filters. If it shows an error, read the source/query message. A truncated result means only part of the response is available: narrow the range, filter more precisely, or aggregate before interpreting it. See [troubleshooting](troubleshooting.md).
 
@@ -180,4 +211,4 @@ All series-color controls live in **Colors and thresholds**. With **Palette**, c
 
 Pie is no longer a supported visualization. Native/Grafana JSON imports convert Pie to Bar with a warning. Previously saved local Pie panels and revision snapshots were converted before the clean database baseline was adopted. Panel identifiers, queries, options, and grid coordinates are preserved.
 
-Query inspector uses raw source values in its Data tab. It preserves small decimals and large integer strings without applying panel decimal settings, units, value mappings or renamed fields. CSV and JSON retain the underlying results. Inspector actions use the same label in panel menus and the editor; settings and inspector drawers use title-only headers consistent with other form overlays.
+Query inspector uses raw source values in its Data tab. It preserves small decimals and large integer strings without applying panel decimal settings, units, value mappings or renamed fields. JSON retains the underlying results. CSV retains numeric readings and exact integer strings, quotes embedded commas/quotes, and prefixes formula-like text cells and column names with an apostrophe for spreadsheet safety. Inspector actions use the same label in panel menus and the editor; settings and inspector drawers use title-only headers consistent with other form overlays.

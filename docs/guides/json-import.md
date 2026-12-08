@@ -32,7 +32,7 @@ Value mappings are kept in Observed JSON exports. Supported Grafana files also b
 
 Review the imported dashboard before relying on it. A successful import does not guarantee that every panel matches the original or returns data.
 
-For empty panels, check the source, time range, filters, and queries. Use **Check panel data** or **Inspect data** to investigate. Unsupported visualizations or query features may need to be rebuilt.
+For empty panels, check the source, time range, filters, and queries. Use **Check panel data** or **Query inspector** to investigate. Unsupported visualizations or query features may need to be rebuilt.
 
 ## Export or edit a configuration
 

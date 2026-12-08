@@ -8,7 +8,7 @@
 
 The toolbar shows the title/description, time range, manual refresh, and refresh interval. Variables appear in the dashboard content below the toolbar. Time ranges can be relative or absolute; absolute ranges need valid start/end times and cannot exceed 366 days.
 
-Use panel menu → **Inspect data** to examine query results. **Check panel data** in the dashboard menu diagnoses variables and panels, distinguishing ready data, empty results, errors, and missing configuration.
+Use panel menu → **Query inspector** to examine query results. **Check panel data** in the dashboard menu diagnoses variables and panels, distinguishing ready data, empty results, errors, and missing configuration.
 
 Dashboard row headers show their title and expand/collapse control without a panel count. The dashboard library and recent dashboard links show folder labels without panel-count suffixes.
 
@@ -19,7 +19,7 @@ Creating/importing dashboards and adding new panels requires a configured data s
 1. Choose **Edit dashboard** as an Admin or Editor.
 2. Use **Add → Add panel** for a visualization or **Add → Add row** for a panel group.
 3. On desktop, drag a panel by its header and resize it using the grid handle. Your layout is saved with the dashboard.
-4. Use the panel menu to edit, duplicate, remove, or **Move to row**. In view mode the panel menu provides **Edit** to users as an Admin or Editor and **Inspect data** to every signed-in user. **Move to row** (when rows exist), **Duplicate**, and **Remove** appear only while editing the dashboard. Confirm **Remove** to update the draft, then **Save** the dashboard to persist removal. Cancel leaves the panel unchanged. Removing a panel does not delete the dashboard.
+4. Use the panel menu to edit, duplicate, remove, or **Move to row**. In view mode the panel menu provides **Edit** to users as an Admin or Editor and **Query inspector** to every signed-in user. **Move to row** (when rows exist), **Duplicate**, and **Remove** appear only while editing the dashboard. Confirm **Remove** to update the draft, then **Save** the dashboard to persist removal. Cancel leaves the panel unchanged. Removing a panel does not delete the dashboard.
 5. Use **Compact layout** in the edit menu to reduce layout gaps.
 6. Choose **Save** to persist changes or **Discard** to abandon the draft.
 
@@ -69,7 +69,7 @@ A row's width controls how much dashboard space the group occupies. A panel's wi
 
 In normal viewing mode, hover a panel to reveal its three-dot menu; keyboard focus also makes the controls available. Touch layouts keep the actions reachable. In edit mode the editing actions remain available. Kiosk hides these menus.
 
-**Inspect data** helps readers understand a chart. **Edit**, **Duplicate**, **Move to row**, and **Remove** change configuration only when the relevant editing access and mode allow them. Removing a panel affects the draft first. Save the dashboard to keep it removed, or Discard to recover the saved version.
+**Query inspector** helps readers understand a chart. **Edit**, **Duplicate**, **Move to row**, and **Remove** change configuration only when the relevant editing access and mode allow them. Removing a panel affects the draft first. Save the dashboard to keep it removed, or Discard to recover the saved version.
 
 ## Choose a time range carefully
 
@@ -120,7 +120,7 @@ Wait for queries to finish before exporting. Very large dashboards may exceed br
 
 Use recognizable structure and sensor names in dashboard titles and descriptions. Group related displacement, strain, vibration, tilt, or temperature panels in rows, and use filters supported by your stored sensor tags. Keep measurement units visible and use the query inspector to check the source readings and timestamps. Folders organize dashboards; they do not create separate structure records or access boundaries.
 
-The content footer remains visible in kiosk mode, showing the configured company and the AMTI credit below the dashboard.
+The transparent content footer remains inside the dashboard canvas in normal and kiosk modes, showing the configured company and the AMTI credit against the dashboard background.
 
 
 ## Dashboard settings
@@ -132,3 +132,9 @@ The content footer remains visible in kiosk mode, showing the configured company
 **Variables** groups each shared sensor/structure selector into an accordion. New variables use Manual values, InfluxDB query, or Data source. Data-source selectors allow one connection; query selectors use a configured Influx source. Existing imported variable types remain readable.
 
 **Versions** is available after the dashboard has been created. Restoring a version changes the draft and retains the current revision guard; review and save it. **Advanced** contains the JSON code editor, export, and the existing delete confirmation. Apply JSON to the draft before saving; the Advanced tab does not show a misleading Save action for unapplied JSON text.
+
+## Dashboard appearance
+
+Open **Dashboard settings → Appearance** while editing. Choose one of 12 themes: Follow app, Paper, Ocean, Midnight, Graphite, Frost, Forest, Sand, Indigo, Sunrise, Mint or Blueprint. Themes combine a background, chart palette and default panel cards. Customize background/text/accent colors, dots/grid/blueprint patterns, and an uploaded or linked background image with adjustable opacity. Upload limits match image panels.
+
+**Default panel appearance** controls cards across the dashboard. Individual panel overrides take precedence. Switching themes retains panel-specific choices; **Reset dashboard design** returns dashboard defaults to Follow app. Theme changes are part of the draft until the dashboard is saved. They also apply in kiosk and are included in native JSON export/import, image snapshots and dashboard revisions. They do not change the application's global Appearance preference.
