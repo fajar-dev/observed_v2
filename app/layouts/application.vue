@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t } = useLocalization()
+const route = useRoute()
 
 const { kiosk } = useDashboardKiosk()
 </script>
@@ -32,7 +33,7 @@ const { kiosk } = useDashboardKiosk()
         <div class="min-w-none flex-fill">
           <slot />
         </div>
-        <ApplicationFooter />
+        <ApplicationFooter v-if="route.meta.contentFooter !== 'page'" />
       </main>
     </section>
     <ApplicationBottomNavigation v-if="!kiosk" />

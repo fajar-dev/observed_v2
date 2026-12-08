@@ -4,7 +4,11 @@ import {
   visualizationCapabilities,
   visualizationUsesRange
 } from '../domain/visualization-capabilities'
-import { toTimeSeries, toValueSeries } from '~/features/queries/domain/time-series'
+import {
+  toTimeSeries,
+  toValueSeries,
+  toSensorMapSeries
+} from '~/features/queries/domain/time-series'
 
 export const calculationItems = [
   {
@@ -136,7 +140,9 @@ export function panelFieldNames(
       ? columns
       : (visualizationCapabilities(type).axes
           ? toTimeSeries(result)
-          : toValueSeries(result, options)
+          : type === 'sensor-map'
+            ? toSensorMapSeries(result, options)
+            : toValueSeries(result, options)
         ).flatMap(series => (series.field ? [series.field] : []))
 
   return [
@@ -171,29 +177,53 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
       ...defaultPanelOptions(),
       imageSource: options.imageSource,
       imageAlt: options.imageAlt,
-      imageFit: options.imageFit
+      imageFit: options.imageFit,
+      surface: options.surface
     }
   }
 
   if (type === 'text') {
     return {
       ...defaultPanelOptions(),
-      text: options.text
+      text: options.text,
+      textSize: options.textSize,
+      textAlign: options.textAlign,
+      surface: options.surface
     }
   }
 
   const capabilities = visualizationCapabilities(type)
-  const result = {
+  const result: PanelOptions = {
     ...options,
-    imageSource: undefined,
-    imageAlt: undefined,
-    imageFit: undefined,
+    imageSource: type === 'sensor-map' ? options.imageSource : undefined,
+    imageAlt: type === 'sensor-map' ? options.imageAlt : undefined,
+    imageFit: type === 'sensor-map' ? 'contain' : undefined,
     text: ''
   }
   const remove = (...keys: (keyof PanelOptions)[]) => {
     for (const key of keys) {
       Reflect.deleteProperty(result, key)
     }
+  }
+
+  if (type !== 'sensor-map') {
+    remove('sensorMarkers', 'markerLabels')
+  }
+
+  if (type !== 'gauge') {
+    remove('gaugeStyle', 'gaugeThickness')
+  }
+
+  if (type !== 'bargauge') {
+    remove('barGaugeStyle')
+  }
+
+  if (!capabilities.axes) {
+    remove('showGrid', 'showAxes', 'showPoints', 'strokeStyle', 'barRadius')
+  }
+
+  if (!capabilities.metric) {
+    remove('statLayout')
   }
 
   if (!capabilities.legend) {
@@ -213,7 +243,7 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
   }
 
   if (!capabilities.table) {
-    remove('tableShowHeader', 'tableCellHeight', 'tableAlign', 'tableCellMode')
+    remove('tableShowHeader', 'tableCellHeight', 'tableAlign', 'tableCellMode', 'tableStriped')
   }
 
   if (!visualizationUsesRange(type, options)) {

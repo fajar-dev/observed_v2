@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { surfaceSchema, sensorMarkerSchema } from './dashboard-design'
 import { name, queryText } from './common'
 import { languages } from './data-source'
 import { panelImageSourceSchema } from './panel-image'
@@ -13,7 +14,8 @@ export const visualizations = [
   'bargauge',
   'table',
   'text',
-  'image'
+  'image',
+  'sensor-map'
 ] as const
 
 export const fieldAppearanceSchema = z
@@ -42,6 +44,28 @@ export const fieldAppearanceSchema = z
 
 export const panelOptionsSchema = z
   .object({
+    surface: surfaceSchema.optional(),
+    showGrid: z.boolean().optional(),
+    showAxes: z.boolean().optional(),
+    showPoints: z.boolean().optional(),
+    strokeStyle: z.enum(['solid', 'dashed', 'dotted']).optional(),
+    barRadius: z.number().min(0).max(20).optional(),
+    gaugeStyle: z.enum(['arc', 'ring', 'segmented', 'dial']).optional(),
+    gaugeThickness: z.enum(['thin', 'normal', 'bold']).optional(),
+    barGaugeStyle: z.enum(['solid', 'gradient', 'segments']).optional(),
+    statLayout: z.enum(['center', 'left', 'inline']).optional(),
+    tableStriped: z.boolean().optional(),
+    textSize: z.enum(['sm', 'md', 'lg']).optional(),
+    textAlign: z.enum(['left', 'center', 'right']).optional(),
+    sensorMarkers: z
+      .array(sensorMarkerSchema)
+      .max(50)
+      .refine(
+        items => new Set(items.map(item => item.id)).size === items.length,
+        'Sensor markers must have unique identifiers.'
+      )
+      .optional(),
+    markerLabels: z.boolean().optional(),
     valueMappings: valueMappingsSchema.optional(),
     unit: z.string().trim().max(80).default('none'),
     decimals: z.number().int().min(0).max(8).default(2),
@@ -176,6 +200,12 @@ export const visualizationCatalog = [
     label: 'Table',
     icon: 'i-lucide-table-2',
     description: 'Inspect individual values'
+  },
+  {
+    value: 'sensor-map',
+    label: 'Sensor map',
+    icon: 'i-lucide-map-pinned',
+    description: 'Live readings on a structure photo or plan'
   },
   {
     value: 'image',

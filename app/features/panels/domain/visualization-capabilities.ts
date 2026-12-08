@@ -10,7 +10,7 @@ export function visualizationCapabilities(type: Panel['type']) {
     lines: type === 'line' || type === 'area',
     fill: type === 'area',
     legend: axes,
-    calculation: ['stat', 'gauge', 'bargauge'].includes(type),
+    calculation: ['stat', 'gauge', 'bargauge', 'sensor-map'].includes(type),
     gauge: type === 'gauge' || type === 'bargauge',
     metric: type === 'stat',
     table: type === 'table'

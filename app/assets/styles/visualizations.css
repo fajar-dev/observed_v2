@@ -30,7 +30,10 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-  padding: var(--spacing-space-xs) var(--spacing-space-md) var(--spacing-space-md);
+  padding: var(
+    --panel-padding,
+    var(--spacing-space-xs) var(--spacing-space-md) var(--spacing-space-md)
+  );
 }
 .chart-legend,
 .visualization-table {

@@ -138,7 +138,7 @@ export function buildChartDefinition(
               }
             : { layout: group({ padding: 0.1 }) }),
           inset: 0,
-          radius: 2
+          radius: settings.barRadius ?? 2
         })
       ]
     }
@@ -147,7 +147,13 @@ export function buildChartDefinition(
       ...channels,
       curve,
       strokeWidth: chartLineWidth(series, settings.lineWidth, dimensions.width, bounds),
-      points: data.length === 1
+      strokeDasharray:
+        settings.strokeStyle === 'dashed'
+          ? '8 5'
+          : settings.strokeStyle === 'dotted'
+            ? '2 4'
+            : undefined,
+      points: settings.showPoints ?? data.length === 1
     })
 
     return type === 'area'
@@ -207,46 +213,50 @@ export function buildChartDefinition(
             ? scaleBand<number>().domain(xValues).padding(0.2)
             : scaleLinear().domain(bounds ? [bounds.min, bounds.max] : [0, 1]),
         nice: false,
-        axis: small
-          ? false
-          : {
-              tickLabels,
-              ticks: {
-                ...(type === 'bar' ? { values: bandTicks } : { count: tickCount }),
-                format: (value: number) =>
-                  hasTime
-                    ? formatDateTime(
-                        value,
-                        bounds && bounds.max - bounds.min >= 86400_000
-                          ? {
-                              month: 'short',
-                              day: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            }
-                          : {
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            }
-                      )
-                    : String(value)
+        axis:
+          small || settings.showAxes === false
+            ? false
+            : {
+                tickLabels,
+                ticks: {
+                  ...(type === 'bar' ? { values: bandTicks } : { count: tickCount }),
+                  format: (value: number) =>
+                    hasTime
+                      ? formatDateTime(
+                          value,
+                          bounds && bounds.max - bounds.min >= 86400_000
+                            ? {
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              }
+                            : {
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              }
+                        )
+                      : String(value)
+                }
               }
-            }
       },
       y: {
         scale: scaleLinear().domain(
           numericDomain(primaryRows, settings, type === 'bar' || type === 'area')
         ),
         nice: settings.max === undefined,
-        grid: true,
-        axis: {
-          tickLabels,
-          label: small ? undefined : settings.axisLabel,
-          ticks: {
-            count: Math.max(2, Math.min(5, Math.floor(dimensions.height / 50))),
-            format: (value: number) => formatAxisMetric(value, settings)
-          }
-        }
+        grid: settings.showGrid !== false,
+        axis:
+          settings.showAxes === false
+            ? false
+            : {
+                tickLabels,
+                label: small ? undefined : settings.axisLabel,
+                ticks: {
+                  count: Math.max(2, Math.min(5, Math.floor(dimensions.height / 50))),
+                  format: (value: number) => formatAxisMetric(value, settings)
+                }
+              }
       },
       secondary: {
         channel: 'y',
@@ -256,7 +266,7 @@ export function buildChartDefinition(
         ),
         nice: true,
         axis:
-          secondaryRows.length && !small
+          secondaryRows.length && !small && settings.showAxes !== false
             ? {
                 tickLabels,
                 label: settings.rightAxisLabel,

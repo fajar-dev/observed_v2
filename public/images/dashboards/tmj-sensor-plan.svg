@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660">
+<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#8bc4ec" stroke-opacity=".07"/></pattern><linearGradient id="deck" x2="0" y2="1"><stop stop-color="#204a67"/><stop offset="1" stop-color="#122d43"/></linearGradient></defs>
+<rect width="1200" height="660" fill="#0b2135"/><rect width="1200" height="660" fill="url(#grid)"/>
+<g font-family="Arial,sans-serif"><text x="50" y="62" font-size="17" fill="#7dd3fc" letter-spacing="4">SENSOR OBSERVATORY</text><text x="50" y="105" font-size="30" fill="#e0f2fe">Twin carriageway · concept plan</text><text x="1150" y="62" font-size="15" text-anchor="end" fill="#9db5c8">ILLUSTRATIVE LAYOUT</text>
+<g stroke="#6da3c5" stroke-width="2"><path d="M100 165H1100V315H100Z" fill="url(#deck)"/><path d="M100 355H1100V505H100Z" fill="url(#deck)"/><path d="M100 180H1100M100 300H1100M100 370H1100M100 490H1100" stroke-opacity=".35"/><path d="M110 240H1090M110 430H1090" stroke-dasharray="18 14" stroke="#d2dfea" stroke-opacity=".7"/></g>
+<g fill="#e2edf7" font-size="17"><text x="52" y="247">A</text><text x="52" y="437">B</text></g>
+<g stroke="#4d7999" stroke-width="2" fill="#16334b"><rect x="285" y="305" width="30" height="60" rx="7"/><rect x="585" y="305" width="30" height="60" rx="7"/><rect x="885" y="305" width="30" height="60" rx="7"/></g>
+<g font-size="15" fill="#99b9d0" text-anchor="middle"><text x="300" y="340">P5</text><text x="600" y="340">P4</text><text x="900" y="340">P3</text></g>
+<g stroke="#5eead4" stroke-width="3" fill="none"><path d="M190 215h80m-20-12 20 12-20 12"/><path d="M1010 455h-80m20-12-20 12 20 12"/></g>
+<g fill="#c4b5fd"><circle cx="210" cy="195" r="6"/><circle cx="440" cy="195" r="6"/><circle cx="750" cy="475" r="6"/><circle cx="990" cy="475" r="6"/></g>
+<path d="M100 555H1100" stroke="#38556c"/><text x="50" y="602" font-size="16" fill="#b9cbd9">Live readings are real. Sensor positions in this concept drawing are illustrative.</text><text x="50" y="628" font-size="14" fill="#7e9fb8">Not a survey, installation drawing, or structural assessment.</text></g></svg>

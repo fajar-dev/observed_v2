@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { panelDataSourceId } from '#shared/utils/dashboard-variables'
-import { panelUsesQueries } from '#shared/domain/panel'
+import {
+  panelSurfaceStyle,
+  panelPadding,
+  panelTitleClass
+} from '~/features/design/utils/design-style'
+import { defaultPanelOptions, panelUsesQueries } from '#shared/domain/panel'
 import { reindexQueryAliases } from '~/features/panels/utils/panel-options'
 import type { Panel } from '#shared/domain/panel'
 import type { QueryRequest } from '#shared/domain/query'
@@ -66,7 +71,7 @@ const activeIndices = computed(() =>
   statements.value.flatMap((query, index) => (query.trim() ? [index] : []))
 )
 const queries = computed(() => activeIndices.value.map(index => statements.value[index]!))
-const appearance = computed(() =>
+const ownAppearance = computed(() =>
   props.panel.options
     ? {
         ...props.panel.options,
@@ -74,6 +79,7 @@ const appearance = computed(() =>
       }
     : undefined
 )
+const appearance = usePanelDesign(computed(() => ownAppearance.value ?? defaultPanelOptions()))
 const menu = computed(() => [
   [snapshot.menu.value],
   [
@@ -192,11 +198,16 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + t('dashboar
   <UCard
     :as="'section'"
     :data-panel-snapshot="panel.id"
+    :aria-label="panel.title"
+    :style="panelSurfaceStyle(appearance.surface)"
     :data-snapshot-loading="loading"
-    :ui="{ root: 'panel-surface relative', header: 'panel-heading panel-drag-handle px-space-md py-space-xs pr-control-lg sm:px-space-md sm:py-space-xs sm:pr-control-lg', body: 'panel-body px-space-md pt-space-xs pb-space-md sm:px-space-md sm:pt-space-xs sm:pb-space-md' }"
+    :ui="{ root: 'panel-surface relative', header: (appearance.surface?.hideTitle && !editing ? 'border-none p-none sm:p-none' : 'panel-heading panel-drag-handle px-space-md py-space-xs pr-control-lg sm:px-space-md sm:py-space-xs sm:pr-control-lg'), body: 'panel-body ' + panelPadding(appearance.surface) }"
   >
     <template #header>
-      <div class="flex min-w-none items-center gap-space-sm">
+      <div
+        v-if="!appearance.surface?.hideTitle || editing"
+        class="flex min-w-none items-center gap-space-sm"
+      >
         <UIcon
           v-if="editing && draggable !== false"
           data-snapshot-ignore
@@ -204,7 +215,8 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + t('dashboar
           class="size-icon-xs shrink-none text-dimmed"
         />
         <h2
-          class="min-w-none truncate text-sm font-semibold text-highlighted"
+          class="min-w-none flex-fill truncate font-semibold text-highlighted"
+          :class="panelTitleClass(appearance.surface)"
           :title="panel.title"
         >
           {{ panel.title }}
