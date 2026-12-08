@@ -34,8 +34,7 @@ export class CredentialVault implements SecretVault {
     } catch {
       throw new ApplicationError({
         statusCode: 422,
-        statusMessage:
-          'Saved credentials could not be decrypted. Enter them again in Configuration.'
+        statusMessage: 'Saved credentials could not be decrypted. Enter them again in Settings.'
       })
     }
   }

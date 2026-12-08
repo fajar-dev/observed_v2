@@ -3,6 +3,7 @@ import type { QueryResult } from '../domain/query-result'
 import { QueryRunner } from '../application/query-runner'
 
 export function useQueryRunner() {
+  const { signingOut } = useAuthentication()
   const runner = new QueryRunner(useQueryExecution(), apiErrorMessage)
   const results = shallowRef<QueryResult[]>([])
   const failures = ref<string[]>([])
@@ -14,6 +15,12 @@ export function useQueryRunner() {
   }
 
   async function run(inputs: QueryRequest[]) {
+    if (signingOut.value) {
+      cancel()
+
+      return
+    }
+
     loading.value = inputs.length > 0
     const batch = await runner.run(inputs)
 
@@ -27,6 +34,15 @@ export function useQueryRunner() {
   }
 
   onScopeDispose(cancel)
+  watch(
+    signingOut,
+    (value) => {
+      if (value) {
+        cancel()
+      }
+    },
+    { flush: 'sync' }
+  )
 
   return {
     results,

@@ -2,8 +2,12 @@
 export function useResourceOptions<T>(path: string) {
   const api = useApiRequest()
 
-  return useAsyncData<T[]>('observe:options:' + path, () => api<T[]>(path), {
-    server: false,
-    default: () => []
-  })
+  return useAsyncData<T[]>(
+    'observe:options:' + path,
+    (_app, { signal }) => api<T[]>(path, { signal }),
+    {
+      server: false,
+      default: () => []
+    }
+  )
 }

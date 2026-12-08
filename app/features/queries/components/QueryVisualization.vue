@@ -1,28 +1,10 @@
 <script setup lang="ts">
-import { formatRawQueryCell } from '~/features/queries/domain/query-result'
-import type { TimeSeries } from '~/features/queries/domain/time-series'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
-import { sampleChartSeries } from '~/features/queries/utils/chart-sampling'
-import { findValueMapping } from '#shared/utils/value-mappings'
 import { defaultPanelOptions, panelUsesQueries } from '#shared/domain/panel'
-import { fieldAppearance, fieldMetricOptions } from '~/features/queries/domain/field-appearance'
-import {
-  formatMetric,
-  formatTableCell,
-  metricColor,
-  metricPercentage
-} from '~/features/queries/domain/metric-format'
-import {
-  reduceDisplayValue,
-  toValueSeries,
-  toTimeSeries,
-  transformResults,
-  timeSeriesBounds
-} from '~/features/queries/domain/time-series'
+import { toTimeSeries, transformResults } from '~/features/queries/domain/time-series'
 
 const { t } = useLocalization()
-
 const props = withDefaults(
   defineProps<{
     results: QueryResponse[]
@@ -33,136 +15,24 @@ const props = withDefaults(
   }>(),
   { compact: false }
 )
-const tableViewport = useTemplateRef<HTMLDivElement>('tableViewport')
 const configuration = computed(() => props.options ?? defaultPanelOptions())
 const transformed = computed(() =>
   props.raw ? props.results : transformResults(props.results, configuration.value)
 )
-const rows = computed(() => transformed.value.flatMap(result => result.rows))
-const tableVirtualization = computed(() =>
-  rows.value.length > 500
-    ? {
-        getScrollElement: () => tableViewport.value ?? null,
-        estimateSize:
-          configuration.value.tableCellHeight === 'lg'
-            ? 60
-            : configuration.value.tableCellHeight === 'md'
-              ? 44
-              : 36,
-        overscan: 12
-      }
-    : false
-)
-const columns = computed(() => [...new Set(transformed.value.flatMap(result => result.columns))])
-const tableColumns = computed(() =>
-  columns.value
-    .filter(key => !fieldAppearance(key, configuration.value).hideViz)
-    .map((key) => {
-      const appearance = fieldAppearance(key, configuration.value)
-      const alignment = appearance.align ?? configuration.value.tableAlign ?? 'auto'
-      const style: Record<string, string> = {
-        ...(appearance.width
-          ? {
-              width: appearance.width + 'px',
-              minWidth: appearance.width + 'px'
-            }
-          : {}),
-        ...(alignment !== 'auto' ? { textAlign: alignment } : {})
-      }
-
-      return {
-        id: key,
-        header: appearance.displayName || key,
-        accessorFn: (row: Record<string, unknown>) => row[key],
-        meta: {
-          style: {
-            th: style,
-            td: style
-          }
-        },
-        cell: ({ getValue }: { getValue: () => unknown }) => {
-          const value = getValue()
-
-          if (props.raw) {
-            const formatted = formatRawQueryCell(value)
-
-            return h(
-              'span',
-              {
-                title: formatted,
-                class: 'block px-space-xs font-mono tabular-nums'
-              },
-              formatted
-            )
-          }
-
-          const formatted = formatTableCell(key, value, configuration.value)
-          const mode = appearance.cellMode ?? configuration.value.tableCellMode
-          const settings = fieldMetricOptions(key, configuration.value)
-          const color =
-            typeof value === 'number' || findValueMapping(value, settings.valueMappings)?.color
-              ? metricColor(value, settings)
-              : undefined
-          const percentage =
-            typeof value === 'number'
-              ? Math.max(0, Math.min(100, metricPercentage(value, settings)))
-              : 0
-
-          return h(
-            'span',
-            {
-              title: formatted,
-              class: 'block rounded-sm px-space-xs',
-              style: {
-                color: mode === 'color-text' ? color : undefined,
-                backgroundColor: mode === 'color-background' && color ? color + '30' : undefined,
-                backgroundImage:
-                  mode === 'gauge' && color
-                    ? `linear-gradient(to right, ${color}40 ${percentage}%, transparent ${percentage}%)`
-                    : undefined
-              }
-            },
-            formatted
-          )
-        }
-      }
-    })
+const rowCount = computed(() =>
+  transformed.value.reduce((total, result) => total + result.rows.length, 0)
 )
 const series = computed(() =>
-  toTimeSeries(transformed.value, configuration.value.displayName, configuration.value)
+  ['line', 'area', 'bar'].includes(props.type)
+    ? toTimeSeries(transformed.value, configuration.value.displayName, configuration.value)
+    : []
 )
-const statistics = computed(() =>
-  toValueSeries(transformed.value, configuration.value).map(item => ({
-    ...item,
-    value: reduceDisplayValue(item, configuration.value.reducer),
-    settings: fieldMetricOptions(item.field, configuration.value)
-  }))
-)
-const hasTime = computed(() => columns.value.includes('_time') || columns.value.includes('time'))
-const timeRange = computed(() => props.results.find(result => result.timeRange)?.timeRange)
-
-function gaugePercent(value: unknown, settings = configuration.value) {
-  return Math.max(
-    0,
-    Math.min(
-      100,
-      metricPercentage(typeof value === 'number' ? value : (settings.min ?? 0), settings)
-    )
+const hasTime = computed(() =>
+  transformed.value.some(result =>
+    result.columns.some(column => column === '_time' || column === 'time')
   )
-}
-
-function sparklinePoints(item: TimeSeries) {
-  const points = sampleChartSeries([item], 200, timeSeriesBounds([item]))[0]!.points
-  const min = points.reduce((value, point) => Math.min(value, point.y), Infinity)
-  const max = points.reduce((value, point) => Math.max(value, point.y), -Infinity)
-
-  return points
-    .map(
-      (point, index) =>
-        `${(index / Math.max(1, points.length - 1)) * 100},${90 - ((point.y - min) / (max - min || 1)) * 70}`
-    )
-    .join(' ')
-}
+)
+const timeRange = computed(() => props.results.find(result => result.timeRange)?.timeRange)
 </script>
 
 <template>
@@ -190,134 +60,49 @@ function sparklinePoints(item: TimeSeries) {
       :results="transformed"
     />
     <UEmpty
-      v-else-if="!rows.length"
+      v-else-if="!rowCount"
       icon="i-lucide-chart-no-axes-combined"
       :title="t('queries.noData')"
       :description="t('queries.runAQueryOrAdjustTheTimeRange')"
       size="sm"
       class="min-h-none flex-fill overflow-auto"
     />
-    <template v-else>
-      <div
-        v-if="type === 'table'"
-        ref="tableViewport"
-        class="visualization-table min-h-none flex-fill overflow-auto"
-        :class="compact ? '' : 'max-h-modal'"
-      >
-        <UTable
-          :data="rows"
-          :virtualize="tableVirtualization"
-          :columns="tableColumns"
-          class="min-w-full"
-          :ui="{ root: 'overflow-visible', thead: configuration.tableShowHeader === false ? 'hidden' : '', th: 'bg-default px-space-md py-space-sm text-xs whitespace-nowrap', tr: configuration.tableStriped ? 'even:bg-muted/60' : '', td: 'px-space-md text-xs whitespace-nowrap ' + (configuration.tableCellHeight === 'lg' ? 'py-space-lg' : configuration.tableCellHeight === 'md' ? 'py-space-md' : 'py-space-sm') }"
-          sticky
-        />
-      </div>
-      <UEmpty
-        v-else-if="['stat', 'gauge', 'bargauge'].includes(type) ? !statistics.length : !series.length"
-        :title="t('queries.noNumericFields')"
-        :description="t('queries.useATableToInspectTheseResults')"
-        icon="i-lucide-table-2"
-        size="sm"
-        class="min-h-none flex-fill overflow-auto"
-      />
-      <div
-        v-else-if="type === 'stat'"
-        class="stat-grid grid min-h-none flex-fill items-center gap-space-md overflow-auto py-space-xs"
-        :style="{ gridTemplateColumns: `repeat(${Math.min(statistics.length, 3)}, minmax(0, 1fr))` }"
-      >
-        <div
-          v-for="item in statistics"
-          :key="item.id ?? item.label"
-          class="relative min-w-none overflow-hidden rounded-sm px-space-xs"
-          :class="[configuration.statLayout === 'left' ? 'text-left items-start' : 'text-center', configuration.statLayout === 'inline' ? 'flex h-full flex-row items-center justify-between gap-space-md' : statistics.length === 1 ? 'flex h-full flex-col justify-center' : 'py-space-sm']"
-          :style="{ containerType: 'inline-size', backgroundColor: configuration.statColorMode === 'background' ? metricColor(item.value, item.settings) + '25' : undefined }"
-        >
-          <svg
-            v-if="configuration.statGraphMode === 'area' && item.points.length > 1"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-none h-full w-full opacity-soft"
-          >
-            <polygon
-              :points="'0,100 ' + sparklinePoints(item) + ' 100,100'"
-              :fill="metricColor(item.value, item.settings)"
-            />
-          </svg>
-          <p
-            v-if="configuration.statTextMode !== 'name' && configuration.statTextMode !== 'none'"
-            class="relative font-heading font-semibold leading-tight tracking-tight tabular-nums"
-            :class="compact ? (statistics.length === 1 ? 'metric-value break-words' : 'text-title break-words') : 'text-display'"
-            :style="{ 'color': configuration.statColorMode === 'none' ? 'var(--ui-text-highlighted)' : metricColor(item.value, item.settings), '--metric-length': Math.max(1, formatMetric(item.value, item.settings).length) }"
-          >
-            {{ formatMetric(item.value, item.settings) }}
-          </p>
-          <p
-            v-if="!['value', 'none'].includes(configuration.statTextMode ?? 'auto') && (statistics.length > 1 || configuration.displayName || ['name', 'value_and_name'].includes(configuration.statTextMode ?? 'auto'))"
-            class="stat-label mt-space-sm max-w-sidebar truncate text-xs text-muted"
-            :title="item.label"
-          >
-            {{ item.label }}
-          </p>
-        </div>
-      </div>
-      <div
-        v-else-if="type === 'bargauge'"
-        class="flex min-h-none flex-fill flex-col gap-space-lg overflow-auto py-space-sm"
-      >
-        <div
-          v-for="item in statistics"
-          :key="item.id ?? item.label"
-        >
-          <div class="mb-space-xs flex justify-between gap-space-md text-xs">
-            <span
-              class="truncate text-muted"
-              :title="item.label"
-            >{{ item.label }}</span><span
-              class="min-w-none break-words text-right font-medium"
-              :style="{ color: metricColor(item.value, item.settings) }"
-            >{{ formatMetric(item.value, item.settings) }}</span>
-          </div>
-          <div class="h-space-lg overflow-hidden rounded-sm bg-elevated">
-            <div
-              class="h-full rounded-sm"
-              :style="{ width: gaugePercent(item.value, item.settings) + '%', backgroundColor: metricColor(item.value, item.settings, false), backgroundImage: configuration.barGaugeStyle === 'gradient' ? 'linear-gradient(90deg, color-mix(in srgb,' + metricColor(item.value, item.settings, false) + ' 35%, white),' + metricColor(item.value, item.settings, false) + ')' : undefined, maskImage: configuration.barGaugeStyle === 'segments' ? 'repeating-linear-gradient(90deg,#000 0,#000 calc(var(--spacing-space-lg) - 3px),transparent calc(var(--spacing-space-lg) - 3px),transparent var(--spacing-space-lg))' : undefined }"
-            />
-          </div>
-        </div>
-      </div>
-      <div
-        v-else-if="type === 'gauge'"
-        class="gauge-grid grid min-h-none flex-fill items-center justify-items-center gap-space-md overflow-auto"
-        :style="{ gridTemplateColumns: `repeat(${Math.min(statistics.length, 3)}, minmax(0, 1fr))` }"
-      >
-        <QueryGauge
-          v-for="item in statistics"
-          :key="item.id ?? item.label"
-          :label="item.label"
-          :value="formatMetric(item.value, item.settings)"
-          :color="metricColor(item.value, item.settings)"
-          :fill-color="metricColor(item.value, item.settings, false)"
-          :percent="gaugePercent(item.value, item.settings)"
-          :options="configuration"
-        />
-      </div>
-      <QueryChart
-        v-else
-        :series="series"
-        :type="type"
-        :options="configuration"
-        :has-time="hasTime"
-        :time-range="timeRange"
-        :class="compact ? 'flex-fill' : 'h-modal'"
-      />
-    </template>
+    <QueryResultTable
+      v-else-if="type === 'table'"
+      :results="transformed"
+      :options="configuration"
+      :compact="compact"
+      :raw="raw"
+    />
+    <QueryStatistics
+      v-else-if="type === 'stat' || type === 'gauge' || type === 'bargauge'"
+      :type="type"
+      :results="transformed"
+      :options="configuration"
+      :compact="compact"
+    />
+    <UEmpty
+      v-else-if="!series.length"
+      :title="t('queries.noNumericFields')"
+      :description="t('queries.useATableToInspectTheseResults')"
+      icon="i-lucide-table-2"
+      size="sm"
+      class="min-h-none flex-fill overflow-auto"
+    />
+    <QueryChart
+      v-else
+      :series="series"
+      :type="type"
+      :options="configuration"
+      :has-time="hasTime"
+      :time-range="timeRange"
+      :class="compact ? 'flex-fill' : 'h-modal'"
+    />
     <p
       v-if="compact && results.some(result => result.truncated)"
       class="mt-space-xs shrink-none text-xs text-warning"
     >
-      {{ t('queries.partialQueryResult') }} {{ rows.length.toLocaleString(getFormattingLocale()) }}
+      {{ t('queries.partialQueryResult') }} {{ rowCount.toLocaleString(getFormattingLocale()) }}
       {{ t('queries.rowsReturnedNarrowTheTimeRangeOrAggregateTheQuery') }}
     </p>
 
@@ -325,7 +110,7 @@ function sparklinePoints(item: TimeSeries) {
       v-if="!compact && panelUsesQueries(type) && results.length"
       class="mt-space-md shrink-none text-xs text-dimmed"
     >
-      {{ rows.length.toLocaleString(getFormattingLocale()) }} {{ t('common.rows') }}
+      {{ rowCount.toLocaleString(getFormattingLocale()) }} {{ t('common.rows') }}
       {{ results.reduce((sum, result) => sum + result.duration, 0) }} {{ t('common.ms') }}
       <span
         v-if="results.some(result => result.truncated)"

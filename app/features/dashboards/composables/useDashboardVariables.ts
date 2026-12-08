@@ -11,6 +11,7 @@ export function useDashboardVariables(
   from: Ref<string | undefined>,
   to: Ref<string | undefined>
 ) {
+  const { signingOut } = useAuthentication()
   const apiRequest = useApiRequest()
   const loading = ref(false)
   const errors = ref<Record<string, string>>({})
@@ -35,6 +36,10 @@ export function useDashboardVariables(
   })
 
   async function refresh() {
+    if (signingOut.value) {
+      return
+    }
+
     const input = configuration()
     const key = JSON.stringify(input)
 
@@ -105,11 +110,24 @@ export function useDashboardVariables(
       { immediate: true }
     )
   })
-  onBeforeUnmount(() => {
+
+  function cancel() {
     request++
     controller?.abort()
     clearTimeout(timer)
-  })
+    loading.value = false
+  }
+
+  watch(
+    signingOut,
+    (value) => {
+      if (value) {
+        cancel()
+      }
+    },
+    { flush: 'sync' }
+  )
+  onBeforeUnmount(cancel)
 
   return {
     loading,

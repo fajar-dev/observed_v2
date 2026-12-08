@@ -10,6 +10,7 @@ export function useAuthentication() {
   const api = useNuxtApp().$applicationApi
   const user = useState<AuthUser | null>('auth-user', () => null)
   const initialized = useState('auth-initialized', () => false)
+  const signingOut = useState('auth-signing-out', () => false)
   const isAdmin = computed(() => user.value?.role === 'admin')
   const canWrite = computed(() => canEdit(user.value?.role))
   const toast = useNotifications()
@@ -141,12 +142,26 @@ export function useAuthentication() {
   }
 
   async function signOut() {
-    await apiRequest('auth/sign-out', { method: 'POST' })
-    clearMfaReminder()
-    user.value = null
-    initialized.value = true
+    if (signingOut.value) {
+      return
+    }
+
+    signingOut.value = true
     clearNuxtData()
-    await router.push('/sign-in')
+
+    try {
+      await apiRequest('auth/sign-out', { method: 'POST' })
+      clearMfaReminder()
+      user.value = null
+      initialized.value = true
+      await router.push('/sign-in')
+    } catch (failure) {
+      await refreshNuxtData()
+
+      throw failure
+    } finally {
+      signingOut.value = false
+    }
   }
 
   async function refreshAccount() {
@@ -166,6 +181,7 @@ export function useAuthentication() {
   return {
     user,
     initialized,
+    signingOut,
     isAdmin,
     canWrite,
     initialize,
