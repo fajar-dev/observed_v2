@@ -1,3 +1,5 @@
+import { ActivityService } from '~~/server/features/activity/application/activity.service'
+import { PostgresActivityRepository } from '~~/server/features/activity/infrastructure/activity.repository'
 import { CatalogService } from '~~/server/features/catalog/application/catalog.service'
 import { PostgresCatalogRepository } from '~~/server/features/catalog/infrastructure/catalog.repository'
 import { sql } from 'drizzle-orm'
@@ -95,6 +97,7 @@ export function createApplication(configuration: ApplicationConfiguration) {
   const oauth = new OAuthService(auth, new OidcProviders(configuration.environment), vault, clock)
 
   return {
+    activity: new ActivityService(new PostgresActivityRepository(database), () => clock.now()),
     catalog: new CatalogService(new PostgresCatalogRepository(database)),
     company: configuration.company,
     database,

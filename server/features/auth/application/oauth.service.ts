@@ -82,7 +82,10 @@ export class OAuthService {
       )
 
       return linking
-        ? { kind: 'linked' }
+        ? {
+            kind: 'linked',
+            user
+          }
         : {
             kind: 'signed-in',
             credentials: await this.accounts.createSession(user.id, input.userAgent)

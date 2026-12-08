@@ -147,7 +147,10 @@ test('OAuth account linking requires the original live session and never issues 
       linkUserId: 'account',
       linkSessionId: 'session'
     }),
-    { kind: 'linked' }
+    {
+      kind: 'linked',
+      user: fixture.credentials.user
+    }
   )
   assert.deepEqual(fixture.counters(), {
     signIns: 0,

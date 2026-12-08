@@ -58,7 +58,10 @@ export type OAuthCompletion =
     kind: 'signed-in'
     credentials: SessionCredentials
   }
-  | { kind: 'linked' }
+  | {
+    kind: 'linked'
+    user: import('#shared/domain/auth').AuthUser
+  }
   | {
     kind: 'failed'
     linking: boolean
