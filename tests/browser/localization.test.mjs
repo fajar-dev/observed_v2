@@ -168,7 +168,7 @@ test(
         })
         .waitFor()
       assert.equal(await page.evaluate(() => localStorage.getItem('observed-language')), 'id')
-      await page.goto(baseUrl + '/configuration')
+      await page.goto(baseUrl + '/settings')
       await page
         .getByRole('button', {
           name: 'Tambah sumber data',
@@ -212,7 +212,7 @@ test(
       }
 
       await selectLanguage('Bahasa', 'English')
-      assert.equal(new URL(page.url()).pathname, '/configuration')
+      assert.equal(new URL(page.url()).pathname, '/settings')
       await page.goto(baseUrl + '/docs')
       await selectLanguage('Language', 'Bahasa Indonesia')
       await page

@@ -62,7 +62,7 @@ test('Swagger serves the full local contract without initializing the applicatio
       assert.match(spec.headers()['content-type'], /application\/yaml/)
       const yaml = await spec.text()
       assert.match(yaml, /openapi: ['"]?3\.1\.0/)
-      assert.equal([...yaml.matchAll(/\boperationId:/g)].length, 65)
+      assert.equal([...yaml.matchAll(/\boperationId:/g)].length, 67)
       assert.doesNotMatch(
         yaml,
         /users\/\{id\}\/permissions|UserPermissions|\bcreatedBy:|notifications\/read|NotificationReadInput|\breadAt:|\bunread:/
@@ -99,7 +99,7 @@ test('Swagger serves the full local contract without initializing the applicatio
         1
       )
       assert.match(await page.title(), /API reference.*Observed/)
-      assert.equal(await page.locator('.opblock-tag').count(), 14)
+      assert.equal(await page.locator('.opblock-tag').count(), 15)
       assert.equal(await page.locator('.errors-wrapper').count(), 0)
       assert.equal(
         await page

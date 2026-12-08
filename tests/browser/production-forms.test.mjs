@@ -106,7 +106,7 @@ test(
           errors.push(message.text())
         }
       })
-      await page.goto(baseUrl + '/configuration')
+      await page.goto(baseUrl + '/settings')
       await page
         .getByRole('button', {
           name: 'Add data source',

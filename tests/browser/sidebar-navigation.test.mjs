@@ -312,7 +312,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       ['/dashboards/' + state.dashboard.id + '?range=30m', '/dashboards'],
       ['/dashboards/new', '/dashboards'],
       ['/alerts', '/alerts'],
-      ['/configuration?section=alert-hooks', '/configuration'],
+      ['/settings?section=alert-hooks', '/settings'],
       ['/users', '/users'],
       ['/profile', null]
     ]

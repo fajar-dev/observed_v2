@@ -125,8 +125,8 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
     for (const [path, search] of [
       ['/dashboards', 'Search dashboards'],
       ['/alerts', 'Search alert rules'],
-      ['/configuration', 'Search data sources'],
-      ['/configuration?section=alert-hooks', 'Search alert hooks'],
+      ['/settings', 'Search data sources'],
+      ['/settings?section=alert-hooks', 'Search alert hooks'],
       ['/users', 'Search users']
     ]) {
       await page.goto(baseUrl + path)
@@ -154,7 +154,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       }
 
       const pagination = page.getByRole('navigation', { name: 'List pagination' })
-      await pagination.getByText('Showing 1–23 of 23 records', { exact: true }).waitFor()
+      await pagination.getByText('Showing 1–10 of 23 records', { exact: true }).waitFor()
       await pagination.getByRole('combobox', { name: 'Rows per page' }).click()
       await page
         .getByRole('option', {
@@ -283,7 +283,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
     await page.goto(baseUrl + '/dashboards')
     await page
       .getByRole('navigation', { name: 'List pagination' })
-      .getByText('Showing 1–23 of 23 records', { exact: true })
+      .getByText('Showing 1–10 of 23 records', { exact: true })
       .waitFor()
     await page.screenshot({ path: '/tmp/observed-desktop-paginated-dashboards.png' })
     await page

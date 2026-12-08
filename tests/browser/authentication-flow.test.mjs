@@ -28,6 +28,7 @@ test(
       }
       let setupRequired = true
       let signedIn = false
+      let rejectSignOut = false
       const requests = []
       const challengeToken = 'A'.repeat(64)
       await context.route('**/api/**', (route) => {
@@ -81,6 +82,15 @@ test(
         }
 
         if (path === 'auth/sign-out') {
+          if (rejectSignOut) {
+            rejectSignOut = false
+
+            return fulfillApi(route, {
+              status: 503,
+              json: { statusMessage: 'Synthetic sign-out outage' }
+            })
+          }
+
           signedIn = false
 
           return fulfillApi(route, { json: {} })
@@ -157,6 +167,22 @@ test(
           password: 'synthetic-auth-password'
         }
       })
+      rejectSignOut = true
+      await page
+        .getByRole('button', {
+          name: 'Account menu',
+          exact: true
+        })
+        .click()
+      await page
+        .getByRole('menuitem', {
+          name: 'Sign out',
+          exact: true
+        })
+        .click()
+      await page.getByText('Sign out failed', { exact: true }).waitFor()
+      assert.equal(signedIn, true)
+      assert.equal(new URL(page.url()).pathname, '/')
       await signOut()
       assert.equal(
         await page

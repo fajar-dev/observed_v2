@@ -145,7 +145,7 @@ test(
           assert.equal(
             await page
               .getByRole('link', {
-                name: 'Open Configuration',
+                name: 'Open Settings',
                 exact: true
               })
               .count(),

@@ -60,6 +60,11 @@ test(
       await event('Previous instance latency', 'firing')
       const page = await context.newPage()
       const errors = []
+      page.on('response', (response) => {
+        if (response.status() >= 400) {
+          errors.push(`HTTP ${response.status()} ${new URL(response.url()).pathname}`)
+        }
+      })
       page.on('pageerror', error => errors.push(error.message))
       page.on('console', (message) => {
         if (['warning', 'error'].includes(message.type())) {
@@ -270,6 +275,12 @@ test(
       )
       await event('Before sign out', 'firing')
       await page.getByText('Firing · Before sign out', { exact: true }).waitFor({ timeout: 10000 })
+      // Revoke on the server before the browser receives the response; background work must stop first.
+      await page.route('**/api/auth/sign-out', async (route) => {
+        const response = await route.fetch()
+        await new Promise(resolve => setTimeout(resolve, 4500))
+        await route.fulfill({ response })
+      })
       await page
         .getByRole('button', {
           name: 'Account menu',

@@ -82,13 +82,8 @@ test(
       for (const [path, menu, label, resource] of [
         ['/dashboards', 'Dashboard actions', dashboard.name, 'dashboard'],
         ['/alerts', 'Alert actions', state.alert.name, 'alert rule'],
-        ['/configuration', 'Data source actions', state.source.name, 'data source'],
-        [
-          '/configuration?section=alert-hooks',
-          'Alert hook actions',
-          state.first.name,
-          'Alert Hook'
-        ],
+        ['/settings', 'Data source actions', state.source.name, 'data source'],
+        ['/settings?section=alert-hooks', 'Alert hook actions', state.first.name, 'Alert Hook'],
         ['/users', 'User actions', user.name, 'user']
       ]) {
         await page.goto(baseUrl + path)

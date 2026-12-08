@@ -138,7 +138,7 @@ test('Email and Telegram hooks own recipients while alert rules select one, both
         }
       }
 
-      await page.goto(baseUrl + '/configuration?section=alert-hooks')
+      await page.goto(baseUrl + '/settings?section=alert-hooks')
       await page
         .getByRole('button', {
           name: 'Add alert hook',

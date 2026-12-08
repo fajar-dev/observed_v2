@@ -180,7 +180,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
     }
 
     for (const theme of ['light', 'dark']) {
-      await page.goto(baseUrl + '/configuration')
+      await page.goto(baseUrl + '/settings')
       await page.evaluate((theme) => {
         document.documentElement.classList.toggle('dark', theme === 'dark')
         document.documentElement.classList.toggle('light', theme === 'light')
@@ -359,12 +359,7 @@ test('empty Alert Hook and user lists open their creation forms on desktop and m
       })
 
       for (const [path, title, action, dialogTitle] of [
-        [
-          '/configuration?section=alert-hooks',
-          'No alert hooks',
-          'Add alert hook',
-          'Add alert hook'
-        ],
+        ['/settings?section=alert-hooks', 'No alert hooks', 'Add alert hook', 'Add alert hook'],
         ['/users', 'No users', 'Add user', 'Add user']
       ]) {
         await page.goto(baseUrl + path)

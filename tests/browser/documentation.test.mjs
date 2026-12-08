@@ -268,3 +268,80 @@ test('public documentation uses its own responsive layout without application ch
     await browser.close()
   }
 })
+
+test(
+  'complete user manuals render all local screenshots on desktop and mobile without private API requests',
+  { timeout: 120000 },
+  async () => {
+    const browser = await chromium.launch(launchOptions)
+    const errors = []
+    const requests = []
+
+    try {
+      const context = await browser.newContext()
+      await context.route('**/api/**', (route) => {
+        if (new URL(route.request().url()).pathname.startsWith('/api/_nuxt_icon/')) {
+          return route.continue()
+        }
+
+        requests.push(route.request().url())
+
+        return fulfillApi(route, {
+          status: 503,
+          json: { statusMessage: 'Private API must not be required by user guides' }
+        })
+      })
+      const page = await context.newPage()
+      page.on('pageerror', error => errors.push(error.message))
+
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({
+          width,
+          height: 960
+        })
+
+        for (const [slug, title] of [
+          ['user-manual', 'Complete user guide'],
+          ['dashboard-design', 'Dashboard design and sensor maps'],
+          ['daily-monitoring', 'Daily monitoring and handover'],
+          ['activity-log', 'Activity log']
+        ]) {
+          await page.goto(baseUrl + '/docs/guides/' + slug)
+          await page
+            .getByRole('heading', {
+              name: title,
+              exact: true
+            })
+            .waitFor()
+          const article = page.getByRole('article')
+          const images = article.getByRole('img')
+          assert.ok((await images.count()) > 0)
+
+          for (const image of await images.all()) {
+            await image.scrollIntoViewIfNeeded()
+            await image.evaluate(node => node.decode())
+            assert.ok(await image.evaluate(node => node.naturalWidth > 0))
+            const bounds = await image.boundingBox()
+            assert.ok(bounds.x >= 0 && bounds.width <= width)
+            assert.equal(
+              new URL(await image.getAttribute('src'), baseUrl).origin,
+              new URL(baseUrl).origin
+            )
+          }
+
+          assert.ok(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
+          )
+          await page.evaluate(() => window.scrollTo(0, 0))
+          await page.screenshot({ path: `/tmp/observed-${slug}-${width}.png` })
+        }
+      }
+
+      assert.deepEqual(requests, [])
+      assert.deepEqual(errors, [])
+      await context.close()
+    } finally {
+      await browser.close()
+    }
+  }
+)
