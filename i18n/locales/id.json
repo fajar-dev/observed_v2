@@ -1311,5 +1311,31 @@
     "testConnection": "Uji koneksi",
     "description": "Kelola sumber data InfluxDB, Alert Hooks, dan aktivitas pengguna.",
     "couldNotLoadSettings": "Tidak dapat memuat pengaturan"
+  },
+  "maps": {
+    "mapBackground": "Latar peta",
+    "imageOrPlan": "Gambar atau denah",
+    "latitude": "Lintang",
+    "longitude": "Bujur",
+    "placeOnMap": "Tempatkan di peta",
+    "centerLatitude": "Lintang pusat peta",
+    "centerLongitude": "Bujur pusat peta",
+    "initialZoom": "Zoom awal",
+    "useCurrentView": "Gunakan tampilan peta saat ini",
+    "viewHelp": "Geser dan perbesar pratinjau, lalu simpan tampilannya. Tempatkan penanda sensor menggunakan koordinat geografis yang sudah diverifikasi.",
+    "clickToPlace": "Klik peta untuk menempatkan penanda yang dipilih",
+    "fitMarkers": "Tampilkan semua penanda sensor",
+    "addCoordinates": "Tambahkan penanda menggunakan koordinat geografisnya.",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "tileServer": "Server tile",
+    "tileUrl": "URL tile",
+    "tileHelp": "Pertahankan placeholder zoom, kolom, dan baris dari contoh URL. Kosongkan untuk OpenStreetMap; gunakan server tile OSM sendiri untuk instalasi offline.",
+    "additionalAttribution": "Atribusi tambahan",
+    "attributionHelp": "Kredit teks biasa yang diwajibkan penyedia tile Anda. Atribusi OpenStreetMap selalu ditampilkan.",
+    "tilesUnavailable": "Tile peta tidak tersedia. Periksa koneksi atau server tile Anda.",
+    "placeAllMarkers": "Tempatkan semua penanda sensor di peta atau masukkan lintang dan bujurnya.",
+    "invalidTileUrl": "Masukkan URL tile HTTP/HTTPS dengan placeholder zoom, kolom, dan baris, tanpa kredensial.",
+    "coordinatePair": "Isi lintang dan bujur secara berpasangan."
   }
 }

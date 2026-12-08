@@ -1311,5 +1311,31 @@
     "testConnection": "Test connection",
     "description": "Manage InfluxDB data sources, Alert Hooks and user activity.",
     "couldNotLoadSettings": "Could not load settings"
+  },
+  "maps": {
+    "mapBackground": "Map background",
+    "imageOrPlan": "Image or plan",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "placeOnMap": "Place on map",
+    "centerLatitude": "Map center latitude",
+    "centerLongitude": "Map center longitude",
+    "initialZoom": "Initial zoom",
+    "useCurrentView": "Use current map view",
+    "viewHelp": "Pan and zoom the preview, then save its view. Place sensor markers using verified geographic coordinates.",
+    "clickToPlace": "Click the map to place the selected marker",
+    "fitMarkers": "Fit sensor markers",
+    "addCoordinates": "Add markers using their geographic coordinates.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "tileServer": "Tile server",
+    "tileUrl": "Tile URL",
+    "tileHelp": "Keep the zoom, column and row placeholders from the example URL. Leave empty for OpenStreetMap; use your own OSM tile server for offline installations.",
+    "additionalAttribution": "Additional attribution",
+    "attributionHelp": "Plain-text credit required by your tile provider. OpenStreetMap attribution is always displayed.",
+    "tilesUnavailable": "Map tiles are unavailable. Check your connection or tile server.",
+    "placeAllMarkers": "Place every sensor marker on the map or enter its latitude and longitude.",
+    "invalidTileUrl": "Enter an HTTP/HTTPS tile URL with zoom, column and row placeholders, without credentials.",
+    "coordinatePair": "Provide both latitude and longitude together."
   }
 }

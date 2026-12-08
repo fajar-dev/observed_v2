@@ -1,4 +1,5 @@
 import { cloneValue } from '#shared/utils/clone'
+import { sensorMapMode } from '#shared/domain/sensor-map'
 import {
   optionsForVisualization,
   panelFieldNames,
@@ -177,7 +178,11 @@ export function usePanelEditor(
 
     const staticPanel = !panelUsesQueries(draft.value.type)
 
-    if (['image', 'sensor-map'].includes(draft.value.type) && !options.value.imageSource?.trim()) {
+    if (
+      (draft.value.type === 'image'
+        || (draft.value.type === 'sensor-map' && sensorMapMode(options.value) === 'image'))
+      && !options.value.imageSource?.trim()
+    ) {
       error.value = t('panels.enterAnImageUrlOrUploadAnImage')
 
       return
