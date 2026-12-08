@@ -34,10 +34,10 @@ export function useAppNavigation() {
         ? [
             {
               get label() {
-                return t('common.configuration')
+                return t('common.settings')
               },
               icon: 'i-lucide-settings-2',
-              to: '/configuration'
+              to: '/settings'
             },
             {
               get label() {

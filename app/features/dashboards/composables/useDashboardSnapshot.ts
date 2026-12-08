@@ -6,6 +6,7 @@ export function useDashboardSnapshot(target: () => HTMLElement | null, name: () 
 
   const busy = useState('dashboard-snapshot-busy', () => false)
   const toast = useNotifications()
+  const activity = useActivityEvents()
 
   async function save(format: SnapshotFormat) {
     if (busy.value) {
@@ -25,6 +26,7 @@ export function useDashboardSnapshot(target: () => HTMLElement | null, name: () 
     try {
       const blob = await renderDashboardSnapshot(element, format)
       downloadBlob(snapshotFilename(title, format, time), blob)
+      activity.record(format === 'png' ? 'exportPng' : 'exportSvg')
       toast.add({
         get title() {
           return t('dashboards.snapshotSaved')

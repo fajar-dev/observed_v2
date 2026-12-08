@@ -11,7 +11,7 @@ export const documentationSections = [
   'Overview',
   'User guides',
   'Installation',
-  'Configuration',
+  'Settings',
   'Operations',
   'Architecture',
   'Development',
@@ -42,7 +42,7 @@ export interface DocumentationPage {
 const sections: Record<string, string> = {
   guides: 'User guides',
   installation: 'Installation',
-  configuration: 'Configuration',
+  settings: 'Settings',
   operations: 'Operations',
   architecture: 'Architecture',
   development: 'Development',

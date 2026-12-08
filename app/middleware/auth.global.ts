@@ -21,7 +21,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return navigateTo('/')
   }
 
-  if ((to.path === '/configuration' || to.path === '/users') && !auth.isAdmin.value) {
+  if (['/settings', '/users'].includes(to.path) && !auth.isAdmin.value) {
     return abortNavigation(
       createError({
         statusCode: 403,

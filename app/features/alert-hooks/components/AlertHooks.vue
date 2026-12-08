@@ -90,22 +90,10 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         :columns="columns"
       >
         <template #name-cell="{ row }">
-          <div class="flex min-w-field-sm items-center gap-space-md">
-            <div
-              class="grid size-control-md shrink-none place-items-center rounded-md bg-muted text-primary"
-            >
-              <UIcon
-                :name="row.original.type === 'email' ? 'i-lucide-mail' : 'i-lucide-send'"
-                class="size-icon-md"
-              />
-            </div>
-            <h3
-              class="min-w-none truncate text-sm font-semibold text-highlighted"
-              :title="row.original.name"
-            >
-              {{ row.original.name }}
-            </h3>
-          </div>
+          <TableRecord
+            :title="row.original.name"
+            :description="row.original.type === 'email' ? 'Email' : 'Telegram'"
+          />
         </template>
         <template #connection-cell="{ row }">
           <div class="min-w-field-sm text-xs text-muted">
