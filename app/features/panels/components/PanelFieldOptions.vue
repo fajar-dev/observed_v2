@@ -66,7 +66,7 @@ function reset() {
 
 <template>
   <div class="space-y-space-lg">
-    <div class="grid gap-space-lg lg:grid-cols-pair">
+    <FormFieldGrid class="gap-space-lg lg:grid-cols-pair">
       <UFormField :label="t('panels.hiddenFields')">
         <USelectMenu
           v-model="options.hiddenFields"
@@ -88,7 +88,7 @@ function reset() {
           class="w-full"
         />
       </UFormField>
-    </div>
+    </FormFieldGrid>
     <UFormField :label="t('panels.fieldToCustomize')">
       <USelectMenu
         v-model="selected"
@@ -114,7 +114,7 @@ function reset() {
           @click="reset"
         />
       </div>
-      <div class="grid gap-space-lg lg:grid-cols-pair">
+      <FormFieldGrid class="gap-space-lg lg:grid-cols-pair">
         <UFormField :label="t(type === 'table' ? 'panels.columnLabel' : 'panels.sensorLabel')">
           <UInput
             v-model="field.displayName"
@@ -172,7 +172,7 @@ function reset() {
             />
           </UFormField>
         </template>
-      </div>
+      </FormFieldGrid>
       <USwitch
         :model-value="field.valueMappings !== undefined"
         :label="t('panels.overrideValueMappings')"

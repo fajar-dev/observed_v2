@@ -22,7 +22,7 @@ const { draft, variables, variablesLoading, selectVariable } = useDashboardEdito
         <USelectMenu
           v-if="variable.multi"
           size="sm"
-          :placeholder="'Select ' + (variable.label || variable.name).toLowerCase()"
+          :placeholder="t('dashboards.selectVariable', { name: variable.label || variable.name })"
           :model-value="Array.isArray(variables[variable.name]) ? variables[variable.name] as string[] : [String(variables[variable.name] ?? variable.current)].filter(Boolean)"
           :items="[{ label: t('dashboards.all'), value: allVariableValue }, ...variable.values.map(value => ({ label: value, value }))].filter(item => variable.includeAll || item.value !== allVariableValue)"
           value-key="value"
@@ -35,7 +35,7 @@ const { draft, variables, variablesLoading, selectVariable } = useDashboardEdito
         <UInput
           v-else-if="variable.type === 'textbox'"
           size="sm"
-          :placeholder="t('dashboards.enter') + (variable.label || variable.name).toLowerCase()"
+          :placeholder="t('dashboards.enterVariable', { name: variable.label || variable.name })"
           :model-value="String(variables[variable.name] ?? variable.current)"
           :aria-label="variable.label || variable.name"
           class="w-field-sm max-w-full"
@@ -54,7 +54,7 @@ const { draft, variables, variablesLoading, selectVariable } = useDashboardEdito
         <USelect
           v-else
           size="sm"
-          :placeholder="'Select ' + (variable.label || variable.name).toLowerCase()"
+          :placeholder="t('dashboards.selectVariable', { name: variable.label || variable.name })"
           :model-value="String(variables[variable.name] ?? variable.current)"
           :items="variable.values.map(value => ({ label: value, value }))"
           :aria-label="variable.label || variable.name"

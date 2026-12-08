@@ -87,7 +87,7 @@ useNotice(() =>
           class="space-y-space-lg p-space-lg"
           @submit="save"
         >
-          <div class="grid gap-space-lg sm:grid-cols-pair">
+          <FormFieldGrid class="gap-space-lg sm:grid-cols-pair">
             <UFormField :label="t('auth.email')">
               <UInput
                 :placeholder="t('auth.yourEmailAddress')"
@@ -108,10 +108,10 @@ useNotice(() =>
                 class="w-full"
               />
             </UFormField>
-          </div>
-          <div
+          </FormFieldGrid>
+          <FormFieldGrid
             v-if="auth.user.value?.hasPassword"
-            class="grid items-start gap-space-lg md:grid-cols-trio"
+            class="gap-space-lg md:grid-cols-trio"
           >
             <UFormField
               name="currentPassword"
@@ -150,7 +150,7 @@ useNotice(() =>
                 class="w-full"
               />
             </UFormField>
-          </div>
+          </FormFieldGrid>
           <UButton
             type="submit"
             :label="t('auth.saveChanges')"

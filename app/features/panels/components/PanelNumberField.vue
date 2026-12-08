@@ -1,15 +1,13 @@
 <script setup lang="ts">
 const value = defineModel<number | undefined>()
-const props = withDefaults(
-  defineProps<{
-    label: string
-    placeholder?: string
-    min?: number
-    max?: number
-    step?: number
-  }>(),
-  { placeholder: 'Auto' }
-)
+const { translate } = useLocalization()
+defineProps<{
+  label: string
+  placeholder?: string
+  min?: number
+  max?: number
+  step?: number
+}>()
 
 function update(input: unknown) {
   const number = input === '' || input === null || input === undefined ? undefined : Number(input)
@@ -23,7 +21,7 @@ function update(input: unknown) {
       :model-value="value"
       type="number"
       :aria-label="label"
-      :placeholder="props.placeholder"
+      :placeholder="placeholder ?? translate('Auto')"
       :min="min"
       :max="max"
       :step="step ?? 'any'"

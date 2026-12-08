@@ -101,13 +101,13 @@ function add() {
       >
         <PanelNumberField
           v-model="threshold.value"
-          :label="t('panels.threshold') + (index + 1) + ' value'"
+          :label="t('panels.thresholdValue', { index: index + 1 })"
           :placeholder="t('panels.enterAStartingValue')"
         />
         <div class="flex items-center justify-between gap-space-sm">
           <ColorField
             v-model="threshold.color"
-            :label="t('panels.threshold') + (index + 1) + ' color'"
+            :label="t('panels.thresholdColor', { index: index + 1 })"
           />
           <UButton
             size="sm"

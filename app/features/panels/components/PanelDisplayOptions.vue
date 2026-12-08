@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 
-const { t, localizeChoices } = useLocalization()
+const { t, translate, localizeChoices } = useLocalization()
 
 defineProps<{ type: Panel['type'] }>()
 const options = defineModel<PanelOptions>({ required: true })
@@ -9,9 +9,48 @@ const options = defineModel<PanelOptions>({ required: true })
 
 <template>
   <section
+    v-if="type==='gauge' || type==='bargauge'"
+    class="space-y-space-md"
+  >
+    <UFormField :label="translate('Gauge style')">
+      <USelect
+        v-if="type==='gauge'"
+        v-model="options.gaugeStyle"
+        :items="['arc', 'ring', 'segmented', 'dial'].map(value => ({ value, label: translate(value[0]!.toUpperCase()+value.slice(1)) }))"
+        :placeholder="translate('Arc')"
+        class="w-full"
+      /><USelect
+        v-else
+        v-model="options.barGaugeStyle"
+        :items="['solid', 'gradient', 'segments'].map(value => ({ value, label: translate(value[0]!.toUpperCase()+value.slice(1)) }))"
+        :placeholder="translate('Solid')"
+        class="w-full"
+      />
+    </UFormField>
+    <UFormField
+      v-if="type==='gauge'"
+      :label="translate('Gauge thickness')"
+    >
+      <USelect
+        v-model="options.gaugeThickness"
+        :items="['thin', 'normal', 'bold'].map(value => ({ value, label: translate(value[0]!.toUpperCase()+value.slice(1)) }))"
+        :placeholder="translate('Normal')"
+        class="w-full"
+      />
+    </UFormField>
+  </section>
+  <section
     v-if="type === 'stat'"
     class="space-y-space-md"
   >
+    <UFormField :label="translate('Metric layout')">
+      <USelect
+        v-model="options.statLayout"
+        :items="['center', 'left', 'inline'].map(value => ({ value, label: translate(value[0]!.toUpperCase()+value.slice(1)) }))"
+        :placeholder="translate('Center')"
+        class="w-full"
+      />
+    </UFormField>
     <UFormField :label="t('panels.textMode')">
       <USelect
         v-model="options.statTextMode"
@@ -41,6 +80,10 @@ const options = defineModel<PanelOptions>({ required: true })
     v-if="type === 'table'"
     class="space-y-space-md"
   >
+    <USwitch
+      v-model="options.tableStriped"
+      :label="translate('Striped rows')"
+    />
     <USwitch
       :model-value="options.tableShowHeader !== false"
       :label="t('panels.showTableHeader')"

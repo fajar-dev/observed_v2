@@ -20,9 +20,9 @@ const options = defineModel<PanelOptions>({ required: true })
 <template>
   <section class="space-y-space-md">
     <PanelUnitField v-model="options.unit" />
-    <div
+    <FormFieldGrid
       v-if="range"
-      class="grid grid-cols-pair gap-space-sm"
+      class="grid-cols-pair gap-space-sm"
     >
       <PanelNumberField
         v-model="options.min"
@@ -32,7 +32,7 @@ const options = defineModel<PanelOptions>({ required: true })
         v-model="options.max"
         :label="t('panels.max')"
       />
-    </div>
+    </FormFieldGrid>
     <PanelNumberField
       v-model="options.decimals"
       :label="t('panels.decimals')"

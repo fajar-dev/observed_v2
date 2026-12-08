@@ -28,18 +28,17 @@ const customUnit = computed({
 </script>
 
 <template>
-  <div class="space-y-space-sm">
-    <UFormField :label="label ?? t('common.unit')">
-      <USelect
-        v-model="selection"
-        :items="[...(optional ? [{ label: t('panels.inherit'), value: '@inherit' }] : []), ...localizeOptions(unitItems)]"
-        :placeholder="t('common.selectAUnit')"
-        :aria-label="label ?? t('common.unit')"
-        class="w-full"
-      />
-    </UFormField>
+  <UFormField :label="label ?? t('common.unit')">
+    <USelect
+      v-model="selection"
+      :items="[...(optional ? [{ label: t('panels.inherit'), value: '@inherit' }] : []), ...localizeOptions(unitItems)]"
+      :placeholder="t('common.selectAUnit')"
+      :aria-label="label ?? t('common.unit')"
+      class="w-full"
+    />
     <UFormField
       v-if="selection === '@custom'"
+      class="mt-space-sm"
       :label="t('panels.customUnitLabel')"
     >
       <UInput
@@ -48,5 +47,5 @@ const customUnit = computed({
         class="w-full"
       />
     </UFormField>
-  </div>
+  </UFormField>
 </template>

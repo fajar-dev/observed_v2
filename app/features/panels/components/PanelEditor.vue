@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import {
+  panelSurfaceStyle,
+  panelPadding,
+  panelTitleClass
+} from '~/features/design/utils/design-style'
+import { toSensorMapSeries, transformResults } from '~/features/queries/domain/time-series'
 import { panelUsesQueries, visualizationCatalog } from '#shared/domain/panel'
 import type { Panel } from '#shared/domain/panel'
 import type { PanelEditorInput } from '~/features/panels/composables/usePanelEditor'
@@ -30,6 +36,16 @@ const {
   apply,
   removeQueryAlias
 } = usePanelEditor(props, open, panel => emit('apply', panel))
+provideSensorMapPlacement(draft)
+const styledPreview = usePanelDesign(previewOptions)
+const markerSeries = computed(() =>
+  toSensorMapSeries(transformResults(results.value, styledPreview.value), styledPreview.value).map(
+    item => ({
+      label: item.label,
+      value: item.id ?? item.label
+    })
+  )
+)
 </script>
 
 <template>
@@ -88,11 +104,18 @@ const {
             :class="panelUsesQueries(draft.type) ? 'shrink-none' : 'flex min-h-placeholder flex-fill flex-col'"
           >
             <div
-              class="rounded-lg border border-muted bg-default shadow-card flex flex-col p-space-lg"
-              :class="panelUsesQueries(draft.type) ? 'h-placeholder' : 'min-h-none flex-fill'"
+              class="rounded-lg border border-muted bg-default shadow-card flex flex-col"
+              :style="panelSurfaceStyle(styledPreview.surface)"
+              :class="[panelUsesQueries(draft.type) ? 'h-placeholder' : 'min-h-none flex-fill', panelPadding(styledPreview.surface)]"
             >
-              <div class="mb-space-lg flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-highlighted">
+              <div
+                v-if="!styledPreview.surface?.hideTitle"
+                class="mb-space-lg flex items-center justify-between"
+              >
+                <h2
+                  class="min-w-none flex-fill font-semibold text-highlighted"
+                  :class="panelTitleClass(styledPreview.surface)"
+                >
                   {{ draft.title || t('panels.newPanel') }}
                 </h2><span
                   v-if="loading"
@@ -106,7 +129,7 @@ const {
                 <QueryVisualization
                   :results="results"
                   :type="draft.type"
-                  :options="previewOptions"
+                  :options="styledPreview"
                   compact
                 />
               </div>
@@ -178,6 +201,7 @@ const {
         </div>
         <PanelAppearanceForm
           v-model="draft"
+          :sensor-series="markerSeries"
           :fields="textFields"
           :class="mobileSection === 'appearance' ? 'block' : 'hidden lg:block'"
         />

@@ -130,9 +130,9 @@ function move(index: number, direction: number) {
           @update:model-value="mapping.value = String($event)"
         />
       </UFormField>
-      <div
+      <FormFieldGrid
         v-if="mapping.type === 'range'"
-        class="grid grid-cols-pair gap-space-sm"
+        class="grid-cols-pair gap-space-sm"
       >
         <PanelNumberField
           :model-value="mapping.from ?? undefined"
@@ -146,7 +146,7 @@ function move(index: number, direction: number) {
           :placeholder="t('panels.noUpperLimit')"
           @update:model-value="mapping.to = $event ?? null"
         />
-      </div>
+      </FormFieldGrid>
       <p
         v-if="mapping.type === 'range' && mapping.from !== null && mapping.to !== null && mapping.from > mapping.to"
         class="text-xs text-error"

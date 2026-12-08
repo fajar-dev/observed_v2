@@ -61,8 +61,8 @@ useErrorToast(() => (open.value ? error.value : ''))
         class="w-full"
       />
     </UFormField>
-    <div
-      class="grid gap-space-lg"
+    <FormFieldGrid
+      class="gap-space-lg"
       :class="form.queryLanguage === 'flux' ? 'sm:grid-cols-pair' : undefined"
     >
       <UFormField
@@ -88,7 +88,7 @@ useErrorToast(() => (open.value ? error.value : ''))
           class="w-full"
         />
       </UFormField>
-    </div>
+    </FormFieldGrid>
     <section class="space-y-space-md border-t border-default pt-space-lg">
       <h2 class="text-sm font-semibold text-highlighted">
         {{ t('dataSources.authentication') }}
