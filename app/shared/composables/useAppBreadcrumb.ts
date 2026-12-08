@@ -57,8 +57,8 @@ export function useAppBreadcrumb() {
       return [{ label: t('common.profile') }]
     }
 
-    if (route.path === '/configuration') {
-      return [{ label: t('common.configuration') }]
+    if (route.path === '/settings') {
+      return [{ label: t('common.settings') }]
     }
 
     return [{ label: t('common.overview') }]

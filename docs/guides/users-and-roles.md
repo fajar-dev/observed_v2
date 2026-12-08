@@ -11,6 +11,7 @@ Every signed-in user can see all dashboards, alert rules, and notification histo
 | Export dashboards and snapshots | Yes | Yes | Yes |
 | Create, edit, and delete any dashboard or alert | Yes | Yes | No |
 | Preview and evaluate alert rules | Yes | Yes | No |
+| Read cross-account Activity log | Yes | No | No |
 | Manage users and connection settings | Yes | No | No |
 | Administer folders | Yes | No | No |
 | Manage own Profile, MFA, sessions, and alert pop-ups | Yes | Yes | Yes |

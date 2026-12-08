@@ -100,9 +100,9 @@ A recovery follows an earlier firing transition when the condition becomes norma
 
 ## Delivery and access
 
-All signed-in users receive in-app firing/recovery events automatically. Choose **In-app only**, **Email**, **Telegram**, or **Email + Telegram** in the rule's Notifications section. Select one matching hook for each external method. Administrators configure recipients in **Configuration → Alert Hooks**, with up to 50 email addresses per Email hook or 50 chat IDs per Telegram hook. Rules no longer contain recipient fields. External recipients do not need an Observed account.
+All signed-in users receive in-app firing/recovery events automatically. Choose **In-app only**, **Email**, **Telegram**, or **Email + Telegram** in the rule's Notifications section. Select one matching hook for each external method. Administrators configure recipients in **Settings → Alert Hooks**, with up to 50 email addresses per Email hook or 50 chat IDs per Telegram hook. Rules no longer contain recipient fields. External recipients do not need an Observed account.
 
-For a delivery test, use a dedicated test rule, controlled test readings, and an approved recipient. Preview first, then test a firing and a return to normal. See [Alert Hooks](../configuration/alert-hooks.md) and the [complete example](examples.md#test-an-alert-with-controlled-readings).
+For a delivery test, use a dedicated test rule, controlled test readings, and an approved recipient. Preview first, then test a firing and a return to normal. See [Alert Hooks](../settings/alert-hooks.md) and the [complete example](examples.md#test-an-alert-with-controlled-readings).
 
 ## Alert when readings stop arriving
 
@@ -131,7 +131,7 @@ Use original samples rather than window means, `fill(usePrevious: true)`, or gen
 Query failures, invalid/future timestamps, and truncated results produce **Error**, not Firing or recovery. They need a separate investigation. No-data rules reuse the same role capabilities, pause/mute behavior, in-app notifications, optional Email/Telegram, and firing/recovery deduplication as threshold rules. Their notifications show **Data age** and **No data for** rather than comparing the reading's numeric value. If no sample exists in the check window, the last reading is unknown; Observed does not invent a timestamp.
 
 
-Alert Hooks are managed under **Configuration → Alert Hooks**. Alert-rule settings select existing Email/Telegram hooks without a separate management shortcut.
+Alert Hooks are managed under **Settings → Alert Hooks**. Alert-rule settings select existing Email/Telegram hooks without a separate management shortcut.
 
 
 ## SHMS interpretation

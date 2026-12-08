@@ -48,6 +48,29 @@ function op(
 /** Each entry describes an actual handler; the checker rejects missing or extra operations. */
 export const operations: OperationDefinition[] = [
   op(
+    'post',
+    '/activity-logs/events',
+    'reportActivityDownload',
+    'Activity',
+    'Report browser download',
+    signedIn,
+    'Ok',
+    'ActivityInteractionInput',
+    'Records only an allowlisted browser export action and optional dashboard UUID. Actor is resolved from the authenticated session, never supplied by the client. It cannot create arbitrary audit messages or read history.'
+  ),
+  op(
+    'get',
+    '/activity-logs',
+    'listActivityLogs',
+    'Activity',
+    'List user activity',
+    admin,
+    'ActivityPage',
+    undefined,
+    'Read-only chronological audit history with server-side search, pagination, area/outcome/actor filters and inclusive UTC date boundaries. Actor identity is a historical snapshot; credentials, request bodies and query strings are never recorded.',
+    [422]
+  ),
+  op(
     'get',
     '/data-sources/options',
     'listDataSourceOptions',
@@ -78,7 +101,7 @@ export const operations: OperationDefinition[] = [
     signedIn,
     'Overview',
     undefined,
-    'Counts and four recent dashboard summaries, computed in one database snapshot without loading dashboard definitions or alert queries.'
+    'Counts and up to four recently opened dashboard summaries in the supplied browser history order. Fills remaining slots with newest-created unvisited dashboards without duplicates. Computed in one database snapshot without loading dashboard definitions or alert queries.'
   ),
   op(
     'get',

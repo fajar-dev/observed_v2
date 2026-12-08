@@ -1,6 +1,6 @@
 # Alert Hooks
 
-Alert Hooks are reusable delivery configurations. Each hook has a name, one delivery type, and its own recipient list. Administrators manage hooks under **Configuration → Alert Hooks**. Editors select existing hooks when editing alert rules; Viewers read monitoring resources. Hook options expose only a name, type, ID, and recipient count to signed-in users; credentials and destination lists remain administrator-only.
+Alert Hooks are reusable delivery configurations. Each hook has a name, one delivery type, and its own recipient list. Administrators manage hooks under **Settings → Alert Hooks**. Editors select existing hooks when editing alert rules; Viewers read monitoring resources. Hook options expose only a name, type, ID, and recipient count to signed-in users; credentials and destination lists remain administrator-only.
 
 ![Alert Hooks configuration](../assets/screenshots/alert-hooks.png)
 

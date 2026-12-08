@@ -15,6 +15,13 @@
       "when": 1796634488976,
       "tag": "0001_remove_session_expiration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796705472349,
+      "tag": "0002_activity_log",
+      "breakpoints": true
     }
   ]
 }

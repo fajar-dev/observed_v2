@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+export const defaultCollectionLimit = 10
+
 const integer = (fallback: number, maximum: number) =>
   z.preprocess(
     value =>
@@ -13,7 +15,7 @@ const integer = (fallback: number, maximum: number) =>
 export const collectionQuerySchema = z.strictObject({
   q: z.string().trim().max(200).default(''),
   page: integer(1, 1_000_000),
-  limit: integer(25, 100),
+  limit: integer(defaultCollectionLimit, 100),
   sort: z.enum(['updated', 'name', 'created']).default('updated'),
   order: z.enum(['asc', 'desc']).default('desc'),
   folder: z.string().max(120).optional(),

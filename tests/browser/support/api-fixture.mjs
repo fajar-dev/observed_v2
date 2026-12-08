@@ -68,7 +68,7 @@ export function fixturePage(path, records, params) {
       || a.id.localeCompare(b.id)
   )
   const page = Number(params.get('page') || 1)
-  const limit = Number(params.get('limit') || 25)
+  const limit = Number(params.get('limit') || 10)
   const total = items.length
   items = items.slice((page - 1) * limit, page * limit).map((item) => {
     if (path === 'dashboards') {

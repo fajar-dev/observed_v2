@@ -23,8 +23,8 @@ const navigation = useAppNavigation()
       />
       <span
         class="block w-full truncate text-center"
-        :title="item.to === '/configuration' ? t('common.settings') : item.label"
-      >{{ item.to === '/configuration' ? t('common.settings') : item.label }}</span>
+        :title="item.to === '/settings' ? t('common.settings') : item.label"
+      >{{ item.to === '/settings' ? t('common.settings') : item.label }}</span>
     </NuxtLink>
   </nav>
 </template>

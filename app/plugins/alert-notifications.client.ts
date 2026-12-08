@@ -10,6 +10,7 @@ export default defineNuxtPlugin({
     const { t, translate } = useLocalization()
     const route = useRouter().currentRoute
     const user = useState<AuthUser | null>('auth-user', () => null)
+    const signingOut = useState('auth-signing-out', () => false)
     const snapshot = useState<NotificationSnapshot>('alert-notifications', () => ({
       items: [],
       cursor: '0'
@@ -48,7 +49,8 @@ export default defineNuxtPlugin({
       { flush: 'sync' }
     )
     watch(
-      () => (isDocumentationRoute(route.value.path) ? undefined : user.value?.id),
+      () =>
+        signingOut.value || isDocumentationRoute(route.value.path) ? undefined : user.value?.id,
       (id, _previous, cleanup) => {
         snapshot.value = {
           items: [],
@@ -145,7 +147,10 @@ export default defineNuxtPlugin({
           toastIds.clear()
         })
       },
-      { immediate: true }
+      {
+        immediate: true,
+        flush: 'sync'
+      }
     )
 
     return { provide: { notificationSound: sound } }

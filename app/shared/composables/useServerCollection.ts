@@ -1,5 +1,6 @@
 import { refDebounced } from '@vueuse/core'
 import type { MaybeRefOrGetter } from 'vue'
+import { defaultCollectionLimit } from '#shared/domain/collection'
 import type { Page } from '#shared/domain/collection'
 
 /** Request only the visible page; cancelling an old request prevents stale search results. */
@@ -13,7 +14,7 @@ export function useServerCollection<T>(
 ) {
   const api = useApiRequest()
   const page = ref(1)
-  const limit = ref(options.limit ?? 25)
+  const limit = ref(options.limit ?? defaultCollectionLimit)
   const search = ref('')
   const q = refDebounced(search, 250)
   const sort = ref('updated')

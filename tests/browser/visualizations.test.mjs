@@ -204,7 +204,7 @@ test('application pages, nine visualizations and panel editor fit their containe
     })
     page.setDefaultTimeout(30000)
 
-    for (const path of ['/', '/dashboards', '/alerts', '/configuration']) {
+    for (const path of ['/', '/dashboards', '/alerts', '/settings']) {
       await page.goto(baseUrl + path, { waitUntil: 'load' })
       await page.locator('[data-application-page]').waitFor()
       assert.ok(

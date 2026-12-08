@@ -4,6 +4,8 @@ Variables are reusable dashboard filters. They let you switch between structures
 
 ## Add a variable
 
+![Manual sensor variable with its name, label, values, and default selection](../assets/screenshots/dashboard-variables.png)
+
 1. Open **Dashboard settings → Variables**.
 2. Choose a short, unique name and a clear label.
 3. Expand its accordion and choose Manual values, InfluxDB query, or Data source. Imported configurations can retain additional variable types.

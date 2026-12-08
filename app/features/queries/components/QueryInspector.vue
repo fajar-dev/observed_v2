@@ -8,6 +8,13 @@ defineProps<{
   queries: string[]
   loading?: boolean
 }>()
+const activity = useActivityEvents()
+
+function exportCsv(results: QueryResponse[]) {
+  downloadQueryCsv(results)
+  activity.record('exportCsv')
+}
+
 const open = defineModel<boolean>('open', { required: true })
 const tab = ref('stats')
 </script>
@@ -91,7 +98,7 @@ const tab = ref('stats')
             variant="soft"
             :disabled="!results.length"
             class="mb-space-lg"
-            @click="downloadQueryCsv(results)"
+            @click="exportCsv(results)"
           />
           <QueryVisualization
             :results="results"

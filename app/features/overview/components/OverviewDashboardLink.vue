@@ -12,26 +12,25 @@ defineProps<{ dashboard: DashboardSummary }>()
   <NuxtLink
     :to="'/dashboards/' + dashboard.id"
     :aria-label="dashboard.name"
-    class="flex min-w-none items-center gap-space-lg px-space-lg py-space-md hover:bg-muted"
+    class="flex min-w-none items-center gap-space-md px-space-lg py-space-md hover:bg-muted"
   >
-    <UIcon
-      name="i-lucide-layout-dashboard"
-      class="size-icon-md shrink-none text-primary"
-    />
-    <div class="min-w-none flex-fill">
-      <p class="truncate text-sm font-semibold text-highlighted">{{ dashboard.name }}</p>
-      <p
-        v-if="dashboard.description"
-        :title="dashboard.description"
-        class="mt-space-xs truncate text-xs text-muted"
-      >{{ dashboard.description }}</p>
-      <p class="mt-space-xs truncate text-xs text-dimmed">
-        {{ dashboard.folder || t('overview.general') }}
-      </p>
-    </div>
+    <TableRecord
+      :title="dashboard.name"
+      :description="dashboard.description"
+      class="flex-fill"
+    >
+      <template #metadata>
+        <span
+          class="mt-space-xs block max-w-summary truncate text-xs text-muted"
+          :title="dashboard.folder || t('overview.general')"
+        >
+          {{ dashboard.folder || t('overview.general') }}
+        </span>
+      </template>
+    </TableRecord>
     <time
       :datetime="dashboard.updatedAt"
-      class="hidden shrink-none text-xs text-dimmed sm:block"
+      class="hidden shrink-none text-xs text-muted sm:block"
     >{{ formatDate(dashboard.updatedAt, { month: 'short', day: 'numeric', year: 'numeric' }) }}</time>
     <UIcon
       name="i-lucide-arrow-up-right"

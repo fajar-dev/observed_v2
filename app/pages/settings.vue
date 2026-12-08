@@ -3,5 +3,5 @@ definePageMeta({ layout: 'application' })
 </script>
 
 <template>
-  <ConfigurationView />
+  <SettingsView />
 </template>

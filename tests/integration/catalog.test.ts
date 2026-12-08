@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
+import { eq } from 'drizzle-orm'
 import { PostgresDatabase } from '~~/server/platform/database/database'
 import { PostgresCatalogRepository } from '~~/server/features/catalog/infrastructure/catalog.repository'
 import { collectionQuerySchema } from '~~/shared/domain/collection'
@@ -241,7 +242,21 @@ test('SQL collections search and page complete results, project summaries, scope
       repository.page('versions', query(), { dashboardId: randomUUID() }),
       (error: unknown) => (error as { statusCode: number }).statusCode === 404
     )
+    await database.read(db =>
+      db
+        .update(dashboards)
+        .set({
+          created_at: new Date('2099-01-01T00:00:00Z'),
+          updated_at: new Date('2000-01-01T00:00:00Z')
+        })
+        .where(eq(dashboards.id, dashboardId))
+    )
     const overview = await repository.overview()
+    assert.equal(
+      overview.recent[0]!.id,
+      dashboardId,
+      'Fallback follows creation time, not last edit'
+    )
     assert.deepEqual(
       {
         dashboards: overview.dashboards,
@@ -257,6 +272,23 @@ test('SQL collections search and page complete results, project summaries, scope
       }
     )
     assert.equal(overview.recent.length, 4)
+    const visited = await repository.overview([
+      dashboardId,
+      overview.recent.find(item => item.id !== dashboardId)!.id
+    ])
+    assert.deepEqual(
+      visited.recent.slice(0, 2).map(item => item.id),
+      [dashboardId, overview.recent.find(item => item.id !== dashboardId)!.id]
+    )
+    assert.equal(visited.recent.length, 4)
+    assert.equal(new Set(visited.recent.map(item => item.id)).size, 4)
+    const oneVisit = await repository.overview([overview.recent[3]!.id])
+    assert.deepEqual(
+      oneVisit.recent.map(item => item.id),
+      [overview.recent[3]!.id, ...overview.recent.slice(0, 3).map(item => item.id)]
+    )
+    const deletedHistory = await repository.overview([randomUUID()])
+    assert.deepEqual(deletedHistory.recent, overview.recent)
     assert.ok(!JSON.stringify(overview).includes('PRIVATE_QUERY'))
     await database.read(db =>
       db.insert(dataSources).values(

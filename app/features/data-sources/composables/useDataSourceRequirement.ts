@@ -24,9 +24,9 @@ export function useDataSourceRequirement(showNotice: MaybeRefOrGetter<boolean> =
             ? [
                 {
                   get label() {
-                    return t('dataSources.openConfiguration')
+                    return t('dataSources.openSettings')
                   },
-                  to: '/configuration'
+                  to: '/settings'
                 }
               ]
             : undefined

@@ -22,7 +22,7 @@ No data means no usable result for the current query. It does not necessarily me
 
 Read the query error and identify which query failed. Ask an Admin to test the source connection. Check whether the configured query language is supported by that server. Narrow the time range, select fewer fields/devices, or aggregate dense readings before retrying.
 
-A working connection test does not guarantee that an individual query has valid syntax or access to every measurement. If results are truncated, reduce the result size before interpreting it. See [source configuration](../configuration/data-sources.md).
+A working connection test does not guarantee that an individual query has valid syntax or access to every measurement. If results are truncated, reduce the result size before interpreting it. See [source configuration](../settings/data-sources.md).
 
 ## Values or colors look wrong
 
@@ -55,7 +55,7 @@ For the inbox, check the rule state and mute settings. Only firing and recovery 
 
 For on-screen pop-ups, check **Profile → Notifications → Alert pop-ups**. Turning this on affects future events, not a replay of old ones. For older history, scroll inside the inbox and use retry if loading failed.
 
-For email, check that the rule selects an Email hook with the correct recipient list. Ask an Admin to review connection tests, sender restrictions, delivery errors, provider limits, and spam folders. SMTP acceptance does not guarantee inbox placement. For Telegram, verify the bot token, destination chat IDs, bot access, and posting permissions. See [Alert Hooks](../configuration/alert-hooks.md).
+For email, check that the rule selects an Email hook with the correct recipient list. Ask an Admin to review connection tests, sender restrictions, delivery errors, provider limits, and spam folders. SMTP acceptance does not guarantee inbox placement. For Telegram, verify the bot token, destination chat IDs, bot access, and posting permissions. See [Alert Hooks](../settings/alert-hooks.md).
 
 ## Sign-in or MFA fails
 

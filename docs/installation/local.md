@@ -39,7 +39,7 @@ Open `http://localhost:3000/sign-in` and enter the first administrator's name, e
 
 Set `PORT` in `.env` to choose a different HTTP port, for example `PORT=4000`, and restart the application. Use the same port in your browser and health-check URL.
 
-The current schema initializes automatically when the database is first used, including through the health check. Typed Drizzle definitions and generated SQL migrations define the model. Supported existing schemas are validated and adopted without resetting data; historical migration rows remain archived. Incompatible schemas fail transactionally. The application role must be able to create and maintain `observe`, including its Drizzle migration journal. You can apply migrations explicitly with `bun run db:migrate` before starting the application. See [database migrations](../architecture/database.md) and continue with [Configuration](../configuration/data-sources.md).
+The current schema initializes automatically when the database is first used, including through the health check. Typed Drizzle definitions and generated SQL migrations define the model. Startup applies pending migrations only after validating the existing ordered migration journal. Incompatible or unknown migration histories fail transactionally; startup does not adopt or rewrite historical schemas. The application role must be able to create and maintain `observe`, including its Drizzle migration journal. You can apply migrations explicitly with `bun run db:migrate` before starting the application. See [database migrations](../architecture/database.md) and continue with [Settings](../settings/data-sources.md).
 
 ## Check a compiled build locally
 

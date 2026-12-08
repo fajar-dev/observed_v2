@@ -47,6 +47,192 @@ tags:
   - name: Health
     description: Readiness and display time-zone configuration.
 paths:
+  /api/activity-logs/events:
+    post:
+      tags:
+        - Activity
+      operationId: reportActivityDownload
+      summary: Report browser download
+      description: "**Access:** Any signed-in user.\n\nRecords only an allowlisted browser export action and optional dashboard UUID. Actor is resolved from the authenticated session, never supplied by the client. It cannot create arbitrary audit messages or read history."
+      x-access: Any signed-in user.
+      x-roles:
+        - admin
+        - editor
+        - viewer
+      x-handler: server/api/activity-logs/events.post.ts
+      requestBody:
+        required: true
+        description: "JSON body, at most 2 MiB. Values in examples are synthetic."
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityInteractionInput"
+            examples:
+              png:
+                summary: Browser export report
+                value:
+                  action: exportPng
+                  resourceId: 11111111-1111-4111-8111-111111111111
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ok"
+              example:
+                &example1
+                ok: true
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/activity-logs:
+    get:
+      tags:
+        - Activity
+      operationId: listActivityLogs
+      summary: List user activity
+      description: "**Access:** Administrator only.\n\nRead-only chronological audit history with server-side search, pagination, area/outcome/actor filters and inclusive UTC date boundaries. Actor identity is a historical snapshot; credentials, request bodies and query strings are never recorded."
+      x-access: Administrator only.
+      x-roles:
+        - admin
+      x-handler: server/api/activity-logs/index.get.ts
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+            default: ""
+          description: Case-insensitive literal substring search; SQL wildcard characters are escaped.
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - updated
+            default: updated
+        - name: order
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+        - name: area
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - authentication
+              - account
+              - dashboard
+              - alert
+              - source
+              - hook
+              - user
+              - folder
+              - query
+              - notification
+              - overview
+        - name: outcome
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - success
+              - failure
+        - name: actorId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityPage"
+              example:
+                items:
+                  - id: 11111111-1111-4111-8111-111111111111
+                    occurredAt: 2026-01-10T09:00:00Z
+                    actor:
+                      id: 11111111-1111-4111-8111-111111111111
+                      name: Jordan Lee
+                      email: jordan@example.test
+                      role: editor
+                    area: dashboard
+                    action: update
+                    resourceId: 11111111-1111-4111-8111-111111111111
+                    method: PUT
+                    route: /api/dashboards/:id
+                    status: 200
+                    outcome: success
+                pagination:
+                  page: 1
+                  limit: 10
+                  total: 1
+                  totalPages: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /api/data-sources/options:
     get:
       tags:
@@ -120,13 +306,21 @@ paths:
         - Dashboards
       operationId: getOverview
       summary: Read monitoring summary
-      description: "**Access:** Any signed-in user.\n\nCounts and four recent dashboard summaries, computed in one database snapshot without loading dashboard definitions or alert queries."
+      description: "**Access:** Any signed-in user.\n\nCounts and up to four recently opened dashboard summaries in the supplied browser history order. Fills remaining slots with newest-created unvisited dashboards without duplicates. Computed in one database snapshot without loading dashboard definitions or alert queries."
       x-access: Any signed-in user.
       x-roles:
         - admin
         - editor
         - viewer
       x-handler: server/api/overview.get.ts
+      parameters:
+        - name: recent
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 739
+          description: "Up to 20 comma-separated dashboard UUIDs in most-recently-opened order. Returns up to four existing summaries in that order; fills remaining slots with newest-created unvisited dashboards, without duplicates."
       responses:
         "200":
           description: Successful response.
@@ -566,8 +760,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Ok"
               example:
-                &example1
-                ok: true
+                *example1
           headers:
             Set-Cookie:
               schema:
@@ -757,7 +950,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
-            default: 25
+            default: 10
         - name: sort
           in: query
           required: false
@@ -792,7 +985,7 @@ paths:
                     userAgent: Example browser
                 pagination:
                   page: 1
-                  limit: 25
+                  limit: 10
                   total: 1
                   totalPages: 1
         "401":
@@ -1303,7 +1496,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
-            default: 25
+            default: 10
         - name: sort
           in: query
           required: false
@@ -1352,7 +1545,7 @@ paths:
                   - *user
                 pagination:
                   page: 1
-                  limit: 25
+                  limit: 10
                   total: 1
                   totalPages: 1
         "401":
@@ -1540,7 +1733,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
-            default: 25
+            default: 10
         - name: sort
           in: query
           required: false
@@ -1581,7 +1774,7 @@ paths:
                     hasSecret: true
                 pagination:
                   page: 1
-                  limit: 25
+                  limit: 10
                   total: 1
                   totalPages: 1
         "401":
@@ -1956,7 +2149,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
-            default: 25
+            default: 10
         - name: sort
           in: query
           required: false
@@ -2010,7 +2203,7 @@ paths:
                     hasSecret: true
                 pagination:
                   page: 1
-                  limit: 25
+                  limit: 10
                   total: 1
                   totalPages: 1
         "401":
@@ -2280,7 +2473,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
-            default: 25
+            default: 10
         - name: sort
           in: query
           required: false
@@ -2315,7 +2508,7 @@ paths:
                     updatedAt: 2026-01-10T09:00:00Z
                 pagination:
                   page: 1
-                  limit: 25
+                  limit: 10
                   total: 1
                   totalPages: 1
         "401":
@@ -2442,7 +2635,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
-            default: 25
+            default: 10
         - name: sort
           in: query
           required: false
@@ -2480,7 +2673,7 @@ paths:
                   - *item3
                 pagination:
                   page: 1
-                  limit: 25
+                  limit: 10
                   total: 1
                   totalPages: 1
         "401":
@@ -2718,7 +2911,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
-            default: 25
+            default: 10
         - name: sort
           in: query
           required: false
@@ -2753,7 +2946,7 @@ paths:
                     updatedAt: 2026-01-10T09:00:00Z
                 pagination:
                   page: 1
-                  limit: 25
+                  limit: 10
                   total: 1
                   totalPages: 1
         "401":
@@ -3014,7 +3207,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
-            default: 25
+            default: 10
         - name: sort
           in: query
           required: false
@@ -3088,7 +3281,7 @@ paths:
                       name: SHMS sensor data
                 pagination:
                   page: 1
-                  limit: 25
+                  limit: 10
                   total: 1
                   totalPages: 1
         "401":
@@ -3746,6 +3939,23 @@ components:
             statusCode: 504
             statusMessage: The upstream service request timed out
   schemas:
+    ActivityInteractionInput:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - exportJson
+            - exportPng
+            - exportSvg
+            - exportCsv
+        resourceId:
+          type: string
+          format: uuid
+          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      required:
+        - action
+      additionalProperties: false
     SignInInput:
       type: object
       properties:
@@ -6544,6 +6754,128 @@ components:
       required:
         - statusCode
       description: Sanitized H3 error payload. Validation details may appear in data.message. statusMessage/message may be generalized for server errors. Do not depend on stack traces or debug-only fields.
+    ActivityEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        occurredAt:
+          type: string
+          format: date-time
+          pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        actor:
+          anyOf:
+            - type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                name:
+                  type: string
+                email:
+                  type: string
+                role:
+                  type: string
+                  enum:
+                    - admin
+                    - editor
+                    - viewer
+              required:
+                - id
+                - name
+                - email
+                - role
+            - type: "null"
+        area:
+          type: string
+          enum:
+            - authentication
+            - account
+            - dashboard
+            - alert
+            - source
+            - hook
+            - user
+            - folder
+            - query
+            - notification
+            - overview
+        action:
+          type: string
+        resourceId:
+          anyOf:
+            - type: string
+              format: uuid
+              pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            - type: "null"
+        method:
+          type: string
+          enum:
+            - GET
+            - POST
+            - PUT
+            - DELETE
+            - PATCH
+        route:
+          type: string
+        status:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        outcome:
+          type: string
+          enum:
+            - success
+            - failure
+      required:
+        - id
+        - occurredAt
+        - actor
+        - area
+        - action
+        - resourceId
+        - method
+        - route
+        - status
+        - outcome
+    ActivityPage:
+      type: object
+      properties:
+        items:
+          maxItems: 100
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityEntry"
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              exclusiveMinimum: 0
+              maximum: 9007199254740991
+            limit:
+              type: integer
+              exclusiveMinimum: 0
+              maximum: 9007199254740991
+            total:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            totalPages:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+          required:
+            - page
+            - limit
+            - total
+            - totalPages
+      required:
+        - items
+        - pagination
     DataSourceOption:
       type: object
       properties:

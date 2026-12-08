@@ -82,7 +82,7 @@ export async function deliverAlertNotifications(
     ...(failed
       ? {
           deliveryError:
-            'Some alert deliveries failed. Successful destinations will not be sent again. Check Alert Hooks in Configuration.'
+            'Some alert deliveries failed. Successful destinations will not be sent again. Check Alert Hooks in Settings.'
         }
       : {})
   }

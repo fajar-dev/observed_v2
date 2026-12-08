@@ -20,6 +20,10 @@ Lint covers semantic UI and Tailwind rules. Typecheck verifies Nuxt/TypeScript c
 
 The architecture audit enumerates source files through Node's filesystem API and does not require ripgrep or another system search utility on CI runners.
 
+The architecture check also rejects direct framework, HTTP, database and provider-adapter package imports in shared contracts and domain/application modules. Metric geometry tests cover irregular sensor intervals, empty/flat readings, retained peaks in large sparklines and bounded gauge tracks. Browser visualization tests cover the composed table, metric and chart renderers, including original-row virtual scrolling and raw inspector precision.
+
+The live notification regression deliberately delays the sign-out response after server-side revocation. Streams and history requests must stop before revocation without background 401 responses or session-refresh attempts; pop-ups remain absent after sign-out. Authentication fixtures also verify that a failed sign-out retains the account and permits retry.
+
 `docs:check` validates local Markdown links, schema examples, environment templates, and endpoint coverage. Regenerate the inventory when runtime source changes. Historical test counts are not permanent requirements.
 
 ## PostgreSQL integration
@@ -177,3 +181,9 @@ Dashboard design regressions validate every preset, preserve data/geometry setti
 
 
 Repository-audit regressions cover targeted realtime collection refreshes, MFA session-list invalidation, sensor selection beyond the first 50 returned series, synchronized background-image resets, explicit pill radii, Flux package/aliased/commented imports, spreadsheet-safe CSV headers/text, and lightweight summaries without unused panel counts. Synthetic-origin browser tests serve both application assets and API fixtures through the proxy harness, including HTTP marker creation with the shared UUID generator.
+
+Overview visit-history regressions exercise account-scoped browser persistence, repeated visits without duplicate entries, reload and account switching. Schema tests reject malformed/repeated/oversized visit-order parameters; isolated catalog integration verifies SQL ordering, missing-dashboard fallback, and creation-time ordering independent of the last edit. Only successfully loaded saved dashboards enter browser history.
+
+The illustrated-manual browser regression opens all three full user-guide routes on desktop and mobile, decodes every referenced screenshot from bundled local assets, checks image/page bounds, and rejects private application API requests and uncaught browser exceptions. Screenshot capture uses synthetic accounts, queries and notification responses; no MFA enrollment material or live delivery is included.
+
+Activity-history regressions verify allowlisted metadata and credential exclusion, anonymous failures, local/MFA/provider outcome handling, retained identity snapshots, database restart, literal search, actor/area/result/date filtering, complete page boundaries, read-only Admin access and bounded browser export reports. The live activity test requires `ACTIVITY_TEST_DATABASE_URL` naming a fresh isolated database ending in `_test`, never an active installation. It creates synthetic Admin/Viewer accounts and exercises successful and denied API actions without real external delivery. Fixture browser checks cover searches beyond the first server page, filters, event details and 320-pixel bounds.

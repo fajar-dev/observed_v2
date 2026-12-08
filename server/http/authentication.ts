@@ -48,6 +48,7 @@ export function clearSessionCookies(event: H3Event) {
 }
 
 export function writeSession(event: H3Event, session: SessionCredentials) {
+  event.context.activityActor = session.user
   setCookie(event, accessCookie, session.accessToken, {
     ...cookieOptions(event),
     path: '/',

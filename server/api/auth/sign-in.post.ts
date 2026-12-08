@@ -15,5 +15,11 @@ export default defineApplicationHandler(async (event) => {
     input.rememberMe
   )
 
-  return 'mfaRequired' in response ? response : writeSession(event, response)
+  if ('mfaRequired' in response) {
+    event.context.activityAction = 'signInChallenge'
+
+    return response
+  }
+
+  return writeSession(event, response)
 })

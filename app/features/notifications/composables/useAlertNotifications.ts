@@ -26,13 +26,14 @@ export function useAlertNotifications() {
 
   const loading = useState('alert-notifications-loading', () => true)
   const api = useApiRequest()
-  const { user } = useAuthentication()
+  const { user, signingOut } = useAuthentication()
   const history = ref<AlertNotification[]>([])
   const nextBefore = ref<string | null>(null)
   const historyLoaded = ref(false)
   const loadingMore = ref(false)
   const historyError = ref('')
   let generation = 0
+  let request: AbortController | undefined
   const items = computed(() => {
     const merged = new Map(history.value.map(item => [item.id, item]))
 
@@ -52,6 +53,8 @@ export function useAlertNotifications() {
   })
 
   function reset() {
+    request?.abort()
+    request = undefined
     generation++
     history.value = []
     historyLoaded.value = false
@@ -61,18 +64,20 @@ export function useAlertNotifications() {
   }
 
   async function loadMore(initial = !historyLoaded.value) {
-    if (loadingMore.value || (!initial && !nextBefore.value)) {
+    if (!user.value || signingOut.value || loadingMore.value || (!initial && !nextBefore.value)) {
       return
     }
 
     const requestGeneration = generation
+    request = new AbortController()
     loadingMore.value = true
     historyError.value = ''
 
     try {
       const page = await api<NotificationPage>(
         'notifications?history=true'
-        + (!initial && nextBefore.value ? '&before=' + nextBefore.value : '')
+        + (!initial && nextBefore.value ? '&before=' + nextBefore.value : ''),
+        { signal: request.signal }
       )
 
       if (requestGeneration !== generation) {
@@ -89,6 +94,7 @@ export function useAlertNotifications() {
     } finally {
       if (requestGeneration === generation) {
         loadingMore.value = false
+        request = undefined
       }
     }
   }
@@ -98,7 +104,7 @@ export function useAlertNotifications() {
     await loadMore(true)
   }
 
-  watch(() => user.value?.id, reset)
+  watch(() => [user.value?.id, signingOut.value], reset, { flush: 'sync' })
   onScopeDispose(reset)
 
   return {

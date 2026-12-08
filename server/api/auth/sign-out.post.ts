@@ -5,6 +5,13 @@ import { accessToken, clearSessionCookies, refreshCookie } from '~~/server/http/
 export default defineApplicationHandler(async (event) => {
   const { auth } = getApplication()
 
+  const currentToken = accessToken(event)
+
+  if (currentToken) {
+    event.context.activityActor = (await auth.authenticate(currentToken).catch(() => undefined))
+      ?.user
+  }
+
   try {
     await auth.signOut(getCookie(event, refreshCookie))
     const token = accessToken(event)

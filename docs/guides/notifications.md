@@ -22,7 +22,7 @@ New events appear automatically while you are signed in. Alert pop-ups are enabl
 
 Turning pop-ups back on shows future events rather than replaying old ones. Signing out clears the previous account's notification display.
 
-Disabling an account or revoking its session ends notification access until an enabled account signs in again. Email/Telegram delivery is optional and separate from the inbox; see [Alert Hooks](../configuration/alert-hooks.md).
+Disabling an account or revoking its session ends notification access until an enabled account signs in again. Email/Telegram delivery is optional and separate from the inbox; see [Alert Hooks](../settings/alert-hooks.md).
 
 ## Notification sound
 
@@ -52,7 +52,7 @@ A notification is an event record. An older Firing item can remain in history af
 
 - The **inbox** is the signed-in user's available event history.
 - **Alert pop-ups** announce new firing/recovery events on screen with a sound when the profile preference is on.
-- **Email/Telegram** goes to the recipients configured on the hooks selected by the rule. Lists are managed in Configuration → Alert Hooks, not on individual rules.
+- **Email/Telegram** goes to the recipients configured on the hooks selected by the rule. Lists are managed in Settings → Alert Hooks, not on individual rules.
 
 Disabling pop-ups does not unsubscribe from the inbox or external delivery. Closing a pop-up does not delete its inbox event. The optional MFA setup reminder is an account-security notice, so the alert pop-up preference does not hide it.
 

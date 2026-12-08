@@ -19,5 +19,5 @@ export interface CatalogRepository {
     scope?: CatalogScope
   ): Promise<Page<CatalogItems[K]>>
   options<K extends OptionCatalog>(catalog: K): Promise<OptionItems[K][]>
-  overview(): Promise<OverviewSummary>
+  overview(recentIds?: readonly string[]): Promise<OverviewSummary>
 }

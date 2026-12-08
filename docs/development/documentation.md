@@ -24,9 +24,13 @@ With a local QA server running the current application:
 BROWSER_BASE_URL=http://127.0.0.1:3000 node tooling/docs/screenshots.mjs
 ```
 
+Pass screenshot names after the script to update only selected files, for example `node tooling/docs/screenshots.mjs activity-log activity-details`. The full fixture workflow still runs.
+
 The host needs development dependencies and Chrome, or `BROWSER_EXECUTABLE` pointing to a compatible Chromium browser. Use a local QA server. Application API calls are intercepted in the browser and unexpected calls fail the capture, so extend fixtures deliberately when a feature changes. Review each generated image visually before committing it. Do not capture an active customer's session or use real credentials to make screenshots realistic.
 
-Screenshots cover Overview, the dashboard library and mobile view, panel/alert editors, the date/time picker, notification inbox, Profile, Users/roles, data sources, Alert Hooks, and JSON import. Re-capture the affected images when their layout or control labels change. Avoid secrets, real recipient addresses, TOTP QR codes, setup keys, recovery codes, or private query text in any published image.
+The [complete user manual](../guides/user-manual.md), [dashboard design guide](../guides/dashboard-design.md), and [daily monitoring guide](../guides/daily-monitoring.md) form the full end-user reading path.
+
+Screenshots cover sign-in, Query inspector, dashboard Appearance/Variables, sensor-map editing, kiosk, Overview, the dashboard library and mobile view, panel/alert editors, the date/time picker, notification inbox, Profile, Users/roles, data sources, Alert Hooks, and JSON import. Re-capture the affected images when their layout or control labels change. Avoid secrets, real recipient addresses, TOTP QR codes, setup keys, recovery codes, or private query text in any published image.
 
 ## Built documentation checks
 

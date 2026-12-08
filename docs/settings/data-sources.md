@@ -1,14 +1,14 @@
-# Configuration: InfluxDB
+# Settings: InfluxDB
 
 Only Administrators can add, edit, test, or delete connections. Every signed-in user can read source metadata and run queries. There are no per-source permissions.
 
 ## Add a connection
 
-![Configuration page showing a connected data source and its action menu](../assets/screenshots/configuration.png)
+![Settings page showing a connected data source and its action menu](../assets/screenshots/settings.png)
 
 *Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
-1. Open **Configuration → Data sources → Add data source**.
+1. Open **Settings → Data sources → Add data source**.
 2. Enter a name identifying the data source or environment.
 3. Enter the InfluxDB base URL, such as `http://192.168.10.20:8086`. Do not append `/api/v2/query`, URL credentials, parameters, or fragments.
 4. Select the correct query language and supply the matching bucket/database and credentials.

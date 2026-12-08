@@ -134,6 +134,41 @@ const records = {
       userAgent: 'Example browser'
     }
   ],
+  'activity-logs': {
+    items: [
+      ['dashboard', 'update', 'PUT', '/api/dashboards/:id', 200],
+      ['alert', 'evaluate', 'POST', '/api/alert-rules/:id/evaluate', 200],
+      ['source', 'test', 'POST', '/api/data-sources/:id/test', 200],
+      ['dashboard', 'exportPng', 'POST', '/api/activity-logs/events', 200],
+      ['authentication', 'signIn', 'POST', '/api/auth/sign-in', 401],
+      ['account', 'update', 'PUT', '/api/auth/profile', 200]
+    ].map(([area, action, method, route, status], index) => ({
+      id: `eeeeeeee-eeee-4eee-8eee-${String(index + 1).padStart(12, '0')}`,
+      occurredAt: new Date(Date.now() - index * 60000).toISOString(),
+      actor:
+        status === 401
+          ? null
+          : {
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              role: user.role
+            },
+      area,
+      action,
+      method,
+      route,
+      status,
+      outcome: status >= 400 ? 'failure' : 'success',
+      resourceId: area === 'dashboard' ? dashboard.id : null
+    })),
+    pagination: {
+      page: 1,
+      limit: 10,
+      total: 6,
+      totalPages: 1
+    }
+  },
   'overview': {
     dashboards: 1,
     activeRules: 1,
@@ -259,18 +294,23 @@ try {
   page.on('pageerror', error => issues.push(error.message))
 
   async function capture(name) {
+    if (process.argv.length > 2 && !process.argv.slice(2).includes(name)) {
+      return
+    }
+
     await page.waitForLoadState('networkidle')
     await page.evaluate(() => document.fonts.ready)
 
-    if (name.endsWith('-editor') || name === 'json-import-paste') {
-      await page.getByRole('dialog').evaluate((dialog) => {
-        for (const element of dialog.querySelectorAll('*')) {
+    await page.getByRole('dialog').evaluateAll((dialogs) => {
+      for (const dialog of dialogs) {
+        for (const element of [dialog, ...dialog.querySelectorAll('*')]) {
           if (element.scrollTop) {
             element.scrollTop = 0
           }
         }
-      })
-    }
+      }
+    })
+    await page.evaluate(() => window.scrollTo(0, 0))
 
     await page.screenshot({
       path: output + name + '.png',
@@ -278,13 +318,29 @@ try {
     })
   }
 
+  const signedInSession = records['auth/session']
+  records['auth/session'] = {
+    user: null,
+    canRefresh: false
+  }
+  await page.goto(baseUrl + '/sign-in')
+  await page
+    .getByRole('button', {
+      name: 'Sign in',
+      exact: true
+    })
+    .waitFor()
+  await capture('sign-in')
+  records['auth/session'] = signedInSession
+
   for (const [path, heading, name] of [
     ['/', 'Welcome back, Jordan', 'overview'],
     ['/dashboards', 'Dashboards', 'dashboard-library'],
     ['/alerts', 'Alerts', 'alerts'],
-    ['/configuration', 'Configuration', 'configuration'],
+    ['/settings', 'Settings', 'settings'],
     ['/users', 'Users', 'users'],
-    ['/profile', 'Profile', 'profile']
+    ['/profile', 'Profile', 'profile'],
+    ['/settings?section=activity-log', 'Settings', 'activity-log']
   ]) {
     await page.goto(baseUrl + path)
     await page
@@ -297,7 +353,27 @@ try {
     await capture(name)
   }
 
-  await page.goto(baseUrl + '/configuration?section=alert-hooks')
+  await page
+    .getByRole('button', {
+      name: 'Activity actions',
+      exact: true
+    })
+    .first()
+    .click()
+  await page
+    .getByRole('menuitem', {
+      name: 'Activity details',
+      exact: true
+    })
+    .click()
+  await page
+    .getByRole('dialog', {
+      name: 'Activity details',
+      exact: true
+    })
+    .waitFor()
+  await capture('activity-details')
+  await page.goto(baseUrl + '/settings?section=alert-hooks')
   await page.getByText(state.first.name, { exact: true }).waitFor()
   await capture('alert-hooks')
   await page
@@ -382,6 +458,38 @@ try {
   await capture('dashboard')
   await page
     .getByRole('button', {
+      name: 'Panel actions',
+      exact: true
+    })
+    .first()
+    .click()
+  await page
+    .getByRole('menuitem', {
+      name: 'Query inspector',
+      exact: true
+    })
+    .click()
+  const inspector = page.getByRole('dialog', {
+    name: 'Query inspector',
+    exact: true
+  })
+  await inspector
+    .getByRole('tab', {
+      name: 'Data',
+      exact: true
+    })
+    .click()
+  await capture('query-inspector')
+  await inspector
+    .getByRole('button', {
+      name: 'Close',
+      exact: true
+    })
+    .first()
+    .click()
+
+  await page
+    .getByRole('button', {
       name: 'Time range',
       exact: true
     })
@@ -444,6 +552,39 @@ try {
     })
     .waitFor()
   await capture('panel-styles')
+  const panelEditor = page.getByRole('dialog', {
+    name: 'Edit panel',
+    exact: true
+  })
+  await panelEditor
+    .getByRole('combobox', {
+      name: 'Select visualization',
+      exact: true
+    })
+    .click()
+  await page
+    .getByRole('option', {
+      name: 'Sensor map',
+      exact: true
+    })
+    .click()
+  await panelEditor
+    .getByRole('textbox', {
+      name: 'Image URL',
+      exact: true
+    })
+    .fill(new URL('/images/dashboards/tmj-sensor-plan.svg', baseUrl).href)
+  await panelEditor
+    .getByRole('button', {
+      name: 'Add sensor marker',
+      exact: true
+    })
+    .click()
+  const plan = panelEditor.getByAltText('Structure sensor plan')
+  await plan.waitFor()
+  await plan.click()
+  await capture('sensor-map-editor')
+
   await page
     .getByRole('button', {
       name: 'Discard',
@@ -470,12 +611,63 @@ try {
   await settings.waitFor()
   await capture('dashboard-settings')
   await settings
+    .getByRole('tab', {
+      name: 'Appearance',
+      exact: true
+    })
+    .click()
+  await settings
+    .getByRole('button', {
+      name: 'Paper',
+      exact: true
+    })
+    .waitFor()
+  await capture('dashboard-appearance')
+  await settings
+    .getByRole('tab', {
+      name: 'Variables',
+      exact: true
+    })
+    .click()
+  await settings
+    .getByRole('button', {
+      name: 'Add variable',
+      exact: true
+    })
+    .click()
+  await settings
+    .getByRole('textbox', {
+      name: 'Name',
+      exact: true
+    })
+    .fill('sensor')
+  await settings
+    .getByRole('textbox', {
+      name: 'Display label',
+      exact: true
+    })
+    .fill('Sensor')
+  const values = settings.getByRole('textbox', { name: /^Values/ })
+  await values.fill('Sensor-01, Sensor-02, Sensor-03')
+  await values.press('Tab')
+  await capture('dashboard-variables')
+
+  await settings
     .getByRole('button', {
       name: 'Close',
       exact: true
     })
     .first()
     .click()
+
+  await page.goto(baseUrl + '/dashboards/' + dashboard.id + '?kiosk=1')
+  await page
+    .getByRole('button', {
+      name: 'Exit kiosk',
+      exact: true
+    })
+    .waitFor()
+  await capture('dashboard-kiosk')
 
   await page.goto(baseUrl + '/alerts')
   await page

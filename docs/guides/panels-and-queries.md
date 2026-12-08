@@ -157,7 +157,7 @@ For a precise reading, use the tooltip or inspector instead of estimating from a
 
 ## Metric, gauge, and table choices
 
-A Metric can show the value, its name, both, or neither. Its color can affect the value or background, and an optional area sparkline provides recent context. Use a Gauge when the minimum and maximum are meaningful; an automatic maximum can make different panels difficult to compare.
+A Metric can show the value, its name, both, or neither. Its color can affect the value or background, and an optional area sparkline provides recent context. Sparkline positions retain the elapsed time between returned sensor samples; this does not assert continuous data availability between samples. Use a Gauge when the minimum and maximum are meaningful; an automatic maximum can make different panels difficult to compare.
 
 A Table can keep or hide its header, change cell spacing and alignment, and use ordinary text, colored text, colored backgrounds, or gauges in cells. On mobile, scroll inside a wide table rather than expecting its columns to disappear. Display formatting does not replace raw query values in the source.
 
@@ -187,13 +187,15 @@ For Image panels, use descriptive alternative text and test both a desktop and a
 
 ## Read the query inspector
 
+![Query inspector with raw returned data and CSV download](../assets/screenshots/query-inspector.png)
+
 Open **Query inspector** to check the returned fields and rows, query details, duration, and truncation information. Compare the raw result with the formatted panel value. Download CSV when you need a local copy of the displayed result; it is not a full database export.
 
 If the panel shows **No data**, start with the range and filters. If it shows an error, read the source/query message. A truncated result means only part of the response is available: narrow the range, filter more precisely, or aggregate before interpreting it. See [troubleshooting](troubleshooting.md).
 
 ## Large results
 
-Charts adapt the number of drawn points to the panel width while retaining peaks. They do not replace the received data used for calculations. Zoom into a shorter time range for individual sample detail. Large tables let you scroll through all returned rows, loading visible rows into the interface as needed. If a result is partial, the panel says so; Query inspector shows the active row limit. An administrator can adjust [query capacity](../configuration/environment.md#query-capacity) for larger installations.
+Charts adapt the number of drawn points to the panel width while retaining peaks. They do not replace the received data used for calculations. Zoom into a shorter time range for individual sample detail. Large tables let you scroll through all returned rows, loading visible rows into the interface as needed. If a result is partial, the panel says so; Query inspector shows the active row limit. An administrator can adjust [query capacity](../settings/environment.md#query-capacity) for larger installations.
 
 
 ## Sensor measurement context

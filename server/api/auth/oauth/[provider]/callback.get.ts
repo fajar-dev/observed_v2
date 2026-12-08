@@ -27,10 +27,15 @@ export default defineApplicationHandler(async (event) => {
   })
 
   if (result.kind === 'failed') {
+    event.context.activityOutcome = 'failure'
+
     return sendRedirect(event, result.linking ? '/profile?error=oauth' : '/sign-in?error=oauth')
   }
 
   if (result.kind === 'linked') {
+    event.context.activityActor = result.user
+    event.context.activityAction = 'providerLinked'
+
     return sendRedirect(event, '/profile?linked=1')
   }
 

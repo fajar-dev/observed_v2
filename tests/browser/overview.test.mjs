@@ -58,6 +58,10 @@ async function home(browser, options = {}) {
       })
     }
 
+    const history = (new URL(route.request().url()).searchParams.get('recent') || '').split(',')
+    const visited = history
+      .map(id => configuration.dashboards.find(item => item.id === id))
+      .filter(Boolean)
     const records = {
       'auth/session': {
         user,
@@ -72,8 +76,12 @@ async function home(browser, options = {}) {
         activeRules: configuration.alerts.filter(rule => rule.enabled).length,
         alertHooks: (configuration.accounts ?? []).length,
         dataSources: configuration.sources.length,
-        recent: [...configuration.dashboards]
-          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        recent: [
+          ...visited,
+          ...[...configuration.dashboards]
+            .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+            .filter(item => !visited.some(visit => visit.id === item.id))
+        ]
           .slice(0, 4)
           .map(dashboard => ({
             id: dashboard.id,
@@ -104,6 +112,20 @@ async function home(browser, options = {}) {
       }
     }
 
+    if (path.startsWith('dashboards/')) {
+      const dashboard = configuration.dashboards.find(item => path === 'dashboards/' + item.id)
+
+      return fulfillApi(
+        route,
+        dashboard
+          ? { json: dashboard }
+          : {
+              status: 404,
+              json: { statusMessage: 'Dashboard not found' }
+            }
+      )
+    }
+
     return fulfillApi(route, {
       json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
     })
@@ -123,6 +145,7 @@ async function home(browser, options = {}) {
     page,
     context,
     configuration,
+    user,
     errors
   }
 }
@@ -157,7 +180,7 @@ test('overview shows summary counts and recent dashboards without alert or activ
     await assertCount(page, 'Alert Hooks', 2)
     await assertCount(page, 'Data sources', 1)
     const panel = page.getByRole('region', {
-      name: 'Dashboards',
+      name: 'Recent dashboards',
       exact: true
     })
     assert.equal(await panel.getByRole('listitem').count(), 4)
@@ -262,7 +285,7 @@ test(
       assert.equal(
         await viewer.page
           .getByRole('link', {
-            name: 'Configuration',
+            name: 'Settings',
             exact: true
           })
           .count(),
@@ -348,7 +371,7 @@ test(
 
     try {
       const { page, configuration, errors } = await home(browser, { failed: true })
-      const dashboards = page.getByRole('region', { name: 'Dashboards' })
+      const dashboards = page.getByRole('region', { name: 'Recent dashboards' })
       await dashboards.getByText('Dashboards are unavailable', { exact: true }).waitFor()
       configuration.failed = false
       await dashboards
@@ -382,7 +405,7 @@ test('a single dashboard fills its row across desktop and mobile', { timeout: 90
         }
       ]
     })
-    const dashboards = page.getByRole('region', { name: 'Dashboards' })
+    const dashboards = page.getByRole('region', { name: 'Recent dashboards' })
     const link = dashboards.getByRole('link', {
       name: state.dashboard.name,
       exact: true
@@ -484,7 +507,10 @@ test(
         accounts: [state.first]
       })
       await assertCount(onlyAlerts.page, 'Active rules', 1)
-      assert.equal(await onlyAlerts.page.getByRole('region', { name: 'Dashboards' }).count(), 1)
+      assert.equal(
+        await onlyAlerts.page.getByRole('region', { name: 'Recent dashboards' }).count(),
+        1
+      )
       await onlyAlerts.context.close()
       const editor = await home(browser, {
         role: 'editor',
@@ -744,3 +770,63 @@ test(
     }
   }
 )
+
+test('overview preserves successful browser visits in account-scoped order with a latest fallback', async () => {
+  const browser = await chromium.launch(launchOptions)
+
+  try {
+    const dashboards = Array.from({ length: 6 }, (_, index) => ({
+      ...state.dashboard,
+      id: randomUUID(),
+      name: `Structure ${index}`,
+      panels: [],
+      sections: [],
+      updatedAt: new Date(Date.UTC(2026, 11, index + 1)).toISOString()
+    }))
+    const { page, user, errors } = await home(browser, { dashboards })
+    const panel = page.getByRole('region', {
+      name: 'Recent dashboards',
+      exact: true
+    })
+    const links = () => panel.getByRole('listitem').getByRole('link')
+
+    for (const dashboard of [dashboards[0], dashboards[2], dashboards[0]]) {
+      await page.goto(baseUrl + '/dashboards/' + dashboard.id)
+      await page
+        .getByRole('heading', {
+          name: dashboard.name,
+          exact: true
+        })
+        .waitFor()
+      await page.waitForFunction(
+        ({ id, userId }) =>
+          JSON.parse(localStorage.getItem('observed:recent-dashboards:' + userId) || '[]')[0]
+          === id,
+        {
+          id: dashboard.id,
+          userId: user.id
+        }
+      )
+    }
+
+    await page.goto(baseUrl)
+    await links().first().waitFor()
+    assert.deepEqual(
+      await links().evaluateAll(items => items.map(item => item.getAttribute('href'))),
+      [dashboards[0], dashboards[2], dashboards[5], dashboards[4]].map(
+        item => '/dashboards/' + item.id
+      )
+    )
+    await page.reload()
+    await links().first().waitFor()
+    assert.equal(await links().count(), 4)
+    user.id = randomUUID()
+    await page.reload()
+    await links().first().waitFor()
+    assert.equal(await links().count(), 4)
+    assert.equal(await links().first().getAttribute('href'), '/dashboards/' + dashboards[5].id)
+    assert.deepEqual(errors, [])
+  } finally {
+    await browser.close()
+  }
+})

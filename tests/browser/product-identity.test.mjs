@@ -201,10 +201,10 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       ['/dashboards', 'Dashboards'],
       ['/dashboards/' + state.dashboard.id, state.dashboard.name],
       ['/alerts', 'Alerts'],
-      ['/configuration', 'Configuration'],
+      ['/settings', 'Settings'],
       ['/users', 'Users'],
       ['/profile', 'Profile'],
-      ['/configuration?section=alert-hooks', 'Configuration'],
+      ['/settings?section=alert-hooks', 'Settings'],
       ['/dashboards/new', 'New dashboard']
     ]) {
       await page.goto(baseUrl + path)
@@ -316,7 +316,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
             })
             .click()
         })
-      } else if (path === '/configuration') {
+      } else if (path === '/settings') {
         await inspectDialog(page, 'Add data source', () =>
           page
             .getByRole('button', {
