@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { defaultCollectionLimit } from '#shared/domain/collection'
 import { formatDateTime } from '~/shared/utils/date-time'
 
 import type { TableColumn } from '@nuxt/ui'
@@ -40,7 +41,7 @@ const columns: TableColumn<AuthSession>[] = [
   }
 ]
 const page = defineModel<number>('page', { required: true })
-const pageSize = 10
+const pageSize = defaultCollectionLimit
 </script>
 
 <template>
@@ -67,20 +68,15 @@ const pageSize = 10
       :columns="columns"
     >
       <template #userAgent-cell="{ row }">
-        <div class="min-w-field-sm">
-          <p class="text-sm font-medium">
-            {{ row.original.current ? t('auth.thisSession') : t('auth.browserSession') }}
-          </p>
-          <p
-            :title="row.original.userAgent"
-            class="mt-space-xs max-w-summary truncate text-xs text-muted"
-          >
-            {{ row.original.userAgent }}
-          </p>
-        </div>
+        <TableRecord
+          :title="row.original.current ? t('auth.thisSession') : t('auth.browserSession')"
+          :description="row.original.userAgent"
+        />
       </template>
       <template #createdAt-cell="{ row }">
-        {{ formatDateTime(row.original.createdAt) }}
+        <span
+          class="whitespace-nowrap text-xs text-muted"
+        >{{ formatDateTime(row.original.createdAt) }}</span>
       </template>
       <template #actions-cell="{ row }">
         <UButton

@@ -160,25 +160,19 @@ useErrorToast(
         :columns="columns"
       >
         <template #name-cell="{ row }">
-          <NuxtLink
+          <TableRecord
+            :title="row.original.name"
+            :description="row.original.description"
             :to="'/dashboards/' + row.original.id"
-            class="flex min-w-none items-center gap-space-md font-medium text-highlighted hover:text-primary"
-          ><UIcon
-            name="i-lucide-panels-top-left"
-            class="size-icon-md shrink-none text-primary"
-          /><span class="truncate">{{ row.original.name }}</span></NuxtLink>
-          <p
-            v-if="row.original.description"
-            class="mt-space-xs max-w-summary truncate text-xs text-muted"
-          >
-            {{ row.original.description }}
-          </p>
+          />
         </template>
         <template #folder-cell="{ row }">
           {{ row.original.folder || t('dashboards.general') }}
         </template>
         <template #updatedAt-cell="{ row }">
-          <span class="whitespace-nowrap">{{ formatDate(row.original.updatedAt) }}</span>
+          <span
+            class="whitespace-nowrap text-xs text-muted"
+          >{{ formatDate(row.original.updatedAt) }}</span>
         </template>
         <template #actions-cell="{ row }">
           <UDropdownMenu
@@ -205,10 +199,6 @@ useErrorToast(
         :key="item.id"
       >
         <div class="flex items-center gap-space-md">
-          <UIcon
-            name="i-lucide-panels-top-left"
-            class="size-icon-md shrink-none text-primary"
-          />
           <NuxtLink
             :to="'/dashboards/' + item.id"
             class="min-w-none flex-fill truncate text-sm font-medium text-highlighted hover:text-primary"

@@ -35,18 +35,6 @@ const {
 } = provideAlertRules()
 const columns: TableColumn<AlertRuleSummary>[] = [
   {
-    id: 'state',
-    get header() {
-      return t('alerts.state')
-    },
-    meta: {
-      class: {
-        th: 'w-compact',
-        td: 'whitespace-nowrap'
-      }
-    }
-  },
-  {
     accessorKey: 'name',
     get header() {
       return t('alerts.alertRule')
@@ -55,6 +43,18 @@ const columns: TableColumn<AlertRuleSummary>[] = [
       class: {
         th: 'w-full',
         td: 'min-w-field'
+      }
+    }
+  },
+  {
+    id: 'state',
+    get header() {
+      return t('alerts.state')
+    },
+    meta: {
+      class: {
+        th: 'w-compact',
+        td: 'whitespace-nowrap'
       }
     }
   },
@@ -199,20 +199,12 @@ useDataSourceRequirement(canWrite)
           />
         </template>
         <template #name-cell="{ row }">
-          <button
-            class="block max-w-summary truncate text-left text-sm font-medium text-highlighted hover:text-primary"
-            :title="row.original.summary || row.original.name"
-            @click="canWrite ? edit(row.original) : undefined"
-          >
-            {{ row.original.name }}
-          </button>
-          <p class="mt-space-xs flex items-center gap-space-sm text-xs text-muted">
-            <span>{{ row.original.dataSource.name ?? t('alerts.unavailableDataSource') }}</span>
-            <span
-              v-if="row.original.severity"
-              class="capitalize"
-            >· {{ row.original.severity }}</span>
-          </p>
+          <TableRecord
+            :title="row.original.name"
+            :description="(row.original.dataSource.name ?? t('alerts.unavailableDataSource')) + (row.original.severity ? ' · ' + row.original.severity : '')"
+            :clickable="canWrite"
+            @select="edit(row.original)"
+          />
         </template>
         <template #condition-cell="{ row }">
           <p class="text-sm text-highlighted">
@@ -234,10 +226,6 @@ useDataSourceRequirement(canWrite)
             class="flex items-center gap-space-sm text-sm text-muted"
             :title="deliveryLabel(row.original)"
           >
-            <UIcon
-              name="i-lucide-mail"
-              class="size-icon-xs shrink-none"
-            />
             <span
               class="max-w-field-sm truncate"
             >{{ deliveryLabel(row.original) || t('alerts.inAppOnly') }}</span>

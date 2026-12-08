@@ -144,13 +144,12 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         :columns="columns"
       >
         <template #name-cell="{ row }">
-          <button
-            class="text-left"
-            @click="edit(row.original)"
-          >
-            <span class="font-medium text-highlighted">{{ row.original.name }}{{ row.original.id === current?.id ? ' (you)' : '' }}</span>
-            <span class="mt-space-xs block text-xs text-muted">{{ row.original.email }}</span>
-          </button>
+          <TableRecord
+            :title="row.original.name + (row.original.id === current?.id ? ' (you)' : '')"
+            :description="row.original.email"
+            clickable
+            @select="edit(row.original)"
+          />
         </template>
         <template #role-cell="{ row }">
           <span class="capitalize">{{ row.original.role }}</span>
