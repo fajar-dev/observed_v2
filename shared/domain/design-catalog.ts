@@ -624,6 +624,7 @@ export const panelPresets: PanelPreset[] = [
     name: 'Sensor plan',
     type: 'sensor-map',
     options: {
+      mapMode: 'image',
       imageFit: 'contain',
       markerLabels: true,
       surface: { style: 'default' }
@@ -634,6 +635,7 @@ export const panelPresets: PanelPreset[] = [
     name: 'Photo with readings',
     type: 'sensor-map',
     options: {
+      mapMode: 'image',
       imageFit: 'contain',
       markerLabels: true,
       surface: { style: 'glass' }

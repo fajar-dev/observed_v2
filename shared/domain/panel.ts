@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { mapViewportSchema, mapTileUrlSchema } from './sensor-map'
 import { surfaceSchema, sensorMarkerSchema } from './dashboard-design'
 import { name, queryText } from './common'
 import { languages } from './data-source'
@@ -66,6 +67,10 @@ export const panelOptionsSchema = z
       )
       .optional(),
     markerLabels: z.boolean().optional(),
+    mapMode: z.enum(['image', 'openstreetmap']).optional(),
+    mapViewport: mapViewportSchema.optional(),
+    mapTileUrl: mapTileUrlSchema.optional(),
+    mapTileCredit: z.string().trim().max(300).optional(),
     valueMappings: valueMappingsSchema.optional(),
     unit: z.string().trim().max(80).default('none'),
     decimals: z.number().int().min(0).max(8).default(2),
@@ -135,6 +140,17 @@ export const panelOptionsSchema = z
     path: ['max'],
     message: 'Maximum must be greater than minimum.'
   })
+  .refine(
+    value =>
+      value.mapMode !== 'openstreetmap'
+      || (value.sensorMarkers ?? []).every(
+        marker => marker.latitude !== undefined && marker.longitude !== undefined
+      ),
+    {
+      path: ['sensorMarkers'],
+      message: 'Place every sensor marker on the map or enter its latitude and longitude.'
+    }
+  )
 
 export const panelSchema = z.object({
   id: z.uuid(),

@@ -207,7 +207,7 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
   }
 
   if (type !== 'sensor-map') {
-    remove('sensorMarkers', 'markerLabels')
+    remove('sensorMarkers', 'markerLabels', 'mapMode', 'mapViewport', 'mapTileUrl', 'mapTileCredit')
   }
 
   if (type !== 'gauge') {
