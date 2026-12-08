@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { launchOptions } from './environment.mjs'
+import { mockMapTiles } from './support/map-tiles.mjs'
 import { state } from './fixtures.mjs'
 import { fixture, choose, openEditor } from './support/panel-editor.mjs'
 
@@ -150,8 +151,10 @@ test(
           body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="#e2e8f0"/><path d="M0 150H600" stroke="#356f9f"/></svg>'
         })
       )
+      await mockMapTiles(page)
       const editor = await openEditor(page, false)
       await choose(page, editor.getByRole('combobox', exact('Select visualization')), 'Sensor map')
+      await choose(page, editor.getByRole('combobox', exact('Map background')), 'Image or plan')
       await editor.getByRole('textbox', exact('Image URL')).fill('https://example.test/plan.png')
       await editor.getByRole('button', exact('Add sensor marker')).click()
       const image = editor.getByAltText('Structure sensor plan')

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
+import { mockMapTiles } from './support/map-tiles.mjs'
 import { state } from './fixtures.mjs'
 
 for (const publicOrigin of [
@@ -121,6 +122,7 @@ for (const publicOrigin of [
             json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
           })
         })
+        await mockMapTiles(context)
         const page = await context.newPage()
         page.on('pageerror', error => errors.push(error.message))
         page.on('console', (message) => {

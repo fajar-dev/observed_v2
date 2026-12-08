@@ -103,6 +103,35 @@ test('fresh schema initializes all current capabilities and restarts without rep
               }
             ]
           }
+        },
+        {
+          id: randomUUID(),
+          title: 'Geographic sensor map',
+          type: 'sensor-map',
+          span: 12,
+          dataSourceId: null,
+          query: '',
+          additionalQueries: [],
+          options: {
+            ...defaultPanelOptions(),
+            mapMode: 'openstreetmap',
+            mapViewport: {
+              latitude: -6.2,
+              longitude: 106.8,
+              zoom: 15
+            },
+            sensorMarkers: [
+              {
+                id: randomUUID(),
+                series: 'strain',
+                label: 'Pier 2',
+                x: 50,
+                y: 50,
+                latitude: -6.2,
+                longitude: 106.8
+              }
+            ]
+          }
         }
       ]
     })
@@ -115,6 +144,11 @@ test('fresh schema initializes all current capabilities and restarts without rep
     await restarted.ready()
     const records = createResourceRepository(restarted)
     assert.deepEqual(await records.get('dashboards', dashboard.id), saved)
+    assert.equal(saved.panels[1]?.options?.mapMode, 'openstreetmap')
+    assert.deepEqual(
+      (await records.list('dashboardVersions'))[0]?.snapshot.panels[1]?.options?.mapViewport,
+      saved.panels[1]?.options?.mapViewport
+    )
     assert.equal((await records.list('dashboardVersions'))[0]?.snapshot.name, 'Service metrics')
     assert.deepEqual(
       (await records.get('dashboards', dashboard.id)).appearance,
