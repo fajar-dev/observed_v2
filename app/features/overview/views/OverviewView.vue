@@ -101,9 +101,9 @@ usePageSeo(
         </UCard>
       </section>
       <ContentPanel
-        :title="t('overview.dashboards')"
+        :title="t('overview.recentDashboards')"
         role="region"
-        :aria-label="t('overview.dashboards')"
+        :aria-label="t('overview.recentDashboards')"
       >
         <template #actions>
           <UButton

@@ -1,3 +1,4 @@
+import { defaultCollectionLimit } from '#shared/domain/collection'
 import type { AuthProvider, AuthSession, AuthUser } from '#shared/domain/auth'
 
 export function useProfile() {
@@ -27,7 +28,7 @@ export function useProfile() {
     refresh,
     page: sessionsPage,
     total: sessionsTotal
-  } = useServerCollection<AuthSession>('auth/sessions', {}, { limit: 10 })
+  } = useServerCollection<AuthSession>('auth/sessions', {}, { limit: defaultCollectionLimit })
   const { busy, error, perform } = useAsyncAction()
   const {
     busy: preferencesBusy,

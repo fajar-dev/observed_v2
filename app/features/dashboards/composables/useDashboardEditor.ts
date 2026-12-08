@@ -9,6 +9,7 @@ function createDashboardEditor() {
   const router = useRouter()
   const apiRequest = useApiRequest()
   const { canWrite } = useAuthentication()
+  const recentDashboards = useRecentDashboards()
   const route = useRoute()
   const { kiosk } = useDashboardKiosk()
   const id = String(route.params.id)
@@ -136,7 +137,10 @@ function createDashboardEditor() {
 
   onMounted(async () => {
     if (!isNew) {
-      await perform(async () => setDashboard(await apiRequest<Dashboard>('dashboards/' + id)))
+      await perform(async () => {
+        setDashboard(await apiRequest<Dashboard>('dashboards/' + id))
+        recentDashboards.record(id)
+      })
 
       return
     }

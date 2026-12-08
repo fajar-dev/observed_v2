@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { Dashboard, Folder } from './dashboard'
 import type { AlertRule } from './alert-rule'
 import type { AuthUser, AuthSession } from './auth'
@@ -63,3 +64,16 @@ export type OptionItems = {
   folders: Folder
 }
 export type OptionCatalog = keyof OptionItems
+
+export const recentDashboardIdsSchema = z
+  .array(z.uuid())
+  .max(20)
+  .transform(ids => [...new Set(ids)])
+export const overviewQuerySchema = z.strictObject({
+  recent: z
+    .string()
+    .max(739)
+    .default('')
+    .transform(value => (value ? value.split(',') : []))
+    .pipe(recentDashboardIdsSchema)
+})

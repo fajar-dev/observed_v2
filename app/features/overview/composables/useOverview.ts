@@ -4,9 +4,10 @@ export function useOverview() {
   const { t } = useLocalization()
   const { user, isAdmin, canWrite } = useAuthentication()
   const api = useApiRequest()
+  const { ids } = useRecentDashboards()
   const { data, error, status, refresh } = useAsyncData(
-    'observe:overview',
-    () => api<OverviewSummary>('overview'),
+    computed(() => 'observe:overview:' + user.value?.id + ':' + ids.value.join(',')),
+    () => api<OverviewSummary>('overview', { query: { recent: ids.value.join(',') } }),
     { server: false }
   )
   const name = computed(() => user.value?.name.trim().split(/\s+/)[0])

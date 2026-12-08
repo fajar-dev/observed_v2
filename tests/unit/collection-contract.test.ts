@@ -5,7 +5,7 @@ test('collection parameters are bounded, typed, trimmed and reject malformed pag
   expect(collectionQuerySchema.parse({})).toMatchObject({
     q: '',
     page: 1,
-    limit: 25,
+    limit: 10,
     sort: 'updated',
     order: 'desc'
   })

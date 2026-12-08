@@ -123,7 +123,7 @@ export class PostgresCatalogRepository implements CatalogRepository {
     })
   }
 
-  overview() {
+  overview(recentIds: readonly string[] = []) {
     return this.database.transaction(async (db) => {
       await db.execute(sql`set transaction isolation level repeatable read read only`)
       const [totals] = await db
@@ -137,7 +137,20 @@ export class PostgresCatalogRepository implements CatalogRepository {
       const recent = await db
         .select(dashboardFields)
         .from(dashboards)
-        .orderBy(desc(dashboards.updated_at), asc(dashboards.id))
+        .orderBy(
+          ...(recentIds.length
+            ? [
+                sql`case ${sql.join(
+                  recentIds.map(
+                    (id, index) => sql`when ${dashboards.id} = ${id}::uuid then ${index}::int`
+                  ),
+                  sql` `
+                )} else ${recentIds.length}::int end`
+              ]
+            : []),
+          desc(dashboards.created_at),
+          asc(dashboards.id)
+        )
         .limit(4)
 
       return {

@@ -18,7 +18,7 @@ export class CatalogService {
     return this.repository.options(catalog)
   }
 
-  overview() {
-    return this.repository.overview()
+  overview(recentIds: readonly string[] = []) {
+    return this.repository.overview(recentIds)
   }
 }
