@@ -490,6 +490,18 @@ export const operations: OperationDefinition[] = [
     [502, 504]
   ),
   op(
+    'get',
+    '/queries/results/{id}',
+    'getStoredQueryResult',
+    'Queries',
+    'Inspect an exact temporary query result',
+    signedIn,
+    'StoredQueryResult',
+    undefined,
+    'Reads an owner-scoped completed query snapshot without rerunning InfluxDB. page/limit return original rows; from/to request peak-preserving viewport geometry with full-result reductions; format=csv streams original rows. Snapshot IDs expire after five minutes or earlier under storage pressure; 410 requires a fresh query. All requests recheck authentication. Files are private, process-local temporary storage, never a database table.',
+    [410, 503]
+  ),
+  op(
     'post',
     '/queries',
     'queryInfluxDb',
@@ -498,8 +510,8 @@ export const operations: OperationDefinition[] = [
     signedIn,
     'QueryResponse',
     'QueryInput',
-    'All signed-in users may query every configured source. Flux and InfluxQL use the source language; callers do not override it here. Supports dashboard variable interpolation and time macros. Default result cap is 50,000 rows, configurable up to 250,000. rowLimit reports the active cap; truncated results are partial. Upstream credentials should be read-only.',
-    [502, 504]
+    'All signed-in users may query every configured source. Query text retains explicit windows, aggregations, filters and limits; only authored variables and time macros are resolved. The application sends Accept: application/vnd.observed.query.overview.v1+protobuf for progressive replacement snapshots with full-result statistics and a completed snapshot ID. Original query rows are retained temporarily on the server for lazy inspection and zoom. Overview requests may include previousResultId to advance a completed owner-scoped relative-range snapshot. Eligible stateless queries reuse immutable interior blocks and fetch the moving head/tail with overlap, preserving the authored query and full-range interval macros. Unsupported queries, fixed absolute ranges, expired snapshots and periodic reconciliation evaluate the full query; clients keep the previous chart visible while refreshing. Omit previousResultId for an explicit full reload. Send Accept: application/vnd.observed.query.v1+protobuf to receive varint32-length-prefixed Frame messages from shared/transport/query-stream.proto, version 1. Numeric cells are doubles; strings use a per-frame dictionary. A complete terminal frame confirms the row count; late failures are terminal error frames and must never be treated as partial success. Flux CSV is parsed incrementally; InfluxQL uses chunked JSON. Streaming responses have no total row/byte prefix cap, bounded batches/records, a 120-second deadline and disconnect cancellation. JSON compatibility retains configurable row/byte/time limits and truncated/rowLimit fields. Both transports support gzip and no-store. Independent small-result process-local RAM caches use two-second expiry and 32 MiB estimated retention per transport. Execution queues are bounded; overload returns 503. Alerts bypass display caches. Use read-only upstream credentials.',
+    [502, 503, 504]
   ),
   op(
     'post',

@@ -1969,13 +1969,87 @@ paths:
           $ref: "#/components/responses/Unavailable"
         "504":
           $ref: "#/components/responses/UpstreamTimeout"
+  "/api/queries/results/{id}":
+    get:
+      tags:
+        - Queries
+      operationId: getStoredQueryResult
+      summary: Inspect an exact temporary query result
+      description: "**Access:** Any signed-in user.\n\nReads an owner-scoped completed query snapshot without rerunning InfluxDB. page/limit return original rows; from/to request peak-preserving viewport geometry with full-result reductions; format=csv streams original rows. Snapshot IDs expire after five minutes or earlier under storage pressure; 410 requires a fresh query. All requests recheck authentication. Files are private, process-local temporary storage, never a database table."
+      x-access: Any signed-in user.
+      x-roles:
+        - admin
+        - editor
+        - viewer
+      x-handler: "server/api/queries/results/[id].get.ts"
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+        - name: page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100000000
+            default: 1
+          in: query
+          required: false
+        - name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+          in: query
+          required: false
+        - name: from
+          schema:
+            type: string
+            format: date-time
+          in: query
+          required: false
+        - name: to
+          schema:
+            type: string
+            format: date-time
+          in: query
+          required: false
+        - name: format
+          schema:
+            type: string
+            enum:
+              - csv
+          in: query
+          required: false
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoredQueryResult"
+            text/csv:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "410":
+          $ref: "#/components/responses/Gone"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /api/queries:
     post:
       tags:
         - Queries
       operationId: queryInfluxDb
       summary: Run an InfluxDB query
-      description: "**Access:** Any signed-in user.\n\nAll signed-in users may query every configured source. Flux and InfluxQL use the source language; callers do not override it here. Supports dashboard variable interpolation and time macros. Default result cap is 50,000 rows, configurable up to 250,000. rowLimit reports the active cap; truncated results are partial. Upstream credentials should be read-only."
+      description: "**Access:** Any signed-in user.\n\nAll signed-in users may query every configured source. Query text retains explicit windows, aggregations, filters and limits; only authored variables and time macros are resolved. The application sends Accept: application/vnd.observed.query.overview.v1+protobuf for progressive replacement snapshots with full-result statistics and a completed snapshot ID. Original query rows are retained temporarily on the server for lazy inspection and zoom. Overview requests may include previousResultId to advance a completed owner-scoped relative-range snapshot. Eligible stateless queries reuse immutable interior blocks and fetch the moving head/tail with overlap, preserving the authored query and full-range interval macros. Unsupported queries, fixed absolute ranges, expired snapshots and periodic reconciliation evaluate the full query; clients keep the previous chart visible while refreshing. Omit previousResultId for an explicit full reload. Send Accept: application/vnd.observed.query.v1+protobuf to receive varint32-length-prefixed Frame messages from shared/transport/query-stream.proto, version 1. Numeric cells are doubles; strings use a per-frame dictionary. A complete terminal frame confirms the row count; late failures are terminal error frames and must never be treated as partial success. Flux CSV is parsed incrementally; InfluxQL uses chunked JSON. Streaming responses have no total row/byte prefix cap, bounded batches/records, a 120-second deadline and disconnect cancellation. JSON compatibility retains configurable row/byte/time limits and truncated/rowLimit fields. Both transports support gzip and no-store. Independent small-result process-local RAM caches use two-second expiry and 32 MiB estimated retention per transport. Execution queues are bounded; overload returns 503. Alerts bypass display caches. Use read-only upstream credentials."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -2024,6 +2098,16 @@ paths:
                 timeRange:
                   from: 2026-01-10T08:00:00Z
                   to: 2026-01-10T09:00:00Z
+            application/vnd.observed.query.v1+protobuf:
+              schema:
+                type: string
+                format: binary
+                description: Length-delimited version-1 protobuf Frame messages. Require a complete terminal record with matching row_count; a late error record or missing terminal record fails the query. See shared/transport/query-stream.proto.
+            application/vnd.observed.query.overview.v1+protobuf:
+              schema:
+                type: string
+                format: binary
+                description: Length-delimited version-1 protobuf Frame messages. Require a complete terminal record with matching row_count; a late error record or missing terminal record fails the query. See shared/transport/query-stream.proto.
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3864,6 +3948,15 @@ components:
           example:
             statusCode: 409
             statusMessage: The record changed or is in use. Refresh and try again.
+    Gone:
+      description: The temporary query result expired or is unavailable to this account
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            statusCode: 410
+            statusMessage: The temporary query result expired or is unavailable to this account
     PayloadTooLarge:
       description: Request body exceeds 2 MiB
       content:
@@ -4497,11 +4590,15 @@ components:
                 items:
                   type: string
                   maxLength: 500
+        previousResultId:
+          type: string
+          format: uuid
+          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       required:
         - dataSourceId
         - query
         - range
-      description: "Read a configured source. from/to must be provided together, start before end, and span at most 366 days; otherwise use range. InfluxDB defaults to a 30-second timeout, 32 MiB response limit, and 50,000 rows. Runtime environment settings permit up to 120 seconds, 128 MiB, and 250,000 rows; rowLimit reports the configured row cap. Use read-only upstream credentials."
+      description: "Read a configured source. from/to must be provided together and start before end; otherwise use range. There is no fixed maximum calendar span; execution remains subject to upstream timeout and memory safeguards. Queries are never automatically resampled or rewritten. Accept application/vnd.observed.query.v1+protobuf for a length-delimited streaming response; otherwise bounded JSON is returned. Streaming has no total row/byte prefix cap and uses a 120-second deadline, bounded records, backpressure and complete/error terminal records. The JSON/internal path InfluxDB defaults to a 30-second timeout, 32 MiB response limit, and 50,000 rows. Runtime environment settings permit up to 120 seconds, 128 MiB, and 250,000 rows; rowLimit reports the configured row cap. Use read-only upstream credentials."
       dependentRequired:
         from:
           - to
@@ -6227,6 +6324,108 @@ components:
     QueryResponse:
       type: object
       properties:
+        overview:
+          type: object
+          properties:
+            rowCount:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            complete:
+              type: boolean
+            snapshotId:
+              type: string
+              format: uuid
+              pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            rolling:
+              type: object
+              properties:
+                mode:
+                  type: string
+                  enum:
+                    - incremental
+                    - full
+                fetchedFrom:
+                  type: string
+                  format: date-time
+                  pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                rebased:
+                  type: boolean
+              required:
+                - mode
+            series:
+              type: array
+              items:
+                type: object
+                properties:
+                  key:
+                    type: string
+                  field:
+                    type: string
+                  row:
+                    type: object
+                    propertyNames:
+                      type: string
+                    additionalProperties:
+                      type:
+                        - string
+                        - number
+                        - boolean
+                        - "null"
+                  lastAt:
+                    type: number
+                  lastNonNullAt:
+                    type: number
+                  numericLastAt:
+                    type: number
+                  statistics:
+                    type: object
+                    properties:
+                      last:
+                        type: number
+                      lastNotNull:
+                        type: number
+                      min:
+                        type: number
+                      max:
+                        type: number
+                      sum:
+                        type: number
+                      mean:
+                        type: number
+                      count:
+                        type: number
+                    required:
+                      - last
+                      - lastNotNull
+                      - min
+                      - max
+                      - sum
+                      - mean
+                      - count
+                  lastValue:
+                    type:
+                      - string
+                      - number
+                      - boolean
+                      - "null"
+                  lastNonNullValue:
+                    type:
+                      - string
+                      - number
+                      - boolean
+                      - "null"
+                required:
+                  - key
+                  - field
+                  - row
+                  - statistics
+                  - lastValue
+                  - lastNonNullValue
+          required:
+            - rowCount
+            - complete
+            - series
         columns:
           type: array
           items:
@@ -6272,7 +6471,170 @@ components:
         - rows
         - duration
         - truncated
-      description: Tabular result without a data envelope. duration is milliseconds. truncated means the row cap was reached; callers must not assume completeness. The server may supply resolved UTC timeRange.
+      description: Tabular result without a data envelope. duration is milliseconds. truncated means the row cap was reached; callers must not assume completeness. The server may supply resolved UTC timeRange. No automatic aggregation is performed. This schema describes the JSON compatibility response; the protobuf response is defined in shared/transport/query-stream.proto.
+    StoredQueryResult:
+      type: object
+      properties:
+        overview:
+          type: object
+          properties:
+            rowCount:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            complete:
+              type: boolean
+            snapshotId:
+              type: string
+              format: uuid
+              pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            rolling:
+              type: object
+              properties:
+                mode:
+                  type: string
+                  enum:
+                    - incremental
+                    - full
+                fetchedFrom:
+                  type: string
+                  format: date-time
+                  pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                rebased:
+                  type: boolean
+              required:
+                - mode
+            series:
+              type: array
+              items:
+                type: object
+                properties:
+                  key:
+                    type: string
+                  field:
+                    type: string
+                  row:
+                    type: object
+                    propertyNames:
+                      type: string
+                    additionalProperties:
+                      type:
+                        - string
+                        - number
+                        - boolean
+                        - "null"
+                  lastAt:
+                    type: number
+                  lastNonNullAt:
+                    type: number
+                  numericLastAt:
+                    type: number
+                  statistics:
+                    type: object
+                    properties:
+                      last:
+                        type: number
+                      lastNotNull:
+                        type: number
+                      min:
+                        type: number
+                      max:
+                        type: number
+                      sum:
+                        type: number
+                      mean:
+                        type: number
+                      count:
+                        type: number
+                    required:
+                      - last
+                      - lastNotNull
+                      - min
+                      - max
+                      - sum
+                      - mean
+                      - count
+                  lastValue:
+                    type:
+                      - string
+                      - number
+                      - boolean
+                      - "null"
+                  lastNonNullValue:
+                    type:
+                      - string
+                      - number
+                      - boolean
+                      - "null"
+                required:
+                  - key
+                  - field
+                  - row
+                  - statistics
+                  - lastValue
+                  - lastNonNullValue
+          required:
+            - rowCount
+            - complete
+            - series
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          maxItems: 250000
+          type: array
+          items:
+            type: object
+            propertyNames:
+              type: string
+            additionalProperties:
+              type:
+                - string
+                - number
+                - boolean
+                - "null"
+        duration:
+          type: number
+          minimum: 0
+        truncated:
+          type: boolean
+        rowLimit:
+          type: integer
+          minimum: 1000
+          maximum: 250000
+        timeRange:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date-time
+              pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            to:
+              type: string
+              format: date-time
+              pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          required:
+            - from
+            - to
+        pagination:
+          type: object
+          properties:
+            page:
+              type: number
+            limit:
+              type: number
+            total:
+              type: number
+          required:
+            - page
+            - limit
+            - total
+      required:
+        - columns
+        - rows
+        - duration
+        - truncated
     VariableResolution:
       type: object
       properties:

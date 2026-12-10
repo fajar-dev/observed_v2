@@ -1,0 +1,29 @@
+syntax = "proto3";
+package observed.query.v1;
+
+// Each Frame is preceded by an unsigned varint32 byte length.
+message Cell {
+  oneof value {
+    double number = 1;
+    uint32 string_index = 2;
+    bool boolean = 3;
+    bool absent = 4;
+  }
+  // No value means null. Strings are indexed into the containing frame dictionary.
+}
+message Row { repeated Cell cells = 1; }
+message Frame {
+  uint32 version = 1;
+  repeated string columns = 2;
+  repeated string dictionary = 3;
+  repeated Row rows = 4;
+  bool complete = 5;
+  double duration_ms = 6;
+  string from = 7;
+  string to = 8;
+  string error = 9;
+  uint32 status = 10;
+  double row_count = 11;
+  string overview_json = 12;
+  bool replace = 13;
+}

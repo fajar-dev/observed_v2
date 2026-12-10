@@ -17,10 +17,6 @@ export function queryWindow(input: Pick<QueryRequest, 'range' | 'from' | 'to'>, 
     throw new Error('The start time must be before the end time.')
   }
 
-  if (stop - start > 366 * 86400_000) {
-    throw new Error('Choose a time range within 366 days.')
-  }
-
   return {
     start: new Date(start).toISOString(),
     stop: new Date(stop).toISOString(),

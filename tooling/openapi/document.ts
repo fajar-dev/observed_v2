@@ -586,6 +586,7 @@ const errors: Record<number, [string, string]> = {
   404: ['NotFound', 'Record not found'],
   409: ['Conflict', 'The record changed or is in use. Refresh and try again.'],
   413: ['PayloadTooLarge', 'Request body exceeds 2 MiB'],
+  410: ['Gone', 'The temporary query result expired or is unavailable to this account'],
   415: ['UnsupportedMediaType', 'Send the request body as application/json'],
   422: ['InvalidInput', 'Invalid input'],
   429: ['TooManyRequests', 'Too many attempts. Try again in 15 minutes.'],
@@ -736,6 +737,28 @@ export function buildDocument() {
       }
     }
 
+    if (entry.id === 'queryInfluxDb') {
+      success.content = {
+        ...(success.content as object),
+        'application/vnd.observed.query.v1+protobuf': {
+          schema: {
+            type: 'string',
+            format: 'binary',
+            description:
+              'Length-delimited version-1 protobuf Frame messages. Require a complete terminal record with matching row_count; a late error record or missing terminal record fails the query. See shared/transport/query-stream.proto.'
+          }
+        },
+        'application/vnd.observed.query.overview.v1+protobuf': {
+          schema: {
+            type: 'string',
+            format: 'binary',
+            description:
+              'Length-delimited version-1 protobuf Frame messages. Require a complete terminal record with matching row_count; a late error record or missing terminal record fails the query. See shared/transport/query-stream.proto.'
+          }
+        }
+      }
+    }
+
     if (entry.id === 'signIn') {
       success.content = {
         'application/json': {
@@ -828,6 +851,60 @@ export function buildDocument() {
         : []),
       ...(entry.path.includes('{provider}') ? [parameter('Provider')] : [])
     ]
+
+    if (entry.id === 'getStoredQueryResult') {
+      parameters.push(
+        ...[
+          {
+            name: 'page',
+            schema: {
+              type: 'integer',
+              minimum: 1,
+              maximum: 100000000,
+              default: 1
+            }
+          },
+          {
+            name: 'limit',
+            schema: {
+              type: 'integer',
+              minimum: 1,
+              maximum: 100,
+              default: 100
+            }
+          },
+          {
+            name: 'from',
+            schema: {
+              type: 'string',
+              format: 'date-time'
+            }
+          },
+          {
+            name: 'to',
+            schema: {
+              type: 'string',
+              format: 'date-time'
+            }
+          },
+          {
+            name: 'format',
+            schema: {
+              type: 'string',
+              enum: ['csv']
+            }
+          }
+        ].map(value => ({
+          ...value,
+          in: 'query',
+          required: false
+        }))
+      )
+      success.content = {
+        ...(success.content as object),
+        'text/csv': { schema: { type: 'string' } }
+      }
+    }
 
     if (entry.id === 'getOverview') {
       parameters.push({

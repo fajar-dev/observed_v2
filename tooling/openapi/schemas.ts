@@ -32,7 +32,7 @@ import {
 import { panelSchema, panelOptionsSchema, fieldAppearanceSchema } from '../../shared/domain/panel'
 import { valueMappingSchema } from '../../shared/domain/value-mapping'
 import { dashboardRefreshSchema } from '../../shared/domain/dashboard-refresh'
-import { querySchema } from '../../shared/domain/query'
+import { querySchema, displayQuerySchema } from '../../shared/domain/query'
 import { variableSchema, variableResolutionSchema } from '../../shared/domain/variable'
 import { alertRuleSchema, alertPreviewSchema } from '../../shared/domain/alert-rule'
 import { notificationCursor } from '../../shared/domain/notification'
@@ -56,7 +56,41 @@ const user = z.object({
   lastSignInAt: instant.nullable()
 })
 const cell = z.union([z.string(), z.number(), z.boolean(), z.null()])
+const queryOverview = z.object({
+  rowCount: z.number().int().nonnegative(),
+  complete: z.boolean(),
+  snapshotId: uuid.optional(),
+  rolling: z
+    .object({
+      mode: z.enum(['incremental', 'full']),
+      fetchedFrom: instant.optional(),
+      rebased: z.boolean().optional()
+    })
+    .optional(),
+  series: z.array(
+    z.object({
+      key: z.string(),
+      field: z.string(),
+      row: z.record(z.string(), cell),
+      lastAt: z.number().optional(),
+      lastNonNullAt: z.number().optional(),
+      numericLastAt: z.number().optional(),
+      statistics: z.object({
+        last: z.number(),
+        lastNotNull: z.number(),
+        min: z.number(),
+        max: z.number(),
+        sum: z.number(),
+        mean: z.number(),
+        count: z.number()
+      }),
+      lastValue: cell,
+      lastNonNullValue: cell
+    })
+  )
+})
 const queryResult = z.object({
+  overview: queryOverview.optional(),
   columns: z.array(z.string()),
   rows: z.array(z.record(z.string(), cell)).max(250000),
   duration: z.number().nonnegative(),
@@ -136,7 +170,7 @@ export const inputSchemas = {
   FolderInput: folderSchema,
   ImportInput: importSchema,
   RestoreImportInput: dashboardRepairSchema,
-  QueryInput: querySchema,
+  QueryInput: displayQuerySchema,
   VariableResolutionInput: variableResolutionSchema,
   AlertRuleInput: alertRuleSchema,
   AlertPreviewInput: alertPreviewSchema
@@ -232,6 +266,15 @@ const schemas = {
     warnings: z.array(z.string())
   }),
   QueryResponse: queryResult,
+  StoredQueryResult: queryResult.extend({
+    pagination: z
+      .object({
+        page: z.number(),
+        limit: z.number(),
+        total: z.number()
+      })
+      .optional()
+  }),
   VariableResolution: resolution,
   PanelDiagnostic: panelDiagnostic,
   DashboardDiagnostic: z.object({
@@ -360,9 +403,9 @@ const descriptions: Record<string, string> = {
   DashboardVariable:
     'Variable names must be non-reserved identifiers and unique within a dashboard. Custom/constant/interval variables require values. Query variables require query text. Source variables cannot enable multi-select.',
   QueryInput:
-    'Read a configured source. from/to must be provided together, start before end, and span at most 366 days; otherwise use range. InfluxDB defaults to a 30-second timeout, 32 MiB response limit, and 50,000 rows. Runtime environment settings permit up to 120 seconds, 128 MiB, and 250,000 rows; rowLimit reports the configured row cap. Use read-only upstream credentials.',
+    'Read a configured source. from/to must be provided together and start before end; otherwise use range. There is no fixed maximum calendar span; execution remains subject to upstream timeout and memory safeguards. Queries are never automatically resampled or rewritten. Accept application/vnd.observed.query.v1+protobuf for a length-delimited streaming response; otherwise bounded JSON is returned. Streaming has no total row/byte prefix cap and uses a 120-second deadline, bounded records, backpressure and complete/error terminal records. The JSON/internal path InfluxDB defaults to a 30-second timeout, 32 MiB response limit, and 50,000 rows. Runtime environment settings permit up to 120 seconds, 128 MiB, and 250,000 rows; rowLimit reports the configured row cap. Use read-only upstream credentials.',
   QueryResponse:
-    'Tabular result without a data envelope. duration is milliseconds. truncated means the row cap was reached; callers must not assume completeness. The server may supply resolved UTC timeRange.',
+    'Tabular result without a data envelope. duration is milliseconds. truncated means the row cap was reached; callers must not assume completeness. The server may supply resolved UTC timeRange. No automatic aggregation is performed. This schema describes the JSON compatibility response; the protobuf response is defined in shared/transport/query-stream.proto.',
   AlertRuleInput:
     'Full rule definition. Omitted condition means threshold. no_data requires noDataFor and a query using supported moving time-range macros. delivery selects in-app, email, telegram, or both. External methods require matching hook IDs with configured recipients. Notifications are shared by all signed-in users. Editing the query/condition resets its active evaluation state.',
   AlertPreviewInput:

@@ -57,9 +57,11 @@ export class InfluxQueryBuilder {
         '  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)',
         `  |> filter(fn: (r) => ${filter})`,
         selection.aggregation === 'raw'
-          ? '  |> limit(n: 500)'
+          ? ''
           : `  |> aggregateWindow(every: v.windowPeriod, fn: ${selection.aggregation}, createEmpty: false)`
-      ].join('\n')
+      ]
+        .filter(Boolean)
+        .join('\n')
     }
 
     const column = identifier(selection.field)
@@ -69,7 +71,7 @@ export class InfluxQueryBuilder {
     return (
       `SELECT ${expression} FROM ${identifier(selection.measurement)} WHERE $timeFilter`
       + tags.map(tag => ` AND ${identifier(tag.key)} = ${literal(tag.value)}`).join('')
-      + (selection.aggregation === 'raw' ? ' LIMIT 500' : ' GROUP BY time($__interval) fill(none)')
+      + (selection.aggregation === 'raw' ? '' : ' GROUP BY time($__interval) fill(none)')
     )
   }
 }

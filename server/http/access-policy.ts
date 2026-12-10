@@ -80,6 +80,10 @@ export function isAllowed(role: Role, path: string, method: string) {
     return false
   }
 
+  if (method === 'GET' && /^queries\/results\/[^/]+$/.test(path)) {
+    return true
+  }
+
   if (method === 'GET') {
     return /^(dashboards|dashboard-folders|data-sources|alert-rules)(\/|$)/.test(path)
   }

@@ -58,11 +58,50 @@ export const querySchema = z.object({
     .optional()
 })
 
+function validateTimeRange(
+  value: {
+    from?: string
+    to?: string
+  },
+  context: z.RefinementCtx
+) {
+  if (Boolean(value.from) !== Boolean(value.to)) {
+    context.addIssue({
+      code: 'custom',
+      path: ['to'],
+      message: 'Select both a start and end time.'
+    })
+  } else if (value.from && value.to && Date.parse(value.from) >= Date.parse(value.to)) {
+    context.addIssue({
+      code: 'custom',
+      path: ['to'],
+      message: 'The start time must be before the end time.'
+    })
+  }
+}
+
+export const displayQuerySchema = querySchema
+  .extend({ previousResultId: z.uuid().optional() })
+  .superRefine(validateTimeRange)
+
+export const queryResultRequestSchema = z
+  .object({
+    format: z.literal('csv').optional(),
+    page: z.coerce.number().int().min(1).max(100000000).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(100),
+    from: querySchema.shape.from,
+    to: querySchema.shape.to
+  })
+  .strict()
+  .superRefine(validateTimeRange)
+export type QueryResultRequest = z.infer<typeof queryResultRequestSchema>
+
 export type QueryRequest = z.infer<typeof querySchema>
 
 export type Cell = string | number | boolean | null
 
 export interface QueryResponse {
+  overview?: import('./query-overview').QueryOverview
   columns: string[]
   rows: Record<string, Cell>[]
   duration: number
@@ -76,10 +115,18 @@ export interface QueryResponse {
 
 export function starterQuery(source: DataSourceOption) {
   return source.queryLanguage === 'flux'
-    ? 'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> limit(n: 500)'
+    ? 'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)'
     : 'SHOW MEASUREMENTS LIMIT 100'
 }
 
 export function fluxString(value: string) {
   return JSON.stringify(value).replaceAll('$' + '{', '\\' + '$' + '{')
+}
+
+export interface QueryResultPage extends QueryResponse {
+  pagination: {
+    page: number
+    limit: number
+    total: number
+  }
 }
