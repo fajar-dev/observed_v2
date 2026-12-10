@@ -1,3 +1,4 @@
+import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
 import type { AuthenticationRepository } from '~~/server/features/auth/domain/authentication.ports'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
 import { PostgresAccountRepository } from '~~/server/features/auth/infrastructure/account.repository'
@@ -6,11 +7,12 @@ import { PostgresIdentityRepository } from '~~/server/features/auth/infrastructu
 import { PostgresAttemptRepository } from '~~/server/features/auth/infrastructure/attempt.repository'
 
 export function createAuthenticationRepository(
-  database: PostgresDatabase
+  database: PostgresDatabase,
+  activity?: ActivityMutationSink
 ): AuthenticationRepository {
-  const account = new PostgresAccountRepository(database)
-  const session = new PostgresSessionRepository(database)
-  const identity = new PostgresIdentityRepository(database)
+  const account = new PostgresAccountRepository(database, activity)
+  const session = new PostgresSessionRepository(database, activity)
+  const identity = new PostgresIdentityRepository(database, activity)
   const attempt = new PostgresAttemptRepository(database)
 
   return {

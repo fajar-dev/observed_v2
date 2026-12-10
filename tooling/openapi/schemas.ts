@@ -1,4 +1,4 @@
-import { activityEntrySchema, activityInteractionSchema } from '../../shared/domain/activity'
+import { activityEntrySchema } from '../../shared/domain/activity'
 import { paginationSchema } from '../../shared/domain/collection'
 import { z } from 'zod'
 import {
@@ -153,7 +153,6 @@ const panelDiagnostic = z.object({
 
 /** Input schemas come from the same Zod definitions used by HTTP handlers. */
 export const inputSchemas = {
-  ActivityInteractionInput: activityInteractionSchema,
   SignInInput: signInSchema,
   SetupInput: setupSchema,
   ProfileInput: profileSchema,

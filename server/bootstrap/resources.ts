@@ -1,3 +1,4 @@
+import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
 import type { ResourceStore } from '~~/server/domain/resource-repository'
 import type { DashboardPersistence } from '~~/server/features/dashboards/domain/dashboard.repository'
 import type { AlertPersistence } from '~~/server/features/alerts/domain/alert.repository'
@@ -10,9 +11,10 @@ type ApplicationResourceRepository = ResourceStore & DashboardPersistence & Aler
 
 /** Compose independent persistence adapters behind the application ports. */
 export function createResourceRepository(
-  database: PostgresDatabase
+  database: PostgresDatabase,
+  activity?: ActivityMutationSink
 ): ApplicationResourceRepository {
-  const records = new PostgresResourceStore(database)
+  const records = new PostgresResourceStore(database, activity)
   const dashboards = new PostgresDashboardRepository(database, records)
   const alerts = new PostgresAlertRepository(database, records)
 

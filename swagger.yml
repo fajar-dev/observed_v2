@@ -47,65 +47,13 @@ tags:
   - name: Health
     description: Readiness and display time-zone configuration.
 paths:
-  /api/activity-logs/events:
-    post:
-      tags:
-        - Activity
-      operationId: reportActivityDownload
-      summary: Report browser download
-      description: "**Access:** Any signed-in user.\n\nRecords only an allowlisted browser export action and optional dashboard UUID. Actor is resolved from the authenticated session, never supplied by the client. It cannot create arbitrary audit messages or read history."
-      x-access: Any signed-in user.
-      x-roles:
-        - admin
-        - editor
-        - viewer
-      x-handler: server/api/activity-logs/events.post.ts
-      requestBody:
-        required: true
-        description: "JSON body, at most 2 MiB. Values in examples are synthetic."
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ActivityInteractionInput"
-            examples:
-              png:
-                summary: Browser export report
-                value:
-                  action: exportPng
-                  resourceId: 11111111-1111-4111-8111-111111111111
-      responses:
-        "200":
-          description: Successful response.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Ok"
-              example:
-                &example1
-                ok: true
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "415":
-          $ref: "#/components/responses/UnsupportedMediaType"
-        "422":
-          $ref: "#/components/responses/InvalidInput"
-        "500":
-          $ref: "#/components/responses/ServerError"
-        "503":
-          $ref: "#/components/responses/Unavailable"
   /api/activity-logs:
     get:
       tags:
         - Activity
       operationId: listActivityLogs
       summary: List user activity
-      description: "**Access:** Administrator only.\n\nRead-only chronological audit history with server-side search, pagination, area/outcome/actor filters and inclusive UTC date boundaries. Actor identity is a historical snapshot; credentials, request bodies and query strings are never recorded."
+      description: "**Access:** Administrator only.\n\nLogin outcomes and successful create/update/delete changes only, with server-side search, paging, filters and inclusive UTC dates. Each mutation includes field-level before/after details; private fields carry redacted change markers without their values. Actor identity is a historical snapshot. Reads, query execution, previews, exports, sign-out and automatic traffic are excluded."
       x-access: Administrator only.
       x-roles:
         - admin
@@ -760,7 +708,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Ok"
               example:
-                *example1
+                &example1
+                ok: true
           headers:
             Set-Cookie:
               schema:
@@ -4032,23 +3981,6 @@ components:
             statusCode: 504
             statusMessage: The upstream service request timed out
   schemas:
-    ActivityInteractionInput:
-      type: object
-      properties:
-        action:
-          type: string
-          enum:
-            - exportJson
-            - exportPng
-            - exportSvg
-            - exportCsv
-        resourceId:
-          type: string
-          format: uuid
-          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-      required:
-        - action
-      additionalProperties: false
     SignInInput:
       type: object
       properties:
@@ -7200,11 +7132,40 @@ components:
             - hook
             - user
             - folder
-            - query
-            - notification
-            - overview
         action:
           type: string
+          enum:
+            - signIn
+            - create
+            - update
+            - delete
+        changes:
+          default: []
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              before:
+                type:
+                  - string
+                  - number
+                  - boolean
+                  - "null"
+              after:
+                type:
+                  - string
+                  - number
+                  - boolean
+                  - "null"
+              redacted:
+                type: boolean
+            required:
+              - field
+              - before
+              - after
+              - redacted
         resourceId:
           anyOf:
             - type: string

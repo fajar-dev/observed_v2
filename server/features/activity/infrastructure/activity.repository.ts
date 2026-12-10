@@ -1,6 +1,7 @@
 import {
-  and, asc, count, desc, eq, gte, ilike, lte, or, sql
+  and, asc, count, desc, eq, gte, ilike, inArray, lte, or, sql
 } from 'drizzle-orm'
+import { activityAreas, activityActionSchema } from '#shared/domain/activity'
 import type { ActivityEntry, ActivityQuery } from '#shared/domain/activity'
 import { collectionPage } from '#shared/domain/collection'
 import type { ActivityRepository } from '../domain/activity.repository'
@@ -19,6 +20,7 @@ export class PostgresActivityRepository implements ActivityRepository {
         actor: entry.actor,
         area: entry.area,
         action: entry.action,
+        changes: entry.changes,
         resource_id: entry.resourceId,
         method: entry.method,
         route: entry.route,
@@ -33,6 +35,19 @@ export class PostgresActivityRepository implements ActivityRepository {
       await db.execute(sql`set transaction isolation level repeatable read read only`)
       const pattern = '%' + query.q.replace(/[\\%_]/g, '\\$&') + '%'
       const where = and(
+        inArray(logs.area, [...activityAreas]),
+        inArray(logs.action, [
+          'signIn',
+          'verifyMfa',
+          'providerSignIn',
+          'create',
+          'update',
+          'delete'
+        ]),
+        or(
+          inArray(logs.action, ['signIn', 'verifyMfa', 'providerSignIn']),
+          eq(logs.outcome, 'success')
+        ),
         query.area ? eq(logs.area, query.area) : undefined,
         query.outcome ? eq(logs.outcome, query.outcome) : undefined,
         query.actorId ? eq(logs.actor_id, query.actorId) : undefined,
@@ -66,7 +81,10 @@ export class PostgresActivityRepository implements ActivityRepository {
           occurredAt: row.occurred_at.toISOString(),
           actor: row.actor,
           area: row.area,
-          action: row.action,
+          action: activityActionSchema.parse(
+            ['verifyMfa', 'providerSignIn'].includes(row.action) ? 'signIn' : row.action
+          ),
+          changes: row.changes,
           resourceId: row.resource_id,
           method: row.method,
           route: row.route,

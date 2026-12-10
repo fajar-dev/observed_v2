@@ -1,3 +1,4 @@
+import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
 import { randomUUID } from 'node:crypto'
 import {
   and, eq, isNull, lt, ne, or, sql
@@ -18,7 +19,10 @@ const invalid = () =>
     statusMessage: 'Verification expired. Sign in again.'
   })
 export class PostgresMfaRepository implements MfaRepository {
-  constructor(private readonly database: PostgresDatabase) {}
+  constructor(
+    private readonly database: PostgresDatabase,
+    private readonly activity?: ActivityMutationSink
+  ) {}
 
   private async account(db: DatabaseSession, userId: string, lock = false): Promise<MfaAccount> {
     const query = db
@@ -110,7 +114,18 @@ export class PostgresMfaRepository implements MfaRepository {
     return this.database.transaction(async (db) => {
       const account = await this.account(db, userId, true)
 
-      return this.save(db, account, action(account))
+      const before = {
+        mfaEnabled: account.enabled,
+        recoveryCodes: [...account.recoveryHashes]
+      }
+      const result = action(account)
+      const value = await this.save(db, account, result)
+      this.activity?.record('account', userId, before, {
+        mfaEnabled: account.enabled,
+        recoveryCodes: account.recoveryHashes
+      })
+
+      return value
     })
   }
 

@@ -48,17 +48,6 @@ function op(
 /** Each entry describes an actual handler; the checker rejects missing or extra operations. */
 export const operations: OperationDefinition[] = [
   op(
-    'post',
-    '/activity-logs/events',
-    'reportActivityDownload',
-    'Activity',
-    'Report browser download',
-    signedIn,
-    'Ok',
-    'ActivityInteractionInput',
-    'Records only an allowlisted browser export action and optional dashboard UUID. Actor is resolved from the authenticated session, never supplied by the client. It cannot create arbitrary audit messages or read history.'
-  ),
-  op(
     'get',
     '/activity-logs',
     'listActivityLogs',
@@ -67,7 +56,7 @@ export const operations: OperationDefinition[] = [
     admin,
     'ActivityPage',
     undefined,
-    'Read-only chronological audit history with server-side search, pagination, area/outcome/actor filters and inclusive UTC date boundaries. Actor identity is a historical snapshot; credentials, request bodies and query strings are never recorded.',
+    'Login outcomes and successful create/update/delete changes only, with server-side search, paging, filters and inclusive UTC dates. Each mutation includes field-level before/after details; private fields carry redacted change markers without their values. Actor identity is a historical snapshot. Reads, query execution, previews, exports, sign-out and automatic traffic are excluded.',
     [422]
   ),
   op(

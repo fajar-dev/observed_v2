@@ -1,3 +1,4 @@
+import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
 import { randomUUID } from 'node:crypto'
 import { and, eq, sql } from 'drizzle-orm'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
@@ -12,7 +13,10 @@ export class PostgresIdentityRepository implements Pick<
   AuthenticationRepository,
   'oauthUser' | 'linkedProviders'
 > {
-  constructor(private readonly database: PostgresDatabase) {}
+  constructor(
+    private readonly database: PostgresDatabase,
+    private readonly activity?: ActivityMutationSink
+  ) {}
 
   oauthUser(
     provider: AuthProvider,
@@ -78,11 +82,17 @@ export class PostgresIdentityRepository implements Pick<
         })
       }
 
+      if (!linkUserId) {
+        this.activity?.record('user', user.id, undefined, mapUser(user))
+      }
+
       await db.insert(authIdentities).values({
         provider,
         subject,
         user_id: user.id
       })
+
+      this.activity?.record('account', user.id, { provider: null }, { provider })
 
       return mapUser(user)
     })

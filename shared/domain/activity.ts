@@ -10,11 +10,16 @@ export const activityAreas = [
   'source',
   'hook',
   'user',
-  'folder',
-  'query',
-  'notification',
-  'overview'
+  'folder'
 ] as const
+export const activityChangeSchema = z.object({
+  field: z.string(),
+  before: z.union([z.string(), z.number(), z.boolean(), z.null()]),
+  after: z.union([z.string(), z.number(), z.boolean(), z.null()]),
+  redacted: z.boolean()
+})
+export type ActivityChange = z.infer<typeof activityChangeSchema>
+export const activityActionSchema = z.enum(['signIn', 'create', 'update', 'delete'])
 export const activityActorSchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -26,7 +31,8 @@ export const activityEntrySchema = z.object({
   occurredAt: z.iso.datetime(),
   actor: activityActorSchema.nullable(),
   area: z.enum(activityAreas),
-  action: z.string(),
+  action: activityActionSchema,
+  changes: z.array(activityChangeSchema).default([]),
   resourceId: z.uuid().nullable(),
   method: z.enum(['GET', 'POST', 'PUT', 'DELETE', 'PATCH']),
   route: z.string(),
@@ -57,8 +63,3 @@ export const activityQuerySchema = collectionQuerySchema
     message: 'Invalid activity date range'
   })
 export type ActivityQuery = z.infer<typeof activityQuerySchema>
-
-export const activityInteractionSchema = z.strictObject({
-  action: z.enum(['exportJson', 'exportPng', 'exportSvg', 'exportCsv']),
-  resourceId: z.uuid().optional()
-})

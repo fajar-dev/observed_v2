@@ -1,3 +1,5 @@
+import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
+import type { ActivityEntry } from '#shared/domain/activity'
 import { randomUUID } from 'node:crypto'
 import { desc, eq, or, sql } from 'drizzle-orm'
 import { dashboardSourceIds } from '#shared/utils/dashboard-source-mapping'
@@ -20,7 +22,22 @@ const missing = () =>
     statusMessage: 'Record not found'
   })
 export class PostgresResourceStore implements ResourceStore {
-  constructor(private readonly database: PostgresDatabase) {}
+  constructor(
+    private readonly database: PostgresDatabase,
+    private readonly activity?: ActivityMutationSink
+  ) {}
+
+  private activityArea(resource: Resource): ActivityEntry['area'] | undefined {
+    const areas: Partial<Record<Resource, ActivityEntry['area']>> = {
+      dataSources: 'source',
+      alertHooks: 'hook',
+      dashboardFolders: 'folder',
+      dashboards: 'dashboard',
+      alertRules: 'alert'
+    }
+
+    return areas[resource]
+  }
 
   list<K extends Resource>(resource: K) {
     const mapping: ResourceMapping = resourceMappings[resource]
@@ -63,6 +80,11 @@ export class PostgresResourceStore implements ResourceStore {
     create: boolean
   ) {
     const mapping: ResourceMapping = resourceMappings[resource]
+    const area = this.activityArea(resource)
+    const previous =
+      this.activity?.active && area && !create
+        ? (await db.select().from(mapping.table).where(eq(mapping.table.id, id)).for('update'))[0]
+        : undefined
     const record = { ...value } as Record<string, unknown>
 
     if (typeof record.folder === 'string' && record.folder) {
@@ -130,7 +152,18 @@ export class PostgresResourceStore implements ResourceStore {
       }
     }
 
-    return decodeResource<ResourceValues[K]>(mapping, rows[0])
+    const saved = decodeResource<ResourceValues[K]>(mapping, rows[0])
+
+    if (area) {
+      this.activity?.record(
+        area,
+        id,
+        previous ? decodeResource(mapping, previous) : undefined,
+        saved
+      )
+    }
+
+    return saved
   }
 
   create<K extends Resource>(resource: K, value: ResourceValues[K]) {
@@ -169,14 +202,20 @@ export class PostgresResourceStore implements ResourceStore {
   }
 
   async delete(resource: Resource, id: string) {
-    const table = resourceMappings[resource].table
-    const rows = await this.database.read(db =>
-      db.delete(table).where(eq(table.id, id)).returning({ id: table.id })
-    )
+    const mapping: ResourceMapping = resourceMappings[resource]
+    await this.database.transaction(async (db) => {
+      const [row] = await db.delete(mapping.table).where(eq(mapping.table.id, id)).returning()
 
-    if (!rows.length) {
-      throw missing()
-    }
+      if (!row) {
+        throw missing()
+      }
+
+      const area = this.activityArea(resource)
+
+      if (area) {
+        this.activity?.record(area, id, decodeResource(mapping, row), undefined)
+      }
+    })
   }
 
   isReferenced(resource: 'dataSources' | 'alertHooks' | 'dashboardFolders', id: string) {
