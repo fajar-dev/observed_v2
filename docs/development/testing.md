@@ -1,5 +1,7 @@
 # Testing and quality checks
 
+For a disposable source copy, database and QA server, follow [isolated environments](isolated-environments.md). The [verification/debugging handbook](../ai/verification-and-debugging.md) maps change types to checks and separates passed, skipped, blocked and untested behavior.
+
 Run from the repository root after installing dependencies and preparing Nuxt. Do not use an active application database. Report checks skipped for missing dependencies/environment as skipped, not passed.
 
 ## Core checks
@@ -186,7 +188,7 @@ Overview visit-history regressions exercise account-scoped browser persistence, 
 
 The illustrated-manual browser regression opens all three full user-guide routes on desktop and mobile, decodes every referenced screenshot from bundled local assets, checks image/page bounds, and rejects private application API requests and uncaught browser exceptions. Screenshot capture uses synthetic accounts, queries and notification responses; no MFA enrollment material or live delivery is included.
 
-Activity-history regressions verify allowlisted metadata and credential exclusion, anonymous failures, local/MFA/provider outcome handling, retained identity snapshots, database restart, literal search, actor/area/result/date filtering, complete page boundaries, read-only Admin access and bounded browser export reports. The live activity test requires `ACTIVITY_TEST_DATABASE_URL` naming a fresh isolated database ending in `_test`, never an active installation. It creates synthetic Admin/Viewer accounts and exercises successful and denied API actions without real external delivery. Fixture browser checks cover searches beyond the first server page, filters, event details and 320-pixel bounds.
+Activity-history regressions verify allowlisted metadata and credential exclusion, anonymous failures, local/MFA/provider outcome handling, retained identity snapshots, database restart, literal search, actor/area/result/date filtering, complete page boundaries, read-only Admin access and the removal of client export reporting. Mutation regressions verify exact before/after fields, credential/query redaction, nested panel changes, no-op saves, concurrent request isolation and the exclusion of reads/previews/tests/evaluation/background traffic. The live activity test requires `ACTIVITY_TEST_DATABASE_URL` naming a fresh isolated database ending in `_test`, never an active installation. It creates synthetic Admin/Viewer accounts and exercises successful and denied API actions without real external delivery. Fixture browser checks cover searches beyond the first server page, filters, event details and 320-pixel bounds.
 
 
 Geographic map regressions use mocked tiles rather than requesting public OSM infrastructure. They verify default/legacy modes, coordinate and tile URL validation, safe attribution, click/drag placement, incomplete-marker feedback, saved viewport, reload, live reading updates, view-mode immutability and 320-pixel bounds. PostgreSQL restart/revision tests retain both image and geographic configurations. Leaflet and Vue Leaflet license notices remain in their generated browser chunks.

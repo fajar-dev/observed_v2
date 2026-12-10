@@ -1,5 +1,7 @@
 # Complete user guide
 
+The [realtime monitoring guide](realtime-monitoring.md) explains progressive display, rolling windows, Default refresh, exact values, inspector pagination and export limits in detail.
+
 This manual takes you from your first sign-in to daily monitoring, dashboard authoring, sensor visualization, alerts, and account administration. It describes the current Observed interface. Use the linked task guides for individual field references and worked examples.
 
 ## How to use this manual
@@ -390,7 +392,7 @@ Before handing a dashboard to another user, reopen it after saving, test relevan
 
 ## 19. Review user activity as an administrator
 
-Open **Settings → Activity log** to inspect who accessed or changed application resources. Search by user, action or resource; filter by area and success/failure; use pagination and **Activity details** for time, actor snapshot, method, route template, resource ID and response status. History is read-only in the application and available only to Admins. It records activity after the feature is installed, not actions from before installation. See [Activity log](activity-log.md) for coverage, privacy, export-report behavior and verification limits.
+Open **Settings → Activity log** to inspect login outcomes and successful saved create/update/delete changes. Search by user, action or resource; filter by area and success/failure; use pagination and **Activity details** for time, actor snapshot, method, route template, resource ID and response status. History is read-only in the application and available only to Admins. It records activity after the feature is installed, not actions from before installation. See [Activity log](activity-log.md) for field-level before/after details, redaction, exclusions and reliability limits.
 
 ## Detailed references
 

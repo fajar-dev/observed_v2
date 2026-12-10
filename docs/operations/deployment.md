@@ -27,7 +27,7 @@ Use a dedicated QA database for built-server verification. Keep the application 
 curl --fail http://localhost:3000/health
 ```
 
-Inspect terminal output and test source/SMTP connections through Settings. Never include environment secrets, credentials, password hashes, tokens, or raw cookies in issue reports.
+Inspect terminal output and test data-source/Alert Hook connections through Settings. Never include environment secrets, credentials, password hashes, tokens, or raw cookies in issue reports.
 
 ## Runtime behavior
 
@@ -42,3 +42,5 @@ File logging defaults to off. Set `OBSERVE_LOG_ENABLED=true` to write daily JSON
 ## Database changes
 
 Back up PostgreSQL and preserve the matching encryption key before schema changes. Automatic migration does not provide automatic rollback. Use [backup and recovery](backup-and-recovery.md) and test restoration into a separate database.
+
+For container storage, proxy streaming, multi-replica caveats and operator acceptance, use [on-premises deployment](on-premises.md). See [release upgrades](releases-and-upgrades.md) and [capacity planning](performance-and-capacity.md) before operating a client installation.

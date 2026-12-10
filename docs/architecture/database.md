@@ -22,12 +22,12 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `auth_mfa` | Encrypted active/pending authenticator secrets, MFA revision, replay counter, and hashed recovery codes |
 | `auth_mfa_challenges` | Hashed short-lived password-login challenges bound to password and MFA revision |
 | `auth_throttles` | Authentication attempt counters |
-| `activity_logs` | Append-only application API history with actor snapshots, area/action, resource UUID, status, outcome and timestamp |
+| `activity_logs` | Login/change history with actor snapshots, area/action, resource UUID, typed JSONB before/after changes, status, outcome and timestamp |
 | `alert_notifications` | Firing/recovery snapshots and bigint sequence |
 
 [schema.ts](../../server/platform/database/schema.ts) exports the typed Drizzle model, composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Edit these definitions for a new schema change and generate its SQL with Drizzle Kit. [drizzle.config.ts](../../drizzle.config.ts) scopes generation to `observe`; [migrations](../../server/platform/database/migrations) contain generated SQL, snapshots, and the Drizzle journal. There is no independent source or notification ACL.
 
-Fresh installations start from the generated `0000_shms_schema.sql` baseline followed by reviewed incremental migrations and use `observe.drizzle_migrations`. The active migration folder contains only the current schema, its snapshot, and its journal. Historical SMTP, resource-permission, notification-read-state, and placeholder migrations are not replayed.
+Fresh installations start from the generated `0000_shms_schema.sql` baseline followed by reviewed incremental migrations and use `observe.drizzle_migrations`. The active migration folder contains the baseline, supported incremental SQL, generated snapshots and the ordered journal. The activity-change migration adds a non-null JSONB array defaulting to empty; it does not delete old history or reconstruct missing differences. Historical SMTP, resource-permission, notification-read-state, and placeholder migrations are not replayed.
 
 ## Relationships and deletion
 

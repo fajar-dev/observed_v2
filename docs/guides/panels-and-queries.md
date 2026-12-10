@@ -1,5 +1,7 @@
 # Panels and visualizations
 
+For progressive charts, rolling refresh, exact raw values, zoom and lazy inspector pages, see [realtime monitoring and inspection](realtime-monitoring.md).
+
 Panels display the information within a dashboard. Each panel has its own data selection and appearance settings.
 
 ## Add or edit a panel
