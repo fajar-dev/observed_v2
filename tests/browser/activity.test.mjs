@@ -31,6 +31,20 @@ test('activity page searches and filters server pages, shows detail and remains 
       },
       area: index % 2 ? 'dashboard' : 'account',
       action: 'update',
+      changes: [
+        {
+          field: 'name',
+          before: 'Original sensor view',
+          after: 'Updated sensor view',
+          redacted: false
+        },
+        {
+          field: 'password',
+          before: null,
+          after: null,
+          redacted: true
+        }
+      ],
       resourceId: randomUUID(),
       method: 'PUT',
       route: '/api/dashboards/:id',
@@ -172,6 +186,9 @@ test('activity page searches and filters server pages, shows detail and remains 
     })
     await detail.waitFor()
     assert.ok((await detail.innerText()).includes('/api/dashboards/:id'))
+    await detail.getByText('Original sensor view', { exact: true }).waitFor()
+    await detail.getByText('Updated sensor view', { exact: true }).waitFor()
+    await detail.getByText('Value hidden for privacy', { exact: true }).waitFor()
     await detail
       .getByRole('button', {
         name: 'Close',
@@ -237,6 +254,7 @@ test('activity page searches and filters server pages, shows detail and remains 
         name: 'Add alert hook',
         exact: true
       })
+      .first()
       .waitFor()
     assert.equal(new URL(page.url()).searchParams.get('section'), 'alert-hooks')
     await page
@@ -267,7 +285,7 @@ test('activity page searches and filters server pages, shows detail and remains 
 const database = process.env.ACTIVITY_TEST_DATABASE_URL
 
 test(
-  'live activity capture records authentication, writes, failures and exports without secrets; history is admin-only',
+  'live activity captures login and committed changes with before/after details, excludes noise and protects secrets',
   {
     skip: !database,
     timeout: 90000
@@ -323,24 +341,24 @@ test(
       assert.equal(
         (
           await viewer.request.post(baseUrl + '/api/activity-logs/events', {
-            data: {
-              action: 'exportPng',
-              resourceId: randomUUID()
-            }
+            data: { action: 'exportPng' }
           })
         ).status(),
-        200
+        403
       )
+      const folderData = await folder.json()
+      const edited = await admin.request.put(baseUrl + '/api/users/' + (await newUser.json()).id, {
+        data: {
+          name: 'Updated Audit Viewer',
+          email: 'activity-viewer@example.test',
+          role: 'viewer',
+          enabled: true
+        }
+      })
+      assert.equal(edited.status(), 200)
       assert.equal(
-        (
-          await viewer.request.post(baseUrl + '/api/activity-logs/events', {
-            data: {
-              action: 'delete',
-              actor: adminUser
-            }
-          })
-        ).status(),
-        422
+        (await admin.request.delete(baseUrl + '/api/dashboard-folders/' + folderData.id)).status(),
+        204
       )
       assert.equal((await viewer.request.post(baseUrl + '/api/auth/sign-out')).status(), 200)
       const failed = await viewer.request.post(baseUrl + '/api/auth/sign-in', {
@@ -351,25 +369,53 @@ test(
       })
       assert.equal(failed.status(), 401)
       const logs = await (await admin.request.get(baseUrl + '/api/activity-logs?limit=100')).json()
-      assert.ok(logs.items.some(item => item.action === 'setup' && item.actor?.id === adminUser.id))
+      assert.ok(
+        logs.items.some(item => item.action === 'create' && item.resourceId === adminUser.id)
+      )
       assert.ok(
         logs.items.some(item => item.action === 'signIn' && item.actor?.id === viewerUser.id)
       )
       assert.ok(
-        logs.items.some(item => item.action === 'signOut' && item.actor?.id === viewerUser.id)
-      )
-      assert.ok(
-        logs.items.some(item => item.action === 'exportPng' && item.actor?.id === viewerUser.id)
+        logs.items.some(
+          item =>
+            item.action === 'delete'
+            && item.resourceId === folderData.id
+            && item.changes.some(
+              change =>
+                change.field === 'name'
+                && change.before === 'Activity structure'
+                && change.after === null
+            )
+        )
       )
       assert.ok(
         logs.items.some(
           item =>
-            item.outcome === 'failure' && item.status === 403 && item.actor?.id === viewerUser.id
+            item.action === 'update'
+            && item.resourceId === viewerUser.id
+            && item.changes.some(
+              change =>
+                change.field === 'name'
+                && change.before === 'Audit Viewer'
+                && change.after === 'Updated Audit Viewer'
+            )
         )
       )
       assert.ok(
         logs.items.some(
           item => item.action === 'signIn' && item.status === 401 && item.actor === null
+        )
+      )
+      assert.ok(
+        logs.items.every(item => ['signIn', 'create', 'update', 'delete'].includes(item.action))
+      )
+      assert.ok(
+        !logs.items.some(
+          item =>
+            item.route === '/api/overview'
+            || item.status === 403
+            || item.route === '/api/activity-logs/events'
+            || item.route === '/api/auth/sign-out'
         )
       )
       const text = JSON.stringify(logs)

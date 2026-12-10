@@ -2,6 +2,22 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-10 (Focused activity history)
+
+Tracking issue: [#36 — Focus activity history and expand the development handbook](https://github.com/fajar-dev/observed_v2/issues/36).
+
+- Restricted Activity log to login outcomes and successful create/update/delete changes. Reads, queries, previews, connection tests, evaluations, exports, sign-out and no-op saves no longer produce records.
+- Added before/after field details collected from actual persistence mutations with request isolation. Credentials, queries and private payloads expose only redacted change markers.
+- Removed the browser export-report API and its client callers; narrowed filters and aligned English/Indonesian labels.
+- Added an additive Drizzle migration for typed change arrays. Existing history is preserved; older out-of-scope entries are filtered without deletion and unavailable historical differences are not invented.
+
+## Unreleased — 2026-12-10 (Development and operations handbook)
+
+- Expanded the tool-neutral AI development handbook with source ownership, architecture/DI rules, feature implementation recipes, verification/debugging and cross-tool handoff templates.
+- Documented runtime flows, API conventions, exact query transport/storage, rolling refresh, isolated QA environments, performance capacity, on-premises deployment and release/recovery procedures.
+- Added a detailed realtime monitoring user guide with existing synthetic screenshots and linked the new material from repository and documentation entry points.
+- Corrected older query/security/backup descriptions to distinguish overview snapshots, raw compatibility and bounded internal queries. These handbook additions do not themselves change runtime behavior.
+
 ## Unreleased — 2026-12-10 (Exact sensor queries and rolling dashboards)
 
 - Preserve authored Flux/InfluxQL text, aggregation functions, explicit intervals, filters and limits; remove automatic resolution rewriting and coarser retries.

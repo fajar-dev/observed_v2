@@ -1,3 +1,4 @@
+import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
 import { randomUUID } from 'node:crypto'
 import {
   and, eq, inArray, isNull, lt, sql
@@ -19,7 +20,10 @@ export class PostgresSessionRepository implements Pick<
   AuthenticationRepository,
   'createSession' | 'rotateSession' | 'sessionUser' | 'revokeSession' | 'revokeRefresh'
 > {
-  constructor(private readonly database: PostgresDatabase) {}
+  constructor(
+    private readonly database: PostgresDatabase,
+    private readonly activity?: ActivityMutationSink
+  ) {}
 
   createSession(
     userId: string,
@@ -154,14 +158,23 @@ export class PostgresSessionRepository implements Pick<
   }
 
   async revokeSession(userId: string, sessionId?: string) {
-    await this.database.read(db =>
-      db
+    await this.database.transaction(async (db) => {
+      const rows = await db
         .update(sessions)
         .set({ revoked_at: sql`now()` })
         .where(
-          and(eq(sessions.user_id, userId), sessionId ? eq(sessions.id, sessionId) : undefined)
+          and(
+            eq(sessions.user_id, userId),
+            isNull(sessions.revoked_at),
+            sessionId ? eq(sessions.id, sessionId) : undefined
+          )
         )
-    )
+        .returning({ id: sessions.id })
+
+      for (const row of rows) {
+        this.activity?.record('account', row.id, { revoked: false }, { revoked: true })
+      }
+    })
   }
 
   async revokeRefresh(tokenHash: string) {

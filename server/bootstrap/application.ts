@@ -2,6 +2,7 @@ import { QueryPresentationService } from '~~/server/features/queries/application
 import { DiskQueryResultStore } from '~~/server/features/queries/infrastructure/disk-query-result-store'
 import { QueryStreamCache } from '~~/server/features/queries/application/query-stream-cache'
 import { DisplayQueryCoordinator } from '~~/server/features/queries/application/display-query-coordinator'
+import { ActivityCapture } from '~~/server/features/activity/infrastructure/activity-capture'
 import { ActivityService } from '~~/server/features/activity/application/activity.service'
 import { PostgresActivityRepository } from '~~/server/features/activity/infrastructure/activity.repository'
 import { CatalogService } from '~~/server/features/catalog/application/catalog.service'
@@ -42,7 +43,8 @@ export function createApplication(configuration: ApplicationConfiguration) {
   const logger = getApplicationLogger(configuration.environment)
   const database = new PostgresDatabase(configuration.databaseUrl, undefined, logger)
   const health = new HealthService(() => database.read(db => db.execute(sql`select 1`)))
-  const repository = createResourceRepository(database)
+  const activityCapture = new ActivityCapture()
+  const repository = createResourceRepository(database, activityCapture)
   const clock = new SystemClock()
   const vault = new CredentialVault(configuration.secretKey)
   const dataSources = new DataSourceService(
@@ -83,10 +85,10 @@ export function createApplication(configuration: ApplicationConfiguration) {
     configuration.timeZone,
     logger
   )
-  const authenticationRepository = createAuthenticationRepository(database)
+  const authenticationRepository = createAuthenticationRepository(database, activityCapture)
   const passwords = new ScryptPasswordHasher()
   const mfa = new MfaService(
-    new PostgresMfaRepository(database),
+    new PostgresMfaRepository(database, activityCapture),
     authenticationRepository,
     passwords,
     vault,
@@ -109,6 +111,7 @@ export function createApplication(configuration: ApplicationConfiguration) {
       Date.now,
       input => dataSources.getRollingPolicy(input)
     ),
+    activityCapture,
     activity: new ActivityService(new PostgresActivityRepository(database), () => clock.now()),
     catalog: new CatalogService(new PostgresCatalogRepository(database)),
     company: configuration.company,

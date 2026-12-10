@@ -16,6 +16,7 @@ export const activityLogs = observe.table(
     actor: jsonb().$type<ActivityEntry['actor']>(),
     area: text().$type<ActivityEntry['area']>().notNull(),
     action: text().notNull(),
+    changes: jsonb().$type<ActivityEntry['changes']>().notNull().default([]),
     resource_id: uuid(),
     method: text().$type<ActivityEntry['method']>().notNull(),
     route: text().notNull(),

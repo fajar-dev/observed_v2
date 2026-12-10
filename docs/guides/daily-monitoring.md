@@ -1,5 +1,7 @@
 # Daily monitoring and handover
 
+For detailed refresh, stale-result, zoom, precision and export behavior, see [realtime monitoring and inspection](realtime-monitoring.md).
+
 Use this workflow to operate an existing monitoring dashboard, investigate a change, and hand work to another person. Any signed-in role can read monitoring content. Editing dashboards/rules requires Admin or Editor; connection and account administration requires Admin.
 
 This is an application operating procedure, not a structural engineering response plan. Follow your organization's engineering thresholds, escalation responsibilities, and incident procedures when interpreting sensor conditions.

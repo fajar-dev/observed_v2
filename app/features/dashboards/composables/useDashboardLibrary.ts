@@ -6,7 +6,6 @@ function createDashboardLibrary() {
 
   const router = useRouter()
   const apiRequest = useApiRequest()
-  const activity = useActivityEvents()
   const { canWrite } = useAuthentication()
   usePageSeo(
     () => t('overview.dashboards'),
@@ -138,7 +137,6 @@ function createDashboardLibrary() {
           perform(async () => {
             const detail = await apiRequest<Dashboard>('dashboards/' + item.id)
             downloadFile(item.name + '.json', JSON.stringify(detail, null, 2))
-            activity.record('exportJson', item.id)
           })
       },
       ...(canWrite.value

@@ -1,5 +1,7 @@
 # Maintaining documentation and screenshots
 
+Agent-facing documentation is maintained in the [tool-neutral handbook](../ai/README.md). Keep its source map and playbooks aligned with implementation; use [handoff templates](../ai/handoff.md) for secret-free continuation rather than copying private chat history into public docs.
+
 Documentation is part of the shipped product. User guides explain tasks and visible behavior; technical references explain implementation and operating limits. Keep those reading paths distinct and link between them when needed.
 
 ## Article structure

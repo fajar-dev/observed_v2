@@ -1,4 +1,7 @@
-import { createError, defineEventHandler } from 'h3'
+import { createError, defineEventHandler, getMethod, getRequestURL } from 'h3'
+import { getApplication } from '~~/server/bootstrap/application'
+import { describeActivity } from '~~/server/features/activity/domain/activity-policy'
+import type { ActivityMutation } from '~~/server/features/activity/domain/activity-mutations'
 import type { EventHandler, EventHandlerRequest, EventHandlerResponse } from 'h3'
 import { ApplicationError } from '~~/server/domain/application-error'
 
@@ -9,7 +12,14 @@ export function defineApplicationHandler<
 >(handler: EventHandler<Request, Response>) {
   return defineEventHandler<Request, Promise<Response>>(async (event) => {
     try {
-      return await handler(event)
+      if (!describeActivity(getRequestURL(event).pathname, getMethod(event))) {
+        return await handler(event)
+      }
+
+      const mutations: ActivityMutation[] = []
+      event.context.activityMutations = mutations
+
+      return await getApplication().activityCapture.run(mutations, async () => await handler(event))
     } catch (error) {
       if (!(error instanceof ApplicationError)) {
         throw error

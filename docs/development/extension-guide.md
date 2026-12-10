@@ -1,5 +1,7 @@
 # Extending the application
 
+Use the [implementation playbooks](../ai/implementation-playbooks.md) for cross-layer checklists and the [project map](../ai/project-map.md) to locate feature owners. [Engineering rules](../ai/engineering-rules.md) explain dependency boundaries and async lifecycle requirements.
+
 ## Domain and API features
 
 1. Find the closest feature through the [AI change map](../ai/README.md); do not create a parallel domain unnecessarily.

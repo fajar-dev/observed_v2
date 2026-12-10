@@ -1,3 +1,4 @@
+import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
 import { randomUUID } from 'node:crypto'
 import {
   and, count, eq, isNull, sql
@@ -20,7 +21,29 @@ export class PostgresAccountRepository implements Pick<
   | 'updateProfile'
   | 'updateNotificationPreferences'
 > {
-  constructor(private readonly database: PostgresDatabase) {}
+  constructor(
+    private readonly database: PostgresDatabase,
+    private readonly activity?: ActivityMutationSink
+  ) {}
+
+  private capture(before: UserRow | undefined, after: UserRow | undefined) {
+    this.activity?.record(
+      'user',
+      (after ?? before)!.id,
+      before
+        ? {
+            ...mapUser(before),
+            password: before.password_hash
+          }
+        : undefined,
+      after
+        ? {
+            ...mapUser(after),
+            password: after.password_hash
+          }
+        : undefined
+    )
+  }
 
   private async setupComplete(db: DatabaseSession) {
     return (
@@ -107,6 +130,8 @@ export class PostgresAccountRepository implements Pick<
             .where(and(eq(authSessions.user_id, id), isNull(authSessions.revoked_at)))
         }
 
+        this.capture(previous, row)
+
         return mapUser(row!)
       }
 
@@ -125,6 +150,8 @@ export class PostgresAccountRepository implements Pick<
       if (first) {
         await db.insert(authSetup).values({ singleton: true })
       }
+
+      this.capture(undefined, row)
 
       return mapUser(row!)
     })
@@ -164,11 +191,13 @@ export class PostgresAccountRepository implements Pick<
 
       await this.protectAdmin(db, row, false)
       await db.delete(users).where(eq(users.id, id))
+      this.capture(row, undefined)
     })
   }
 
   updateProfile(id: string, name: string, passwordHash?: string, expectedHash?: string) {
     return this.database.transaction(async (db) => {
+      const [previous] = await db.select().from(users).where(eq(users.id, id)).for('update')
       const [row] = await db
         .update(users)
         .set({
@@ -198,12 +227,15 @@ export class PostgresAccountRepository implements Pick<
           .where(eq(authSessions.user_id, id))
       }
 
+      this.capture(previous, row)
+
       return mapUser(row)
     })
   }
 
   updateNotificationPreferences(userId: string, input: NotificationPreferences) {
-    return this.database.read(async (db) => {
+    return this.database.transaction(async (db) => {
+      const [previous] = await db.select().from(users).where(eq(users.id, userId)).for('update')
       const [row] = await db
         .update(users)
         .set({ realtime_alert_toasts: input.realtimeAlertToasts })
@@ -216,6 +248,8 @@ export class PostgresAccountRepository implements Pick<
           statusMessage: 'Account unavailable'
         })
       }
+
+      this.capture(previous, row)
 
       return mapUser(row)
     })

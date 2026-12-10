@@ -2,7 +2,7 @@
 
 ## Identity
 
-The product name is **Observed**, a **Structural Health Monitoring System (SHMS)** for visualizing sensor data and reviewing structural response trends. Use this positioning consistently in application descriptions, sign-in copy, metadata, examples, and user guides. Keep the AMTI logo and the existing UI system. Describe actual capabilities: sensor dashboards, time-range exploration, configured threshold/missing-data alerts, notification history, and optional SMTP email delivery.
+The product name is **Observed**, a **Structural Health Monitoring System (SHMS)** for visualizing sensor data and reviewing structural response trends. Use this positioning consistently in application descriptions, sign-in copy, metadata, examples, and user guides. Keep the AMTI logo and the existing UI system. Describe actual capabilities: sensor dashboards, time-range exploration, configured threshold/missing-data alerts, notification history, and optional Email and Telegram delivery through Alert Hooks.
 
 Use examples involving displacement, strain, vibration, tilt, and temperature, with identifiable structures and sensors. Example names and values are synthetic. Keep query languages and connection details in technical references where they help the reader. The application reads measurements already stored in InfluxDB; it does not directly acquire or calibrate sensors, diagnose damage, or independently determine structural safety. Recovery means a configured alert condition cleared, not a certification of structural condition.
 

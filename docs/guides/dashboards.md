@@ -1,5 +1,7 @@
 # Dashboards, layouts, rows, and kiosk
 
+See [realtime monitoring and inspection](realtime-monitoring.md) for saved Default refresh versus the current toolbar selection, rolling relative ranges and manual refresh.
+
 ## Reading a dashboard
 
 ![Saved dashboard with a trend panel, summary metric, and time controls](../assets/screenshots/dashboard.png)

@@ -21,10 +21,6 @@ export function isPublicAuthRoute(path: string, method: string) {
 }
 
 export function isAllowed(role: Role, path: string, method: string) {
-  if (path === 'activity-logs/events') {
-    return method === 'POST'
-  }
-
   if (path === 'activity-logs') {
     return role === 'admin' && method === 'GET'
   }

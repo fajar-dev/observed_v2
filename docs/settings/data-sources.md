@@ -36,7 +36,7 @@ Use the InfluxDB address reachable from the local Bun process, such as `http://1
 
 ## Query limits
 
-InfluxDB queries default to a 30-second timeout, 32 MiB response limit, and 50,000 rows, and report `truncated` when the configured row cap is exceeded. See [query capacity settings](environment.md#query-capacity) to adjust these bounded limits. Filter measurements, fields, and instances; shorten time ranges and aggregate on the server. Alert evaluation rejects truncated results instead of deciding from partial data.
+JSON/internal InfluxDB queries default to a 30-second timeout, 32 MiB response limit and 50,000 rows, reporting `truncated` at the row cap. Normal chart overviews instead stream progressively and retain exact rows in private, bounded temporary snapshots with a separate deadline/storage policy. See [query capacity settings](environment.md#query-capacity) to adjust these bounded limits. Filter measurements, fields, and instances; shorten time ranges and aggregate on the server. Alert evaluation rejects truncated results instead of deciding from partial data.
 
 Use InfluxDB credentials with minimum read privileges. The InfluxQL read-only check is an additional defense; upstream credentials remain the main privilege boundary, including for Flux. See [panel queries](../guides/panels-and-queries.md) for examples.
 

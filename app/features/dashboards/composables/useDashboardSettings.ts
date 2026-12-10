@@ -14,7 +14,6 @@ export function useDashboardSettings(
 
   const apiRequest = useApiRequest()
   const toast = useNotifications()
-  const activity = useActivityEvents()
   const settings = ref(false)
   const settingsTab = ref('general')
   const jsonDocument = ref('')
@@ -72,7 +71,6 @@ export function useDashboardSettings(
       draft.value.name.replace(/[^a-z0-9_-]+/gi, '-') + '.json',
       JSON.stringify(draft.value, null, 2)
     )
-    activity.record('exportJson')
   }
 
   async function loadVersions() {

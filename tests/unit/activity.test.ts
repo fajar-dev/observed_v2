@@ -10,14 +10,14 @@ const id = '11111111-1111-4111-8111-111111111111'
 test('activity metadata admits known routes without storing unknown path segments or query strings', () => {
   expect(describeActivity('/api/dashboards/' + id, 'PUT')).toEqual({
     area: 'dashboard',
-    action: 'update',
+    action: 'update' as const,
     route: '/api/dashboards/:id',
     resourceId: id,
     method: 'PUT'
   })
   expect(describeActivity('/api/auth/sign-in', 'POST')?.action).toBe('signIn')
-  expect(describeActivity('/api/auth/notification-preferences', 'PUT')?.area).toBe('notification')
-  expect(describeActivity('/api/alert-rules/' + id + '/evaluate', 'POST')?.action).toBe('evaluate')
+  expect(describeActivity('/api/auth/notification-preferences', 'PUT')?.area).toBe('account')
+  expect(describeActivity('/api/alert-rules/' + id + '/evaluate', 'POST')).toBeUndefined()
 
   for (const path of [
     '/health',
@@ -116,7 +116,15 @@ test('activity service persists failed and successful outcomes with injected tim
       role: 'editor' as const
     },
     area: 'dashboard' as const,
-    action: 'update',
+    action: 'update' as const,
+    changes: [
+      {
+        field: 'name',
+        before: 'Before',
+        after: 'After',
+        redacted: false
+      }
+    ],
     resourceId: id,
     method: 'PUT' as const,
     route: '/api/dashboards/:id',
@@ -136,4 +144,38 @@ test('activity service persists failed and successful outcomes with injected tim
   expect(entries.map(entry => entry.outcome)).toEqual(['success', 'failure', 'failure'])
   expect(entries[0]!.occurredAt).toBe('2026-12-08T00:00:00.000Z')
   expect(new Set(entries.map(entry => entry.id)).size).toBe(3)
+})
+
+test('activity policy excludes non-mutating traffic for every method and keeps actual changes', () => {
+  for (const method of ['GET', 'POST', 'PUT', 'DELETE', 'PATCH']) {
+    for (const path of [
+      '/api/queries',
+      '/api/variables/resolve',
+      '/api/overview',
+      '/api/activity-logs',
+      '/api/activity-logs/events',
+      '/api/auth/refresh',
+      '/api/auth/sign-out',
+      '/api/dashboard-imports/preview',
+      '/api/alert-rules/preview',
+      '/api/data-sources/' + id + '/test',
+      '/api/dashboards/' + id + '/diagnostics'
+    ]) {
+      expect(describeActivity(path, method)).toBeUndefined()
+    }
+  }
+
+  for (const root of [
+    'dashboards',
+    'alert-rules',
+    'data-sources',
+    'alert-hooks',
+    'users',
+    'dashboard-folders'
+  ]) {
+    expect(describeActivity('/api/' + root, 'POST')?.action).toBe('create')
+    expect(describeActivity('/api/' + root + '/' + id, 'PUT')?.action).toBe('update')
+    expect(describeActivity('/api/' + root + '/' + id, 'DELETE')?.action).toBe('delete')
+    expect(describeActivity('/api/' + root + '/' + id, 'GET')).toBeUndefined()
+  }
 })

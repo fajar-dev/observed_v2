@@ -11,7 +11,6 @@ const props = defineProps<{
   loading?: boolean
 }>()
 const apiRequest = useApiRequest()
-const activity = useActivityEvents()
 const page = ref(1)
 const { selected, choices, result: selectedResult } = useQueryResultSelection(() => props.results)
 const snapshotId = computed(() => selectedResult.value?.overview?.snapshotId)
@@ -59,8 +58,6 @@ async function exportCsv() {
     )
     downloadBlob('query-results.csv', await new Response(stream).blob())
   }
-
-  activity.record('exportCsv')
 }
 </script>
 

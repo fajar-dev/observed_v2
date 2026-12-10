@@ -90,7 +90,6 @@ Alert summaries omit query text, variables, and evaluation history. Their `dataS
 | `GET /api/data-sources/options` | Signed-in | All compact source choices, without pagination | [handler](../../server/api/data-sources/options.get.ts) |
 | `GET /api/dashboard-folders/options` | Signed-in | All folder IDs/names, without pagination | [handler](../../server/api/dashboard-folders/options.get.ts) |
 | `GET /api/activity-logs` | Admin | Paginated user activity with q/page/limit, area, outcome, actorId, from/to and chronological order | [handler](../../server/api/activity-logs/index.get.ts) |
-| `POST /api/activity-logs/events` | Signed-in | Report a bounded browser export action; actor comes from session | [handler](../../server/api/activity-logs/events.post.ts) |
 | `GET /api/overview` | Signed-in | Counts and four recent DashboardSummary records | [handler](../../server/api/overview.get.ts) |
 | `GET /api/dashboards/:id/versions/:versionId` | View dashboard | One selected version snapshot, scoped to its parent | [handler](../../server/api/dashboards/[id]/versions/[versionId].get.ts) |
 | `GET /health` | Public | Database/migration readiness; 200 ok or 503 unavailable | [handler](../../server/routes/health.get.ts) |
@@ -247,7 +246,7 @@ Session list items contain `id`, `createdAt`, `current`, and `userAgent`; there 
 
 ## Activity history
 
-`GET /api/activity-logs?q=&page=1&limit=10` returns `ActivityPage` with items/pagination. Optional `area`, `outcome` (`success`/`failure`), `actorId` (UUID), and inclusive ISO timestamp `from`/`to` filters are evaluated in PostgreSQL. `sort=updated` means event time; `order=desc` is newest first. Repeated/unknown/invalid parameters or a reversed range return 422. Every item embeds its actor snapshot (or null for unauthenticated attempts), with no redundant actorId. Resource UUID, route template, method, status and outcome are metadata only. No saved credentials, request bodies, URL query parameters or raw errors are returned. The read endpoint is Admin-only; no edit/delete API is provided. Browser export reports accept only exportJson/exportPng/exportSvg/exportCsv and an optional resourceId, never a caller-supplied actor or message.
+`GET /api/activity-logs?q=&page=1&limit=10` returns `ActivityPage` with items/pagination. Optional `area`, `outcome` (`success`/`failure`), `actorId` (UUID), and inclusive ISO timestamp `from`/`to` filters are evaluated in PostgreSQL. `sort=updated` means event time; `order=desc` is newest first. Repeated/unknown/invalid parameters or a reversed range return 422. Every item embeds its actor snapshot (or null for unauthenticated attempts), with no redundant actorId. Resource UUID, route template, method, status and outcome are metadata only. No saved credentials, whole request bodies, URL query parameters or raw errors are returned; permitted changed field values are returned as bounded details. The read endpoint is Admin-only; no edit/delete API is provided. Only login outcomes and successful create/update/delete changes are returned. Each entry includes `changes` with `field`, scalar/null `before` and `after`, and `redacted`; private values are never included. Older records default to an empty change list. Non-mutating traffic, no-op saves and failed mutations are excluded. There is no client event-report endpoint.
 
 
 ## Geographic sensor maps

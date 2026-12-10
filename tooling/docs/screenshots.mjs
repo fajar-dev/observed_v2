@@ -138,9 +138,9 @@ const records = {
   'activity-logs': {
     items: [
       ['dashboard', 'update', 'PUT', '/api/dashboards/:id', 200],
-      ['alert', 'evaluate', 'POST', '/api/alert-rules/:id/evaluate', 200],
-      ['source', 'test', 'POST', '/api/data-sources/:id/test', 200],
-      ['dashboard', 'exportPng', 'POST', '/api/activity-logs/events', 200],
+      ['alert', 'create', 'POST', '/api/alert-rules', 200],
+      ['source', 'update', 'PUT', '/api/data-sources/:id', 200],
+      ['dashboard', 'delete', 'DELETE', '/api/dashboards/:id', 200],
       ['authentication', 'signIn', 'POST', '/api/auth/sign-in', 401],
       ['account', 'update', 'PUT', '/api/auth/profile', 200]
     ].map(([area, action, method, route, status], index) => ({
@@ -157,6 +157,17 @@ const records = {
             },
       area,
       action,
+      changes:
+        action === 'signIn'
+          ? []
+          : [
+              {
+                field: 'name',
+                before: 'Structure monitoring',
+                after: 'Structure A monitoring',
+                redacted: false
+              }
+            ],
       method,
       route,
       status,

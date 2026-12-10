@@ -1,82 +1,60 @@
 # Activity log
 
-Activity log lets Administrators review user access and changes across the installation. Editors and Viewers cannot read this cross-account history. Every role's authenticated actions can be recorded; a role does not need access to the history page to appear in it.
+Administrators use **Settings → Activity log** to review sign-ins and saved data changes. Editors and Viewers cannot read cross-account history. The log records only login outcomes and successful **create, update and delete** operations, rather than every request or page visit.
 
-## Open the history
+## Open and search the history
 
-![Activity log showing fictional users, actions, results, filters and pagination](../assets/screenshots/activity-log.png)
+![Activity log with synthetic sign-ins and saved changes](../assets/screenshots/activity-log.png)
 
-1. Sign in as an Admin.
-2. Open **Settings**, then select the **Activity log** tab.
-3. Review the newest entries at the top.
-4. Open the row’s three-dot action menu and choose **Activity details** to inspect its metadata.
-5. Reopen the Activity log tab to load newer events. The page does not continuously poll itself.
+1. Sign in as an Admin and open **Settings**.
+2. Select **Activity log**. The newest entries appear first.
+3. Search for a recorded user name/email, action code, route template or resource UUID.
+4. Optionally filter **Area** and **Result**. Search, counts, filters and pagination run on the server.
+5. Open a row's action menu and choose **Activity details**.
 
-History begins when this feature is installed. Earlier activity is not reconstructed. An empty list can mean there are no recorded actions yet, or that the current search/filters have no matches.
-
-## Search and filter
-
-| Control | Use |
-| --- | --- |
-| Search users, actions or resources | Search recorded actor names/emails, action codes, route templates, or resource UUIDs |
-| Area | Focus on dashboards, alerts, sources, hooks, users, accounts, authentication, folders, queries, or Overview |
-| Result | Show Success, Failed, or all results |
-| Rows per page | Select 10, 25, 50, or 100 records |
-| Pagination | Move through the filtered result without loading the entire history |
-
-Search/filtering/pagination happens on the server. Changing criteria returns to the first page. Combine a user search with an area/result filter, then clear them before concluding that an event is missing. The HTTP API also supports an actor UUID and inclusive timestamp boundaries for integrations; these are not separate date controls on this page.
-
-## Read an entry
-
-![Activity details with a historical user snapshot and credential-free request metadata](../assets/screenshots/activity-details.png)
-
-| Detail | Meaning |
-| --- | --- |
-| Time | Recorded event time, displayed in the application's time zone |
-| User | Identity snapshot at the event; Unauthenticated for attempts without a verified identity |
-| Action | The operation, such as viewed, created, updated, evaluated, tested, signed in, or exported |
-| Area | The affected application feature |
-| Result | Whether the operation succeeded or failed |
-| Request | HTTP method and a template such as `/api/dashboards/:id` |
-| Response status | Transport result; OAuth failure may redirect with 302 while the logical outcome is Failed |
-| Resource ID | A known target UUID when available; not the full resource configuration |
-| Event ID | Identifier for locating this record during support investigation |
-
-Names/emails/roles are snapshots. Renaming or deleting an account does not rewrite its old records. Deleting a dashboard does not remove the related history. New-resource requests can have no resource UUID when the request route did not identify one.
+Lists default to ten records; page sizes of 10, 25, 50 and 100 are available. Changing search/filters returns to the first page. Reopen the tab to load newer records; the page does not continuously poll itself or provide a separate Refresh button. The API additionally supports an actor UUID and inclusive date bounds.
 
 ## What is recorded
 
-- Successful setup, password sign-in, MFA verification, provider sign-in/linking, and sign-out.
-- Failed authentication attempts; unidentified attempts do not disclose submitted email/password values.
-- MFA enrollment/confirmation/disable/recovery-code management, Profile and notification preference changes, and session actions.
-- Dashboard library/detail access, saved dashboard/folder operations, imports, revisions, repairs and diagnostics.
-- Alert creation/edits/deletion, previews, evaluations, pause/mute operations and history access.
-- Data-source and Alert Hook administration/testing, user administration, and authenticated queries/variable resolution.
-- PNG/SVG/JSON/CSV exports reported by the browser after initiating the download.
+| Action | Examples |
+| --- | --- |
+| Sign-in | Completed password/MFA/provider login; failed login attempts |
+| Create | New dashboard, alert rule, source, Alert Hook, user or folder; initial administrator creation |
+| Update | Saved dashboard/panel/settings changes, restored dashboard configuration, alert pause/mute changes, user/profile/preference changes, MFA activation/disable/recovery-code replacement and provider linking |
+| Delete | Deleted dashboard, rule, source, hook, user or folder; explicitly revoked account sessions are recorded as a change to revocation state |
 
-A successful password step that still requires MFA is recorded as a challenge, not as a completed sign-in. Query logs contain metadata only and can include dashboard refresh queries. Search terms, sensor values, raw query text and variable values are not logged.
+A password step requiring MFA is not yet a completed login. It is logged after verification, or as a failed login when verification fails. Failed login attempts without a verified identity show **Unauthenticated**, without recording the submitted credentials/email. A failed mutation is not a saved change. Saving identical values does not create a change record just because a revision/timestamp advanced.
 
-## What is intentionally excluded
+## Read the changes
 
-Automatic refresh-token/session checks, notification streaming/polling, option-list loading, and successful reads of Activity log itself do not generate entries. This avoids a history page continually creating its own history. The automatic alert scheduler is a system process rather than a user action; its normal evaluations remain in rule history and operational logs.
+![Activity details with synthetic before and after values](../assets/screenshots/activity-details.png)
 
-Unsaved typing, hovering, chart interactions, unsubmitted form changes and private file destinations are not recorded. A browser export report indicates that the client initiated the download; it does not prove where a file was saved or whether another program opened it. Clients cannot report arbitrary audit text or choose another user's identity.
+The detail panel identifies the actor, time, action, resource, request template and status. For mutations, **Changes** lists:
 
-## Privacy and operational limits
+| Column | Meaning |
+| --- | --- |
+| Field | Changed property; nested panel paths identify the affected panel by its stable ID |
+| Before | Previous saved value; an em dash represents absence/null |
+| After | New saved value; deletion removes the previous value |
 
-Passwords, token/cookie/header values, MFA setup material, recovery codes, SMTP/bot credentials, request/response bodies, URL query parameters, downloaded contents and raw error stacks are excluded. Names and account emails remain visible to Admins as audit identity information. Avoid placing secrets in account display names.
+For example, renaming a dashboard shows `name` changing from `Bridge monitoring` to `Bridge A monitoring`. Editing a panel can show its title, precision, colors or layout fields. Adding/deleting a record shows its permitted added/removed fields. Changes are compared at the persistence boundary; the browser cannot submit arbitrary audit messages or choose another actor.
 
-The history is read-only through the application: there is no edit, clear or delete button. Database administrators remain responsible for backup, storage and retention. The application does not automatically expire old activity rows. This is not a cryptographic proof against database-owner changes.
+Passwords, tokens, ciphertext, MFA recovery material, raw query text, credential-bearing URLs, image/content payloads and unapproved complex values are represented by a **Changed** marker without their before/after contents. Private values are never copied into the activity entry. Safe scalar text previews are bounded; the log is not a complete configuration backup. Panel array order changes are identified separately from field changes.
 
-Activity writes are independent of the underlying operation. If audit persistence fails, operational logging reports that failure; an already completed action is not reversed. A missing entry during a database/process interruption is not evidence that an action never occurred. Use application logs, source logs and your operating procedures for a full investigation.
+Names/emails/roles are historical actor snapshots. Renaming or deleting an account does not rewrite its old identity. Resource UUIDs remain useful after resource deletion. Older retained entries may have no change details because they predate field-level capture; those values cannot be reconstructed reliably afterward.
 
-## Example investigation
+## What is excluded
 
-1. Search the user's name or email.
-2. Filter **Dashboards** and **Failed** to inspect an unsuccessful change.
-3. Open Activity details and record its time, resource ID, method, route template and response status.
-4. Compare with the saved dashboard/version and any exact error seen by the user.
-5. Clear Failed to review subsequent successful operations.
-6. Share only the metadata needed for support, following your organization's policy.
+Opening a page/dashboard, listing/searching records, queries and dashboard refresh, inspector reads, variable discovery, previews, connection tests, manual alert evaluation, downloads/exports, sign-out, session renewal, notification traffic and reading Activity log do not create entries. Unsaved typing, hovering and background scheduler work are also excluded.
 
-An entry describes an application action, not a structural safety conclusion. See [Users and roles](users-and-roles.md), [Authentication](authentication.md), [Daily monitoring](daily-monitoring.md), and [Operational file logging](../operations/logging.md).
+Earlier broad activity rows are retained in the database without deletion, but only login/create/update/delete records in the supported areas are shown. Historic failed change attempts are excluded. No migration fabricates before/after values for older entries.
+
+## Privacy and reliability
+
+The application exposes read-only activity history to Admins; it has no edit/clear/delete-history action. Database operators own retention and backup policy. Activity is not cryptographic proof against a database owner, nor an engineering assessment of structural safety.
+
+Only successful request-scoped mutations are emitted. Field differences are collected from actual persistence operations, not a later re-read that could already contain another user's update. Scope isolation prevents concurrent requests or the scheduler from borrowing another user's identity. Audit persistence remains separate from the underlying mutation transaction: an audit failure is reported operationally and does not roll back an already committed user change. A crash between commit and audit insertion can leave a missing entry.
+
+Account names, emails and permitted changed settings are visible to Admins. Do not put secrets in display names or descriptions. For a support investigation, share only the necessary time, action, resource identifier and sanitized change details.
+
+See [Users and roles](users-and-roles.md), [Authentication](authentication.md) and [operational logging](../operations/logging.md). Operational file logs and alert evaluation history are separate facilities with their own purpose.

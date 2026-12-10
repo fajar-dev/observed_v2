@@ -110,15 +110,6 @@ export const requestExamples: Record<
     }
   >
 > = {
-  ActivityInteractionInput: {
-    png: {
-      summary: 'Browser export report',
-      value: {
-        action: 'exportPng',
-        resourceId: id
-      }
-    }
-  },
   SignInInput: {
     password: {
       summary: 'Password sign-in (synthetic account)',
