@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { formatDateTime } from '~/shared/utils/date-time'
+import { init, use } from 'echarts/core'
+import type { EChartsType } from 'echarts/core'
+import { LineChart, BarChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent, DataZoomComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+import { canvasChartOptions } from '../utils/canvas-chart-options'
+import type { ChartTooltipReading } from '../utils/chart-tooltip'
 
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
@@ -7,7 +13,9 @@ import type { TimeSeries } from '~/features/queries/domain/time-series'
 import { fieldAppearance, fieldMetricOptions } from '~/features/queries/domain/field-appearance'
 import { formatMetric } from '~/features/queries/domain/metric-format'
 import { reduceValues, seriesColor } from '~/features/queries/domain/time-series'
-import { buildChartDefinition, seriesKey } from '~/features/queries/utils/chart-definition'
+import { chartStackValue, seriesKey } from '~/features/queries/utils/chart-domain'
+
+use([LineChart, BarChart, GridComponent, TooltipComponent, DataZoomComponent, CanvasRenderer])
 
 const { t } = useLocalization()
 
@@ -17,6 +25,14 @@ const props = defineProps<{
   options: PanelOptions
   hasTime: boolean
   timeRange?: QueryResponse['timeRange']
+}>()
+const emit = defineEmits<{
+  viewport: [
+    range: {
+      from: number
+      to: number
+    }
+  ]
 }>()
 const plot = ref<HTMLDivElement>()
 const frame = ref<HTMLDivElement>()
@@ -44,16 +60,155 @@ const visibleColors = computed(() =>
       colors.value[props.series.findIndex(original => seriesKey(original) === seriesKey(item))]!
   )
 )
-const definition = computed(() =>
-  buildChartDefinition(
-    visible.value,
-    props.type,
-    props.options,
-    props.hasTime,
-    props.timeRange,
-    size.value,
-    visibleColors.value
-  )
+const colorMode = useColorMode()
+let chart: EChartsType | undefined
+let renderFrame = 0
+let pointerY: number | undefined
+
+function selectTooltip(readings: ChartTooltipReading[]) {
+  if (props.options.tooltipMode === 'multi' || readings.length < 2) {
+    return readings
+  }
+
+  let nearest = readings[0]!
+  let distance = Infinity
+
+  for (const reading of readings) {
+    const index = visible.value.findIndex(item => seriesKey(item) === seriesKey(reading.series))
+    const x = props.type === 'bar' ? String(reading.timestamp) : reading.timestamp
+    const value =
+      props.options.stacking === 'normal' && reading.timestamp !== undefined
+        ? chartStackValue(visible.value, index, reading.timestamp, props.options)
+        : reading.value
+    const pixel = chart?.convertToPixel({ seriesIndex: index }, [x, value])
+    const delta =
+      Array.isArray(pixel) && pointerY !== undefined ? Math.abs(Number(pixel[1]) - pointerY) : 0
+
+    if (delta < distance) {
+      nearest = reading
+      distance = delta
+    }
+  }
+
+  return [nearest]
+}
+
+function renderChart() {
+  cancelAnimationFrame(renderFrame)
+  renderFrame = requestAnimationFrame(() => {
+    if (!plot.value) {
+      return
+    }
+
+    const width = Math.round(plot.value.clientWidth)
+    const height = Math.round(plot.value.clientHeight)
+
+    if (width <= 0 || height <= 0) {
+      return
+    }
+
+    if (!chart) {
+      chart = init(plot.value, undefined, {
+        renderer: 'canvas',
+        width,
+        height,
+        devicePixelRatio: Math.min(devicePixelRatio || 1, 2)
+      })
+      chart.on('datazoom', (event: unknown) => {
+        const item = event as {
+          start?: number
+          end?: number
+          batch?: {
+            start?: number
+            end?: number
+          }[]
+        }
+        const value = item.batch?.[0] ?? item
+        const bounds = props.timeRange
+          ? {
+              min: Date.parse(props.timeRange.from),
+              max: Date.parse(props.timeRange.to)
+            }
+          : undefined
+
+        if (!bounds || value.start === undefined || value.end === undefined) {
+          return
+        }
+
+        const span = bounds.max - bounds.min
+        const from = bounds.min + (span * value.start) / 100
+        const to = bounds.min + (span * value.end) / 100
+
+        if (Number.isFinite(from) && Number.isFinite(to) && to > from) {
+          emit('viewport', {
+            from,
+            to
+          })
+        }
+      })
+      chart.getZr().on('mousemove', (event) => {
+        pointerY = event.offsetY
+      })
+    } else if (chart.getWidth() !== width || chart.getHeight() !== height) {
+      chart.resize({
+        width,
+        height
+      })
+    }
+
+    const style = getComputedStyle(plot.value)
+    const option = canvasChartOptions(
+      visible.value,
+      props.type,
+      props.options,
+      props.hasTime,
+      props.timeRange,
+      {
+        width,
+        height
+      },
+      visibleColors.value,
+      {
+        text: style.getPropertyValue('--ui-text-muted').trim() || style.color,
+        fontFamily: style.fontFamily,
+        grid: style.getPropertyValue('--ui-border').trim() || '#d1d5db',
+        background: style.getPropertyValue('--ui-bg').trim() || '#ffffff'
+      },
+      selectTooltip
+    )
+    option.dataZoom =
+      props.hasTime && props.timeRange && props.type !== 'bar'
+        ? [
+            {
+              type: 'inside',
+              zoomOnMouseWheel: 'shift',
+              moveOnMouseWheel: false,
+              moveOnMouseMove: false,
+              filterMode: 'none',
+              start: 0,
+              end: 100
+            }
+          ]
+        : []
+    chart.setOption(option, {
+      replaceMerge: ['series', 'dataZoom'],
+      lazyUpdate: true
+    })
+  })
+}
+
+watch(
+  [
+    () => props.series,
+    () => JSON.stringify(props.options),
+    () => props.type,
+    () => props.timeRange,
+    hidden,
+    size,
+    () => colorMode.value,
+    () => getFormattingLocale()
+  ],
+  renderChart
 )
 const rightLegend = computed(
   () => props.options.legendPlacement === 'right' && frameWidth.value >= 560
@@ -76,6 +231,7 @@ function toggle(key: string) {
 
 let observer: ResizeObserver | undefined
 onMounted(() => {
+  renderChart()
   observer = new ResizeObserver((entries) => {
     for (const entry of entries) {
       if (entry.target === frame.value) {
@@ -99,7 +255,12 @@ onMounted(() => {
     observer.observe(frame.value)
   }
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  cancelAnimationFrame(renderFrame)
+  chart?.dispose()
+  chart = undefined
+})
 </script>
 
 <template>
@@ -110,39 +271,10 @@ onBeforeUnmount(() => observer?.disconnect())
   >
     <div
       ref="plot"
+      role="img"
+      :aria-label="type + ' chart of query results: ' + visible.map(item => item.label).join(', ')"
       class="chart-plot relative min-h-none min-w-none flex-fill overflow-hidden text-muted"
-    >
-      <UChart
-        :definition="definition"
-        :height="size.height"
-        :legend="false"
-        :aria-label="type + ' chart of query results'"
-      >
-        <template #tooltip="{ points }">
-          <div class="max-w-summary space-y-space-xs text-sm">
-            <p
-              v-if="hasTime && points[0]"
-              class="font-semibold text-highlighted"
-            >
-              {{ formatDateTime(Number(points[0].xValue)) }}
-            </p>
-            <div
-              v-for="(point, index) in points.filter(point => !fieldAppearance(point.datum.field, options).hideTooltip)"
-              :key="index"
-              class="flex items-center gap-space-sm"
-            >
-              <span
-                class="size-indicator shrink-none rounded-full"
-                :style="{ backgroundColor: point.color }"
-              />
-              <span class="truncate">{{ point.datum.label }}</span><span
-                class="ml-auto shrink-none font-semibold"
-              >{{ formatMetric(Number(point.datum.value ?? point.yValue), fieldMetricOptions(point.datum.field, options)) }}</span>
-            </div>
-          </div>
-        </template>
-      </UChart>
-    </div>
+    />
     <div
       v-if="options.legend"
       class="chart-legend min-h-none min-w-none shrink-none overflow-auto"

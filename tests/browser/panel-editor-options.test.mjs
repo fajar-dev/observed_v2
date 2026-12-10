@@ -427,7 +427,7 @@ test(
           exact: true
         })
         .click()
-      await row(first).locator('.chart-plot svg').waitFor()
+      await row(first).locator('.chart-plot canvas').waitFor()
       await page.waitForTimeout(350)
       await page.screenshot({
         path: '/tmp/observed-row-width-desktop.png',

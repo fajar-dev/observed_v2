@@ -98,3 +98,8 @@ export function dashboardRefreshSeconds(
 
   return Math.min(86400, Math.max(5, Math.ceil(duration / 300)))
 }
+
+export interface DashboardRefreshEvent {
+  revision: number
+  mode: 'auto' | 'manual'
+}

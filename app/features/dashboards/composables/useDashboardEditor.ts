@@ -81,7 +81,9 @@ function createDashboardEditor() {
     resolvedVariables,
     refreshVariables,
     refreshKey,
+    refreshPanels,
     refreshOptions,
+    runtimeRefresh,
     selectVariable,
     hydrateTime
   } = useDashboardTimeState(draft, ready, editing, isNew)
@@ -259,6 +261,7 @@ function createDashboardEditor() {
     refreshVariables,
     healthOpen,
     refreshKey,
+    refreshPanels,
     panel,
     panelOpen,
     panelSession,
@@ -280,6 +283,7 @@ function createDashboardEditor() {
     settingsError,
     dirty,
     refreshOptions,
+    runtimeRefresh,
     persistedDashboard,
     selectVariable,
     setDashboard,

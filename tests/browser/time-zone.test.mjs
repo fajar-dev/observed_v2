@@ -241,8 +241,20 @@ test(
             )
             .waitFor()
           await setDateTime('To', { year: '2028' })
+          const longRangeQuery = page.waitForResponse(response =>
+            response.url().endsWith('/api/queries')
+          )
           await apply.click()
-          await page.getByText('Choose a range within 366 days.', { exact: true }).waitFor()
+          await longRangeQuery
+          assert.equal(request.from, '2026-11-24T03:06:07.000Z')
+          assert.equal(request.to, '2028-11-25T02:00:45.000Z')
+          assert.ok(Date.parse(request.to) - Date.parse(request.from) > 366 * 86400000)
+          await page
+            .getByRole('button', {
+              name: 'Time range',
+              exact: true
+            })
+            .click()
           const relativeQuery = page.waitForResponse(response =>
             response.url().endsWith('/api/queries')
           )

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
+import { queryRowBlocks } from '#shared/transport/query-rows'
 import { fieldMetricOptions } from '~/features/queries/domain/field-appearance'
 import { formatMetric, metricColor } from '~/features/queries/domain/metric-format'
 import { reduceDisplayValue, toValueSeries } from '~/features/queries/domain/time-series'
@@ -15,12 +16,27 @@ const props = defineProps<{
 const { t } = useLocalization()
 const configuration = computed(() => props.options)
 const transformed = computed(() => props.results)
+const streaming = computed(() =>
+  props.results.some(result => result.overview || queryRowBlocks(result.rows))
+)
+const { series: prepared } = useChartData(() =>
+  streaming.value
+    ? {
+        results: props.results,
+        options: configuration.value,
+        type: 'line',
+        values: true
+      }
+    : undefined
+)
 const statistics = computed(() =>
-  toValueSeries(transformed.value, configuration.value).map(item => ({
-    ...item,
-    value: reduceDisplayValue(item, configuration.value.reducer),
-    settings: fieldMetricOptions(item.field, configuration.value)
-  }))
+  (streaming.value ? prepared.value : toValueSeries(transformed.value, configuration.value)).map(
+    item => ({
+      ...item,
+      value: reduceDisplayValue(item, configuration.value.reducer),
+      settings: fieldMetricOptions(item.field, configuration.value)
+    })
+  )
 )
 </script>
 

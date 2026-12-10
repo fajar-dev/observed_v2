@@ -1,3 +1,4 @@
+import { dependencyIssues, protectedLayer } from './dependency-policy.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
@@ -23,21 +24,6 @@ const autoImports = new Map()
 const components = new Map()
 const issues = []
 const graph = new Map(runtimeFiles.map(file => [file, new Set()]))
-
-const adapterPackages = [
-  'h3',
-  'pg',
-  'drizzle-orm',
-  'nodemailer',
-  'openid-client',
-  'otpauth',
-  'qrcode',
-  'vue',
-  'vue-router',
-  'nuxt',
-  '#app',
-  '#imports'
-]
 
 function resolveImport(from, specifier) {
   const target = specifier.startsWith('~~/')
@@ -112,56 +98,7 @@ for (const file of runtimeFiles) {
       issues.push(file + ': unresolved import ' + specifier)
     }
 
-    if (file.startsWith('app/') && specifier.includes('server/')) {
-      issues.push(file + ': frontend imports backend')
-    }
-
-    if (file.startsWith('shared/') && /(?:server|app)\//.test(specifier)) {
-      issues.push(file + ': shared contract imports an application layer')
-    }
-
-    const adapterImport = adapterPackages.some(
-      name => specifier === name || specifier.startsWith(name + '/')
-    )
-    const serverDomain =
-      file.startsWith('server/domain/') || /^server\/features\/[^/]+\/domain\//.test(file)
-    const frontendDomain = /^app\/features\/[^/]+\/domain\//.test(file)
-
-    if (
-      adapterImport
-      && (file.startsWith('shared/')
-        || serverDomain
-        || frontendDomain
-        || file.includes('/application/'))
-    ) {
-      issues.push(file + ': domain/application imports framework or adapter package ' + specifier)
-    }
-
-    if (
-      file.includes('/application/')
-      && /\/(?:infrastructure|platform|bootstrap|http|api)\//.test(specifier)
-    ) {
-      issues.push(file + ': application imports an outer layer')
-    }
-
-    if (
-      serverDomain
-      && /\/(?:application|infrastructure|platform|bootstrap|http|api)\//.test(specifier)
-    ) {
-      issues.push(file + ': server domain imports an outer layer')
-    }
-
-    if (
-      file.startsWith('app/features/')
-      && file.includes('/domain/')
-      && /\/(?:components|composables|views)\//.test(specifier)
-    ) {
-      issues.push(file + ': frontend domain imports presentation')
-    }
-
-    if (/^server\/(api|routes)\//.test(file) && /\/(?:infrastructure|platform)\//.test(specifier)) {
-      issues.push(file + ': HTTP controller imports an adapter')
-    }
+    issues.push(...dependencyIssues(file, specifier).map(issue => file + ': ' + issue))
   }
 
   const visit = (node) => {
@@ -177,6 +114,36 @@ for (const file of runtimeFiles) {
       ts.isCallExpression(node)
       && node.expression.kind === ts.SyntaxKind.ImportKeyword
       && ts.isStringLiteral(node.arguments[0])
+    ) {
+      addImport(node.arguments[0].text)
+    }
+
+    if (
+      ts.isImportTypeNode(node)
+      && ts.isLiteralTypeNode(node.argument)
+      && ts.isStringLiteral(node.argument.literal)
+    ) {
+      addImport(node.argument.literal.text)
+    }
+
+    if (
+      protectedLayer(file)
+      && ts.isCallExpression(node)
+      && ts.isIdentifier(node.expression)
+      && ['fetch', '$fetch', 'useFetch'].includes(node.expression.text)
+    ) {
+      issues.push(file + ': domain/application performs HTTP access directly')
+    }
+
+    // Vite bundles module workers referenced through a static URL relative to this module.
+    if (
+      ts.isNewExpression(node)
+      && ts.isIdentifier(node.expression)
+      && node.expression.text === 'URL'
+      && node.arguments?.length === 2
+      && ts.isStringLiteral(node.arguments[0])
+      && /\.worker\.ts$/.test(node.arguments[0].text)
+      && node.arguments[1].getText(ast) === 'import.meta.url'
     ) {
       addImport(node.arguments[0].text)
     }

@@ -1,3 +1,7 @@
+import { QueryPresentationService } from '~~/server/features/queries/application/query-presentation.service'
+import { DiskQueryResultStore } from '~~/server/features/queries/infrastructure/disk-query-result-store'
+import { QueryStreamCache } from '~~/server/features/queries/application/query-stream-cache'
+import { DisplayQueryCoordinator } from '~~/server/features/queries/application/display-query-coordinator'
 import { ActivityService } from '~~/server/features/activity/application/activity.service'
 import { PostgresActivityRepository } from '~~/server/features/activity/infrastructure/activity.repository'
 import { CatalogService } from '~~/server/features/catalog/application/catalog.service'
@@ -45,7 +49,9 @@ export function createApplication(configuration: ApplicationConfiguration) {
     repository,
     vault,
     new InfluxClient(undefined, configuration.queryLimits),
-    logger
+    logger,
+    new DisplayQueryCoordinator(),
+    new QueryStreamCache()
   )
   const alertHooks = new AlertHookService(
     repository,
@@ -97,6 +103,12 @@ export function createApplication(configuration: ApplicationConfiguration) {
   const oauth = new OAuthService(auth, new OidcProviders(configuration.environment), vault, clock)
 
   return {
+    queryPresentation: new QueryPresentationService(
+      new DiskQueryResultStore(),
+      (input, signal, context) => dataSources.streamForDisplay(input, signal, context),
+      Date.now,
+      input => dataSources.getRollingPolicy(input)
+    ),
     activity: new ActivityService(new PostgresActivityRepository(database), () => clock.now()),
     catalog: new CatalogService(new PostgresCatalogRepository(database)),
     company: configuration.company,
@@ -125,6 +137,7 @@ export function getApplication(): Application {
 }
 
 export async function closeApplication() {
+  await application?.queryPresentation.close()
   await application?.database.close()
   application = undefined
 }

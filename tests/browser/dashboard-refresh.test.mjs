@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
 import { state } from './fixtures.mjs'
 
-test('refresh presets schedule queries, Off cancels them, and Auto/day settings survive saves', async () => {
+test('refresh presets schedule queries, Off stops scheduling, and default settings are independent of toolbar selection', async () => {
   const browser = await chromium.launch(launchOptions)
 
   try {
@@ -183,7 +183,7 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
         exact: true
       })
       .waitFor()
-    assert.equal(dashboard.refresh, 'auto')
+    assert.equal(dashboard.refresh, 0, 'Toolbar Auto must not change the saved default')
     await refresh.click()
     await page
       .getByRole('option', {
@@ -209,6 +209,44 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
         exact: true
       })
       .waitFor()
+    assert.equal(dashboard.refresh, 0, 'Toolbar day interval must not change the saved default')
+    await page.reload()
+    await refresh.filter({ hasText: 'Off' }).waitFor()
+    await page
+      .getByRole('button', {
+        name: 'Dashboard actions',
+        exact: true
+      })
+      .click()
+    await page
+      .getByRole('menuitem', {
+        name: 'Dashboard settings',
+        exact: true
+      })
+      .click()
+    const settings = page.getByRole('dialog', {
+      name: 'Dashboard settings',
+      exact: true
+    })
+    await settings
+      .getByRole('combobox', {
+        name: 'Default refresh',
+        exact: true
+      })
+      .click()
+    await page
+      .getByRole('option', {
+        name: '1d',
+        exact: true
+      })
+      .click()
+    await settings
+      .getByRole('button', {
+        name: 'Save dashboard',
+        exact: true
+      })
+      .click()
+    await settings.waitFor({ state: 'hidden' })
     assert.equal(dashboard.refresh, 86400)
     await page.reload()
     await refresh.filter({ hasText: '1d' }).waitFor()

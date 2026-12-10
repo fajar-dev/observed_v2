@@ -50,6 +50,7 @@ export async function readRemote(url: URL, options: RequestInit = {}, limits: Re
       if (size > (limits.maxBytes ?? 8 * 1024 * 1024)) {
         throw new ApplicationError({
           statusCode: 502,
+          code: 'REMOTE_RESPONSE_TOO_LARGE',
           statusMessage: `Remote response exceeded ${(limits.maxBytes ?? 8 * 1024 * 1024) / 1024 / 1024} MB`
         })
       }

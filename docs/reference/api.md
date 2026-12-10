@@ -142,7 +142,8 @@ Alert summaries omit query text, variables, and evaluation history. Their `dataS
 | `POST /api/data-sources` | Admin | dataSourceSchema; save a source | [handler](../../server/api/data-sources/index.post.ts) |
 | `GET /api/notifications` | Signed-in | Snapshot/update with optional ?after=cursor | [handler](../../server/api/notifications/index.get.ts) |
 | `GET /api/notifications/stream` | Signed-in | SSE notifications events; optional ?after=cursor | [handler](../../server/api/notifications/stream.get.ts) |
-| `POST /api/queries` | Signed-in, all sources | querySchema; QueryResponse with default 50,000-row cap (configurable up to 250,000) | [handler](../../server/api/queries/index.post.ts) |
+| `POST /api/queries` | Signed-in, all sources | Unchanged query; negotiated progressive overview or raw Protobuf stream, bounded JSON compatibility | [handler](../../server/api/queries/index.post.ts) |
+| `GET /api/queries/results/:id` | Signed-in, snapshot owner | Lazy original-row pages, viewport detail or CSV from a completed temporary result; 410 on expiry | [handler](../../server/api/queries/results/[id].get.ts) |
 | `POST /api/alert-hooks/:id/test` | Admin | Verify Email/Telegram connection and access without sending notifications | [handler](../../server/api/alert-hooks/[id]/test.post.ts) |
 | `DELETE /api/alert-hooks/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/alert-hooks/[id].delete.ts) |
 | `PUT /api/alert-hooks/:id` | Admin | alertHookSchema; omitted password/botToken preserves saved credentials; type is immutable | [handler](../../server/api/alert-hooks/[id].put.ts) |
@@ -252,3 +253,5 @@ Session list items contain `id`, `createdAt`, `current`, and `userAgent`; there 
 ## Geographic sensor maps
 
 Sensor-map panels accept `mapMode` (`openstreetmap` or `image`), optional `mapViewport` (`latitude`, `longitude`, integer `zoom` 2–19), optional HTTP/HTTPS `mapTileUrl` containing `{z}/{x}/{y}` placeholders, and plain-text `mapTileCredit`. Geographic markers use paired `latitude` (−85 to 85) and `longitude` (−180 to 180), retaining separate image `x/y` percentages. OpenStreetMap mode requires coordinates for every saved marker; incomplete/out-of-range values and unsafe tile URLs fail normal dashboard validation. Existing image-map JSON remains supported. Options are stored in the existing dashboard JSON/revision structure; no new endpoint or SQL migration is required. See the [validated example](../examples/geographic-dashboard.json).
+
+Overview-stream `POST /api/queries` accepts optional `previousResultId` (a completed result UUID owned by the caller) for automatic rolling refresh. Incompatible or expired references fall back to full evaluation. The terminal overview includes `rolling.mode` (`incremental` or `full`), optional `fetchedFrom`, and `rebased`. These fields describe execution and do not change the stored query. Manual refresh omits the reference. See [query behavior](query-behavior.md#rolling-relative-windows).

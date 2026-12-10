@@ -69,7 +69,7 @@ Preview performs conversion/mapping without executing metric queries. Check and 
 
 ## QueryRequest and QueryResponse
 
-Request: `dataSourceId`, `query`, `range`; optional `from`, `to`, `variables`. Relative ranges: `5m`, `15m`, `30m`, `1h`, `6h`, `24h`, `7d`, `30d`. Absolute `from`/`to` must be supplied together, start before end, and span at most 366 days.
+Request: `dataSourceId`, `query`, `range`; optional `from`, `to`, and `variables`. Relative ranges: `5m`, `15m`, `30m`, `1h`, `6h`, `24h`, `7d`, `30d`. Absolute `from`/`to` must be supplied together, start before end, with no fixed maximum calendar span.
 
 Response:
 
@@ -83,7 +83,9 @@ Response:
 }
 ```
 
-`duration` is milliseconds. Cells are strings, numbers, booleans, or null. Influx integers unsafe to represent as JavaScript Number remain strings. Results default to 50,000 rows and can be configured up to 250,000; optional `rowLimit` reports the active per-query cap; alert evaluation treats truncation as an error.
+`duration` is milliseconds. Cells are strings, numbers, booleans, or null. Unsafe Influx integers remain strings. The JSON compatibility response defaults to 50,000 rows and can be configured up to 250,000; `rowLimit` reports the cap and `truncated` means incomplete data. Alerts reject truncation.
+
+The browser negotiates `Accept: application/vnd.observed.query.v1+protobuf` on this same endpoint. The [wire schema](../../shared/transport/query-stream.proto) defines versioned length-delimited batches, dictionary strings, double values and complete/error terminal records. That path has no total row/byte prefix cap; it enforces bounded records/batches and a 120-second deadline. Completion requires a matching row count. Fixed windows and functions are never rewritten. Read [streaming execution](query-behavior.md#exact-streaming-execution) for protocol, RAM budgets, rendering and compatibility limits.
 
 Dashboard refresh is `"auto"` or seconds: 0 means Off; other valid values are 5–86,400. Variable values are strings or arrays of strings, up to 500 values of up to 500 characters each.
 
@@ -152,3 +154,7 @@ Panel surface fields are optional: `style`, `opacity`, `background`, `secondary`
 The query-backed `sensor-map` visualization supports `mapMode` (`openstreetmap` or `image`), `mapViewport`, `mapTileUrl`, plain-text `mapTileCredit`, `imageSource`, `imageAlt`, `sensorMarkers` and `markerLabels`. Geographic markers require paired latitude/longitude within the supported Web Mercator extent; image plans retain their separate percentage coordinates. Existing image JSON remains supported. Each marker has a unique UUID, stable series identity, label, percentage `x`/`y` coordinates in [0,100] and optional shape. Up to 50 markers and 50 distinct series are supported; ordinary chart series retain their existing 24-series bound. Coordinates are relative to the contained image rather than its letterboxed container. Missing series display a dash. Image validation and upload limits match static image panels.
 
 Appearance and marker configuration reside in the existing dashboard JSONB document, including revision snapshots. No SQL schema migration is required. Collection summaries remain lightweight and exclude dashboard appearance/panels; details load through the existing detail endpoint. Native JSON import/export round trips all optional fields. Presets do not change query text, calibration, units, calculations or threshold values.
+
+Display query requests extend the normal query input with optional `previousResultId: UUID`. This is an owner-scoped temporary snapshot reference, not persisted panel configuration. Overview `series` may include `lastAt`, `lastNonNullAt`, and `numericLastAt` epoch milliseconds to combine exact cached block reductions correctly. Terminal `overview.rolling` contains `mode`, optional `fetchedFrom` and `rebased`. The original query request schema remains unchanged for alerts and stored panels.
+
+Display-query and stored-result time bounds must be supplied together, with `from < to`; invalid pairs return HTTP 422 before query execution. Stored-result page responses share the typed `QueryResultPage` contract (`columns`, `rows`, `duration`, `truncated`, optional `timeRange`, and `pagination.page/limit/total`). Query identities used in table/inspector selection are original query indices, not positions in a partial-success result array.

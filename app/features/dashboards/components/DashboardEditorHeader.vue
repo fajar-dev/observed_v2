@@ -10,11 +10,12 @@ const {
   editing,
   dirty,
   busy,
-  refreshKey,
+  refreshPanels,
   range,
   from,
   to,
   refreshOptions,
+  runtimeRefresh,
   editPanel,
   editSection,
   compactLayout,
@@ -196,10 +197,10 @@ const editItems = computed(() => [
         :aria-label="t('dashboards.refreshPanels')"
         color="neutral"
         variant="ghost"
-        @click="refreshKey++"
+        @click="refreshPanels"
       />
       <USelect
-        v-model="draft.refresh"
+        v-model="runtimeRefresh"
         :placeholder="t('dashboards.refreshInterval')"
         size="sm"
         :items="refreshOptions"

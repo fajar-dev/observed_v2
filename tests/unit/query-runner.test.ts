@@ -78,3 +78,28 @@ test('superseded and cancelled requests cannot overwrite the active query batch'
     failures: []
   })
 })
+
+test('rolling refresh references stay attached to their original query and manual runs omit them', async () => {
+  const seen: (string | undefined)[] = []
+  const runner = new QueryRunner(async (_input, _signal, _progress, previous) => {
+    seen.push(previous)
+
+    return response(1)
+  })
+  await runner.run([request('a'), request('b')], undefined, [
+    {
+      ...response(1),
+      queryIndex: 1,
+      overview: {
+        snapshotId: 'snapshot-b',
+        complete: true,
+        rowCount: 1,
+        series: []
+      }
+    }
+  ])
+  assert.deepEqual(seen, [undefined, 'snapshot-b'])
+  seen.length = 0
+  await runner.run([request('a'), request('b')])
+  assert.deepEqual(seen, [undefined, undefined])
+})

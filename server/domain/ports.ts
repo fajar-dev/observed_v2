@@ -1,3 +1,4 @@
+import type { QueryBatch } from '#shared/transport/query-stream'
 import type { VariableResolution, VariableResolutionInput } from '#shared/domain/variable'
 import type { DashboardDiagnostic, DashboardDefinition } from '#shared/domain/dashboard'
 import type { DataSource, DataSourceInput } from '#shared/domain/data-source'
@@ -8,7 +9,16 @@ export interface SecretVault {
   encrypt(value: string): string
   decrypt(value: string): string
 }
+export interface QueryExecutionContext {
+  interval: string
+}
 export interface QueryGateway {
+  stream?(
+    source: DataSourceInput,
+    input: Omit<QueryRequest, 'dataSourceId'>,
+    signal?: AbortSignal,
+    context?: QueryExecutionContext
+  ): AsyncIterable<QueryBatch>
   query(source: DataSourceInput, input: Omit<QueryRequest, 'dataSourceId'>): Promise<QueryResponse>
 }
 export interface DataSourceAccess {

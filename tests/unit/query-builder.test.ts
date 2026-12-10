@@ -33,12 +33,12 @@ test('InfluxQL builder quotes names and literals without replacing the time macr
   assert.ok(statement.includes('"host" = \'server\\\'one\''))
   assert.match(statement, /WHERE \$timeFilter/)
   assert.match(statement, /GROUP BY time\(\$__interval\)/)
-  assert.match(
+  assert.doesNotMatch(
     builder.build({
       ...selection,
       aggregation: 'raw'
     }),
-    /LIMIT 500$/
+    /LIMIT/
   )
   assert.equal(
     builder.build({

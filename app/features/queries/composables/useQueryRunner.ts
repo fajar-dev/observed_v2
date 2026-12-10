@@ -14,7 +14,13 @@ export function useQueryRunner() {
     loading.value = false
   }
 
-  async function run(inputs: QueryRequest[]) {
+  async function run(
+    inputs: QueryRequest[],
+    options: {
+      retainResults?: boolean
+      rolling?: boolean
+    } = {}
+  ) {
     if (signingOut.value) {
       cancel()
 
@@ -22,13 +28,40 @@ export function useQueryRunner() {
     }
 
     loading.value = inputs.length > 0
-    const batch = await runner.run(inputs)
+
+    if (!options.retainResults) {
+      results.value = []
+    }
+
+    const retained = options.retainResults
+      ? results.value.filter(result => result.overview?.complete !== false)
+      : []
+    failures.value = []
+    const batch = await runner.run(
+      inputs,
+      (value) => {
+        if (retained.some(result => result.queryIndex === value.queryIndex)) {
+          return
+        }
+
+        results.value = [
+          ...results.value.filter(item => item.queryIndex !== value.queryIndex),
+          value
+        ].sort((a, b) => (a.queryIndex ?? 0) - (b.queryIndex ?? 0))
+      },
+      options.rolling ? retained : undefined
+    )
 
     if (!batch) {
       return
     }
 
-    results.value = batch.results
+    results.value = [
+      ...batch.results,
+      ...retained.filter(
+        result => !batch.results.some(value => value.queryIndex === result.queryIndex)
+      )
+    ].sort((a, b) => (a.queryIndex ?? 0) - (b.queryIndex ?? 0))
     failures.value = batch.failures
     loading.value = false
   }

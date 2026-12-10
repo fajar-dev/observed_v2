@@ -2,7 +2,12 @@ import { LatestRequest } from '~/shared/application/latest-request'
 import type { QueryRequest, QueryResponse } from '#shared/domain/query'
 import type { QueryResult } from '../domain/query-result'
 
-type ExecuteQuery = (input: QueryRequest, signal: AbortSignal) => Promise<QueryResponse>
+type ExecuteQuery = (
+  input: QueryRequest,
+  signal: AbortSignal,
+  progress?: (value: QueryResponse) => void,
+  previousResultId?: string
+) => Promise<QueryResponse>
 export type QueryBatch = {
   results: QueryResult[]
   failures: string[]
@@ -22,9 +27,30 @@ export class QueryRunner {
     this.request.cancel()
   }
 
-  run(inputs: QueryRequest[]): Promise<QueryBatch | undefined> {
+  run(
+    inputs: QueryRequest[],
+    progress?: (value: QueryResult) => void,
+    previousResults?: QueryResult[]
+  ): Promise<QueryBatch | undefined> {
     return this.request.run(async (signal) => {
-      const responses = await Promise.allSettled(inputs.map(input => this.execute(input, signal)))
+      const responses = await Promise.allSettled(
+        inputs.map((input, queryIndex) =>
+          this.execute(
+            input,
+            signal,
+            (value) => {
+              if (!signal.aborted) {
+                progress?.({
+                  ...value,
+                  queryIndex,
+                  queryCount: inputs.length
+                })
+              }
+            },
+            previousResults?.find(result => result.queryIndex === queryIndex)?.overview?.snapshotId
+          )
+        )
+      )
 
       return {
         results: responses.flatMap((response, queryIndex) =>

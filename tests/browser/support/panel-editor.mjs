@@ -3,7 +3,13 @@ import { randomUUID } from 'node:crypto'
 import { baseUrl } from '../environment.mjs'
 import { state } from '../fixtures.mjs'
 
-export async function fixture(browser, definition, readings = [40, 70, 90], queryResult) {
+export async function fixture(
+  browser,
+  definition,
+  readings = [40, 70, 90],
+  queryResult,
+  configureContext
+) {
   let saved = structuredClone(definition)
   let queryCount = 0
   const context = await browser.newContext({
@@ -12,6 +18,7 @@ export async function fixture(browser, definition, readings = [40, 70, 90], quer
       height: 1100
     }
   })
+  await configureContext?.(context)
   const issues = []
   await context.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname

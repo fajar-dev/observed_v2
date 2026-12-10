@@ -25,10 +25,22 @@ export function useDashboardTimeState(
     resolved: resolvedVariables,
     refresh: refreshVariables
   } = useDashboardVariables(draft, variables, range, from, to)
-  const refreshKey = ref(0)
-  const refreshOptions = computed(() => refreshOptionsFor(draft.value.refresh))
+  const runtimeRefresh = ref<DashboardDefinition['refresh']>(0)
+  const refreshKey = ref<import('#shared/domain/dashboard-refresh').DashboardRefreshEvent>({
+    revision: 0,
+    mode: 'manual'
+  })
+
+  function refreshPanels() {
+    refreshKey.value = {
+      revision: refreshKey.value.revision + 1,
+      mode: 'manual'
+    }
+  }
+
+  const refreshOptions = computed(() => refreshOptionsFor(runtimeRefresh.value))
   const refreshSeconds = computed(() =>
-    dashboardRefreshSeconds(draft.value.refresh, {
+    dashboardRefreshSeconds(runtimeRefresh.value, {
       range: range.value,
       from: from.value,
       to: to.value
@@ -51,6 +63,7 @@ export function useDashboardTimeState(
   }
 
   function hydrateTime(saved: Dashboard) {
+    runtimeRefresh.value = saved.refresh ?? 0
     range.value = saved.range
     variables.value = Object.fromEntries(
       (saved.variables ?? []).map((variable) => {
@@ -126,7 +139,10 @@ export function useDashboardTimeState(
 
         const timer = setInterval(() => {
           if (!editing.value && document.visibilityState === 'visible') {
-            refreshKey.value++
+            refreshKey.value = {
+              revision: refreshKey.value.revision + 1,
+              mode: 'auto'
+            }
           }
         }, seconds * 1000)
         cleanup(() => clearInterval(timer))
@@ -145,7 +161,9 @@ export function useDashboardTimeState(
     resolvedVariables,
     refreshVariables,
     refreshKey,
+    refreshPanels,
     refreshOptions,
+    runtimeRefresh,
     selectVariable,
     hydrateTime
   }

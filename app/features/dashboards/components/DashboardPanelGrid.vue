@@ -14,7 +14,7 @@ const props = defineProps<{
   sections?: import('#shared/domain/dashboard').DashboardSection[]
   sectionId?: string | null
   variables?: import('#shared/domain/variable').VariableValues
-  refresh: number
+  refresh: import('#shared/domain/dashboard-refresh').DashboardRefreshEvent
 }>()
 const emit = defineEmits<{
   layout: [
