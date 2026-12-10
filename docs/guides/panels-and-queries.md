@@ -222,3 +222,10 @@ All series-color controls live in **Colors and thresholds**. With **Palette**, c
 Pie is no longer a supported visualization. Native/Grafana JSON imports convert Pie to Bar with a warning. Previously saved local Pie panels and revision snapshots were converted before the clean database baseline was adopted. Panel identifiers, queries, options, and grid coordinates are preserved.
 
 Query inspector uses raw source values in its Data tab. It preserves small decimals and large integer strings without applying panel decimal settings, units, value mappings or renamed fields. JSON retains the underlying results. CSV retains numeric readings and exact integer strings, quotes embedded commas/quotes, and prefixes formula-like text cells and column names with an apostrophe for spreadsheet safety. Inspector actions use the same label in panel menus and the editor; settings and inspector drawers use title-only headers consistent with other form overlays.
+
+
+## Large query results
+
+Your explicit query interval and aggregation are preserved. The application streams results and simplifies only chart drawing while retaining original values. Shift + scroll zooms line/area charts into retained detail; Reset zoom restores the range. Inspector Data provides all rows through pages, and JSON shows a bounded preview. See [query behavior](../reference/query-behavior.md#exact-streaming-execution) for capacity and completeness guarantees.
+
+Automatic refresh advances eligible relative-range charts using a rolling cache: new readings replace the moving tail and old readings leave the selected range. The previous complete chart remains visible during refresh. Query text and authored aggregation stay unchanged. Manual Refresh reloads the full result; fixed From/To ranges remain fixed. See [query behavior](../reference/query-behavior.md#rolling-relative-windows) for supported queries and historical corrections.

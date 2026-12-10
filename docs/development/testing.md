@@ -20,7 +20,7 @@ Lint covers semantic UI and Tailwind rules. Typecheck verifies Nuxt/TypeScript c
 
 The architecture audit enumerates source files through Node's filesystem API and does not require ripgrep or another system search utility on CI runners.
 
-The architecture check also rejects direct framework, HTTP, database and provider-adapter package imports in shared contracts and domain/application modules. Metric geometry tests cover irregular sensor intervals, empty/flat readings, retained peaks in large sparklines and bounded gauge tracks. Browser visualization tests cover the composed table, metric and chart renderers, including original-row virtual scrolling and raw inspector precision.
+The architecture check also rejects direct framework, HTTP, database and provider-adapter package imports in shared contracts and domain/application modules. Metric geometry tests cover irregular sensor intervals, empty/flat readings, retained peaks in large sparklines and bounded gauge tracks. Browser visualization tests cover the composed table, metric and chart renderers, including original-row result paging and raw inspector precision.
 
 The live notification regression deliberately delays the sign-out response after server-side revocation. Streams and history requests must stop before revocation without background 401 responses or session-refresh attempts; pop-ups remain absent after sign-out. Authentication fixtures also verify that a failed sign-out retains the account and permits retry.
 
@@ -145,7 +145,7 @@ The Swagger browser test opens public `/swagger` at desktop/mobile sizes, checks
 
 ## Large query regressions
 
-Query capacity tests cover configurable row/byte/time budgets, complete results beyond 5,000 rows, exact-limit versus truncated results in Flux/InfluxQL, peak-preserving render sampling, and raw metric reducers at 250,000 samples. The browser suite renders 50,000 original rows on desktop/mobile, checks bounded SVG geometry, and scrolls a virtualized table to its final row.
+Query capacity tests cover configurable row/byte/time budgets, complete results beyond 5,000 rows, exact-limit versus truncated results in Flux/InfluxQL, peak-preserving render sampling, and raw metric reducers at 250,000 samples. The browser suite renders 50,000 original rows on desktop/mobile, checks Canvas rendering, and pages through the original table to its final row.
 
 ## Shared request coordination
 
@@ -190,3 +190,25 @@ Activity-history regressions verify allowlisted metadata and credential exclusio
 
 
 Geographic map regressions use mocked tiles rather than requesting public OSM infrastructure. They verify default/legacy modes, coordinate and tile URL validation, safe attribution, click/drag placement, incomplete-marker feedback, saved viewport, reload, live reading updates, view-mode immutability and 320-pixel bounds. PostgreSQL restart/revision tests retain both image and geographic configurations. Leaflet and Vue Leaflet license notices remain in their generated browser chunks.
+
+
+Sensor-performance coverage verifies transferable numeric buffers, retained peaks and original-sample reductions, bounded/coalesced Worker scheduling, disposal, request cancellation, cache expiry/invalidation/size limits/overload, dual-axis signed stacks and gzip negotiation with decoded JSON equality. Browser checks use synthetic results and native Canvas instrumentation for clipping, small-value labels and crowded stroke width; snapshot checks verify Canvas survives PNG/SVG exports. These are functional regressions, not a 24/7 soak test or a production InfluxDB throughput benchmark.
+
+
+Chart interaction regressions move the pointer away from thin strokes to verify plot-wide tooltips for line/area/bar in both modes. Lifecycle tests cover initially hidden containers, Worker message deserialization failures, and a visible recoverable error for malformed chart results followed by a successful reload. Tooltip unit coverage retains small readings, zero, item timestamps, absent readings and independent signed-stack axes.
+
+
+Cold development navigation must include the chart/editor/Leaflet dependencies in Vite prebundling. The explicit dependency list prevents late optimizer discoveries from invalidating dynamic dashboard imports with HTTP 504 Outdated Optimize Dep. Verify the tooltip regression on both a built server and a freshly started development server, without suppressing console failures.
+
+
+
+Streaming query regressions cover protobuf fidelity (double, null, absent, unsafe-integer strings and nanosecond timestamps), every-byte frame boundaries, malformed/truncated/late-error streams, original 500 ms Flux execution beyond 32 MiB, chunked InfluxQL, binary row storage, complete-only RAM caching, cancellation, bounded queues, Worker decoding and peak-preserving full-result statistics. The JSON compatibility path and internal alert guards retain separate tests. Browser coverage uses simulated InfluxDB and synthetic protobuf responses; it is not a production throughput or 24/7 soak benchmark.
+
+
+Progressive display regressions cover bounded overview rows with exact extrema/reductions, private disk snapshots, complete-only ownership, paging across block boundaries, TTL/quota eviction, cancellation cleanup and CSV fidelity. Run the live browser flow only against a disposable server/database: set `PROGRESSIVE_TEST_DATABASE_URL` to its `_test` database URL and `BROWSER_BASE_URL` to its application URL, then run `node --test tests/browser/progressive-query.test.mjs`. The test creates synthetic accounts, dashboards and a local delayed InfluxDB server, verifies a chart before completion, skips busy five-second refresh ticks and checks lazy inspector/viewport reads without another source query. It must not run against an active installation. Dashboard refresh tests now verify that toolbar selection is view-only and Default refresh persists through Settings.
+
+`rolling-query.test.ts` compares rolling exact rows and reductions with a fresh full-window result for every relative range, checks both Flux and InfluxQL boundary timestamps, shared-block lifetime, cache isolation/invalidation, fixed ranges and periodic reconciliation. Live rolling browser coverage uses an isolated `_test` database and a synthetic local Influx endpoint; it verifies incremental request bounds and retained chart state without touching active monitoring data.
+
+Rolling waveform regressions compare selected timestamp/value rows and packed chart Worker coordinates with manual refresh at exactly the same window for 5m, 6h and 30d. Fixtures include several oscillations per disk block, equal-valued extrema and irregular peaks, exercising both summary reuse and original-row decoding. The live rolling browser test compares decoded terminal drawing rows against an explicit full refresh at the same bounds and checks that zoom persists.
+
+Architecture checks include dynamic and type-only imports, reject Node file/network adapters and direct HTTP calls in protected business layers, and keep pure crypto helpers allowed. Query audit regressions verify queue limits for cache-bypassing reads, provider-conflict propagation without hidden retries, paired/ordered time input validation, and stable stored-table/inspector query selection after an earlier query recovers.

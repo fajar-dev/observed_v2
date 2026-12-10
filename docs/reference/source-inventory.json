@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 414,
+  "runtimeModules": 442,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -278,7 +278,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardEditorHeader.vue",
-      "lines": 210,
+      "lines": 211,
       "reachable": true
     },
     {
@@ -298,7 +298,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 311,
+      "lines": 328,
       "reachable": true
     },
     {
@@ -313,7 +313,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardSettingsDrawer.vue",
-      "lines": 200,
+      "lines": 211,
       "reachable": true
     },
     {
@@ -333,7 +333,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardEditor.ts",
-      "lines": 307,
+      "lines": 311,
       "reachable": true
     },
     {
@@ -378,7 +378,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardTimeState.ts",
-      "lines": 152,
+      "lines": 170,
       "reachable": true
     },
     {
@@ -682,13 +682,23 @@
       "reachable": true
     },
     {
+      "path": "app/features/queries/application/chart-data.ts",
+      "lines": 327,
+      "reachable": true
+    },
+    {
       "path": "app/features/queries/application/query-runner.ts",
-      "lines": 51,
+      "lines": 77,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/application/query-scheduler.ts",
+      "lines": 60,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryChart.vue",
-      "lines": 231,
+      "lines": 363,
       "reachable": true
     },
     {
@@ -703,22 +713,27 @@
     },
     {
       "path": "app/features/queries/components/QueryInspector.vue",
-      "lines": 112,
+      "lines": 193,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryResultTable.vue",
-      "lines": 123,
+      "lines": 185,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryStatistics.vue",
-      "lines": 124,
+      "lines": 140,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/components/QueryStoredTable.vue",
+      "lines": 67,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryVisualization.vue",
-      "lines": 127,
+      "lines": 267,
       "reachable": true
     },
     {
@@ -728,7 +743,12 @@
     },
     {
       "path": "app/features/queries/components/TimeRangePicker.vue",
-      "lines": 142,
+      "lines": 136,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/composables/useChartData.ts",
+      "lines": 76,
       "reachable": true
     },
     {
@@ -738,12 +758,22 @@
     },
     {
       "path": "app/features/queries/composables/useQueryExecution.ts",
-      "lines": 12,
+      "lines": 33,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/composables/useQueryResultSelection.ts",
+      "lines": 34,
       "reachable": true
     },
     {
       "path": "app/features/queries/composables/useQueryRunner.ts",
-      "lines": 54,
+      "lines": 87,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/composables/useStoredQueryPage.ts",
+      "lines": 70,
       "reachable": true
     },
     {
@@ -763,17 +793,32 @@
     },
     {
       "path": "app/features/queries/domain/time-series.ts",
-      "lines": 314,
+      "lines": 368,
       "reachable": true
     },
     {
-      "path": "app/features/queries/utils/chart-curves.ts",
-      "lines": 39,
+      "path": "app/features/queries/infrastructure/chart-worker-pool.ts",
+      "lines": 162,
       "reachable": true
     },
     {
-      "path": "app/features/queries/utils/chart-definition.ts",
-      "lines": 285,
+      "path": "app/features/queries/infrastructure/query-stream-decoder.ts",
+      "lines": 104,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/infrastructure/read-query-stream.ts",
+      "lines": 179,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/utils/canvas-chart-options.ts",
+      "lines": 248,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/utils/chart-domain.ts",
+      "lines": 92,
       "reachable": true
     },
     {
@@ -787,8 +832,23 @@
       "reachable": true
     },
     {
+      "path": "app/features/queries/utils/chart-tooltip.ts",
+      "lines": 57,
+      "reachable": true
+    },
+    {
       "path": "app/features/queries/utils/metric-geometry.ts",
       "lines": 39,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/workers/chart-data.worker.ts",
+      "lines": 11,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/workers/query-stream.worker.ts",
+      "lines": 30,
       "reachable": true
     },
     {
@@ -888,7 +948,7 @@
     },
     {
       "path": "app/plugins/application-api.client.ts",
-      "lines": 36,
+      "lines": 51,
       "reachable": true
     },
     {
@@ -1083,7 +1143,7 @@
     },
     {
       "path": "app/shared/http/application-api.ts",
-      "lines": 67,
+      "lines": 68,
       "reachable": true
     },
     {
@@ -1433,7 +1493,12 @@
     },
     {
       "path": "server/api/queries/index.post.ts",
-      "lines": 8,
+      "lines": 34,
+      "reachable": true
+    },
+    {
+      "path": "server/api/queries/results/[id].get.ts",
+      "lines": 25,
       "reachable": true
     },
     {
@@ -1463,7 +1528,7 @@
     },
     {
       "path": "server/bootstrap/application.ts",
-      "lines": 130,
+      "lines": 143,
       "reachable": true
     },
     {
@@ -1503,7 +1568,7 @@
     },
     {
       "path": "server/domain/application-error.ts",
-      "lines": 23,
+      "lines": 27,
       "reachable": true
     },
     {
@@ -1513,7 +1578,12 @@
     },
     {
       "path": "server/domain/ports.ts",
-      "lines": 60,
+      "lines": 70,
+      "reachable": true
+    },
+    {
+      "path": "server/domain/query-result-store.ts",
+      "lines": 25,
       "reachable": true
     },
     {
@@ -1748,7 +1818,7 @@
     },
     {
       "path": "server/features/data-sources/application/data-source.service.ts",
-      "lines": 117,
+      "lines": 202,
       "reachable": true
     },
     {
@@ -1772,6 +1842,21 @@
       "reachable": true
     },
     {
+      "path": "server/features/queries/application/display-query-coordinator.ts",
+      "lines": 160,
+      "reachable": true
+    },
+    {
+      "path": "server/features/queries/application/query-presentation.service.ts",
+      "lines": 373,
+      "reachable": true
+    },
+    {
+      "path": "server/features/queries/application/query-stream-cache.ts",
+      "lines": 175,
+      "reachable": true
+    },
+    {
       "path": "server/features/queries/application/variable-resolver.ts",
       "lines": 193,
       "reachable": true
@@ -1782,13 +1867,28 @@
       "reachable": true
     },
     {
+      "path": "server/features/queries/domain/rolling-query.ts",
+      "lines": 299,
+      "reachable": true
+    },
+    {
+      "path": "server/features/queries/domain/rolling-window.ts",
+      "lines": 85,
+      "reachable": true
+    },
+    {
+      "path": "server/features/queries/infrastructure/disk-query-result-store.ts",
+      "lines": 459,
+      "reachable": true
+    },
+    {
       "path": "server/features/queries/infrastructure/influx-client.ts",
-      "lines": 272,
+      "lines": 518,
       "reachable": true
     },
     {
       "path": "server/http/access-policy.ts",
-      "lines": 113,
+      "lines": 117,
       "reachable": true
     },
     {
@@ -1809,6 +1909,21 @@
     {
       "path": "server/http/event-stream.ts",
       "lines": 88,
+      "reachable": true
+    },
+    {
+      "path": "server/http/query-response.ts",
+      "lines": 60,
+      "reachable": true
+    },
+    {
+      "path": "server/http/query-result-response.ts",
+      "lines": 58,
+      "reachable": true
+    },
+    {
+      "path": "server/http/query-stream-response.ts",
+      "lines": 77,
       "reachable": true
     },
     {
@@ -1927,8 +2042,13 @@
       "reachable": true
     },
     {
+      "path": "server/platform/http/remote-stream.ts",
+      "lines": 86,
+      "reachable": true
+    },
+    {
       "path": "server/platform/http/remote-transport.ts",
-      "lines": 100,
+      "lines": 101,
       "reachable": true
     },
     {
@@ -1988,7 +2108,7 @@
     },
     {
       "path": "shared/config/query-limits.ts",
-      "lines": 12,
+      "lines": 25,
       "reachable": true
     },
     {
@@ -2033,7 +2153,7 @@
     },
     {
       "path": "shared/domain/dashboard-refresh.ts",
-      "lines": 100,
+      "lines": 105,
       "reachable": true
     },
     {
@@ -2073,12 +2193,17 @@
     },
     {
       "path": "shared/domain/query-builder.ts",
-      "lines": 75,
+      "lines": 77,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/query-overview.ts",
+      "lines": 49,
       "reachable": true
     },
     {
       "path": "shared/domain/query.ts",
-      "lines": 85,
+      "lines": 132,
       "reachable": true
     },
     {
@@ -2094,6 +2219,21 @@
     {
       "path": "shared/domain/variable.ts",
       "lines": 69,
+      "reachable": true
+    },
+    {
+      "path": "shared/transport/query-rows.ts",
+      "lines": 71,
+      "reachable": true
+    },
+    {
+      "path": "shared/transport/query-stream.proto",
+      "lines": 29,
+      "reachable": null
+    },
+    {
+      "path": "shared/transport/query-stream.ts",
+      "lines": 306,
       "reachable": true
     },
     {
@@ -2158,7 +2298,12 @@
     },
     {
       "path": "shared/utils/query-interpolation.ts",
-      "lines": 228,
+      "lines": 224,
+      "reachable": true
+    },
+    {
+      "path": "shared/utils/query-overview.ts",
+      "lines": 324,
       "reachable": true
     },
     {

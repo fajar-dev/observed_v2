@@ -6,7 +6,7 @@
 
 *Example screen using demonstration data. Available actions depend on your role. Select the image to open it at full size.*
 
-The toolbar shows the title/description, time range, manual refresh, and refresh interval. Variables appear in the dashboard content below the toolbar. Time ranges can be relative or absolute; absolute ranges need valid start/end times and cannot exceed 366 days.
+The toolbar shows the title/description, time range, manual refresh, and refresh interval. Variables appear in the dashboard content below the toolbar. Time ranges can be relative or absolute; absolute ranges need valid start/end times and have no fixed calendar-span limit. Supported sensor queries adapt their display interval automatically; narrow the range for finer detail.
 
 Use panel menu → **Query inspector** to examine query results. **Check panel data** in the dashboard menu diagnoses variables and panels, distinguishing ready data, empty results, errors, and missing configuration.
 
@@ -144,3 +144,5 @@ Open **Dashboard settings → Appearance** while editing. Choose one of 12 theme
 **Default panel appearance** controls cards across the dashboard. Individual panel overrides take precedence. Switching themes retains panel-specific choices; **Reset dashboard design** returns dashboard defaults to Follow app. Theme changes are part of the draft until the dashboard is saved. They also apply in kiosk and are included in native JSON export/import, image snapshots and dashboard revisions. They do not change the application's global Appearance preference.
 
 Overview lists up to four dashboards in the order you last opened them successfully. Visit history is saved for your account in this browser and survives reloads and sign-in. New tabs share the history; other accounts have separate lists. Deleted dashboards are skipped. The list is filled to four entries with the newest-created unvisited dashboards, without duplicates. Without visit history, all entries use creation order. Clearing browser storage clears this history; it does not change dashboard data.
+
+Automatic refresh advances eligible relative-range charts using a rolling cache: new readings replace the moving tail and old readings leave the selected range. The previous complete chart remains visible during refresh. Query text and authored aggregation stay unchanged. Manual Refresh reloads the full result; fixed From/To ranges remain fixed. See [query behavior](../reference/query-behavior.md#rolling-relative-windows) for supported queries and historical corrections.

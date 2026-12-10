@@ -2,6 +2,22 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-10 (Exact sensor queries and rolling dashboards)
+
+- Preserve authored Flux/InfluxQL text, aggregation functions, explicit intervals, filters and limits; remove automatic resolution rewriting and coarser retries.
+- Stream upstream CSV/chunked JSON into versioned Protobuf batches with gzip, backpressure, cancellation, record/deadline guards and validated completion/error frames.
+- Prepare sensor charts in bounded Workers and draw with Canvas while preserving original-value reductions, peaks, tooltips, dual axes, legends and snapshot exports.
+- Display progressive overview snapshots before query completion and retain exact rows in private, bounded temporary storage. Load inspector/table pages, viewport detail and CSV only when requested, without rerunning InfluxDB.
+- Advance all relative ranges with rolling snapshots, overlapping tail reads and repaired aggregate boundaries. Reuse immutable interior blocks and reconcile older corrections periodically.
+- Select the same waveform samples for rolling and manual refresh at identical time bounds; preserve zoom and load detail from the newest completed snapshot.
+- Skip busy automatic refresh ticks, preserve complete results on refresh failure, and add Default refresh in dashboard Settings with Off for new dashboards. Toolbar selection remains view-only.
+- Keep cache-bypassing streams inside the shared server admission queue; retain only complete small results in the independent short-lived RAM cache. No Redis or SQL migration is required.
+- Separate pure rolling-window planning, validated source execution and stored-result HTTP handling; centralize retention limits and restrict fallback to cache-specific failures.
+- Share lazy paging and original Query A/B/C selection across table and inspector views, including partial failure and recovery; validate paired/ordered time bounds before execution.
+- Strengthen architecture checks for type-only imports, Node I/O dependencies and direct HTTP access in business layers. Update query contracts, English/Indonesian messages, guides, troubleshooting and regression coverage.
+
+Tracked in [issue #34](https://github.com/fajar-dev/observed_v2/issues/34). Target-hardware throughput and a 24/7 soak remain separate operational validation.
+
 ## Unreleased — 2026-12-08 (OpenStreetMap sensor maps)
 
 - Integrated `@nuxtjs/leaflet` with a dedicated geographic renderer and shared sensor-reading bindings.

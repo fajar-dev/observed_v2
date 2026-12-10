@@ -108,7 +108,7 @@ Search, filters, sorting, and page size operate together. Changing them returns 
 
 ![Absolute time selection with the application date/time picker](../assets/screenshots/time-range-picker.png)
 
-The application time zone is configured by the administrator. Check the zone displayed by the picker before comparing events with another system. Absolute ranges cannot exceed 366 days.
+The application time zone is configured by the administrator. Check the zone displayed by the picker before comparing events with another system. Absolute ranges have no fixed calendar-span limit. The query interval remains exactly as authored. Chart drawing can simplify large results while retaining original values; Shift + scroll inspects finer line/area detail, and Reset zoom restores the view. Query inspector provides original data through pages.
 
 Dashboard refresh pauses during editing or while the tab is hidden. A chart that was drawn earlier can remain visible; inspect timestamps before calling its values current. Server alert checks are independent of an open dashboard.
 
@@ -403,3 +403,5 @@ Open **Settings → Activity log** to inspect who accessed or changed applicatio
 - [Users and roles](users-and-roles.md), [Authentication and Profile](authentication.md)
 - [InfluxDB sources](../settings/data-sources.md), [Alert Hooks](../settings/alert-hooks.md)
 - [Troubleshooting](troubleshooting.md), [Glossary](glossary.md)
+
+Automatic refresh advances eligible relative-range charts using a rolling cache: new readings replace the moving tail and old readings leave the selected range. The previous complete chart remains visible during refresh. Query text and authored aggregation stay unchanged. Manual Refresh reloads the full result; fixed From/To ranges remain fixed. See [query behavior](../reference/query-behavior.md#rolling-relative-windows) for supported queries and historical corrections.

@@ -15,7 +15,7 @@
 | Dashboard `No data` | Check time/timestamps, bucket, measurement, fields/tags, source mapping, variables, and query language. Use Check panel data and the inspector. |
 | Imported dashboard differs | Read warnings. Some Grafana plugins/transformations are unsupported; adjust queries and appearance manually. |
 | Clipped chart/legend/table | Increase panel height/width, shorten labels, reposition legends, reduce series, and check local scrolling. Reproduce bugs with sanitized fixtures. |
-| Truncated data | The configured row cap was exceeded (50,000 by default): filter/aggregate, narrow the range, or raise query capacity within the documented bounds. Alert evaluation treats truncation as an error. |
+| Truncated or oversized data | The browser uses exact protobuf streaming; a missing completion frame or late error fails the query instead of displaying a successful prefix. Check proxy buffering/timeouts and the upstream engine. The 256 MiB browser encoded-input budget and 120-second upstream deadline fail clearly without rewriting the query. JSON/internal clients retain configured row/byte caps; alert evaluation rejects partial readings. Narrow the range or explicitly edit aggregation when appropriate. |
 | Dashboard save conflict 409 | A newer revision exists. Preserve a separate draft if needed, reload, and merge changes. |
 | Source/Alert Hook cannot be deleted | Remove dashboard/alert references first. |
 | Alert not firing | Check enabled state, numeric field, threshold units, reducer, pending period, interval, query, and server time. |
