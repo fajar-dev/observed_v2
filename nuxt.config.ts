@@ -4,6 +4,14 @@ import { product } from './shared/config/product'
 
 const bundledLicenses = [
   {
+    name: 'echarts',
+    files: ['LICENSE', 'NOTICE']
+  },
+  {
+    name: 'zrender',
+    files: ['LICENSE']
+  },
+  {
     name: 'html-to-image',
     files: ['LICENSE']
   },
@@ -193,13 +201,50 @@ export default defineNuxtConfig({
         }
       }
     ],
-    optimizeDeps: { include: ['beautiful-mermaid > elkjs/lib/elk.bundled.js'] },
+    optimizeDeps: {
+      include: [
+        '@codemirror/lang-json',
+        '@codemirror/lang-sql',
+        '@codemirror/language',
+        '@codemirror/state',
+        '@codemirror/view',
+        '@lezer/highlight',
+        'codemirror',
+        'echarts/charts',
+        'echarts/components',
+        'echarts/core',
+        'protobufjs/minimal.js',
+        'echarts/renderers',
+        'gridstack',
+        'html-to-image',
+        'zod',
+        'leaflet',
+        '@vue-leaflet/vue-leaflet',
+        'swagger-ui-dist/swagger-ui-bundle.js',
+        'beautiful-mermaid > elkjs/lib/elk.bundled.js'
+      ]
+    },
     build: {
       chunkSizeWarningLimit: 2000,
       rolldownOptions: {
         output: {
           codeSplitting: {
             groups: [
+              {
+                name: 'documentation-reference-content',
+                test: /\/docs\/(reference|development)\/.*\?raw/,
+                priority: 100
+              },
+              {
+                name: 'chart-canvas-vendor',
+                test: /node_modules\/zrender\//,
+                priority: 100
+              },
+              {
+                name: 'chart-engine-vendor',
+                test: /node_modules\/echarts\//,
+                priority: 90
+              },
               {
                 name: 'ui-selection-vendor',
                 test: /node_modules\/reka-ui\/dist\/(Combobox|Listbox|Select)\//,

@@ -1,3 +1,4 @@
+import { sensorKey } from '#shared/domain/query-overview'
 import type { QueryResult } from './query-result'
 import type { Cell, QueryResponse } from '#shared/domain/query'
 import type { PanelOptions } from '#shared/domain/panel'
@@ -16,6 +17,8 @@ export const chartPalette = [
 ]
 
 export interface TimeSeries {
+  lastValue?: Cell
+  lastNonNullValue?: Cell
   id?: string
   label: string
   field?: string
@@ -23,6 +26,7 @@ export interface TimeSeries {
     x: number
     y: number
   }[]
+  statistics?: Record<PanelOptions['reducer'], number>
   samples?: {
     x: number
     value: Cell
@@ -30,6 +34,14 @@ export interface TimeSeries {
 }
 
 export function transformResults(results: QueryResponse[], options: PanelOptions): QueryResponse[] {
+  if (
+    !options.hiddenFields.length
+    && !Object.keys(options.renameFields ?? {}).length
+    && !options.fieldOrder?.length
+  ) {
+    return results
+  }
+
   const hidden = new Set(options.hiddenFields)
   const order = (options.fieldOrder ?? []).map(
     key => dictionaryValue(options.renameFields, key) || key
@@ -37,6 +49,28 @@ export function transformResults(results: QueryResponse[], options: PanelOptions
 
   return results.map(result => ({
     ...result,
+    overview: result.overview
+      ? {
+          ...result.overview,
+          series: result.overview.series
+            .filter(item => !hidden.has(item.field))
+            .map((item) => {
+              const row = Object.fromEntries(
+                Object.entries(item.row)
+                  .filter(([key]) => !hidden.has(key))
+                  .map(([key, value]) => [dictionaryValue(options.renameFields, key) || key, value])
+              )
+              const field = dictionaryValue(options.renameFields, item.field) || item.field
+
+              return {
+                ...item,
+                row,
+                field,
+                key: sensorKey(row, field)
+              }
+            })
+        }
+      : undefined,
     columns: result.columns
       .filter(column => !hidden.has(column))
       .map(column => dictionaryValue(options.renameFields, column) || column)
@@ -68,6 +102,16 @@ function buildSeries(
   metadataOnly = false
 ): TimeSeries[] {
   const groups = new Map<string, TimeSeries>()
+  const metadata = new Set([
+    '_time',
+    'time',
+    '_field',
+    '_measurement',
+    'result',
+    'table',
+    '_start',
+    '_stop'
+  ])
   results.forEach((result, resultIndex) =>
     result.rows.forEach((row, index) => {
       const queryIndex = result.queryIndex ?? resultIndex
@@ -79,16 +123,6 @@ function buildSeries(
         return
       }
 
-      const metadata = new Set([
-        '_time',
-        'time',
-        '_field',
-        '_measurement',
-        'result',
-        'table',
-        '_start',
-        '_stop'
-      ])
       let entries = Object.entries(row).filter(
         ([key, value]) =>
           !metadata.has(key)
@@ -148,7 +182,15 @@ function buildSeries(
             .replaceAll('${__field.name}', String(row._field ?? key)) || identity
 
         if (!groups.has(identity) && groups.size < limit) {
+          const summary = result.overview?.series.find(item => item.key === sensorKey(row, key))
           groups.set(identity, {
+            ...(summary
+              ? {
+                  statistics: summary.statistics,
+                  lastValue: summary.lastValue,
+                  lastNonNullValue: summary.lastNonNullValue
+                }
+              : {}),
             id: identity,
             label,
             field: String(row._field ?? key),
@@ -215,6 +257,14 @@ export function toSensorMapSeries(
 }
 
 export function reduceDisplayValue(series: TimeSeries, reducer: PanelOptions['reducer']): Cell {
+  if (reducer === 'last' && Object.hasOwn(series, 'lastValue')) {
+    return series.lastValue ?? null
+  }
+
+  if (reducer === 'lastNotNull' && Object.hasOwn(series, 'lastNonNullValue')) {
+    return series.lastNonNullValue ?? null
+  }
+
   if (reducer === 'last' && series.samples) {
     return series.samples.at(-1)?.value ?? null
   }
@@ -223,7 +273,7 @@ export function reduceDisplayValue(series: TimeSeries, reducer: PanelOptions['re
     return series.samples.findLast(sample => sample.value !== null)?.value ?? null
   }
 
-  if (reducer !== 'count' && !series.points.length) {
+  if (reducer !== 'count' && !series.points.length && !series.statistics?.count) {
     return null
   }
 
@@ -231,6 +281,10 @@ export function reduceDisplayValue(series: TimeSeries, reducer: PanelOptions['re
 }
 
 export function reduceValues(series: TimeSeries, reducer: PanelOptions['reducer']) {
+  if (series.statistics) {
+    return series.statistics[reducer]
+  }
+
   const values = series.points.map(point => point.y)
 
   if (!values.length) {

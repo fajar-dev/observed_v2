@@ -3,10 +3,25 @@ import { SessionRenewal } from '~/shared/http/session-renewal'
 
 export default defineNuxtPlugin<{ applicationApi: ApplicationApi }>((app) => {
   let expiring: Promise<void> | undefined
-  const fetcher = <T>(
+  const fetcher = async <T>(
     path: string,
     options?: import('~/shared/http/application-api').RequestOptions
-  ) => $fetch<T>(path, options) as Promise<T>
+  ): Promise<T> => {
+    if (options?.responseType === 'stream') {
+      const response = await $fetch.raw(path, options)
+
+      if (response._data) {
+        Object.defineProperty(response._data, 'queryContentType', {
+          value: response.headers.get('content-type') ?? ''
+        })
+      }
+
+      return response._data as T
+    }
+
+    return $fetch<T>(path, options) as Promise<T>
+  }
+
   const renewal = new SessionRenewal(fetcher, async (action) => {
     await (import.meta.client && navigator.locks
       ? navigator.locks.request('observe-refresh', action)

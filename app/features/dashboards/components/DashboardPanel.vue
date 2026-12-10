@@ -21,7 +21,7 @@ const props = defineProps<{
   from?: string
   to?: string
   variables?: import('#shared/domain/variable').VariableValues
-  refresh: number
+  refresh: import('#shared/domain/dashboard-refresh').DashboardRefreshEvent
   editing: boolean
   kiosk?: boolean
 }>()
@@ -155,7 +155,7 @@ const menu = computed(() => [
     : [])
 ])
 
-function load() {
+function load(retainResults = false, rolling = false) {
   const dataSourceId = effectiveSourceId.value
   const inputs =
     configurationIssue.value || !panelUsesQueries(props.panel.type)
@@ -169,7 +169,10 @@ function load() {
           query
         }))
 
-  return run(inputs)
+  return run(inputs, {
+    retainResults,
+    rolling
+  })
 }
 
 onMounted(() =>
@@ -181,15 +184,22 @@ onMounted(() =>
       props.range,
       props.from,
       props.to,
-      props.variables,
-      props.refresh
+      props.variables
     ],
-    load,
+    () => load(),
     {
       immediate: true,
       deep: true
     }
   )
+)
+watch(
+  () => props.refresh,
+  () => {
+    if (props.refresh.mode === 'manual' || !loading.value) {
+      void load(true, props.refresh.mode === 'auto')
+    }
+  }
 )
 useErrorToast(() => failures.value.join(' · '), props.panel.title + t('dashboards.queryFailed'))
 </script>
@@ -289,7 +299,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + t('dashboar
           color="neutral"
           variant="ghost"
           :loading="loading"
-          @click="load"
+          @click="load()"
         />
         <UButton
           v-if="configurationIssue && !kiosk && canWrite"
@@ -301,6 +311,13 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + t('dashboar
           @click="emit('edit')"
         />
       </div>
+      <p
+        v-if="failures.length && results.length"
+        role="status"
+        class="mt-space-xs text-xs text-warning"
+      >
+        {{ t('queries.refreshFailedShowingPreviousResult') }}
+      </p>
       <QueryInspector
         v-model:open="inspector"
         :results="results"

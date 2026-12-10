@@ -53,12 +53,6 @@ function absolute() {
     return
   }
 
-  if (last - first > 366 * 86400_000) {
-    error.value = t('queries.chooseARangeWithin366Days')
-
-    return
-  }
-
   from.value = new Date(first).toISOString()
   to.value = new Date(last).toISOString()
   open.value = false

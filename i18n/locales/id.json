@@ -653,7 +653,9 @@
     "noSensorFilters": "Belum ada variabel",
     "sensorFiltersEmptyHelp": "Tambahkan variabel saat panel membutuhkan pemilih sensor atau struktur bersama.",
     "selectVariable": "Pilih {name}",
-    "enterVariable": "Masukkan {name}"
+    "enterVariable": "Masukkan {name}",
+    "defaultRefresh": "Refresh default",
+    "defaultRefreshHelp": "Interval refresh awal saat dashboard dibuka. Default Off. Perubahan toolbar hanya berlaku pada tampilan saat ini."
   },
   "dataSources": {
     "addAnInfluxdbDataSourceToCreateDashboardsAndAlerts": "Hubungkan sumber InfluxDB yang berisi pembacaan sensor untuk membuat dashboard dan alert SHMS.",
@@ -951,7 +953,6 @@
     "builder": "Pembuat query",
     "chartSeries": "Seri grafik",
     "chooseAMeasurementAndField": "Pilih pengukuran dan field.",
-    "chooseARangeWithin366Days": "Pilih rentang maksimal 366 hari.",
     "code": "Kode",
     "couldNotLoadQueryFields": "Field query tidak dapat dimuat",
     "ctrlEnterToRun": "⌘ / Ctrl + Enter untuk menjalankan",
@@ -993,7 +994,16 @@
     "useATableToInspectTheseResults": "Gunakan tabel untuk memeriksa hasil ini.",
     "viewGeneratedQuery": "Lihat query yang dihasilkan",
     "writeAQueryOrSwitchToBuilder": "Tulis query atau beralih ke Pembuat query…",
-    "yes": "Ya"
+    "yes": "Ya",
+    "tooManyPendingQueries": "Terlalu banyak kueri yang menunggu. Coba lagi sebentar.",
+    "queryCapacityBusy": "Kapasitas kueri sedang penuh. Coba lagi sebentar.",
+    "chartPreparationFailed": "Grafik tidak dapat disiapkan",
+    "runQueryAgain": "Jalankan kueri kembali atau periksa hasilnya di inspector.",
+    "resetZoom": "Reset zoom",
+    "receivingData": "Menerima data… hasil belum lengkap.",
+    "loadingInspector": "Memuat hasil query…",
+    "inspectorAwaitingCompletion": "Data lengkap tersedia setelah query selesai.",
+    "refreshFailedShowingPreviousResult": "Pembaruan gagal; menampilkan hasil sebelumnya."
   },
   "alertHooks": {
     "actions": "Tindakan",

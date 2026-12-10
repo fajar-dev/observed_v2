@@ -19,7 +19,7 @@ const props = defineProps<{
   from?: string
   to?: string
   variables?: import('#shared/domain/variable').VariableValues
-  refresh: number
+  refresh: import('#shared/domain/dashboard-refresh').DashboardRefreshEvent
 }>()
 const emit = defineEmits<{
   'layout': [changes: PanelLayoutChange[], sectionId: string | null]

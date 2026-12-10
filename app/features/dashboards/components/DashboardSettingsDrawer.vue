@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatDateTime } from '~/shared/utils/date-time'
 
+import { refreshOptionsFor } from '#shared/domain/dashboard-refresh'
 import { ranges } from '#shared/domain/query'
 
 const { t, localizeOptions } = useLocalization()
@@ -84,6 +85,16 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
             <USelect
               v-model="draft.range"
               :items="localizeOptions([...ranges])"
+              class="w-full"
+            />
+          </UFormField>
+          <UFormField
+            :label="t('dashboards.defaultRefresh')"
+            :help="t('dashboards.defaultRefreshHelp')"
+          >
+            <USelect
+              v-model="draft.refresh"
+              :items="refreshOptionsFor(draft.refresh)"
               class="w-full"
             />
           </UFormField>
