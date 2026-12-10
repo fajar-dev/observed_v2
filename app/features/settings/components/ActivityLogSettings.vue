@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import type { ActivityEntry } from '#shared/domain/activity'
+import type { ActivityEntry, ActivityChange } from '#shared/domain/activity'
 import { activityAreas } from '#shared/domain/activity'
 import { formatDateTime } from '~/shared/utils/date-time'
 
@@ -38,6 +38,29 @@ const columns = computed<TableColumn<ActivityEntry>[]>(() => [
     }
   }
 ])
+const changeColumns = computed<TableColumn<ActivityChange>[]>(() => [
+  {
+    accessorKey: 'field',
+    header: t('activity.field')
+  },
+  {
+    accessorKey: 'before',
+    header: t('activity.before')
+  },
+  {
+    accessorKey: 'after',
+    header: t('activity.after')
+  }
+])
+
+function changeValue(value: ActivityChange['before']) {
+  return value === null
+    ? '—'
+    : typeof value === 'boolean'
+      ? t(value ? 'queries.yes' : 'queries.no')
+      : String(value)
+}
+
 const areaItems = computed(() => [
   {
     label: t('activity.allAreas'),
@@ -194,6 +217,44 @@ const detailOpen = computed({
             <dt class="text-muted">
               {{ t('activity.action') }}
             </dt><dd>{{ t('activityActions.' + selected.action) }}</dd>
+          </div>
+          <div v-if="selected.action !== 'signIn'">
+            <dt class="mb-space-sm font-medium">
+              {{ t('activity.changes') }}
+            </dt>
+            <dd>
+              <UTable
+                v-if="selected.changes?.length"
+                :data="selected.changes"
+                :columns="changeColumns"
+              >
+                <template #field-cell="{ row }">
+                  <span class="break-all text-xs">{{ row.original.field }}</span>
+                  <p
+                    v-if="row.original.redacted"
+                    class="text-xs text-muted"
+                  >
+                    {{ t('activity.privateChange') }}
+                  </p>
+                </template>
+                <template #before-cell="{ row }">
+                  <span
+                    class="whitespace-pre-wrap break-all text-xs"
+                  >{{ row.original.redacted ? '—' : changeValue(row.original.before) }}</span>
+                </template>
+                <template #after-cell="{ row }">
+                  <span
+                    class="whitespace-pre-wrap break-all text-xs"
+                  >{{ row.original.redacted ? t('activity.changed') : changeValue(row.original.after) }}</span>
+                </template>
+              </UTable>
+              <p
+                v-else
+                class="text-muted"
+              >
+                {{ t('activity.noChangeDetails') }}
+              </p>
+            </dd>
           </div>
           <div>
             <dt class="text-muted">
