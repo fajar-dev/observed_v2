@@ -1,3 +1,4 @@
+import { observeCanvasCharts } from './support/canvas-chart.mjs'
 import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -91,6 +92,7 @@ test(
           json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
         })
       })
+      await observeCanvasCharts(context)
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
@@ -122,7 +124,7 @@ test(
         })
 
         try {
-          await editor.locator('.chart-plot svg').waitFor({ timeout: 10000 })
+          await editor.locator('.chart-plot canvas').waitFor({ timeout: 10000 })
         } catch (error) {
           console.log(JSON.stringify(errors))
           console.log(await editor.ariaSnapshot())
@@ -138,8 +140,23 @@ test(
           await page.waitForTimeout(250)
           const plot = editor.locator('.chart-plot')
           assert.equal(await plot.evaluate(element => getComputedStyle(element).overflow), 'hidden')
-          assert.ok((await plot.locator('clipPath').count()) > 0)
-          const times = await plot.locator('svg text').allTextContents()
+          const drawing = await plot
+            .locator('canvas')
+            .first()
+            .evaluate(canvas => window.canvasChartReading(canvas))
+          const bounds = await plot.boundingBox()
+          assert.ok(drawing.rects.length > 0, 'Bars must draw rectangular geometry')
+          assert.ok(
+            drawing.rects.every(
+              rect =>
+                Math.min(rect.x, rect.x + rect.width) >= -1
+                && Math.max(rect.x, rect.x + rect.width) <= bounds.width + 1
+                && Math.min(rect.y, rect.y + rect.height) >= -1
+                && Math.max(rect.y, rect.y + rect.height) <= bounds.height + 1
+            ),
+            'Bar geometry must remain inside the plot'
+          )
+          const times = drawing.texts.map(item => item.text)
           assert.ok(times.filter(text => /\d{1,2}:\d{2}/.test(text)).length <= 6)
           assert.equal(
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

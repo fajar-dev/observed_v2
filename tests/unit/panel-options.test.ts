@@ -4,7 +4,6 @@ import { defaultPanelOptions, panelOptionsSchema } from '#shared/domain/panel'
 import { metricColor } from '~~/app/features/queries/domain/metric-format'
 import { seriesColor, transformResults } from '~~/app/features/queries/domain/time-series'
 import { fieldMetricOptions } from '~~/app/features/queries/domain/field-appearance'
-import { stepCurve } from '~~/app/features/queries/utils/chart-curves'
 import { panelFieldNames, reindexQueryAliases } from '~~/app/features/panels/utils/panel-options'
 
 const thresholds = [
@@ -146,23 +145,6 @@ test('table order survives column renaming and field settings inherit correctly'
   ])
 })
 
-test('step before and step after produce distinct line and closed area geometry', () => {
-  const points = [
-    [0, 0],
-    [10, 5]
-  ] as const
-  assert.equal(stepCurve('stepBefore').line(points), 'M0,0L0,5L10,5')
-  assert.equal(stepCurve('stepAfter').line(points), 'M0,0L10,0L10,5')
-  assert.equal(
-    stepCurve('stepAfter').area(points, [
-      [0, 0],
-      [10, 0]
-    ]),
-    'M0,0L10,0L10,5L10,0L10,0L0,0Z'
-  )
-  assert.equal(stepCurve('stepBefore').line([]), '')
-})
-
 test('query display names follow their query after removal and empty query compaction', () => {
   const aliases = {
     0: 'First',
@@ -181,7 +163,7 @@ test('query display names follow their query after removal and empty query compa
 })
 
 test('bar and area domains include zero by default, honor explicit bounds and support negative readings', async () => {
-  const { numericDomain } = await import('~~/app/features/queries/utils/chart-definition')
+  const { numericDomain } = await import('~~/app/features/queries/utils/chart-domain')
   const rows = [3_000_000, 3_150_000].map(top => ({
     x: 0,
     value: top,

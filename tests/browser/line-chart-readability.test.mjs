@@ -1,3 +1,4 @@
+import { observeCanvasCharts } from './support/canvas-chart.mjs'
 import { fulfillApi } from './support/api-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -97,6 +98,7 @@ test(
           json: records[path === 'alert-hooks' ? 'alert-hooks/options' : path] ?? []
         })
       })
+      await observeCanvasCharts(context)
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
@@ -128,7 +130,7 @@ test(
         })
 
         try {
-          await editor.locator('.chart-plot svg').waitFor({ timeout: 10000 })
+          await editor.locator('.chart-plot canvas').waitFor({ timeout: 10000 })
         } catch (error) {
           console.log(JSON.stringify(errors))
           console.log(await editor.ariaSnapshot())
@@ -144,30 +146,25 @@ test(
           await page.waitForTimeout(250)
           const plot = editor.locator('.chart-plot')
           assert.equal(await plot.evaluate(element => getComputedStyle(element).overflow), 'hidden')
-          assert.ok((await plot.locator('clipPath').count()) > 0)
-          const strokes = await plot
-            .locator('svg path, svg polyline')
-            .evaluateAll(nodes =>
-              nodes.map(node => Number.parseFloat(getComputedStyle(node).strokeWidth))
-            )
+          const drawing = await plot
+            .locator('canvas')
+            .first()
+            .evaluate(canvas => window.canvasChartReading(canvas))
+          assert.ok(drawing.clips > 0)
+          const strokes = drawing.strokes
           assert.ok(strokes.includes(0.75), 'Dense outlines must use a thin stroke')
-          const times = await plot.locator('svg text').allTextContents()
+          const times = drawing.texts.map(item => item.text)
           assert.ok(
             times.some(text => /0\.0000/.test(text)),
             'Small readings must not all round to zero'
           )
-          const timeLabels = await plot.locator('svg text').evaluateAll(nodes =>
-            nodes
-              .filter(node => /\d{1,2}:\d{2}/.test(node.textContent || ''))
-              .map(node => ({
-                left: node.getBoundingClientRect().left,
-                right: node.getBoundingClientRect().right
-              }))
-              .sort((first, second) => first.left - second.left)
-          )
+          const timeLabels = drawing.texts
+            .filter(item => /\d{1,2}:\d{2}/.test(item.text))
+            .sort((a, b) => a.x - b.x)
           assert.ok(
             timeLabels.every(
-              (label, index) => index === 0 || timeLabels[index - 1].right <= label.left + 1
+              (label, index) =>
+                index === 0 || timeLabels[index - 1].x + timeLabels[index - 1].width <= label.x + 1
             ),
             'Time labels must not overlap'
           )

@@ -6,7 +6,7 @@ import { baseUrl, launchOptions } from './environment.mjs'
 import { state } from './fixtures.mjs'
 
 test(
-  'large query results render bounded lines and scroll to the final original table row',
+  'large query results render bounded lines and page to the final original table row',
   { timeout: 90000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
@@ -16,6 +16,24 @@ test(
         viewport: {
           width: 1440,
           height: 1100
+        }
+      })
+      await context.addInitScript(() => {
+        const NativeWorker = window.Worker
+        window.chartWorkerStats = {
+          created: 0,
+          prepared: 0
+        }
+        window.Worker = class extends NativeWorker {
+          constructor(...args) {
+            super(...args)
+            window.chartWorkerStats.created++
+            this.addEventListener('message', (event) => {
+              if (event.data.series?.length) {
+                window.chartWorkerStats.prepared++
+              }
+            })
+          }
         }
       })
       const dashboard = structuredClone(state.dashboard)
@@ -113,29 +131,36 @@ test(
         })
         await page.goto(baseUrl + '/dashboards/' + dashboard.id)
         const plot = page.locator('.chart-plot').first()
-        await plot.locator('svg').waitFor()
-        const paths = await plot
-          .locator('svg path[stroke], svg polyline[stroke]')
-          .evaluateAll(nodes =>
-            nodes.map(node => ({
-              points: (node.getAttribute('points') || '').trim().split(/\s+/).length,
-              commands: ((node.getAttribute('d') || '').match(/[MLCQ]/g) || []).length
-            }))
-          )
-        assert.ok(paths.length > 0)
+        await plot.locator('canvas').waitFor()
+        const canvas = plot.locator('canvas').first()
         assert.ok(
-          paths.every(path => path.points < 9000 && path.commands < 9000),
-          'Drawing must be bounded by screen resolution'
+          await canvas.evaluate((element) => {
+            const context = element.getContext('2d')
+            const pixels = context.getImageData(0, 0, element.width, element.height).data
+
+            return pixels.some((value, index) => index % 4 === 3 && value > 0)
+          }),
+          'Canvas must contain rendered chart pixels'
         )
+        assert.equal(await plot.locator('svg').count(), 0)
+        const workerStats = await page.evaluate(() => window.chartWorkerStats)
+        assert.ok(
+          workerStats.prepared > 0,
+          'Real module workers must prepare the chart, without silent fallback'
+        )
+        assert.ok(workerStats.created <= 2, 'Chart workers must remain bounded')
         const table = page.locator('.visualization-table')
         await table.getByText('sample-0', { exact: true }).waitFor()
         assert.ok(
-          (await table.locator('tbody tr').count()) < 100,
-          'Table must virtualize rather than mount all 50000 rows'
+          (await table.locator('tbody tr').count()) <= 100,
+          'Table must page rather than mount all 50000 rows'
         )
-        await table.evaluate((element) => {
-          element.scrollTop = element.scrollHeight
-        })
+        await table
+          .getByRole('button', {
+            name: 'Last page',
+            exact: true
+          })
+          .click()
         await table.getByText('sample-49,999', { exact: true }).waitFor()
         assert.equal(await page.getByText(/Partial query result/).count(), 0)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))

@@ -224,7 +224,7 @@ test('application pages, nine visualizations and panel editor fit their containe
 
     sourceRequests = 0
     await page.goto(baseUrl + '/dashboards/' + original.id, { waitUntil: 'load' })
-    await page.waitForFunction(() => document.querySelectorAll('.chart-plot svg').length >= 3)
+    await page.waitForFunction(() => document.querySelectorAll('.chart-plot canvas').length >= 3)
     assert.equal(sourceRequests, 1, 'Panel instances share one data-source collection request')
 
     for (const mode of ['light', 'dark']) {

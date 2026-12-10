@@ -157,7 +157,11 @@ test('remote query response byte guard still rejects oversized data with a confi
           timeoutMs: 1000
         }
       ),
-      /exceeded/
+      {
+        code: 'REMOTE_RESPONSE_TOO_LARGE',
+        statusCode: 502,
+        message: /exceeded/
+      }
     )
   } finally {
     globalThis.fetch = saved
