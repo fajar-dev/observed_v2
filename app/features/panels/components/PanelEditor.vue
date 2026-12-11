@@ -194,6 +194,7 @@ const hasHistory = computed(() =>
                   v-model="queries"
                   v-model:aliases="draft.options!.queryAliases"
                   v-model:colors="draft.options!.queryColors"
+                  v-model:thresholds="draft.options!.queryThresholds"
                   :labels="draft.type !== 'table'"
                   :source="source"
                   :range="range"

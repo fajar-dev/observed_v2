@@ -2,7 +2,7 @@
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import { queryRowBlocks } from '#shared/transport/query-rows'
-import { fieldMetricOptions } from '~/features/queries/domain/field-appearance'
+import { seriesMetricOptions } from '../domain/threshold-settings'
 import { formatMetric, metricColor } from '~/features/queries/domain/metric-format'
 import { reduceDisplayValue, toValueSeries } from '~/features/queries/domain/time-series'
 import { gaugePercent, sparklinePoints } from '~/features/queries/utils/metric-geometry'
@@ -31,11 +31,15 @@ const { series: prepared } = useChartData(() =>
 )
 const statistics = computed(() =>
   (streaming.value ? prepared.value : toValueSeries(transformed.value, configuration.value)).map(
-    item => ({
-      ...item,
-      value: reduceDisplayValue(item, configuration.value.reducer),
-      settings: fieldMetricOptions(item.field, configuration.value)
-    })
+    (item) => {
+      const settings = seriesMetricOptions(item, configuration.value)
+
+      return {
+        ...item,
+        value: reduceDisplayValue(item, settings.reducer),
+        settings
+      }
+    }
   )
 )
 </script>

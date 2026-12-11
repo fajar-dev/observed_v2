@@ -1,20 +1,32 @@
+import { fieldAppearance } from './field-appearance'
 import type { PanelOptions } from '#shared/domain/panel'
 import { thresholdRuleBands } from '#shared/utils/threshold-rules'
 import type { ThresholdBand } from '#shared/utils/threshold-rules'
-import { fieldMetricOptions } from './field-appearance'
+import {
+  seriesMetricOptions,
+  queryThresholdOptions,
+  chartThresholdDisplay
+} from './threshold-settings'
 
 /** Disjoint operator bands shared by line, area and bar drawings. */
 export function chartThresholdBands(
   field: string | undefined,
-  options: PanelOptions
+  options: PanelOptions,
+  queryIndex?: number
 ): ThresholdBand[] {
+  const scoped = queryThresholdOptions(options, queryIndex)
   const settings = {
-    ...fieldMetricOptions(field, options),
-    color: options.color,
-    colorMode: options.colorMode
+    ...seriesMetricOptions(
+      {
+        field,
+        queryIndex
+      },
+      options
+    ),
+    colorMode: 'thresholds'
   }
 
-  if (settings.colorMode !== 'thresholds' || !settings.thresholds.length) {
+  if (!settings.thresholds.length) {
     return []
   }
 
@@ -28,7 +40,15 @@ export function chartThresholdBands(
         : item.value
   }))
 
-  return thresholdRuleBands(thresholds, settings.color)
+  return thresholdRuleBands(
+    thresholds,
+    fieldAppearance(field, options).thresholdOverride?.color
+    ?? (queryIndex === undefined
+      ? undefined
+      : options.queryThresholds?.[String(queryIndex)]?.color)
+    ?? options.thresholdBaseColor
+    ?? scoped.color
+  )
 }
 
 /** ECharts needs finite boundary stops even for one threshold between two open-ended bands. */
@@ -67,4 +87,48 @@ export function chartThresholdPieces(bands: ThresholdBand[]): ThresholdBand[] {
   }))
 
   return [...intervals, ...points]
+}
+
+export function chartThresholdRules(
+  field: string | undefined,
+  options: PanelOptions,
+  queryIndex?: number
+) {
+  const settings = seriesMetricOptions(
+    {
+      field,
+      queryIndex
+    },
+    options
+  )
+  const min = settings.min ?? 0
+  const max = settings.max ?? (settings.unit === 'percentRatio' ? 1 : 100)
+
+  return settings.thresholds
+    .filter(rule => Number.isFinite(rule.value))
+    .map(rule => ({
+      ...rule,
+      value:
+        settings.thresholdMode === 'percentage'
+          ? min + (rule.value / 100) * (max - min || 1)
+          : rule.value
+    }))
+}
+
+export function seriesThresholdDisplay(
+  type: 'line' | 'area' | 'bar',
+  options: PanelOptions,
+  queryIndex?: number,
+  field?: string
+) {
+  return chartThresholdDisplay(
+    type,
+    seriesMetricOptions(
+      {
+        field,
+        queryIndex
+      },
+      options
+    )
+  )
 }

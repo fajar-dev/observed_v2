@@ -155,8 +155,8 @@ export function panelFieldNames(
 }
 
 /** Keep query labels and colors attached to their query when list indices change. */
-export function reindexQueryOptions(
-  values: Record<string, string> | undefined,
+export function reindexQueryOptions<T>(
+  values: Record<string, T> | undefined,
   retainedIndices: number[]
 ) {
   if (!values) {
@@ -231,6 +231,10 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
   }
 
   if (!capabilities.axes) {
+    remove('thresholdDisplay', 'thresholdLineStyle', 'thresholdShowLabels', 'thresholdBaseColor')
+  }
+
+  if (!capabilities.axes) {
     remove(
       'tooltipMode',
       'stacking',
@@ -280,10 +284,12 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
       }
 
       if (
-        !visualizationUsesRange(type, options)
+        (!visualizationUsesRange(type, options)
+          && appearance.thresholdOverride?.thresholdMode !== 'percentage')
         || (capabilities.axes
           && !options.rightAxisFields.includes(name)
-          && !(options.colorMode === 'thresholds' && options.thresholdMode === 'percentage'))
+          && options.thresholdMode !== 'percentage'
+          && appearance.thresholdOverride?.thresholdMode !== 'percentage')
       ) {
         delete appearance.min
         delete appearance.max
@@ -307,7 +313,7 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
   }
 }
 
-/** User-facing validation hides schema paths while keeping field override context. */
+/** User-facing validation keeps query, field and marker scope without exposing raw schema paths. */
 export function panelValidationMessage(
   issues: readonly {
     path: PropertyKey[]
@@ -318,6 +324,14 @@ export function panelValidationMessage(
     .map((issue) => {
       const field =
         issue.path[0] === 'options' && issue.path[1] === 'fieldOptions' ? issue.path[2] : undefined
+
+      if (issue.path[0] === 'options' && issue.path[1] === 'queryThresholds') {
+        return `Query ${String.fromCharCode(65 + Number(issue.path[2]))} · ${issue.message}`
+      }
+
+      if (issue.path[0] === 'options' && issue.path[1] === 'sensorMarkers') {
+        return `Marker ${Number(issue.path[2]) + 1} · ${issue.message}`
+      }
 
       return field === undefined ? issue.message : `${String(field)} · ${issue.message}`
     })

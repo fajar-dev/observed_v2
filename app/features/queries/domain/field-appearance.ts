@@ -27,10 +27,15 @@ export function fieldMetricOptions(field: string | undefined, options: PanelOpti
   return {
     ...options,
     ...defined,
+    ...Object.fromEntries(
+      Object.entries(appearance.thresholdOverride ?? {}).filter(([, value]) => value !== undefined)
+    ),
     valueMappings: appearance.valueMappings ?? options.valueMappings,
-    colorMode: appearance.color ? 'fixed' : options.colorMode,
+    colorMode:
+      appearance.thresholdOverride?.colorMode ?? (appearance.color ? 'fixed' : options.colorMode),
     unit:
-      appearance.unit
+      appearance.thresholdOverride?.unit
+      || appearance.unit
       || (field ? dictionaryValue(options.fieldUnits, field) : undefined)
       || options.unit
   }

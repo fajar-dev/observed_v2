@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { thresholdSettingsSchema } from './threshold'
 import { mapLatitudeSchema, mapLongitudeSchema } from './sensor-map'
 import { panelImageSourceSchema } from './panel-image'
 
@@ -63,6 +64,7 @@ export const sensorMarkerSchema = z
     y: z.number().min(0).max(100),
     latitude: mapLatitudeSchema.optional(),
     longitude: mapLongitudeSchema.optional(),
+    thresholdOverride: thresholdSettingsSchema.optional(),
     shape: z.enum(['circle', 'square', 'diamond', 'triangle']).optional()
   })
   .refine(marker => (marker.latitude === undefined) === (marker.longitude === undefined), {

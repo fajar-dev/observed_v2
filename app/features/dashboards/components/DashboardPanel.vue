@@ -76,7 +76,11 @@ const ownAppearance = computed(() =>
     ? {
         ...props.panel.options,
         queryAliases: reindexQueryOptions(props.panel.options.queryAliases, activeIndices.value),
-        queryColors: reindexQueryOptions(props.panel.options.queryColors, activeIndices.value)
+        queryColors: reindexQueryOptions(props.panel.options.queryColors, activeIndices.value),
+        queryThresholds: reindexQueryOptions(
+          props.panel.options.queryThresholds,
+          activeIndices.value
+        )
       }
     : undefined
 )

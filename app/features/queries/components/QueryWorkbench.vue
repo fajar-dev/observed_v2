@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { cloneValue } from '#shared/utils/clone'
+import type { ThresholdSettings } from '#shared/domain/threshold'
 import type { QueryRequest } from '#shared/domain/query'
 import type { DataSourceOption } from '#shared/domain/data-source'
 
@@ -10,6 +12,9 @@ const props = defineProps<{
   range: QueryRequest['range']
 }>()
 const queries = defineModel<string[]>({ required: true })
+const thresholds = defineModel<Record<string, ThresholdSettings>>('thresholds', {
+  default: () => ({})
+})
 const colors = defineModel<Record<string, string>>('colors', { default: () => ({}) })
 const aliases = defineModel<Record<string, string>>('aliases', { default: () => ({}) })
 const emit = defineEmits<{
@@ -23,6 +28,15 @@ function update(index: number, value: string) {
 }
 
 function duplicate(index: number) {
+  const settings = thresholds.value[String(index)]
+
+  if (settings) {
+    thresholds.value = {
+      ...thresholds.value,
+      [String(queries.value.length)]: cloneValue(settings)
+    }
+  }
+
   const color = colors.value[String(index)]
 
   if (color) {

@@ -6,7 +6,8 @@ import {
   GridComponent,
   TooltipComponent,
   DataZoomComponent,
-  VisualMapPiecewiseComponent
+  VisualMapPiecewiseComponent,
+  MarkLineComponent
 } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { canvasChartOptions } from '../utils/canvas-chart-options'
@@ -15,7 +16,8 @@ import type { ChartTooltipReading } from '../utils/chart-tooltip'
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import type { TimeSeries } from '~/features/queries/domain/time-series'
-import { fieldAppearance, fieldMetricOptions } from '~/features/queries/domain/field-appearance'
+import { fieldAppearance } from '~/features/queries/domain/field-appearance'
+import { seriesMetricOptions } from '../domain/threshold-settings'
 import { formatMetric } from '~/features/queries/domain/metric-format'
 import { reduceValues, seriesColor } from '~/features/queries/domain/time-series'
 import { chartStackValue, seriesKey } from '~/features/queries/utils/chart-domain'
@@ -27,6 +29,7 @@ use([
   TooltipComponent,
   DataZoomComponent,
   VisualMapPiecewiseComponent,
+  MarkLineComponent,
   CanvasRenderer
 ])
 
@@ -56,7 +59,18 @@ const size = ref({
   height: 250
 })
 const colors = computed(() =>
-  props.series.map((item, index) => seriesColor(item, index, props.options))
+  props.series.map((item, index) =>
+    seriesColor(
+      item,
+      index,
+      props.options.colorMode === 'thresholds'
+        ? {
+            ...props.options,
+            colorMode: 'palette'
+          }
+        : props.options
+    )
+  )
 )
 const legendSeries = computed(() =>
   props.series
@@ -341,7 +355,7 @@ onBeforeUnmount(() => {
               :key="calc"
               class="px-space-sm py-space-xxs text-right text-muted tabular-nums whitespace-nowrap"
             >
-              {{ formatMetric(reduceValues(item, calc), fieldMetricOptions(item.field, options)) }}
+              {{ formatMetric(reduceValues(item, calc), seriesMetricOptions(item, options)) }}
             </td>
           </tr>
         </tbody>

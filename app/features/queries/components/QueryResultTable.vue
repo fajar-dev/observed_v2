@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useResizeObserver } from '@vueuse/core'
+import type { QueryResult } from '../domain/query-result'
 import { queryTableRange } from '../domain/table-window'
 import type { QueryTableRange } from '../domain/table-window'
 import { queryRowBlocks } from '#shared/transport/query-rows'
+import { queryThresholdOptions } from '../domain/threshold-settings'
 import { transformResults } from '../domain/time-series'
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
@@ -13,7 +15,7 @@ import { fieldAppearance, fieldMetricOptions } from '~/features/queries/domain/f
 import { formatTableCell, metricColor } from '~/features/queries/domain/metric-format'
 
 const props = defineProps<{
-  results: QueryResponse[]
+  results: QueryResult[]
   options: PanelOptions
   compact?: boolean
   raw?: boolean
@@ -29,7 +31,11 @@ const scrollTop = ref(0)
 const viewportHeight = ref(400)
 const rowHeight = ref(32)
 const headerHeight = ref(0)
-const configuration = computed(() => props.options)
+const configuration = computed(() =>
+  props.raw
+    ? props.options
+    : queryThresholdOptions(props.options, props.results[0]?.queryIndex ?? 0)
+)
 const transformed = computed(() => props.results)
 const page = ref(1)
 const pageSize = 100

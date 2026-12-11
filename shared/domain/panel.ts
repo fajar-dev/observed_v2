@@ -1,3 +1,4 @@
+import { thresholdRulesSchema, thresholdSettingsSchema, thresholdDisplaySchema } from './threshold'
 import { z } from 'zod'
 import { mapViewportSchema, mapTileUrlSchema } from './sensor-map'
 import { surfaceSchema, sensorMarkerSchema } from './dashboard-design'
@@ -22,6 +23,7 @@ export const visualizations = [
 export const fieldAppearanceSchema = z
   .object({
     valueMappings: valueMappingsSchema.optional(),
+    thresholdOverride: thresholdSettingsSchema.optional(),
     color: z
       .string()
       .regex(/^#[0-9a-fA-F]{6}$/)
@@ -119,22 +121,15 @@ export const panelOptionsSchema = z
     barShowValues: z.boolean().optional(),
     lineWidth: z.number().min(0).max(6).default(1),
     reducer: z.enum(['last', 'lastNotNull', 'mean', 'min', 'max', 'sum', 'count']).default('last'),
-    thresholds: z
-      .array(
-        z.object({
-          value: z.number().finite(),
-          operator: z.enum(['gt', 'gte', 'lt', 'lte']).optional(),
-          color: z.string().regex(/^#[0-9a-fA-F]{6}$/)
-        })
-      )
-      .max(10)
-      .refine(
-        items =>
-          new Set(items.map(item => `${item.operator ?? 'gte'}:${item.value}`)).size
-            === items.length,
-        'Each threshold needs a unique comparison and value.'
-      )
-      .default([]),
+    thresholds: thresholdRulesSchema,
+    thresholdDisplay: thresholdDisplaySchema.optional(),
+    thresholdBaseColor: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/)
+      .optional(),
+    thresholdLineStyle: z.enum(['solid', 'dashed', 'dotted']).optional(),
+    thresholdShowLabels: z.boolean().optional(),
+    queryThresholds: z.record(z.string().regex(/^[0-9]$/), thresholdSettingsSchema).optional(),
     hiddenFields: z.array(z.string().max(200)).max(100).default([]),
     renameFields: z.record(z.string().max(200), z.string().max(200)).default({}),
     fieldOrder: z.array(z.string().max(200)).max(100).default([]),
