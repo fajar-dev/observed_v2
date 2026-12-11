@@ -33,6 +33,30 @@ test('documentation catalog preserves content, groups pages and gives index file
   assert.ok(example.body.startsWith('````json'))
 })
 
+test('documentation follows the reading workflow rather than alphabetical titles', () => {
+  const ordered = createDocumentationCatalog({
+    'guides/alerts.md': '# Alerts\n',
+    'guides/panels/image.md': '# Image panels\n',
+    'guides/panels/time-series.md': '# Time-series panels\n',
+    'guides/getting-started.md': '# Getting started\n',
+    'security.md': '# Security\n',
+    'guides/dashboards.md': '# Dashboards\n'
+  })
+  assert.deepEqual(
+    ordered.map(page => page.file),
+    [
+      'guides/getting-started.md',
+      'guides/dashboards.md',
+      'guides/alerts.md',
+      'guides/panels/time-series.md',
+      'guides/panels/image.md',
+      'security.md'
+    ]
+  )
+  assert.equal(ordered[3].section, 'Panel guides')
+  assert.equal(ordered[5].section, 'Operations')
+})
+
 test('documentation links resolve relative guides, indexes, anchors and examples without filesystem access', () => {
   const link = (href: string) => resolveDocumentationLink(href, 'guides/alerts.md', catalog)
   assert.equal(link('../installation/local.md#updates'), '/docs/installation/local#updates')

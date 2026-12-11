@@ -91,13 +91,17 @@ Apply the panel and save the dashboard. A linked image must remain available to 
 
 ## Color thresholds
 
+For complete type-specific steps and screenshots, choose the relevant [panel guide](panels/index.md).
+
 See [Customize a panel step by step](panel-editor.md) for a complete workflow and examples.
 
-Choose **Colors and thresholds → By thresholds** to change colors based on the displayed value. Pick a base color, then add an operator (`>`, `≥`, `<`, `≤`), value and color for each rule. Base applies when no rule matches; the last matching rule wins. Move rules with the up/down actions and review **Resulting color ranges**.
+Threshold presentation depends on the visualization. Metrics color their calculated values, gauges color their fill/track, tables color cells, and sensor maps color markers. Time-series and area charts use **Threshold display → Reference lines** by default when threshold settings are enabled; colored segments or both remain optional. Bar charts can color readings, show limit lines or combine them. **Series colors** independently selects palette/fixed sensor identity colors.
 
-For example, use green as the base, yellow starting at 60, and red starting at 80. Values below 60 stay green; values from 60 become yellow; values from 80 become red. To highlight low values instead, use red as the base and a green threshold at the minimum acceptable value.
+Use **Threshold settings for** to choose shared panel rules or a query override. In Field settings, **Field thresholds** can override a field/column. Each sensor-map marker has **Marker thresholds**. Leave **Use default thresholds** enabled to inherit; disabling it supplies independent rules. Priority is marker, then field, then query, then panel. Queries sharing `_value` can therefore use different limits without assigning one field rule to all of them.
 
-Absolute mode uses the metric's actual value. Percentage mode uses its position within the configured Min/Max range. Fixed color ignores thresholds. Line and area charts change color at threshold boundaries along the value axis; bars use each bar’s value. Stacked line/area bands follow the cumulative plotted height. Threshold colors do not use a series summary. Tooltips retain the original readings. On charts, field/query palette colors are inactive in Fixed/Threshold mode and become active again in Palette mode. Value-mapping colors can still override numeric-widget display colors.
+Pick an operator (`>`, `≥`, `<`, `≤`), boundary and color. The last matching rule wins for numeric coloring; base color applies when no rule matches. Reference lines show the configured numeric limits and operator labels without changing source readings. Move rules to change priority and review **Resulting color ranges**. For example, a green base with `≥ 60` yellow above `≥ 80` red gives red at 80 and above.
+
+Absolute mode uses source values. Percentage mode uses the configured Min/Max range, including scoped overrides. Stacked line/area color bands follow cumulative height; reference limits belong to the selected axis. Tooltips retain original readings. Numeric-widget value mappings can override threshold display colors; alert notification conditions remain independent.
 
 ## Value mappings
 
@@ -221,7 +225,7 @@ The unit selector offers displacement (mm), distance (m), strain (µε), acceler
 
 **Value format** starts open. Graph/axes and legend groups appear only for Time series, Area, and Bar charts. Metric, Gauge, and Bar gauge expose their calculation; Table exposes column/cell settings. Text and Image expose only their content settings. Unsupported settings are omitted when applying the panel. Changing between query visualizations reuses the preview results.
 
-All series-color controls live in **Colors and thresholds**. With **Palette**, choose a color for each returned sensor field or restore Automatic. **Fixed color** and **By thresholds** use their own controls; chart palette overrides remain saved but are inactive outside Palette mode. Numeric widgets without Palette mode clear imported field colors when changing mode. For tables, color settings appear when colored cells or cell gauges are enabled. Field settings handles labels, units, precision, visibility, and relevant column/axis overrides rather than duplicating color controls. Flux sensor fields come from `_field`; time and query metadata are not offered as sensor fields. Table settings still expose the actual returned columns.
+All series-color controls live in **Colors and thresholds**. With **Palette**, choose a color for each returned sensor field or restore Automatic. **Series colors** and **Threshold display** are independent on axis charts. Numeric widgets choose fixed or threshold coloring. Query/field/marker overrides provide narrower limits without duplicating source labels. For tables, color settings appear when colored cells or cell gauges are enabled. Field settings handles labels, units, precision, visibility, and relevant column/axis overrides rather than duplicating color controls. Flux sensor fields come from `_field`; time and query metadata are not offered as sensor fields. Table settings still expose the actual returned columns.
 
 Pie is no longer a supported visualization. Native/Grafana JSON imports convert Pie to Bar with a warning. Previously saved local Pie panels and revision snapshots were converted before the clean database baseline was adopted. Panel identifiers, queries, options, and grid coordinates are preserved.
 

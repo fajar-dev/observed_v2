@@ -1,164 +1,193 @@
 # Customize a panel step by step
 
-This guide explains which settings to use, why a control may be hidden, and how dashboard colors, chart palettes, query colors and threshold rules work together. It applies to Admins and Editors. Viewers can read dashboards and use the inspector, but cannot save panel configuration.
+This guide explains which settings to use, why a control may be hidden, and how panel defaults, query overrides and marker overrides work together. Admins and Editors can save configuration; Viewers can read dashboards and use the inspector. Screenshots use synthetic readings and example sensor names. Example limits demonstrate the controls; use limits approved for your own sensors and structures.
 
-The screenshots below use synthetic strain readings and example sensor names.
+For type-specific walkthroughs and screenshots, use the [separate panel guides](panels/index.md).
 
 ## Start with the data
 
-1. Open the dashboard and choose **Edit dashboard**.
-2. Add a panel or use its **Panel actions → Edit** menu.
-3. Give the panel a short title describing the quantity or location, such as `North deck acceleration`.
-4. Choose a visualization before choosing its appearance. The editor shows the controls supported by that visualization.
-5. Select the InfluxDB source. Use the query builder or the Flux/InfluxQL code editor to select the sensor readings.
-6. Choose **Run queries**. Check the preview and, when necessary, **Query inspector → Data** for the original returned values.
-7. Set the physical unit and precision. A unit formats a value; it does not convert a measurement. For example, a reading stored in g must not simply be relabeled as Gal.
-8. Customize the appearance, choose **Apply panel**, then **Save dashboard**. Applying changes the dashboard draft; saving persists it.
+1. Open a dashboard and choose **Edit dashboard**.
+2. Add a panel or choose **Panel actions → Edit**.
+3. Set a descriptive title and choose the visualization before styling it.
+4. Select the InfluxDB source, then use the builder or Flux/InfluxQL editor to select readings.
+5. Choose **Run queries** and check the preview. Use **Query inspector → Data** to verify source values.
+6. Choose the physical unit and precision. Formatting does not convert readings: a value stored in g must not simply be relabeled as Gal.
+7. Configure series colors, threshold presentation and any overrides relevant to this visualization.
+8. Choose **Apply panel**, then **Save dashboard**. Apply changes the draft; Save persists it.
 
-A query is not necessarily a sensor. One query can return many channels; several queries can return the same field name for different channels. The editor uses the returned series to decide whether comparison controls are useful. Before results arrive, it keeps relevant controls available rather than assuming that one query means one series. Options already enabled remain available so you can turn them off.
+One query can return several sensor series. Several queries can return the same `_value` field for different sensors. Controls follow the visualization and returned data rather than assuming one query means one sensor. Relevant controls remain available before results arrive; existing enabled options remain available to turn off.
 
 ## Choose the right visualization
 
-| Visualization | Suitable use | Controls to start with | What does not apply |
-| --- | --- | --- | --- |
-| Time series | Compare sensor values over time | Line interpolation, stroke, points, axes, legend, palette or thresholds | Area fill and bar width |
-| Area chart | Show the magnitude and shape of a signal | Fill opacity, solid/fading fill, stroke, axes and legend | Bar width; fading fill is not used in threshold mode |
-| Bar chart | Compare discrete readings/categories | Maximum bar width, corner radius, values above bars, axes | Point size and line interpolation |
-| Metric | Emphasize a calculated current value | Calculation, text/layout, value/background color, optional sparkline | Axes and chart palettes |
-| Gauge | Show a value against an engineering range | Calculation, Min/Max, gauge style, thickness and thresholds | Chart palette and stacking |
-| Bar gauge | Compare calculated readings against a range | Calculation, Min/Max, solid/gradient/segmented track | Time axes and stacking |
-| Table | Read returned columns and exact rows | Header, row density, alignment and per-column overrides | Query series labels, line/area options |
-| Sensor map | Locate readings on a map or structural plan | Map/image, sensor bindings, marker label/position, calculation and colors | Time axes and chart palettes |
-| Text | Explain structural context or operating instructions | Content, size, alignment and card appearance | Queries, units and numeric colors |
-| Image | Display a structural photo or drawing | Source/upload, description, image fit and card appearance | Queries and thresholds |
+| Visualization | Threshold behavior | Other useful controls |
+| --- | --- | --- |
+| Time series | Reference lines; optionally colored segments or both | Query colors, interpolation, stroke, sample points, axes, legend |
+| Area chart | Reference lines; optionally colored line/fill bands or both | Fill opacity, solid/fading fill, stroke and axes |
+| Bar chart | Color bars by their own readings; optional reference lines or both | Bar width, corner radius, value labels, axes |
+| Metric | Color the calculated numeric value; optional background or sparkline | Calculation, text mode, layout, unit, precision |
+| Gauge | Color the calculated gauge track/fill and value | Engineering Min/Max, gauge style and thickness |
+| Bar gauge | Color each calculated reading's track | Calculation, range, solid/gradient/segmented appearance |
+| Table | Color numeric text/background or cell gauges | Default/column display mode, labels, width, alignment and unit |
+| Sensor map | Color each bound marker using inherited or marker-specific rules | Image/OSM background, bindings, positions, shape and labels |
+| Text / Image | No numeric threshold behavior | Content, alignment, image fit and card appearance |
 
-See [sensor maps and image layouts](dashboard-design.md#visualization-specific-choices) for geographic/image placement and [panel types](panels-and-queries.md) for the remaining renderer behavior.
+A plain Image panel cannot evaluate a sensor. Use **Sensor map → Image or plan** to place live sensor markers over a photo or drawing. Geographic and image-backed sensor maps share the same threshold behavior.
 
 ## Name queries without duplicate labels
 
-Each non-table query has one **Series label** input directly above its editor. For separate X/Y/Z acceleration queries, enter `ACC X`, `ACC Y`, and `ACC Z`. This changes their displayed names, not their query text, source fields or stored measurements.
+Each non-table query has one **Series label** input above its editor. For separate acceleration queries, enter `ACC X`, `ACC Y` and `ACC Z`. Names do not change source fields or query text.
 
-For one query returning several sensors, use a template instead of assigning the same plain name to every sensor:
+For one query returning several sensors, use a template:
 
-| Label | Example result | When to use it |
+| Label | Example | Use |
 | --- | --- | --- |
-| `${__field.labels.channel}` | `ACC-4Y-JALUR-B` | The channel tag already identifies the sensor |
-| `Deck · ${__field.labels.channel}` | `Deck · ACC-4Y-JALUR-B` | Add a location before the channel |
-| `${__field.name}` | `strain` | A separate field identifies each quantity |
-| `$measurement · $tag_channel` | `bridge · ACC-4Y-JALUR-B` | Combine measurement and a tag |
+| `${__field.labels.channel}` | `ACC-4Y-JALUR-B` | A channel tag identifies the sensor |
+| `Deck · ${__field.labels.channel}` | `Deck · ACC-4Y-JALUR-B` | Add location context |
+| `${__field.name}` | `strain` | Separate fields identify quantities |
+| `$measurement · $tag_channel` | `bridge · ACC-4Y-JALUR-B` | Combine measurement and tag |
 
-Leave the input empty for automatic names. An explicit query label takes precedence over older imported field/global names. Field settings does not provide a second chart-label input. For a Table, use **Field settings → Column label** instead; query labels do not rename table columns.
+Leave the label empty for automatic names. Query labels override older imported field/global labels. Field settings has no duplicate chart-label input. Tables use **Field settings → Column label** instead; query labels do not rename table columns.
 
-Duplicating a query copies its label and query color. Removing a query keeps the remaining settings attached to their original queries. Blank queries are excluded when applied, with labels/colors reindexed together. Inspector results keep their original field names.
+Duplicating a query copies its label, color and threshold configuration independently. Editing the duplicate does not change the original. Removing/omitting a query reindexes all these settings together. Original query identity survives partial failures, Worker rendering and table selection.
 
-## Understand the three appearance levels
+## Understand the appearance levels
 
-| Location | Purpose | What it does not change |
+| Location | Controls | Does not change |
 | --- | --- | --- |
-| Global Appearance: Light/Dark/System | Browser preference for the application | Saved dashboard design |
-| Dashboard settings → Appearance | Canvas, default cards and **Default chart palette** | Explicit panel palettes, fixed colors or threshold rules |
-| Panel editor | One panel's card and visualization | Other panels or dashboard defaults |
+| Global Light/Dark/System | Browser application appearance | Saved dashboard design |
+| Dashboard Appearance | Canvas, default cards, default chart palette | Explicit panel/query/marker choices |
+| Panel Card and background | One card's surface | Numeric status or series identity colors |
+| Panel Colors and thresholds | Series identity, threshold scopes and display | Source query or notification rules |
 
-**Card and background** changes the panel surface, not the sensor colors. **Colors and thresholds** is the single place for chart color mode, palette inheritance, query colors and sensor color overrides. The style sidebar has no second palette editor.
+The panel sidebar has one color configuration location. Changing a palette never recolors threshold rules. A style preset may change its own presentation choices; review these settings afterward.
 
-Changing a palette does not recolor threshold rules. Choosing a style preset can apply its own presentation choices; inspect **Colors and thresholds** afterward, especially if a preset specifies a local palette. Dashboard theme changes do not erase explicit panel choices.
+## Series identity colors versus threshold limits
+
+These answer different questions:
+
+- **Series colors:** which sensor/query am I looking at?
+- **Thresholds:** where are its limits, or what color should its current value have?
+
+On time-series/area/bar panels, choose **Series colors → Palette** or **Fixed color** independently of **Threshold display**. A chart can therefore keep different query colors while displaying reference lines. Selecting colored segments deliberately replaces the curve's identity color with status colors where rules match.
+
+### Dashboard and panel palettes
+
+Leave **Use a palette for this panel only** off to inherit **Dashboard settings → Appearance → Default chart palette**. Turn it on to choose a palette for this panel. Turning it off restores inheritance without changing limits.
+
+Palette priority is **sensor field override → query color → panel palette → dashboard palette → application fallback**. Use **Automatic** to remove a particular override. An automatic color picker does not claim that every series from a multi-sensor query has the same color.
+
+For queries all returning `_value`, set **Color for query A/B/…**. An advanced `_value` field color would affect every query with that field. If one query returns several channels, leave its query color Automatic to allow separate palette colors. Query colors are inactive in Fixed identity-color mode.
 
 ![Palette inheritance and per-query colors in the panel editor](../assets/screenshots/panel-palette-inheritance.png)
 
-## Choose one color strategy
+## Choose a threshold scope
 
-### Palette: distinguish sensors
+Use **Threshold settings for** when the panel has multiple queries or a saved query override:
 
-Use **Palette** for comparisons where each series should keep a recognizable identity.
+1. **Panel defaults** configures shared limits.
+2. Select **Query A/B/…** to inspect a particular query.
+3. Leave **Use default thresholds** on to follow the panel.
+4. Turn it off to set independent limits and, for charts, a threshold display for that query.
+5. Optional formatting overrides can supply a unit, decimal precision and numeric calculation. Leave them inherited when the source field/panel already defines them correctly.
 
-1. Open **Colors and thresholds → Color mode → Palette**.
-2. Leave **Use a palette for this panel only** off to follow the dashboard's default chart palette.
-3. Turn it on only when this panel needs a different coordinated palette. Select a palette there; it applies only to this panel.
-4. For multiple queries, set **Color for query A/B/…** to give each query a fixed identity in Palette mode. All series from that query share the selected query color.
-5. Use **Advanced: sensor field colors** only when a returned field needs its own override. Field overrides apply to that field across queries. They are not per-channel overrides when several channels use the same field.
+For example, query A can display reference limits, query B can color its bars/segments, and query C can turn its threshold display off. Limits are not automatically copied across unrelated sensors. Choose the target query before changing rules.
 
-In Palette mode, priority is **sensor field override → query override → panel palette → dashboard palette → application fallback**. **Automatic** removes only the chosen override. Turn the panel-only palette off to restore dashboard inheritance; existing query/sensor overrides remain explicit until reset.
+Returning to inherited thresholds removes that local override from the draft. Later panel-default changes then apply again. Query-specific limits remain independent while their override is enabled.
 
-For ACC X/Y/Z queries all returning `_value`, use query colors rather than assigning one `_value` field color. A field override would color all three. If one query returns several channels, leave query color Automatic to use the palette separately for those series.
+## Configure time-series and area limits
 
-### Fixed color: one visual identity
+Choose **Threshold display**:
 
-Use **Fixed color** when the panel should use a single selected series color. Query palette overrides are inactive in this mode. Chart palette overrides remain saved but are inactive in Fixed/Threshold modes. For numeric widgets without Palette mode, changing mode clears imported fixed field colors so the chosen mode can take effect. This does not change query labels, units or threshold conditions.
+| Choice | Result |
+| --- | --- |
+| Off | No limits or status-colored segments |
+| Reference lines | Horizontal limit lines; curve colors remain sensor/query identity colors |
+| Color line and area segments | Curve/fill colors follow matching numeric ranges |
+| Lines and value colors | Both references and numeric coloring |
 
-### By thresholds: color depends on a condition
+Time series and areas use reference lines when older threshold-color configurations are opened; the old conditions remain intact. You can explicitly choose colored segments to retain that presentation. Choose a line style and toggle threshold labels in the panel defaults. A query-specific reference label includes its query letter; duplicate common boundaries are drawn once on the applicable axis.
 
-Use **By thresholds** when color expresses the reading's relationship to an engineering limit. Thresholds are display rules; they do not send notifications. Configure [alert rules](alerts.md) separately.
+Percentage thresholds are converted through the selected range before placing their lines. Right-axis series place their limits on their own axis. Limits outside explicit/automatic visible Min/Max may be outside the plot; widen the range deliberately if you need to display them. The application does not silently alter queries, aggregations or chart bounds to force a line into view.
 
-For a line/area chart, colors change along the drawn value axis as the curve enters a matching range. A bar uses its own reading. A metric or gauge uses the selected calculation. Stacked line/area colors follow cumulative height; the tooltip continues to show each series' own value.
-
-Custom value-mapping colors can override a metric/table display color. Review **Value labels** if a numeric widget does not follow its threshold color; mappings use their own first-matching priority.
-
-A metric set to **Color display → None** with no sparkline has no color controls because no numeric color is drawn. Tables expose colors only when the default or a column uses colored text, colored background or a cell gauge. Mapping colors are unavailable when that visualization would ignore them.
+A shared `_value` field is not independently assignable to two axes merely by changing query labels. Right-axis assignment remains field-based. Separate incompatible physical quantities into different panels or return distinct fields with the appropriate axis assignment.
 
 ## Create threshold rules with operators
 
-Choose a base color and add a comparison, value and color for each rule:
+Choose an operator, boundary and color for each rule:
 
 | Operator | Meaning | At exactly 80 |
 | --- | --- | --- |
-| `> 80` | Strictly greater than 80 | Does not match |
-| `≥ 80` | Greater than or equal to 80 | Matches |
-| `< 80` | Strictly less than 80 | Does not match |
-| `≤ 80` | Less than or equal to 80 | Matches |
+| `> 80` | Greater than | Does not match |
+| `≥ 80` | Greater than or equal | Matches |
+| `< 80` | Less than | Does not match |
+| `≤ 80` | Less than or equal | Matches |
 
-The base color is used when no rule matches. Rules run from top to bottom; **the last matching rule wins**. Use the up/down buttons to set priority. The **Resulting color ranges** preview shows the disjoint ranges produced by all rules, including exact boundary values when needed. Duplicate comparison/value pairs are rejected. Different operators may share a value.
+Base color is used where no rule matches. Rules run top to bottom; **the last matching rule wins**. Move rules with the arrow buttons and review **Resulting color ranges**. Duplicate comparison/value pairs are rejected, but different operators may share a boundary. An incomplete numeric input can remain in the draft without breaking the preview; Apply still rejects invalid configuration.
+
+For increasing load, use a green base, `≥ 60` yellow, then `≥ 80` red. Values below 60 are green, 60 through values below 80 are yellow, and 80 or above are red. Put red below the broader yellow rule. For signed excursions, a green base with `< -10` blue and `> 10` red leaves -10 through 10 green, including the boundaries.
+
+**Absolute** compares source values. **Percentage of range** compares the position between Min/Max. With Min 100 and Max 200, `> 60%` means greater than 160 in source units. A ratio defaults to a 0–1 range; other units default to 0–100 unless overridden. Set explicit ranges for engineering values.
 
 ![Explicit threshold operators, priority actions and resulting color ranges](../assets/screenshots/panel-threshold-operators.png)
 
-### Example: increasing load
+Existing starting bounds remain inclusive `≥` rules. The editor orders legacy bounds before presenting explicit operators; subsequent shown priority is preserved. Thresholds do not send notifications: configure [alerts](alerts.md) independently.
 
-Set the base to green. Add `≥ 60` yellow, then `≥ 80` red. The result is green below 60, yellow from 60 up to but excluding 80, and red at 80 and above. Keep the red rule below the yellow one; reversing them would let yellow override red for values at or above 80.
+## Give every sensor-map marker its own limits
 
-### Example: both negative and positive excursions
+1. Select **Sensor map**, choose an image plan or OpenStreetMap, run the query and bind each marker to its **Sensor series**.
+2. Open the marker accordion and find **Marker thresholds**.
+3. Leave **Use default thresholds** on to follow that sensor's query override, or panel defaults when the query has none.
+4. Turn it off for independent marker rules. Choose fixed/threshold coloring, base color, comparison operators and their priority.
+5. Open **Unit, precision and calculation overrides** when this marker needs a different unit, display precision or reducer. Configure Min/Max for percentages.
+6. Apply and save. Position, shape and series binding remain unchanged.
 
-Set the base to green. Add `< -10` blue and `> 10` red. Values from -10 through 10 remain green, including the boundaries. Change to `≤ -10` and `≥ 10` if the limits themselves should also change color. Signed readings are compared as returned; thresholds do not silently apply an absolute-value function.
+Example: a strain marker can turn red at `≥ 200 µε`, while a temperature marker turns red at `≥ 40 °C` in the same plan. Even two markers bound to the same series can have different limits. Unit labels do not convert readings; select the correct source series and scale before configuring limits.
 
-### Absolute values versus percentages
+Threshold priority is **marker override → field override → query override → panel defaults**. Formatting starts with the source field/panel and can be replaced by explicit local overrides. A missing series displays a muted dash rather than a fabricated reading. A source null, value mapping or no-data alert is a separate concern; threshold coloring does not imply sensor availability or structural certification.
 
-**Absolute** compares the source value. **Percentage of range** compares its position between Min and Max. With Min 100 and Max 200, `> 60%` means strictly greater than 160 in source units. A value exactly 160 keeps the previous matching/base color. Set an explicit range to avoid confusing sensor units with percentages. A ratio unit defaults to a 0–1 range; other units default to 0–100 unless overridden.
+## Give a field or table column its own limits
 
-Existing dashboards with starting-value thresholds continue to work as inclusive `≥` conditions, ordered by their numeric boundary until edited. Opening the editor represents those ordered starting values as explicit `≥` rules, preserving their colors. The shown order then controls priority, including after values are edited.
+Open **Field settings**, select the field, and expand its **Field thresholds** section. Turn **Use default thresholds** off for independent rules. A field override applies to that returned field across queries, so it is more specific than query-level defaults. A marker override remains more specific still.
 
-## Customize line, area and bar charts
+Use the existing field unit, precision and range controls; they are not duplicated inside the threshold editor. Metrics/gauges can also override that field's calculation. Tables compare cells directly and do not offer a reducer. On charts, select that field's reference lines, colored segments/bars, both or Off. Choose per-query rules instead when several queries share `_value` but need different limits.
 
-- **Show sample points** reveals original drawing samples; **Sample point size** appears when points are enabled. Dense history is easier to read with points off.
-- **Stroke style**, **Line width** and **Line interpolation** apply to line/area charts. Smooth curves are visual interpolation, not additional measurements. A step is useful when readings hold their value until the next sample.
-- **Area fill style** offers solid or fading fill in Fixed/Palette modes. **Fill opacity** sets its strength. Threshold mode uses the threshold bands for the area rather than a separate fading color.
-- **Maximum bar width (%)** limits a bar within its category slot. Leave it empty for automatic width. **Show values above bars** adds formatted readings; overlapping labels are hidden to preserve readability.
-- **Stacking** is useful only for compatible quantities with the same units. It appears when multiple series are returned, results are not known yet, or existing stacking needs to be turned off. One query returning several channels can therefore expose stacking.
-- **Show axes** controls axis visibility. Grid and axis-title controls disappear when axes are hidden. Min/Max remain useful for controlling the drawing scale.
-- **Right axis fields** is available when several fields can be separated, or an existing assignment needs editing. Different query labels do not make a shared `_value` field independently assignable to axes.
-- **Tooltip mode** is shown when several series can be compared. With one returned series, nearest/all produce the same reading, so the redundant selector is hidden.
+## Metrics, gauges, bar gauges and tables
 
-## Customize metrics, gauges and tables
+For a **Metric**, thresholds normally color its calculated numeric value. Text/layout controls can instead show a background or hide color deliberately. Set Calculation first: Latest non-null skips missing readings, while Average summarizes the requested window. A query override can use a different calculation without changing source query text. Sparkline choices appear when history is available, or an existing sparkline needs turning off.
 
-For metrics/gauges, start with **Calculation**, **Unit**, and **Decimals**. Latest non-null skips missing readings; Average summarizes the returned window. A custom query label is visible in a metric's automatic text mode. Text mode Value/None can deliberately hide it.
+For **Gauge/Bar gauge**, the calculated value controls the track/fill color. Set engineering Min/Max, style and thickness. Query-specific ranges affect that query's gauge. A clipped track does not mean the stored value was changed; verify the number and inspector.
 
-A sparkline requires history. A query that returns only one latest reading cannot produce a trend; the editor hides an unused sparkline choice after such results arrive, while keeping an already configured sparkline available to turn off.
+For **Bar chart**, choose Color bars by value, reference lines, both or Off. The maximum width and optional value labels affect drawing only. There is no line interpolation or sample-point control on a bar chart.
 
-For gauges, choose a style and set Min/Max to the engineering range. A clipped gauge track is not evidence that the underlying reading was changed; verify the number and inspector. Metric/gauge threshold coloring uses the same operator/priority rules as charts.
+For **Table**, choose Colored text, Colored background or a cell gauge before configuring numeric colors. Rules compare each cell in the selected query; no meaningless chart-summary calculation selector is shown. Column settings retain labels, unit, precision, width, alignment and cell display. Tables scroll through returned rows; inspector pagination remains separate.
 
-For tables, customize the default appearance first, then select a column in **Field settings** for its label, unit, precision, alignment, width, cell display or value mappings. Numeric colors compare each cell; no series-summary Calculation control is shown. The table scrolls through returned results; it does not add dashboard panel pagination.
+Value mappings use first-matching priority and can override numeric-widget display colors. Review **Value labels** if a value does not follow its expected threshold color. Graph shapes/reference limits remain numerical even when a tooltip formats a mapped text label.
 
-No returned fields yet means there is nothing to customize. Run the query first; field selectors stay disabled until results are available. Inspect the actual `_field`/column names before creating overrides.
+## Other chart customization
+
+- Show sample points to reveal drawing samples; their size control appears when enabled. Dense history is easier to read with points off.
+- Stroke, width and interpolation apply to line/area charts. Smooth/step options are drawing choices, not new measurements.
+- Solid/fading area fill and opacity control identity-colored areas. Numeric color bands supply their own fill colors.
+- Maximum bar width limits a bar within its category slot. Overlapping value labels are hidden.
+- Stacking is available for multiple returned series, unknown results or existing stacking that needs disabling. Use comparable quantities and units. Colored line/area bands follow cumulative height; tooltips retain each series' own reading.
+- Hiding axes also hides irrelevant grid/title controls. Min/Max still control the drawing scale.
+- Tooltip comparison controls are hidden for one returned series because nearest/all show the same reading.
+- Without returned fields, run the query before editing field overrides. Controls remain disabled rather than presenting misleading empty choices.
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| Dashboard palette changes do nothing | Panel-only palette, query/field overrides, and whether the chart uses Fixed/Threshold mode |
-| All ACC queries have the same color | A shared field color override or intentionally fixed color mode |
-| A high reading has the warning rather than danger color | Last matching rule wins; place the danger rule below the broader warning rule |
-| A boundary reading keeps its color | Check strict `>`/`<` versus inclusive `≥`/`≤` |
-| A hidden option was available before | Visualization, returned series count, axes, history, text/color or table-cell mode changed |
-| A custom label changes every channel's name | Use a channel-tag template or split the sensors into separately labeled queries |
-| A percentage threshold looks wrong | Explicit Min/Max, unit scale and field-level range overrides |
-| A custom option returns after switching back | The draft retains choices while exploring; Apply removes options unsupported by the selected visualization |
-| The dashboard looks unchanged after closing the editor | Apply the panel, then save the dashboard |
+| Dashboard palette changes do nothing | Panel palette, query/field colors, fixed identity mode or deliberately colored threshold segments |
+| All ACC queries share one color | Shared `_value` field color, fixed mode or a deliberately shared query override |
+| A marker uses the wrong limit | Series binding, marker override, query override, unit and calculation |
+| A high value uses warning instead of danger | Last matching rule wins; place the narrower danger condition lower |
+| A boundary keeps its old color | Strict `>`/`<` versus inclusive `≥`/`≤` |
+| A line is absent | Its query display is Off, threshold out of visible range, empty query result or wrong axis assignment |
+| A label affects several channels | Use a tag template or separate labeled queries |
+| A percentage boundary is unexpected | Local Min/Max, field range, unit scale and inherited settings |
+| A control disappears | Selected visualization, series count, history or display settings changed |
+| A marker changes after panel rules change | It is inheriting defaults; enable a marker override to keep independent limits |
+| Closing the editor did not save | Apply panel, then save dashboard |
 
-Use the small help buttons beside form labels for focused explanations. Labels remain visible; tooltips supplement them rather than replacing them. On mobile, switch between **Data & preview** and **Appearance**, then apply/save in the same order.
+Help tooltips supplement visible labels. On mobile, switch between Data & preview and Appearance; the save sequence and inheritance rules remain the same.

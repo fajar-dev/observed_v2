@@ -45,3 +45,9 @@ Screenshots cover sign-in, Query inspector, dashboard Appearance/Variables, sens
 7. Regenerate the architecture inventory when source files change.
 
 Never treat a successful Markdown link check as proof that images render in the browser or that UI instructions match the current implementation. Inspect representative pages and their screenshots.
+
+## Reading order and panel guides
+
+The shared navigation order is defined in `app/features/documentation/domain/navigation.ts`. It drives the desktop/mobile navigation and previous/next article links. Keep introductory guides before dashboard workflows, group the separate panel guides together, and place deployment/developer references afterward. Update this manifest and the documentation index when adding a guide. Unknown documents remain discoverable through their folder group and an alphabetical fallback; JSON examples stay linked from reference pages.
+
+Panel-specific guides live in `docs/guides/panels/`, one Markdown file per visualization, with separate image-plan and OpenStreetMap sensor-map guides. Each includes a result screenshot, an editor screenshot, supported controls, worked examples, troubleshooting and save checks. Use synthetic readings and approved example assets for screenshots.

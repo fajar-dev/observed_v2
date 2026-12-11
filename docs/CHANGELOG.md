@@ -2,6 +2,17 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-11 (Scoped thresholds and illustrated panel guides)
+
+Tracking issue: [#42 — Add scoped panel thresholds and organize illustrated panel guides](https://github.com/fajar-dev/observed_v2/issues/42).
+
+- Add independent query, field/column and sensor-marker thresholds with explicit inheritance: marker, field, query, then panel defaults. Scoped unit, precision, calculation and range settings remain independent of image/geographic coordinates.
+- Separate series identity palettes and query colors from threshold presentation. Time-series and area charts support reference lines, numeric color segments, both or neither; bar charts color individual readings and optionally show limits. Reference limits support line styles and label visibility.
+- Apply numeric threshold colors to metric values, gauge tracks, table cells and sensor-map markers. Adapt forms to each visualization, retain visible labels and avoid duplicate formatting or irrelevant table calculations.
+- Preserve query labels, colors and independent threshold settings through duplication, removal, blank-query normalization and partial results. Keep original inspector values and authored Influx queries unchanged; existing dashboard JSON and revisions retain settings without an SQL migration.
+- Add separate English guides for eleven panel types/modes with twenty-two synthetic result/editor screenshots, expand shared customization guidance and update API contracts and English/Indonesian application copy.
+- Order the documentation index, desktop/mobile navigation and previous/next article links by reading workflow, with a dedicated panel-guide group and a shared navigation manifest.
+
 ## Unreleased — 2026-12-11 (Contextual panel customization and color rules)
 
 Tracking issue: [#40 — Simplify SHMS panel customization and unify color rules](https://github.com/fajar-dev/observed_v2/issues/40).

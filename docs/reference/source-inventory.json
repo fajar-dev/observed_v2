@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 448,
+  "runtimeModules": 456,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -293,7 +293,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 329,
+      "lines": 333,
       "reachable": true
     },
     {
@@ -498,7 +498,12 @@
     },
     {
       "path": "app/features/documentation/domain/catalog.ts",
-      "lines": 159,
+      "lines": 154,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/domain/navigation.ts",
+      "lines": 125,
       "reachable": true
     },
     {
@@ -553,7 +558,7 @@
     },
     {
       "path": "app/features/panels/components/PanelAppearanceForm.vue",
-      "lines": 196,
+      "lines": 195,
       "reachable": true
     },
     {
@@ -568,7 +573,7 @@
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 231,
+      "lines": 232,
       "reachable": true
     },
     {
@@ -578,7 +583,12 @@
     },
     {
       "path": "app/features/panels/components/PanelFieldOptions.vue",
-      "lines": 262,
+      "lines": 271,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/PanelFieldThresholdOptions.vue",
+      "lines": 67,
       "reachable": true
     },
     {
@@ -612,6 +622,11 @@
       "reachable": true
     },
     {
+      "path": "app/features/panels/components/PanelMarkerThresholdOptions.vue",
+      "lines": 32,
+      "reachable": true
+    },
+    {
       "path": "app/features/panels/components/PanelNumberField.vue",
       "lines": 39,
       "reachable": true
@@ -628,7 +643,7 @@
     },
     {
       "path": "app/features/panels/components/PanelSensorMapOptions.vue",
-      "lines": 172,
+      "lines": 176,
       "reachable": true
     },
     {
@@ -638,7 +653,7 @@
     },
     {
       "path": "app/features/panels/components/PanelThresholdOptions.vue",
-      "lines": 238,
+      "lines": 227,
       "reachable": true
     },
     {
@@ -652,8 +667,18 @@
       "reachable": true
     },
     {
+      "path": "app/features/panels/components/ThresholdOverrideEditor.vue",
+      "lines": 141,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/ThresholdRulesEditor.vue",
+      "lines": 191,
+      "reachable": true
+    },
+    {
       "path": "app/features/panels/composables/usePanelEditor.ts",
-      "lines": 263,
+      "lines": 281,
       "reachable": true
     },
     {
@@ -663,12 +688,17 @@
     },
     {
       "path": "app/features/panels/composables/useSensorMapReadings.ts",
-      "lines": 34,
+      "lines": 12,
       "reachable": true
     },
     {
       "path": "app/features/panels/domain/panel-form-context.ts",
       "lines": 21,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/domain/sensor-map-readings.ts",
+      "lines": 27,
       "reachable": true
     },
     {
@@ -683,7 +713,7 @@
     },
     {
       "path": "app/features/panels/utils/panel-options.ts",
-      "lines": 325,
+      "lines": 339,
       "reachable": true
     },
     {
@@ -703,7 +733,7 @@
     },
     {
       "path": "app/features/queries/components/QueryChart.vue",
-      "lines": 376,
+      "lines": 390,
       "reachable": true
     },
     {
@@ -723,12 +753,12 @@
     },
     {
       "path": "app/features/queries/components/QueryResultTable.vue",
-      "lines": 291,
+      "lines": 297,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryStatistics.vue",
-      "lines": 140,
+      "lines": 144,
       "reachable": true
     },
     {
@@ -743,7 +773,7 @@
     },
     {
       "path": "app/features/queries/components/QueryWorkbench.vue",
-      "lines": 161,
+      "lines": 175,
       "reachable": true
     },
     {
@@ -788,12 +818,12 @@
     },
     {
       "path": "app/features/queries/domain/chart-thresholds.ts",
-      "lines": 70,
+      "lines": 134,
       "reachable": true
     },
     {
       "path": "app/features/queries/domain/field-appearance.ts",
-      "lines": 37,
+      "lines": 42,
       "reachable": true
     },
     {
@@ -809,6 +839,11 @@
     {
       "path": "app/features/queries/domain/table-window.ts",
       "lines": 40,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/domain/threshold-settings.ts",
+      "lines": 67,
       "reachable": true
     },
     {
@@ -833,7 +868,7 @@
     },
     {
       "path": "app/features/queries/utils/canvas-chart-options.ts",
-      "lines": 298,
+      "lines": 384,
       "reachable": true
     },
     {
@@ -2183,7 +2218,7 @@
     },
     {
       "path": "shared/domain/dashboard-design.ts",
-      "lines": 74,
+      "lines": 76,
       "reachable": true
     },
     {
@@ -2223,7 +2258,7 @@
     },
     {
       "path": "shared/domain/panel.ts",
-      "lines": 257,
+      "lines": 252,
       "reachable": true
     },
     {
@@ -2244,6 +2279,11 @@
     {
       "path": "shared/domain/sensor-map.ts",
       "lines": 79,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/threshold.ts",
+      "lines": 41,
       "reachable": true
     },
     {
@@ -2343,7 +2383,7 @@
     },
     {
       "path": "shared/utils/threshold-rules.ts",
-      "lines": 103,
+      "lines": 102,
       "reachable": true
     },
     {

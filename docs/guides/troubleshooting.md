@@ -28,7 +28,7 @@ A working connection test does not guarantee that an individual query has valid 
 
 Compare the raw query result in the inspector with the displayed unit, decimals, calculation, Min/Max, thresholds, and field overrides. Check whether the stored percentage is a ratio or a 0–100 reading. A display name does not convert units.
 
-Value mappings use the first matching rule. A field override can replace the panel's mapping rules. Display thresholds use `>`, `≥`, `<` or `≤` with the last matching color rule winning; base color applies when none match. Existing starting values are read as inclusive `≥`. Alert comparisons are configured independently. Changing one does not change the other.
+Value mappings use the first matching rule. A field override can replace the panel's mapping rules. Display thresholds use `>`, `≥`, `<` or `≤` with the last matching color rule winning; base color applies when none match. Existing starting values are read as inclusive `≥`. Alert comparisons are configured independently. Changing one does not change the other. For unexpected sensor-map colors check marker, field, query, then panel overrides. For missing chart lines check Threshold display, query/field scope and visible axis bounds.
 
 ## Layout changes did not stay
 

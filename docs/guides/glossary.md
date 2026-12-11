@@ -24,7 +24,7 @@ Use this glossary when a control or guide refers to an unfamiliar term.
 | Refresh interval | How frequently a visible dashboard repeats its queries |
 | Variable | A reusable dashboard selection used by linked queries or sources |
 | Legend | Labels identifying chart series, sometimes with summary calculations |
-| Threshold | A numeric color condition using >, ≥, < or ≤; the last matching display rule wins. Alert conditions are configured separately |
+| Threshold | A numeric condition using >, ≥, < or ≤, shown as limits or value colors for the visualization. Rules may be scoped to panel/query/field/marker; alert conditions remain separate |
 | Value mapping | Display text/color for an exact value, numeric range, or returned null |
 | Null | A missing value in a returned result; different from an entirely empty result |
 | Field override | Display settings applied to one field instead of inherited panel defaults |

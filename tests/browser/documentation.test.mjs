@@ -6,6 +6,77 @@ import { baseUrl, launchOptions } from './environment.mjs'
 
 const menuName = 'Documentation navigation'
 
+test(
+  'each panel guide has its own page and readable result and editor screenshots',
+  { timeout: 120000 },
+  async () => {
+    const browser = await chromium.launch(launchOptions)
+    const failures = []
+
+    try {
+      const page = await browser.newPage()
+      page.on('pageerror', error => failures.push(error.message))
+      await page.route('**/api/**', (route) => {
+        if (new URL(route.request().url()).pathname.startsWith('/api/_nuxt_icon/')) {
+          return route.continue()
+        }
+
+        failures.push(route.request().url())
+
+        return fulfillApi(route, {
+          status: 503,
+          json: { statusMessage: 'Private API unavailable' }
+        })
+      })
+
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({
+          width,
+          height: 960
+        })
+        await page.goto(baseUrl + '/docs/guides/panels/index')
+        await page.getByRole('article').getByRole('table').getByRole('link').first().waitFor()
+        const links = await page
+          .getByRole('article')
+          .getByRole('table')
+          .getByRole('link')
+          .evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))
+        assert.equal(links.length, 11)
+        assert.equal(new Set(links).size, 11)
+
+        for (const href of links) {
+          await page.goto(new URL(href, baseUrl).href)
+          const article = page.getByRole('article')
+          await article
+            .getByRole('heading', {
+              name: 'Before saving',
+              exact: true
+            })
+            .waitFor()
+          const illustrations = article.getByRole('img')
+          assert.equal(await illustrations.count(), 2)
+
+          for (const illustration of await illustrations.all()) {
+            await illustration.scrollIntoViewIfNeeded()
+            await illustration.evaluate(node => node.decode())
+            assert.ok(await illustration.evaluate(node => node.naturalWidth > 100))
+            const bounds = await illustration.boundingBox()
+            assert.ok(bounds.x >= 0 && bounds.width <= width)
+          }
+
+          assert.ok(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
+          )
+        }
+      }
+
+      assert.deepEqual(failures, [])
+    } finally {
+      await browser.close()
+    }
+  }
+)
+
 test('public documentation uses its own responsive layout without application chrome or private API requests', async () => {
   const browser = await chromium.launch(launchOptions)
 

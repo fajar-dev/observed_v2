@@ -15,35 +15,53 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 | Developers | [Architecture](architecture/overview.md), [contributing](development/contributing.md) | Database, API, contracts, testing |
 | AI coding agents | [Tool-neutral handbook](ai/README.md), [repository rules](../AGENTS.md) | [Feature map](ai/project-map.md), [engineering rules](ai/engineering-rules.md), [playbooks](ai/implementation-playbooks.md), [verification](ai/verification-and-debugging.md), [handoff](ai/handoff.md) |
 
-## Introduction and installation
+## 1. Learn the application
 
-- [Purpose, capabilities, and limitations](introduction.md)
-- [Local installation and production builds](installation/local.md)
-- [Environment reference](settings/environment.md)
-- [Settings: InfluxDB](settings/data-sources.md)
-- [Settings: Alert Hooks](settings/alert-hooks.md)
+Read these in order when you are new to Observed:
 
-## User guides
+1. [Purpose, capabilities and limitations](introduction.md)
+2. [Complete illustrated user guide](guides/user-manual.md)
+3. [Getting started and navigation](guides/getting-started.md)
+4. [Sign-in, profile, MFA and sessions](guides/authentication.md)
+5. [Overview and dashboard library](guides/overview-and-library.md)
+6. [Daily monitoring and handover](guides/daily-monitoring.md)
 
-For a detailed panel workflow, see [Customize a panel step by step](guides/panel-editor.md), including palette inheritance, query colors and operator thresholds.
+## 2. Build and operate dashboards
 
-Start with the [complete illustrated user guide](guides/user-manual.md) for the full workflow. Use [Dashboard design and sensor maps](guides/dashboard-design.md) for appearance, geographic maps and image-based sensors, and [Daily monitoring and handover](guides/daily-monitoring.md) for an operator checklist.
+1. [Dashboards, rows, layouts, versions and kiosk](guides/dashboards.md)
+2. [Dashboard design and sensor maps](guides/dashboard-design.md)
+3. [Panels, queries and inspector](guides/panels-and-queries.md)
+4. [Customize a panel step by step](guides/panel-editor.md): labels, units, palettes, threshold operators and inheritance
+5. [Guides by panel type](guides/panels/index.md): separate illustrated files
+6. [Dashboard variables](guides/variables.md)
+7. [Realtime refresh, zoom, raw precision and exports](guides/realtime-monitoring.md)
+8. [JSON import and export](guides/json-import.md)
 
-1. [Getting started and navigation](guides/getting-started.md)
-2. [Overview and dashboard library](guides/overview-and-library.md)
-3. [Dashboards, rows, layouts, versions, and kiosk](guides/dashboards.md)
-4. [Panels, queries, visualizations, and inspector](guides/panels-and-queries.md)
-5. [Dashboard variables](guides/variables.md)
-6. [JSON import and export](guides/json-import.md)
-7. [Alerts](guides/alerts.md)
-8. [In-app notifications](guides/notifications.md)
-9. [Users, roles, and permissions](guides/users-and-roles.md)
-10. [Sign-in, profile, MFA, sessions, Google, and Microsoft](guides/authentication.md)
-11. [Step-by-step examples](guides/examples.md)
-12. [User troubleshooting](guides/troubleshooting.md)
-13. [Activity log](guides/activity-log.md)
-14. [Terms and concepts](guides/glossary.md)
-15. [Realtime refresh, zoom, raw precision, inspector and exports](guides/realtime-monitoring.md)
+### Choose a panel guide
+
+| Charts | Values and records | Structure and context |
+| --- | --- | --- |
+| [Time series](guides/panels/time-series.md) | [Metric](guides/panels/metric.md) | [Sensor map: image or plan](guides/panels/sensor-map-image.md) |
+| [Area chart](guides/panels/area.md) | [Gauge](guides/panels/gauge.md) | [Sensor map: OpenStreetMap](guides/panels/sensor-map-openstreetmap.md) |
+| [Bar chart](guides/panels/bar.md) | [Bar gauge](guides/panels/bar-gauge.md) | [Text](guides/panels/text.md) |
+| | [Table](guides/panels/table.md) | [Image](guides/panels/image.md) |
+
+## 3. Alerts, access and user help
+
+1. [Alert rules and evaluation](guides/alerts.md)
+2. [In-app notifications](guides/notifications.md)
+3. [Users, roles and permissions](guides/users-and-roles.md)
+4. [Activity log](guides/activity-log.md)
+5. [Step-by-step examples](guides/examples.md)
+6. [User troubleshooting](guides/troubleshooting.md)
+7. [Terms and concepts](guides/glossary.md)
+
+## 4. Configure and install
+
+1. [Settings: InfluxDB data sources](settings/data-sources.md)
+2. [Settings: Alert Hooks](settings/alert-hooks.md)
+3. [Environment reference](settings/environment.md)
+4. [Local installation and production builds](installation/local.md)
 
 ## Find the right guide
 
@@ -60,21 +78,7 @@ Start with the [complete illustrated user guide](guides/user-manual.md) for the 
 | Set up an authenticator or change my password | [Sign-in and Profile](guides/authentication.md) |
 | Understand an empty panel or failed action | [User troubleshooting](guides/troubleshooting.md) |
 
-## Developer reference
-
-- [Architecture and request flow](architecture/overview.md)
-- [Runtime flows and lifecycle ownership](architecture/runtime-flows.md)
-- [Database schema](architecture/database.md)
-- [HTTP API and complete endpoint catalog](reference/api.md)
-- [API design and client conventions](reference/api-conventions.md)
-- [Exact query protocol, snapshots and Workers](reference/query-protocol.md)
-- [Query languages and variable behavior](reference/query-behavior.md)
-- [Data contracts, input limits, and examples](reference/data-contracts.md)
-- [Branding and UI system](reference/branding-and-ui.md)
-- [Generated source inventory](reference/source-inventory.json)
-- [Dashboard example](examples/dashboard.json), [query](examples/query.json), [alert](examples/alert-rule.json), [user account](examples/user.json)
-
-## Operations and development
+## 5. Deployment, operations and development
 
 - [Changelog](CHANGELOG.md)
 - [Local runtime and health](operations/deployment.md)
@@ -99,6 +103,20 @@ Start with the [complete illustrated user guide](guides/user-manual.md) for the 
 - [Implementation playbooks](ai/implementation-playbooks.md)
 - [Verification and debugging](ai/verification-and-debugging.md)
 - [Secret-free handoff templates](ai/handoff.md)
+
+## 6. Architecture and API reference
+
+- [Architecture and request flow](architecture/overview.md)
+- [Runtime flows and lifecycle ownership](architecture/runtime-flows.md)
+- [Database schema](architecture/database.md)
+- [HTTP API and complete endpoint catalog](reference/api.md)
+- [API design and client conventions](reference/api-conventions.md)
+- [Exact query protocol, snapshots and Workers](reference/query-protocol.md)
+- [Query languages and variable behavior](reference/query-behavior.md)
+- [Data contracts, input limits, and examples](reference/data-contracts.md)
+- [Branding and UI system](reference/branding-and-ui.md)
+- [Generated source inventory](reference/source-inventory.json)
+- [Dashboard example](examples/dashboard.json), [query](examples/query.json), [alert](examples/alert-rule.json), [user account](examples/user.json)
 
 ## Maintaining documentation
 
