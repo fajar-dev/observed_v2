@@ -94,3 +94,5 @@ CSV export reads a temporary completed result. An expired cache must be queried 
 - Test the actual monitor resolution and hardware over the intended operating duration.
 
 See [daily monitoring](daily-monitoring.md) for handover and [troubleshooting](troubleshooting.md) for user recovery. Administrators should use [capacity planning](../operations/performance-and-capacity.md) and [on-premises operations](../operations/on-premises.md) for resource/proxy diagnosis.
+
+Dashboard table panels use continuous virtual scrolling, with no page buttons. Only the visible row window and neighboring stored-result pages are retained/rendered; scrolling reads the completed snapshot without rerunning InfluxDB. Query inspector retains explicit Data/JSON page controls for investigation.

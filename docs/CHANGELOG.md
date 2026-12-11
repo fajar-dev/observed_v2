@@ -2,6 +2,13 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-11 (Scrolling dashboard tables)
+
+Tracking issue: [#38 — Replace dashboard table pagination with bounded continuous scrolling](https://github.com/fajar-dev/observed_v2/issues/38).
+
+- Replaced dashboard table-panel pagination with continuous virtual scrolling. Local/binary results render bounded row windows; stored results load only nearby original-row pages and cancel superseded reads.
+- Kept query selection, table formatting and explicit inspector pagination. Scrolling does not rerun or rewrite the source query.
+
 ## Unreleased — 2026-12-10 (Focused activity history)
 
 Tracking issue: [#36 — Focus activity history and expand the development handbook](https://github.com/fajar-dev/observed_v2/issues/36).
