@@ -121,3 +121,5 @@ Resource-list pagination defaults to ten; stored query rows use a separate 100-r
 Keep producer, shared codec/schema, HTTP headers, decoder, raw/overview modes, Worker messages, storage lifecycle and OpenAPI/docs in agreement. A protocol change needs malformed/split-frame tests, exact value/null/absence tests, late failure/cancellation checks and browser rendering evidence. Rolling changes additionally compare selected rows and packed Worker coordinates with full evaluation at identical bounds over representative ranges and waveforms.
 
 Current tests model synthetic data and isolated sources. They are not proof that a particular production InfluxDB can return every 100 Hz channel for a month inside the deadline/storage budget.
+
+Dashboard table panels use continuous virtual scrolling, with no page buttons. Only the visible row window and neighboring stored-result pages are retained/rendered; scrolling reads the completed snapshot without rerunning InfluxDB. Query inspector retains explicit Data/JSON page controls for investigation.

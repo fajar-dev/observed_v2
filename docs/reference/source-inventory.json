@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 442,
+  "runtimeModules": 444,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -713,7 +713,7 @@
     },
     {
       "path": "app/features/queries/components/QueryResultTable.vue",
-      "lines": 185,
+      "lines": 291,
       "reachable": true
     },
     {
@@ -723,7 +723,7 @@
     },
     {
       "path": "app/features/queries/components/QueryStoredTable.vue",
-      "lines": 67,
+      "lines": 60,
       "reachable": true
     },
     {
@@ -772,6 +772,11 @@
       "reachable": true
     },
     {
+      "path": "app/features/queries/composables/useStoredQueryWindow.ts",
+      "lines": 101,
+      "reachable": true
+    },
+    {
       "path": "app/features/queries/domain/field-appearance.ts",
       "lines": 37,
       "reachable": true
@@ -784,6 +789,11 @@
     {
       "path": "app/features/queries/domain/query-result.ts",
       "lines": 21,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/domain/table-window.ts",
+      "lines": 40,
       "reachable": true
     },
     {

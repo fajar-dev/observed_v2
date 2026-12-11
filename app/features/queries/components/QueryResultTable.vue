@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useResizeObserver } from '@vueuse/core'
+import { queryTableRange } from '../domain/table-window'
+import type { QueryTableRange } from '../domain/table-window'
 import { queryRowBlocks } from '#shared/transport/query-rows'
 import { transformResults } from '../domain/time-series'
 import type { PanelOptions } from '#shared/domain/panel'
@@ -14,13 +17,26 @@ const props = defineProps<{
   options: PanelOptions
   compact?: boolean
   raw?: boolean
+  storedWindow?: {
+    offset: number
+    total: number
+  }
+  loading?: boolean
 }>()
+const emit = defineEmits<{ viewport: [range: QueryTableRange] }>()
+const scroller = useTemplateRef<HTMLElement>('scroller')
+const scrollTop = ref(0)
+const viewportHeight = ref(400)
+const rowHeight = ref(32)
+const headerHeight = ref(0)
 const configuration = computed(() => props.options)
 const transformed = computed(() => props.results)
 const page = ref(1)
 const pageSize = 100
-const total = computed(() =>
-  transformed.value.reduce((count, result) => count + result.rows.length, 0)
+const total = computed(
+  () =>
+    props.storedWindow?.total
+    ?? transformed.value.reduce((count, result) => count + result.rows.length, 0)
 )
 watch(
   () => props.results,
@@ -28,8 +44,60 @@ watch(
     page.value = 1
   }
 )
+const range = computed(() =>
+  queryTableRange(
+    total.value,
+    scrollTop.value,
+    viewportHeight.value,
+    rowHeight.value,
+    headerHeight.value
+  )
+)
+watch(range, value => emit('viewport', value), { immediate: true })
+
+function measure() {
+  const element = scroller.value
+
+  if (!element) {
+    return
+  }
+
+  viewportHeight.value = element.clientHeight
+  const dataRows = element.querySelectorAll('tbody tr[data-slot="tr"]')
+  // Interior rows avoid the collapsed header/spacer border changing the height estimate.
+  const measured = (dataRows[1] ?? dataRows[0])?.getBoundingClientRect().height
+  const atEnd =
+    element.scrollTop > 0 && element.scrollTop + element.clientHeight >= element.scrollHeight - 2
+  const changed = measured && Math.abs(measured - rowHeight.value) > 0.1
+
+  if (changed) {
+    rowHeight.value = measured
+
+    if (atEnd) {
+      void nextTick(() => {
+        element.scrollTop = element.scrollHeight
+        scrollTop.value = element.scrollTop
+      })
+    }
+  }
+
+  headerHeight.value = element.querySelector('thead')?.getBoundingClientRect().height ?? 0
+  scrollTop.value = element.scrollTop
+}
+
+useResizeObserver(scroller, measure)
+watch(
+  () => [props.results, configuration.value.tableCellHeight, configuration.value.tableShowHeader],
+  () => nextTick(measure),
+  { flush: 'post' }
+)
 const rows = computed(() => {
-  let start = (page.value - 1) * pageSize
+  let start = props.raw
+    ? (page.value - 1) * pageSize
+    : Math.max(0, range.value.start - (props.storedWindow?.offset ?? 0))
+  const size = props.raw
+    ? pageSize
+    : Math.max(0, range.value.end - Math.max(range.value.start, props.storedWindow?.offset ?? 0))
   const output: QueryResponse['rows'] = []
 
   for (const result of transformed.value) {
@@ -38,7 +106,7 @@ const rows = computed(() => {
       continue
     }
 
-    const end = Math.min(result.rows.length, start + pageSize - output.length)
+    const end = Math.min(result.rows.length, start + size - output.length)
 
     for (let index = start; index < end; index++) {
       output.push(result.rows[index]!)
@@ -46,12 +114,13 @@ const rows = computed(() => {
 
     start = 0
 
-    if (output.length === pageSize) {
+    if (output.length === size) {
       break
     }
   }
 
-  return !props.raw && props.results.some(result => queryRowBlocks(result.rows))
+  return !props.raw
+    && (props.storedWindow || props.results.some(result => queryRowBlocks(result.rows)))
     ? transformResults(
       [
         {
@@ -68,7 +137,8 @@ const rows = computed(() => {
 const columns = computed(() => {
   const columns = [...new Set(transformed.value.flatMap(result => result.columns))]
 
-  return !props.raw && props.results.some(result => queryRowBlocks(result.rows))
+  return !props.raw
+    && (props.storedWindow || props.results.some(result => queryRowBlocks(result.rows)))
     ? transformResults(
       [
         {
@@ -157,11 +227,14 @@ const tableColumns = computed(() =>
 
 <template>
   <div
+    ref="scroller"
+    :aria-busy="loading"
     class="visualization-table min-h-none flex-fill overflow-auto"
     :class="compact ? '' : 'max-h-modal'"
+    @scroll.passive="measure"
   >
     <div
-      v-if="total > pageSize"
+      v-if="raw && total > pageSize"
       class="sticky top-none z-overlay flex items-center justify-between gap-space-sm bg-default p-space-sm text-xs text-muted"
     >
       <span>{{ total.toLocaleString(getFormattingLocale()) }} {{ $t('common.rows') }}</span>
@@ -178,8 +251,41 @@ const tableColumns = computed(() =>
       :data="rows"
       :columns="tableColumns"
       class="min-w-full"
-      :ui="{ root: 'overflow-visible', thead: configuration.tableShowHeader === false ? 'hidden' : '', th: 'bg-default px-space-md py-space-sm text-xs whitespace-nowrap', tr: configuration.tableStriped ? 'even:bg-muted/60' : '', td: 'px-space-md text-xs whitespace-nowrap ' + (configuration.tableCellHeight === 'lg' ? 'py-space-lg' : configuration.tableCellHeight === 'md' ? 'py-space-md' : 'py-space-sm') }"
+      :ui="{ root: 'overflow-visible', thead: configuration.tableShowHeader === false ? 'hidden' : '', th: 'bg-default px-space-md py-space-sm text-xs whitespace-nowrap', empty: 'p-none', tr: configuration.tableStriped ? 'even:bg-muted/60' : '', td: 'px-space-md text-xs whitespace-nowrap ' + (configuration.tableCellHeight === 'lg' ? 'py-space-lg' : configuration.tableCellHeight === 'md' ? 'py-space-md' : 'py-space-sm') }"
       sticky
-    />
+    >
+      <template #body-top>
+        <tr
+          v-if="!raw && range.before > 0"
+          aria-hidden="true"
+          :style="{ height: range.before + 'px' }"
+        >
+          <td
+            :colspan="Math.max(1, tableColumns.length)"
+            class="p-none"
+          />
+        </tr>
+      </template>
+      <template #body-bottom>
+        <tr
+          v-if="!raw && range.after > 0"
+          aria-hidden="true"
+          :style="{ height: range.after + 'px' }"
+        >
+          <td
+            :colspan="Math.max(1, tableColumns.length)"
+            class="p-none"
+          />
+        </tr>
+      </template>
+      <template #empty>
+        <div
+          class="flex items-center justify-center text-sm text-muted"
+          :style="storedWindow ? { height: Math.max(1, range.end - range.start) * rowHeight + 'px' } : undefined"
+        >
+          {{ loading ? $t('queries.loadingInspector') : $t('queries.noData') }}
+        </div>
+      </template>
+    </UTable>
   </div>
 </template>
