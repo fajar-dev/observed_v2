@@ -190,7 +190,7 @@ On mobile, **Data & preview** and **Appearance** separate the workspace. Query c
 | Image | What photo or diagram should be shown? | Fit/cover, alternative text, image availability |
 | Sensor map | Where are these sensors located? | OpenStreetMap or image/plan, series binding, marker coordinates |
 
-Only controls supported by the selected visualization are shown. Query tabs identify separate queries; **Sensor label** or **Column label** is the editable label for an individual returned field. There is no second query display-name setting.
+Only controls supported by the selected visualization are shown. Query letters identify separate queries. Set **Series label** directly in each query; leave it empty for automatic sensor names or include `${__field.labels.channel}` for multiple channels. Field settings keeps **Column label** for tables without duplicating chart labels. Help buttons explain the relevant controls on hover or keyboard focus.
 
 ### Units, calculations, colors, and mappings
 
@@ -212,7 +212,7 @@ Use **Browse styles** inside the panel sidebar for presets matching the selected
 
 **Dashboard settings → Appearance** controls the whole canvas, image/pattern, palette, and default card appearance. Explicit panel choices override inherited dashboard defaults. Global Appearance changes the application theme; dashboard Appearance changes that saved dashboard. Save the dashboard to persist either its panel or canvas customization.
 
-For a detailed workflow, see [Dashboard design and sensor maps](dashboard-design.md).
+For an illustrated design overview, see [Dashboard design and sensor maps](dashboard-design.md). For detailed controls, query labels, palette inheritance, operator thresholds, priorities, examples and troubleshooting, use [Customize a panel step by step](panel-editor.md).
 
 ## 10. Add filters with variables
 

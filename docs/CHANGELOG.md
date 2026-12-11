@@ -2,6 +2,18 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-11 (Contextual panel customization and color rules)
+
+Tracking issue: [#40 — Simplify SHMS panel customization and unify color rules](https://github.com/fajar-dev/observed_v2/issues/40).
+
+- Adapt panel controls to visualization capabilities, returned series, available history, axes, numeric color display and table cell modes. Keep visible labels and provide focused help tooltips.
+- Add per-query series labels and Palette-mode colors, preserving their identity through duplication, removal, blank-query normalization and Worker transport. Keep table column labels separate.
+- Make dashboard palettes inherited defaults and move panel palette selection into Colors and thresholds. Preserve dormant chart overrides outside Palette mode without recoloring threshold rules.
+- Add explicit greater-than, greater-or-equal, less-than and less-or-equal threshold operators, editable priority and a resulting-range preview. The last matching rule wins; existing starting bounds retain inclusive behavior.
+- Color chart segments with the shared operator rules; handle single-boundary and constant-color charts without empty-gradient errors. Keep metric, gauge, table and sensor-map comparisons aligned and incomplete drafts stable.
+- Add sample-point sizing, area fill style, maximum bar width and bar value labels, retaining only visualization-supported options on Apply.
+- Expand English user guides and API contracts, add a detailed panel walkthrough with synthetic screenshots, and update English/Indonesian application copy. These changes require no SQL migration or sensor-query rewriting.
+
 ## Unreleased — 2026-12-11 (Scrolling dashboard tables)
 
 Tracking issue: [#38 — Replace dashboard table pagination with bounded continuous scrolling](https://github.com/fajar-dev/observed_v2/issues/38).

@@ -73,9 +73,11 @@ Glass depends on what is behind the card. Verify it on the actual canvas, not on
 
 ## Choose colors deliberately
 
-The 12 palettes provide coordinated series colors. Dashboard palettes supply defaults; panel palettes apply locally. Selecting a panel palette replaces base/threshold colors and individual field-color overrides while retaining threshold values, units, and labels. Check any meaning you had assigned to a custom color before selecting a different palette.
+The 12 palettes provide coordinated series colors. **Dashboard settings → Appearance → Default chart palette** supplies defaults to charts in Palette mode. **Panel editor → Colors and thresholds** is the only local color editor: follow the dashboard or turn on **Use a palette for this panel only**. The style/card sidebar no longer contains a second palette selector. Selecting a palette does not recolor base/threshold rules or reset query/field colors.
 
-Use **Field settings** for an explicit sensor color. Use **Colors and thresholds** when the displayed calculation should determine a color. A fixed color ignores threshold colors. Absolute thresholds use actual values; percentage thresholds depend on the configured Min/Max range.
+Palette priority is sensor field override, query override, panel palette, dashboard palette, then the application fallback. Query colors are useful when several queries return the same field. Sensor field overrides affect that field across queries; use Automatic to remove one. Fixed and threshold modes do not follow dashboard palette changes. On charts, sensor/query palette overrides remain saved but are inactive in Fixed/Threshold modes. Numeric widgets without Palette mode clear imported field colors when changing mode.
+
+Use operators `>`, `≥`, `<` and `≤` for threshold color rules. The last matching rule wins, with base color for unmatched values. Move rules to control priority and check **Resulting color ranges**. Absolute thresholds compare source values; percentage thresholds use Min/Max. Line/area bands follow plotted height; bars and numeric widgets use their values/calculations. See [Customize a panel step by step](panel-editor.md) for examples, all type-specific controls and inheritance troubleshooting.
 
 Keep labels and values available alongside color. Panel thresholds are display settings, not notifying rules. See [color thresholds and value mappings](panels-and-queries.md#color-thresholds) and configure [alerts](alerts.md) separately.
 

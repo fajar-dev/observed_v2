@@ -17,7 +17,7 @@ Panels display the information within a dashboard. Each panel has its own data s
 5. Choose a visualization in the header. Set the title and unit; expand only the appearance groups you need. On mobile, switch between **Data & preview** and **Appearance**.
 6. Apply the panel, then **Save** the dashboard.
 
-You can combine multiple queries in a panel when you need to compare related metrics. Name returned sensor fields in **Field settings → Sensor label** (or **Column label** for tables). There is one editable label per field; query letters identify query tabs, not another naming setting. If the dashboard has a data source variable, you can select it from the source list. Applying a panel updates the draft; saving the dashboard makes the change permanent.
+You can combine multiple queries in a panel when you need to compare related metrics. Name each query’s series with **Series label** in the query form. Use **Field settings → Column label** for table columns. If the dashboard has a data source variable, you can select it from the source list. Applying a panel updates the draft; saving the dashboard makes the change permanent.
 
 ## Choose a visualization
 
@@ -91,11 +91,13 @@ Apply the panel and save the dashboard. A linked image must remain available to 
 
 ## Color thresholds
 
-Choose **Colors and thresholds → By thresholds** to change colors based on the displayed value. Pick a base color, then add a starting value and color for each threshold.
+See [Customize a panel step by step](panel-editor.md) for a complete workflow and examples.
+
+Choose **Colors and thresholds → By thresholds** to change colors based on the displayed value. Pick a base color, then add an operator (`>`, `≥`, `<`, `≤`), value and color for each rule. Base applies when no rule matches; the last matching rule wins. Move rules with the up/down actions and review **Resulting color ranges**.
 
 For example, use green as the base, yellow starting at 60, and red starting at 80. Values below 60 stay green; values from 60 become yellow; values from 80 become red. To highlight low values instead, use red as the base and a green threshold at the minimum acceptable value.
 
-Absolute mode uses the metric's actual value. Percentage mode uses its position within the configured Min/Max range. Fixed color ignores thresholds. Chart colors use the selected calculation for each series, rather than changing individual line segments.
+Absolute mode uses the metric's actual value. Percentage mode uses its position within the configured Min/Max range. Fixed color ignores thresholds. Line and area charts change color at threshold boundaries along the value axis; bars use each bar’s value. Stacked line/area bands follow the cumulative plotted height. Threshold colors do not use a series summary. Tooltips retain the original readings. On charts, field/query palette colors are inactive in Fixed/Threshold mode and become active again in Palette mode. Value-mapping colors can still override numeric-widget display colors.
 
 ## Value mappings
 
@@ -136,7 +138,7 @@ Advanced query authors can use the [query reference](../reference/query-behavior
 
 The query area lets you work with the language configured on the selected source. In the builder, choose a measurement, value field, aggregation, and any device/tag filters offered by the source. Switch to the code view when you need to inspect or write the generated query. The available measurements and fields come from your source; Observed does not invent them.
 
-Code view uses a syntax-highlighted editor for the selected Flux or InfluxQL source, with line numbers and undo/redo. Use **Run queries**, Ctrl+Enter, or Cmd+Enter to refresh the preview. If a selection list is empty, refresh the source metadata and check the connection. Changing the display title does not change which measurement is queried. Use **Field settings** for readable sensor labels. Existing imported labels remain readable; there is no second query display-name input.
+Code view uses a syntax-highlighted editor for the selected Flux or InfluxQL source, with line numbers and undo/redo. Use **Run queries**, Ctrl+Enter, or Cmd+Enter to refresh the preview. If a selection list is empty, refresh the source metadata and check the connection. Changing the display title does not change which measurement is queried. Set **Series label** directly inside each query for a readable name. Leave it empty for automatic sensor names. For one query returning several sensors, use a tag template such as `${__field.labels.channel}`; `${__field.name}`, `$measurement`, `$col`, `$tag_channel` and `[[tag_channel]]` are also supported. Labels change the presentation, never the query or stored source fields. A query label takes precedence over imported field/display labels; existing labels remain the fallback when no query label is set. Field settings retains **Column label** for tables, without a second chart label input. Duplicating a query copies its label; removing one keeps the other queries’ labels aligned. Help buttons explain label priority, threshold boundaries, color modes, calculation and decimal precision on hover or keyboard focus.
 
 When adding multiple queries, keep their time range and units compatible if they share an axis. A query can fail while another returns data. Read the error for the failed query rather than assuming every series came from the same result.
 
@@ -147,8 +149,8 @@ When adding multiple queries, keep their time range and units compatible if they
 | Unit | Format the stored value using an appropriate unit; verify any scaling expected by that unit |
 | Min / Max | Leave automatic for a data-derived range, or set explicit limits for consistent charts/gauges |
 | Decimals | Control displayed precision; this does not change stored readings |
-| Calculation | Select the summary for a Metric, Gauge, or Bar gauge; chart threshold colors and legend summaries have their own context-specific calculations |
-| Sensor label / Column label | Give the selected returned field one readable name in Field settings |
+| Calculation | Select the summary for a Metric, Gauge, or Bar gauge; chart thresholds use plotted values; legend summaries have their own calculations |
+| Series label / Column label | Name a query in its query form; name table columns in Field settings |
 
 **Latest value** keeps the final returned value, including a null. **Latest non-null value** skips missing values. Mean, minimum, maximum, sum, and count serve different purposes; choose the calculation that answers the question you are asking. The latest returned reading is not necessarily a reading taken now.
 
@@ -185,7 +187,7 @@ Hiding a field changes presentation. It does not remove that field from the sour
 
 ## Worked threshold and mapping example
 
-For a numeric reading where higher values need attention, use a green base, yellow at `60`, and red at `80`. With absolute thresholds, `59` is green, `60` is yellow, and `80` is red. Thresholds are ordered starting values, not comparison operators. To monitor `> 80` with notifications, create an alert using that comparison separately.
+For a numeric reading where higher values need attention, use a green base, yellow at `60`, and red at `80`. With absolute thresholds, `59` is green, `60` is yellow, and `80` is red. Use `≥ 60` yellow above `≥ 80` red; the last matching rule wins. Existing starting-value thresholds retain their inclusive `≥` behavior. To monitor `> 80` with notifications, create an alert using that comparison separately.
 
 For a status field, map `0` to **Offline** in red and `1` to **Online** in green. Put narrow exception ranges before broad ranges because the first match wins. A Null mapping applies to returned missing values; it does not replace a completely empty query result. Review both a known normal value and a known exceptional value before saving.
 
@@ -219,7 +221,7 @@ The unit selector offers displacement (mm), distance (m), strain (µε), acceler
 
 **Value format** starts open. Graph/axes and legend groups appear only for Time series, Area, and Bar charts. Metric, Gauge, and Bar gauge expose their calculation; Table exposes column/cell settings. Text and Image expose only their content settings. Unsupported settings are omitted when applying the panel. Changing between query visualizations reuses the preview results.
 
-All series-color controls live in **Colors and thresholds**. With **Palette**, choose a color for each returned sensor field or restore Automatic. **Fixed color** and **By thresholds** use their own controls; switching mode clears explicit sensor colors so the selected mode takes effect. For tables, color settings appear when colored cells or cell gauges are enabled. Field settings handles labels, units, precision, visibility, and relevant column/axis overrides rather than duplicating color controls. Flux sensor fields come from `_field`; time and query metadata are not offered as sensor fields. Table settings still expose the actual returned columns.
+All series-color controls live in **Colors and thresholds**. With **Palette**, choose a color for each returned sensor field or restore Automatic. **Fixed color** and **By thresholds** use their own controls; chart palette overrides remain saved but are inactive outside Palette mode. Numeric widgets without Palette mode clear imported field colors when changing mode. For tables, color settings appear when colored cells or cell gauges are enabled. Field settings handles labels, units, precision, visibility, and relevant column/axis overrides rather than duplicating color controls. Flux sensor fields come from `_field`; time and query metadata are not offered as sensor fields. Table settings still expose the actual returned columns.
 
 Pie is no longer a supported visualization. Native/Grafana JSON imports convert Pie to Bar with a warning. Previously saved local Pie panels and revision snapshots were converted before the clean database baseline was adopted. Panel identifiers, queries, options, and grid coordinates are preserved.
 
