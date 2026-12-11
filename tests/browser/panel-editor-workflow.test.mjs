@@ -169,12 +169,15 @@ test(
           exact: true
         })
         .click()
-      await editor
-        .getByRole('textbox', {
-          name: 'Sensor label',
-          exact: true
-        })
-        .fill('Deck displacement')
+      assert.equal(
+        await editor
+          .getByRole('textbox', {
+            name: 'Sensor label',
+            exact: true
+          })
+          .count(),
+        0
+      )
       await editor
         .getByRole('combobox', {
           name: 'Field unit',
@@ -194,6 +197,18 @@ test(
           exact: true
         })
         .click()
+      await editor
+        .getByRole('tab', {
+          name: 'Queries',
+          exact: true
+        })
+        .click()
+      await editor
+        .getByRole('textbox', {
+          name: 'Query A label',
+          exact: true
+        })
+        .fill('Deck displacement')
       await page.setViewportSize({
         width: 390,
         height: 1000
@@ -213,7 +228,7 @@ test(
       assert.equal(
         await editor
           .getByRole('textbox', {
-            name: 'Sensor label',
+            name: 'Query A label',
             exact: true
           })
           .isVisible(),
@@ -228,7 +243,7 @@ test(
       assert.equal(
         await editor
           .getByRole('textbox', {
-            name: 'Sensor label',
+            name: 'Query A label',
             exact: true
           })
           .inputValue(),
@@ -263,7 +278,7 @@ test(
         assert.equal(saved[key], value)
       }
 
-      assert.equal(saved.options.fieldOptions.displacement.displayName, 'Deck displacement')
+      assert.equal(saved.options.queryAliases['0'], 'Deck displacement')
       assert.equal(saved.options.fieldOptions.displacement.unit, 'suffix:mm')
       assert.deepEqual(view.issues, [])
     } finally {

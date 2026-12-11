@@ -1,14 +1,20 @@
 <script setup lang="ts">
+import { panelFormContext } from '../domain/panel-form-context'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 
 const { t, translate } = useLocalization()
-defineProps<{ type: Panel['type'] }>()
+const props = defineProps<{
+  type: Panel['type']
+  seriesCount?: number
+}>()
 const options = defineModel<PanelOptions>({ required: true })
+const context = computed(() => panelFormContext(props.type, options.value, props.seriesCount))
 </script>
 
 <template>
   <section class="space-y-space-md">
     <USwitch
+      v-if="context.grid"
       :model-value="options.showGrid !== false"
       :label="translate('Show grid')"
       @update:model-value="options.showGrid=$event"
@@ -23,6 +29,38 @@ const options = defineModel<PanelOptions>({ required: true })
       v-model="options.showPoints"
       :label="translate('Show sample points')"
     />
+    <PanelNumberField
+      v-if="type !== 'bar' && options.showPoints"
+      v-model="options.pointSize"
+      :label="t('panels.pointSize')"
+      :min="2"
+      :max="12"
+      placeholder="5"
+    />
+    <PanelNumberField
+      v-if="type === 'bar'"
+      v-model="options.barWidth"
+      :label="t('panels.barWidth')"
+      :help="t('panels.barWidthHelp')"
+      :min="1"
+      :max="100"
+    />
+    <USwitch
+      v-if="type === 'bar'"
+      v-model="options.barShowValues"
+      :label="t('panels.barShowValues')"
+    />
+    <UFormField
+      v-if="type === 'area' && options.colorMode !== 'thresholds'"
+      :label="t('panels.areaFill')"
+    >
+      <USelect
+        v-model="options.areaFill"
+        :items="[{ value: 'solid', label: t('panels.solidFill') }, { value: 'gradient', label: t('panels.gradientFill') }]"
+        :placeholder="t('panels.solidFill')"
+        class="w-full"
+      />
+    </UFormField>
     <UFormField
       v-if="type!=='bar'"
       :label="translate('Stroke style')"
@@ -77,7 +115,13 @@ const options = defineModel<PanelOptions>({ required: true })
       :min="0"
       :max="100"
     />
-    <UFormField :label="t('panels.stacking')">
+    <UFormField
+      v-if="context.stacking"
+      :label="t('panels.stacking')"
+    >
+      <template #hint>
+        <PanelFieldHelp :text="t('panels.stackingHelp')" />
+      </template>
       <USelect
         v-model="options.stacking"
         :items="[{ label: t('panels.off'), value: 'none' }, { label: t('panels.normal'), value: 'normal' }]"
@@ -85,7 +129,10 @@ const options = defineModel<PanelOptions>({ required: true })
         class="w-full"
       />
     </UFormField>
-    <UFormField :label="t('panels.leftAxisLabel')">
+    <UFormField
+      v-if="context.axisLabels"
+      :label="t('panels.leftAxisLabel')"
+    >
       <UInput
         v-model="options.axisLabel"
         :placeholder="t('panels.value')"
@@ -93,7 +140,7 @@ const options = defineModel<PanelOptions>({ required: true })
       />
     </UFormField>
     <UFormField
-      v-if="options.rightAxisFields?.length"
+      v-if="context.axisLabels && options.rightAxisFields?.length"
       :label="t('panels.rightAxisLabel')"
     >
       <UInput

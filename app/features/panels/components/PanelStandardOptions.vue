@@ -36,6 +36,7 @@ const options = defineModel<PanelOptions>({ required: true })
     <PanelNumberField
       v-model="options.decimals"
       :label="t('panels.decimals')"
+      :help="t('panels.decimalsHelp')"
       placeholder="2"
       :min="0"
       :max="8"
@@ -45,6 +46,9 @@ const options = defineModel<PanelOptions>({ required: true })
       v-if="capabilities.calculation"
       :label="t('panels.calculation')"
     >
+      <template #hint>
+        <PanelFieldHelp :text="t('panels.calculationHelp')" />
+      </template>
       <USelect
         v-model="options.reducer"
         :items="localizeOptions(calculationItems)"

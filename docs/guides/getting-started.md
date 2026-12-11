@@ -8,7 +8,7 @@ For the full illustrated workflow, read the [complete user guide](user-manual.md
 2. Open `/sign-in` and create the first administrator. Setup is available only before the installation has been initialized.
 3. Add a data source through **Settings → Data sources** and test the connection.
 4. Create a dashboard through **Dashboards → New dashboard → Create new**.
-5. Add a panel, choose its source, build or write a query, run the preview, and configure its visualization and units.
+5. Add a panel, choose its source, build or write a query, run the preview, and configure its visualization and units. Follow [Customize a panel step by step](panel-editor.md) for labels, dashboard/panel palettes, query colors and operator thresholds.
 6. Apply the panel and **Save** the dashboard. Layout changes are not persistent until the dashboard is saved.
 7. Create a rule in **Alerts** using a verified numeric query, preview the condition, choose a threshold/schedule, and save.
 8. Optionally add an Email or Telegram Alert Hook and its recipients in Settings, then select that hook on the rule.

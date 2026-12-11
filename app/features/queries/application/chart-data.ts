@@ -103,6 +103,7 @@ export function prepareChartData(input: ChartDataInput): PackedSeries[] {
       id: item.id,
       label: item.label,
       field: item.field,
+      queryIndex: item.queryIndex,
       statistics,
       coordinates
     }

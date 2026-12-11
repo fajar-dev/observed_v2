@@ -16,13 +16,15 @@ Use this glossary when a control or guide refers to an unfamiliar term.
 | Revision / version | A saved configuration state used for conflict checks and restoration |
 | Data source | A configured connection used to query readings |
 | Measurement / field / tag | Source-side names identifying the measurement, value, and filtering attributes |
-| Query | A request selecting readings from a source |
+| Query | A request selecting readings from a source; one query may return several sensor series |
+| Series label | A presentation name set in the query form, with optional sensor-tag templates |
+| Palette | Coordinated series colors inherited from the dashboard unless a panel overrides them |
 | Calculation / reducer | A summary such as latest value, mean, minimum, or maximum |
 | Time range | The interval of readings requested by a dashboard, panel, or alert |
 | Refresh interval | How frequently a visible dashboard repeats its queries |
 | Variable | A reusable dashboard selection used by linked queries or sources |
 | Legend | Labels identifying chart series, sometimes with summary calculations |
-| Threshold | A boundary used for display color or an alert comparison; those uses are separate |
+| Threshold | A numeric color condition using >, ≥, < or ≤; the last matching display rule wins. Alert conditions are configured separately |
 | Value mapping | Display text/color for an exact value, numeric range, or returned null |
 | Null | A missing value in a returned result; different from an entirely empty result |
 | Field override | Display settings applied to one field instead of inherited panel defaults |

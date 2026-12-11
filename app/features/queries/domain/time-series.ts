@@ -3,7 +3,6 @@ import type { QueryResult } from './query-result'
 import type { Cell, QueryResponse } from '#shared/domain/query'
 import type { PanelOptions } from '#shared/domain/panel'
 import { dictionaryValue, fieldAppearance } from './field-appearance'
-import { metricColor } from './metric-format'
 
 export const chartPalette = [
   '#356f9f',
@@ -20,6 +19,8 @@ export interface TimeSeries {
   lastValue?: Cell
   lastNonNullValue?: Cell
   id?: string
+  queryIndex?: number
+  hasHistory?: boolean
   label: string
   field?: string
   points: {
@@ -102,6 +103,7 @@ function buildSeries(
   metadataOnly = false
 ): TimeSeries[] {
   const groups = new Map<string, TimeSeries>()
+  const firstTimes = new Map<string, number>()
   const metadata = new Set([
     '_time',
     'time',
@@ -173,7 +175,7 @@ function buildSeries(
           )
           .replaceAll('$measurement', String(row._measurement ?? ''))
           .replaceAll('$col', String(row._field ?? key))
-        const template = appearance.displayName || displayName || alias
+        const template = alias?.trim() || appearance.displayName || displayName
         const label =
           template
             ?.replace(/\$\{__field\.labels\.([^}]+)\}/g, (_match, name: string) =>
@@ -192,6 +194,7 @@ function buildSeries(
                 }
               : {}),
             id: identity,
+            queryIndex,
             label,
             field: String(row._field ?? key),
             points: [],
@@ -200,6 +203,15 @@ function buildSeries(
         }
 
         const series = groups.get(identity)
+
+        if (metadataOnly && series && typeof value === 'number' && Number.isFinite(value)) {
+          if (!firstTimes.has(identity)) {
+            firstTimes.set(identity, x)
+          }
+
+          series.hasHistory
+            ||= firstTimes.get(identity) !== x || (series.statistics?.count ?? 0) > 1
+        }
 
         if (!metadataOnly && typeof value === 'number' && Number.isFinite(value)) {
           series?.points.push({
@@ -342,6 +354,10 @@ export function timeSeriesBounds(series: TimeSeries[], timeRange?: QueryResponse
 }
 
 export function seriesColor(item: TimeSeries, index: number, options: PanelOptions) {
+  if (options.colorMode === 'fixed' || options.colorMode === 'thresholds') {
+    return options.color
+  }
+
   const override =
     fieldAppearance(item.field, options).color
     ?? dictionaryValue(options.fieldOptions, item.label)?.color
@@ -350,12 +366,13 @@ export function seriesColor(item: TimeSeries, index: number, options: PanelOptio
     return override
   }
 
-  if (options.colorMode === 'fixed') {
-    return options.color
-  }
+  const queryColor =
+    item.queryIndex === undefined
+      ? undefined
+      : dictionaryValue(options.queryColors, String(item.queryIndex))
 
-  if (options.colorMode === 'thresholds') {
-    return metricColor(reduceValues(item, options.reducer), options, false)
+  if (queryColor) {
+    return queryColor
   }
 
   const palette = options.palette ?? chartPalette

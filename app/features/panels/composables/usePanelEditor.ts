@@ -3,7 +3,7 @@ import { sensorMapMode } from '#shared/domain/sensor-map'
 import {
   optionsForVisualization,
   panelFieldNames,
-  reindexQueryAliases,
+  reindexQueryOptions,
   panelValidationMessage
 } from '~/features/panels/utils/panel-options'
 import { defaultPanelOptions, panelSchema, panelUsesQueries } from '#shared/domain/panel'
@@ -44,6 +44,16 @@ export function usePanelEditor(
     ? 'thresholds'
     : 'palette'
   options.value.thresholdMode ??= 'absolute'
+
+  if (!options.value.thresholds.some(rule => rule.operator)) {
+    options.value.thresholds = [...options.value.thresholds]
+      .sort((a, b) => a.value - b.value)
+      .map(rule => ({
+        ...rule,
+        operator: 'gte'
+      }))
+  }
+
   watch(
     () => draft.value.type,
     (type) => {
@@ -64,7 +74,8 @@ export function usePanelEditor(
   )
   const previewOptions = computed(() => ({
     ...optionsForVisualization(draft.value.type, options.value),
-    queryAliases: reindexQueryAliases(options.value.queryAliases, activeQueryIndices.value)
+    queryAliases: reindexQueryOptions(options.value.queryAliases, activeQueryIndices.value),
+    queryColors: reindexQueryOptions(options.value.queryColors, activeQueryIndices.value)
   }))
   const effectiveSourceId = computed(() => panelDataSourceId(draft.value, props.variables))
   const source = computed(() => sources.value.find(item => item.id === effectiveSourceId.value))
@@ -161,12 +172,13 @@ export function usePanelEditor(
     clearTimeout(previewTimer)
   })
 
-  function removeQueryAlias(index: number) {
+  function removeQuerySettings(index: number) {
     const retained = Array.from(
       { length: queries.value.length + 1 },
       (_value, position) => position
     ).filter(position => position !== index)
-    options.value.queryAliases = reindexQueryAliases(options.value.queryAliases, retained)
+    options.value.queryAliases = reindexQueryOptions(options.value.queryAliases, retained)
+    options.value.queryColors = reindexQueryOptions(options.value.queryColors, retained)
   }
 
   function apply() {
@@ -205,7 +217,8 @@ export function usePanelEditor(
       additionalQueries: statements.slice(1),
       options: {
         ...appearance,
-        queryAliases: reindexQueryAliases(options.value.queryAliases, retained)
+        queryAliases: reindexQueryOptions(options.value.queryAliases, retained),
+        queryColors: reindexQueryOptions(appearance.queryColors, retained)
       }
     })
 
@@ -215,7 +228,10 @@ export function usePanelEditor(
       return
     }
 
-    validated.data.options!.thresholds.sort((first, second) => first.value - second.value)
+    if (!validated.data.options!.thresholds.some(rule => rule.operator)) {
+      validated.data.options!.thresholds.sort((first, second) => first.value - second.value)
+    }
+
     onApply(cloneValue(validated.data))
   }
 
@@ -242,6 +258,6 @@ export function usePanelEditor(
     textFields,
     run,
     apply,
-    removeQueryAlias
+    removeQuerySettings
   }
 }

@@ -1,6 +1,7 @@
 import type { PanelOptions } from '#shared/domain/panel'
 import type { Cell } from '#shared/domain/query'
 import { formatDateTime, formatTime } from '~/shared/utils/date-time'
+import { thresholdRuleColor } from '#shared/utils/threshold-rules'
 import { findValueMapping } from '#shared/utils/value-mappings'
 import { fieldMetricOptions } from './field-appearance'
 
@@ -188,12 +189,8 @@ export function metricColor(value: unknown, options: PanelOptions, useMappings =
 
   const comparable =
     options.thresholdMode === 'percentage' ? metricPercentage(value, options) : value
-  const threshold = [...options.thresholds]
-    .sort((a, b) => a.value - b.value)
-    .filter(item => comparable >= item.value)
-    .at(-1)
 
-  return threshold?.color ?? options.color
+  return thresholdRuleColor(comparable, options.thresholds, options.color)
 }
 
 export function formatTableCell(key: string, value: unknown, options: PanelOptions) {

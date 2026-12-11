@@ -4,7 +4,7 @@ import { defaultPanelOptions, panelOptionsSchema } from '#shared/domain/panel'
 import { metricColor } from '~~/app/features/queries/domain/metric-format'
 import { seriesColor, transformResults } from '~~/app/features/queries/domain/time-series'
 import { fieldMetricOptions } from '~~/app/features/queries/domain/field-appearance'
-import { panelFieldNames, reindexQueryAliases } from '~~/app/features/panels/utils/panel-options'
+import { panelFieldNames, reindexQueryOptions } from '~~/app/features/panels/utils/panel-options'
 
 const thresholds = [
   {
@@ -71,7 +71,7 @@ test('threshold colors use inclusive sorted boundaries, support lower danger val
         colorMode: 'thresholds'
       }
     ),
-    '#ff0000'
+    '#00ff00'
   )
 })
 
@@ -151,15 +151,15 @@ test('query display names follow their query after removal and empty query compa
     1: 'Blank query',
     2: 'Third'
   }
-  assert.deepEqual(reindexQueryAliases(aliases, [0, 2]), {
+  assert.deepEqual(reindexQueryOptions(aliases, [0, 2]), {
     0: 'First',
     1: 'Third'
   })
-  assert.deepEqual(reindexQueryAliases(aliases, [1, 2]), {
+  assert.deepEqual(reindexQueryOptions(aliases, [1, 2]), {
     0: 'Blank query',
     1: 'Third'
   })
-  assert.equal(reindexQueryAliases(undefined, [0]), undefined)
+  assert.equal(reindexQueryOptions(undefined, [0]), undefined)
 })
 
 test('bar and area domains include zero by default, honor explicit bounds and support negative readings', async () => {

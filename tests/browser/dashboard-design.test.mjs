@@ -57,8 +57,11 @@ test(
         'true'
       )
       await editor.locator('svg path').first().waitFor()
-      await editor.getByRole('button', exact('Color palettes')).click()
-      await editor.getByRole('button', exact('Sunset')).click()
+      assert.equal(
+        await editor.getByRole('button', exact('Color palettes')).count(),
+        0,
+        'Gauge has no palette controls'
+      )
       await editor.getByRole('button', exact('Card and background')).click()
       await choose(page, editor.getByRole('combobox', exact('Panel style')), 'Gradient')
       await editor.getByRole('spinbutton', exact('Background opacity')).fill('40')
@@ -81,7 +84,7 @@ test(
       assert.equal(view.saved().appearance.theme, 'midnight')
       assert.equal(view.saved().panels[0].type, 'gauge')
       assert.equal(view.saved().panels[0].options.gaugeStyle, 'segmented')
-      assert.equal(view.saved().panels[0].options.color, '#f97316')
+      assert.equal(view.saved().panels[0].options.palette, undefined)
       assert.equal(view.saved().panels[0].options.surface.style, 'gradient')
       assert.equal(view.saved().panels[0].options.surface.opacity, 40)
       assert.equal(view.saved().panels[0].options.surface.radius, 'pill')

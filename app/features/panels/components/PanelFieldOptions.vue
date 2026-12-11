@@ -18,6 +18,7 @@ const range = computed(() =>
   !capabilities.value.axes
     ? visualizationUsesRange(props.type, options.value)
     : options.value.rightAxisFields.includes(selected.value)
+      || (options.value.colorMode === 'thresholds' && options.value.thresholdMode === 'percentage')
 )
 const selected = ref('')
 const field = computed(() =>
@@ -66,23 +67,31 @@ function reset() {
 
 <template>
   <div class="space-y-space-lg">
+    <p
+      v-if="!fields.length"
+      class="text-sm text-muted"
+    >
+      {{ t('panels.runForFields') }}
+    </p>
     <FormFieldGrid class="gap-space-lg lg:grid-cols-pair">
       <UFormField :label="t('panels.hiddenFields')">
         <USelectMenu
           v-model="options.hiddenFields"
           :items="fields"
+          :disabled="!fields.length"
           multiple
           :placeholder="t('common.selectFieldsToHide')"
           class="w-full"
         />
       </UFormField>
       <UFormField
-        v-if="capabilities.axes"
+        v-if="capabilities.axes && (fields.length > 1 || options.rightAxisFields?.length)"
         :label="t('panels.rightAxisFields')"
       >
         <USelectMenu
           v-model="options.rightAxisFields"
           :items="fields"
+          :disabled="!fields.length"
           multiple
           :placeholder="t('common.selectSecondaryAxisFields')"
           class="w-full"
@@ -94,6 +103,7 @@ function reset() {
         v-model="selected"
         :aria-label="t('panels.fieldToCustomize')"
         :items="fields"
+        :disabled="!fields.length"
         :placeholder="t('common.selectAField')"
         class="w-full"
       />
@@ -115,7 +125,10 @@ function reset() {
         />
       </div>
       <FormFieldGrid class="gap-space-lg lg:grid-cols-pair">
-        <UFormField :label="t(type === 'table' ? 'panels.columnLabel' : 'panels.sensorLabel')">
+        <UFormField
+          v-if="type === 'table'"
+          :label="t('panels.columnLabel')"
+        >
           <UInput
             v-model="field.displayName"
             :placeholder="selected"

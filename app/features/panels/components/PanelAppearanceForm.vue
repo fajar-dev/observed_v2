@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { Panel } from '#shared/domain/panel'
-import {
-  visualizationCapabilities,
-  visualizationUsesColors
-} from '../domain/visualization-capabilities'
+import { visualizationCapabilities } from '../domain/visualization-capabilities'
+
+import { panelFormContext } from '../domain/panel-form-context'
 
 const { t, translate } = useLocalization()
-defineProps<{
+const props = defineProps<{
+  seriesCount?: number
+  hasHistory?: boolean
+  queryIndices?: number[]
   fields: string[]
   sensorSeries?: {
     label: string
@@ -21,6 +23,7 @@ const options = computed({
   }
 })
 const capabilities = computed(() => visualizationCapabilities(draft.value.type))
+const context = computed(() => panelFormContext(draft.value.type, options.value, props.seriesCount))
 const expanded = ref(['format', 'display'])
 const sections = computed(() => [
   {
@@ -57,7 +60,7 @@ const sections = computed(() => [
         }
       ]
     : []),
-  ...(visualizationUsesColors(draft.value.type, options.value)
+  ...(context.value.colors
     ? [
         {
           label: t('panels.colorsAndThresholds'),
@@ -156,29 +159,35 @@ const sections = computed(() => [
           <PanelDisplayOptions
             v-model="options"
             :type="draft.type"
+            :has-history="hasHistory"
           />
         </template>
         <template #graph-body>
           <PanelAxisOptions
             v-model="options"
+            :series-count="seriesCount"
             :type="draft.type"
           />
         </template>
         <template #legend-body>
-          <PanelLegendOptions v-model="options" />
+          <PanelLegendOptions
+            v-model="options"
+            :allow-comparison="context.tooltipMode"
+          />
         </template>
         <template #colors-body>
           <PanelThresholdOptions
             v-model="options"
             :fields="fields"
             :allow-palette="capabilities.legend"
-            :show-calculation="!capabilities.calculation"
+            :query-indices="queryIndices"
+            :chart="capabilities.axes"
           />
         </template>
         <template #labels-body>
           <PanelValueMappings
             v-model="options.valueMappings"
-            :allow-color="capabilities.metric || capabilities.gauge || capabilities.table"
+            :allow-color="context.mappingColors"
           />
         </template>
       </UAccordion>

@@ -25,6 +25,8 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 
 ## User guides
 
+For a detailed panel workflow, see [Customize a panel step by step](guides/panel-editor.md), including palette inheritance, query colors and operator thresholds.
+
 Start with the [complete illustrated user guide](guides/user-manual.md) for the full workflow. Use [Dashboard design and sensor maps](guides/dashboard-design.md) for appearance, geographic maps and image-based sensors, and [Daily monitoring and handover](guides/daily-monitoring.md) for an operator checklist.
 
 1. [Getting started and navigation](guides/getting-started.md)

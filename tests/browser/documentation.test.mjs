@@ -345,3 +345,52 @@ test(
     }
   }
 )
+
+test('panel customization guide exposes operator examples and readable screenshots on desktop and mobile', async () => {
+  const browser = await chromium.launch(launchOptions)
+
+  try {
+    for (const width of [1440, 390]) {
+      const page = await browser.newPage({
+        viewport: {
+          width,
+          height: 1000
+        }
+      })
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      await page.goto(baseUrl + '/docs/guides/panel-editor')
+      await page
+        .getByRole('heading', {
+          name: 'Customize a panel step by step',
+          exact: true
+        })
+        .waitFor()
+      await page
+        .getByRole('heading', {
+          name: 'Create threshold rules with operators',
+          exact: true
+        })
+        .waitFor()
+
+      for (const name of [
+        'Palette inheritance and per-query colors in the panel editor',
+        'Explicit threshold operators, priority actions and resulting color ranges'
+      ]) {
+        const illustration = page.getByRole('img', {
+          name,
+          exact: true
+        })
+        await illustration.scrollIntoViewIfNeeded()
+        await illustration.evaluate(image => image.decode())
+        assert.ok(await illustration.evaluate(image => image.naturalWidth > 1000))
+      }
+
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+      assert.deepEqual(errors, [])
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
+})

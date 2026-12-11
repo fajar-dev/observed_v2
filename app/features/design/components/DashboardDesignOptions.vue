@@ -3,7 +3,7 @@ import type { DashboardDefinition } from '#shared/domain/dashboard'
 import { resolveDashboardDesign } from '../utils/design-style'
 import { designThemes } from '#shared/domain/design-catalog'
 
-const { translate } = useLocalization()
+const { t, translate } = useLocalization()
 const dashboard = defineModel<DashboardDefinition>({ required: true })
 dashboard.value.appearance ??= {}
 dashboard.value.appearance.surface ??= {}
@@ -50,7 +50,7 @@ function theme(id: (typeof designThemes)[number]['id']) {
     </div>
     <UAccordion
       v-model="expanded"
-      :items="[{ label: translate('Dashboard background'), value: 'background', slot: 'background' }, { label: translate('Default panel appearance'), value: 'surface', slot: 'surface' }, { label: translate('Color palettes'), value: 'palette', slot: 'palette' }]"
+      :items="[{ label: translate('Dashboard background'), value: 'background', slot: 'background' }, { label: translate('Default panel appearance'), value: 'surface', slot: 'surface' }, { label: t('panels.dashboardPalette'), value: 'palette', slot: 'palette' }]"
       type="multiple"
     >
       <template #background-body>
@@ -103,6 +103,9 @@ function theme(id: (typeof designThemes)[number]['id']) {
         />
       </template>
       <template #palette-body>
+        <p class="mb-space-md text-xs text-muted">
+          {{ t('panels.dashboardPaletteHelp') }}
+        </p>
         <DesignPalettePicker v-model="design.palette" />
       </template>
     </UAccordion>

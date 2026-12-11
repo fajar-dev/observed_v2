@@ -10,6 +10,7 @@ import { formatAxisMetric, formatMetric } from '../domain/metric-format'
 import { formatDateTime } from '~/shared/utils/date-time'
 import { numericDomain, seriesKey } from './chart-domain'
 import type { ChartDatum } from './chart-domain'
+import { chartThresholdBands, chartThresholdPieces } from '../domain/chart-thresholds'
 import { chartLineWidth } from './chart-line-width'
 import { sampleChartSeries } from './chart-sampling'
 
@@ -189,8 +190,25 @@ export function canvasChartOptions(
         return root
       }
     },
+    visualMap: plotted.flatMap((item, index) => {
+      const pieces = chartThresholdPieces(chartThresholdBands(item.field, options))
+
+      return pieces.length
+        ? [
+            {
+              type: 'piecewise',
+              show: false,
+              seriesIndex: index,
+              dimension: 1,
+              pieces,
+              outOfRange: { color: options.color }
+            }
+          ]
+        : []
+    }),
     series: plotted.map((item, index) => {
-      const color = colors[index]!
+      const bands = chartThresholdBands(item.field, options)
+      const color = bands.length === 1 ? bands[0]!.color : bands.length ? undefined : colors[index]!
       const values =
         type === 'bar' || options.stacking === 'normal'
           ? new Map(item.points.map(point => [point.x, point.y]))
@@ -223,7 +241,20 @@ export function canvasChartOptions(
               ? 'end'
               : false,
         showSymbol: options.showPoints ?? item.points.length === 1,
-        symbolSize: 5,
+        symbolSize: options.pointSize ?? 5,
+        ...(type === 'bar'
+          ? {
+              ...(options.barWidth === undefined ? {} : { barMaxWidth: options.barWidth + '%' }),
+              label: {
+                show: options.barShowValues ?? false,
+                position: 'top',
+                color: theme.text,
+                formatter: (input: { value: number }) =>
+                  formatMetric(input.value, fieldMetricOptions(item.field, options))
+              },
+              labelLayout: { hideOverlap: true }
+            }
+          : {}),
         lineStyle: {
           color,
           width: chartLineWidth(series, options.lineWidth, size.width, bounds),
@@ -236,7 +267,26 @@ export function canvasChartOptions(
         ...(type === 'area'
           ? {
               areaStyle: {
-                color,
+                color:
+                  color && options.areaFill === 'gradient' && options.colorMode !== 'thresholds'
+                    ? {
+                        type: 'linear',
+                        x: 0,
+                        y: 0,
+                        x2: 0,
+                        y2: 1,
+                        colorStops: [
+                          {
+                            offset: 0,
+                            color
+                          },
+                          {
+                            offset: 1,
+                            color: 'transparent'
+                          }
+                        ]
+                      }
+                    : color,
                 opacity: options.fill / 100
               }
             }

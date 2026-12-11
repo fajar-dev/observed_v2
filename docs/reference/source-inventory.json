@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 444,
+  "runtimeModules": 448,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -293,7 +293,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 328,
+      "lines": 329,
       "reachable": true
     },
     {
@@ -428,7 +428,7 @@
     },
     {
       "path": "app/features/design/components/DashboardDesignOptions.vue",
-      "lines": 117,
+      "lines": 120,
       "reachable": true
     },
     {
@@ -448,7 +448,7 @@
     },
     {
       "path": "app/features/design/components/PanelStyleOptions.vue",
-      "lines": 57,
+      "lines": 25,
       "reachable": true
     },
     {
@@ -553,27 +553,32 @@
     },
     {
       "path": "app/features/panels/components/PanelAppearanceForm.vue",
-      "lines": 187,
+      "lines": 196,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelAxisOptions.vue",
-      "lines": 106,
+      "lines": 153,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelDisplayOptions.vue",
-      "lines": 118,
+      "lines": 125,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 216,
+      "lines": 231,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/PanelFieldHelp.vue",
+      "lines": 18,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelFieldOptions.vue",
-      "lines": 249,
+      "lines": 262,
       "reachable": true
     },
     {
@@ -603,17 +608,17 @@
     },
     {
       "path": "app/features/panels/components/PanelLegendOptions.vue",
-      "lines": 62,
+      "lines": 69,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelNumberField.vue",
-      "lines": 32,
+      "lines": 39,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelPaletteOptions.vue",
-      "lines": 39,
+      "lines": 128,
       "reachable": true
     },
     {
@@ -628,12 +633,12 @@
     },
     {
       "path": "app/features/panels/components/PanelStandardOptions.vue",
-      "lines": 56,
+      "lines": 60,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelThresholdOptions.vue",
-      "lines": 133,
+      "lines": 238,
       "reachable": true
     },
     {
@@ -648,7 +653,7 @@
     },
     {
       "path": "app/features/panels/composables/usePanelEditor.ts",
-      "lines": 247,
+      "lines": 263,
       "reachable": true
     },
     {
@@ -659,6 +664,11 @@
     {
       "path": "app/features/panels/composables/useSensorMapReadings.ts",
       "lines": 34,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/domain/panel-form-context.ts",
+      "lines": 21,
       "reachable": true
     },
     {
@@ -673,12 +683,12 @@
     },
     {
       "path": "app/features/panels/utils/panel-options.ts",
-      "lines": 308,
+      "lines": 325,
       "reachable": true
     },
     {
       "path": "app/features/queries/application/chart-data.ts",
-      "lines": 327,
+      "lines": 328,
       "reachable": true
     },
     {
@@ -693,7 +703,7 @@
     },
     {
       "path": "app/features/queries/components/QueryChart.vue",
-      "lines": 363,
+      "lines": 376,
       "reachable": true
     },
     {
@@ -733,7 +743,7 @@
     },
     {
       "path": "app/features/queries/components/QueryWorkbench.vue",
-      "lines": 103,
+      "lines": 161,
       "reachable": true
     },
     {
@@ -777,13 +787,18 @@
       "reachable": true
     },
     {
+      "path": "app/features/queries/domain/chart-thresholds.ts",
+      "lines": 70,
+      "reachable": true
+    },
+    {
       "path": "app/features/queries/domain/field-appearance.ts",
       "lines": 37,
       "reachable": true
     },
     {
       "path": "app/features/queries/domain/metric-format.ts",
-      "lines": 219,
+      "lines": 216,
       "reachable": true
     },
     {
@@ -798,7 +813,7 @@
     },
     {
       "path": "app/features/queries/domain/time-series.ts",
-      "lines": 368,
+      "lines": 385,
       "reachable": true
     },
     {
@@ -818,7 +833,7 @@
     },
     {
       "path": "app/features/queries/utils/canvas-chart-options.ts",
-      "lines": 248,
+      "lines": 298,
       "reachable": true
     },
     {
@@ -1018,7 +1033,7 @@
     },
     {
       "path": "app/shared/components/ui/ColorField.vue",
-      "lines": 42,
+      "lines": 48,
       "reachable": true
     },
     {
@@ -2208,7 +2223,7 @@
     },
     {
       "path": "shared/domain/panel.ts",
-      "lines": 247,
+      "lines": 257,
       "reachable": true
     },
     {
@@ -2324,6 +2339,11 @@
     {
       "path": "shared/utils/query-overview.ts",
       "lines": 324,
+      "reachable": true
+    },
+    {
+      "path": "shared/utils/threshold-rules.ts",
+      "lines": 103,
       "reachable": true
     },
     {

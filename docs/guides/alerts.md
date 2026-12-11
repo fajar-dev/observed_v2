@@ -75,6 +75,8 @@ The first true evaluation starts Pending. Later evaluations must continue meetin
 
 Use a short, identifiable rule name and a summary that explains where to investigate. Put the comparison in the actual condition; writing “above 80” in the name does not configure the rule.
 
+Panel color thresholds and notification rules are separate. The panel editor can contain several ordered color rules; an alert evaluates its own condition and schedule. For color examples and operator boundaries, see [Customize a panel step by step](panel-editor.md).
+
 ## Preview before saving
 
 Choose **Preview condition** to inspect the query result and evaluated value. Confirm the source, time range, selected field, calculation, comparison, and threshold. A preview does not save a rule or send notifications. Preview again after changing the query or condition.
