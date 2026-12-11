@@ -5289,6 +5289,14 @@ components:
           enum:
             - absolute
             - percentage
+        queryColors:
+          type: object
+          propertyNames:
+            type: string
+            pattern: "^[0-9]$"
+          additionalProperties:
+            type: string
+            pattern: "^#[0-9a-fA-F]{6}$"
         queryAliases:
           type: object
           propertyNames:
@@ -5368,6 +5376,21 @@ components:
           type: number
           minimum: 0
           maximum: 100
+        pointSize:
+          type: number
+          minimum: 2
+          maximum: 12
+        areaFill:
+          type: string
+          enum:
+            - solid
+            - gradient
+        barWidth:
+          type: number
+          minimum: 1
+          maximum: 100
+        barShowValues:
+          type: boolean
         lineWidth:
           default: 1
           type: number
@@ -5393,6 +5416,13 @@ components:
             properties:
               value:
                 type: number
+              operator:
+                type: string
+                enum:
+                  - gt
+                  - gte
+                  - lt
+                  - lte
               color:
                 type: string
                 pattern: "^#[0-9a-fA-F]{6}$"

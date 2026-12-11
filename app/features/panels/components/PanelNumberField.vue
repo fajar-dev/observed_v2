@@ -3,6 +3,7 @@ const value = defineModel<number | undefined>()
 const { translate } = useLocalization()
 defineProps<{
   label: string
+  help?: string
   placeholder?: string
   min?: number
   max?: number
@@ -17,6 +18,12 @@ function update(input: unknown) {
 
 <template>
   <UFormField :label="label">
+    <template
+      v-if="help"
+      #hint
+    >
+      <PanelFieldHelp :text="help" />
+    </template>
     <UInput
       :model-value="value"
       type="number"

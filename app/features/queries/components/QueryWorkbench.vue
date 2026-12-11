@@ -5,10 +5,13 @@ import type { DataSourceOption } from '#shared/domain/data-source'
 const { t } = useLocalization()
 
 const props = defineProps<{
+  labels?: boolean
   source?: DataSourceOption
   range: QueryRequest['range']
 }>()
 const queries = defineModel<string[]>({ required: true })
+const colors = defineModel<Record<string, string>>('colors', { default: () => ({}) })
+const aliases = defineModel<Record<string, string>>('aliases', { default: () => ({}) })
 const emit = defineEmits<{
   'run': []
   'remove-query': [index: number]
@@ -17,6 +20,44 @@ const collapsed = ref<number[]>([])
 
 function update(index: number, value: string) {
   queries.value = queries.value.map((query, position) => (index === position ? value : query))
+}
+
+function duplicate(index: number) {
+  const color = colors.value[String(index)]
+
+  if (color) {
+    colors.value = {
+      ...colors.value,
+      [String(queries.value.length)]: color
+    }
+  }
+
+  const alias = aliases.value[String(index)]
+
+  if (alias) {
+    aliases.value = {
+      ...aliases.value,
+      [String(queries.value.length)]: alias
+    }
+  }
+
+  queries.value = [...queries.value, queries.value[index]!]
+}
+
+function label(index: number, value: string) {
+  const next = { ...aliases.value }
+
+  if (value.trim()) {
+    next[String(index)] = value
+  } else {
+    aliases.value = Object.fromEntries(
+      Object.entries(next).filter(([key]) => key !== String(index))
+    )
+
+    return
+  }
+
+  aliases.value = next
 }
 
 function remove(index: number) {
@@ -63,7 +104,7 @@ function remove(index: number) {
             size="xs"
             variant="ghost"
             :disabled="queries.length >= 10"
-            @click="queries = [...queries, query]"
+            @click="duplicate(index)"
           />
           <UButton
             icon="i-lucide-trash-2"
@@ -78,8 +119,25 @@ function remove(index: number) {
       </header>
       <div
         v-show="!collapsed.includes(index)"
-        class="p-space-lg"
+        class="space-y-space-md p-space-lg"
       >
+        <UFormField
+          v-if="labels !== false"
+          :label="t('queries.seriesLabel')"
+          :description="t('queries.seriesLabelHelp', { tag: '${__field.labels.channel}' })"
+        >
+          <template #hint>
+            <PanelFieldHelp :text="t('queries.labelPriorityHelp')" />
+          </template>
+          <UInput
+            :model-value="aliases[String(index)] ?? ''"
+            :placeholder="t('panels.automatic')"
+            :aria-label="t('queries.queryLabel', { query: String.fromCharCode(65 + index) })"
+            class="w-full"
+            :maxlength="500"
+            @update:model-value="label(index, $event)"
+          />
+        </UFormField>
         <QueryEditor
           :model-value="query"
           :source="props.source"

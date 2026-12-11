@@ -2,7 +2,12 @@
 import { init, use } from 'echarts/core'
 import type { EChartsType } from 'echarts/core'
 import { LineChart, BarChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, DataZoomComponent } from 'echarts/components'
+import {
+  GridComponent,
+  TooltipComponent,
+  DataZoomComponent,
+  VisualMapPiecewiseComponent
+} from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { canvasChartOptions } from '../utils/canvas-chart-options'
 import type { ChartTooltipReading } from '../utils/chart-tooltip'
@@ -15,7 +20,15 @@ import { formatMetric } from '~/features/queries/domain/metric-format'
 import { reduceValues, seriesColor } from '~/features/queries/domain/time-series'
 import { chartStackValue, seriesKey } from '~/features/queries/utils/chart-domain'
 
-use([LineChart, BarChart, GridComponent, TooltipComponent, DataZoomComponent, CanvasRenderer])
+use([
+  LineChart,
+  BarChart,
+  GridComponent,
+  TooltipComponent,
+  DataZoomComponent,
+  VisualMapPiecewiseComponent,
+  CanvasRenderer
+])
 
 const { t } = useLocalization()
 
@@ -191,7 +204,7 @@ function renderChart() {
           ]
         : []
     chart.setOption(option, {
-      replaceMerge: ['series', 'dataZoom'],
+      replaceMerge: ['series', 'dataZoom', 'visualMap'],
       lazyUpdate: true
     })
   })

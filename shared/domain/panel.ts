@@ -96,6 +96,9 @@ export const panelOptionsSchema = z
       .max(30)
       .optional(),
     thresholdMode: z.enum(['absolute', 'percentage']).optional(),
+    queryColors: z
+      .record(z.string().regex(/^[0-9]$/), z.string().regex(/^#[0-9a-fA-F]{6}$/))
+      .optional(),
     queryAliases: z.record(z.string().max(3), z.string().max(500)).optional(),
     fieldOptions: z.record(z.string().max(500), fieldAppearanceSchema).optional(),
     statGraphMode: z.enum(['area', 'none']).optional(),
@@ -110,19 +113,26 @@ export const panelOptionsSchema = z
     axisLabel: z.string().max(120).optional(),
     rightAxisLabel: z.string().max(120).optional(),
     fill: z.number().min(0).max(100).default(15),
+    pointSize: z.number().min(2).max(12).optional(),
+    areaFill: z.enum(['solid', 'gradient']).optional(),
+    barWidth: z.number().min(1).max(100).optional(),
+    barShowValues: z.boolean().optional(),
     lineWidth: z.number().min(0).max(6).default(1),
     reducer: z.enum(['last', 'lastNotNull', 'mean', 'min', 'max', 'sum', 'count']).default('last'),
     thresholds: z
       .array(
         z.object({
           value: z.number().finite(),
+          operator: z.enum(['gt', 'gte', 'lt', 'lte']).optional(),
           color: z.string().regex(/^#[0-9a-fA-F]{6}$/)
         })
       )
       .max(10)
       .refine(
-        items => new Set(items.map(item => item.value)).size === items.length,
-        'Each threshold needs a unique starting value.'
+        items =>
+          new Set(items.map(item => `${item.operator ?? 'gte'}:${item.value}`)).size
+            === items.length,
+        'Each threshold needs a unique comparison and value.'
       )
       .default([]),
     hiddenFields: z.array(z.string().max(200)).max(100).default([]),

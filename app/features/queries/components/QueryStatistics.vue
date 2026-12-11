@@ -82,7 +82,7 @@ const statistics = computed(() =>
         {{ formatMetric(item.value, item.settings) }}
       </p>
       <p
-        v-if="!['value', 'none'].includes(configuration.statTextMode ?? 'auto') && (statistics.length > 1 || configuration.displayName || ['name', 'value_and_name'].includes(configuration.statTextMode ?? 'auto'))"
+        v-if="!['value', 'none'].includes(configuration.statTextMode ?? 'auto') && (statistics.length > 1 || configuration.displayName || Object.values(configuration.queryAliases ?? {}).some(label => label.trim()) || ['name', 'value_and_name'].includes(configuration.statTextMode ?? 'auto'))"
         class="stat-label mt-space-sm max-w-sidebar truncate text-xs text-muted"
         :title="item.label"
       >

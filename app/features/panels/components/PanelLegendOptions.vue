@@ -2,6 +2,7 @@
 import type { PanelOptions } from '#shared/domain/panel'
 
 const { t, localizeChoices } = useLocalization()
+defineProps<{ allowComparison?: boolean }>()
 const options = defineModel<PanelOptions>({ required: true })
 </script>
 
@@ -50,7 +51,13 @@ const options = defineModel<PanelOptions>({ required: true })
         />
       </UFormField>
     </template>
-    <UFormField :label="t('panels.tooltipMode')">
+    <UFormField
+      v-if="allowComparison !== false"
+      :label="t('panels.tooltipMode')"
+    >
+      <template #hint>
+        <PanelFieldHelp :text="t('panels.tooltipModeHelp')" />
+      </template>
       <USelect
         v-model="options.tooltipMode"
         :items="[{ label: t('panels.nearestSeries'), value: 'single' }, { label: t('panels.allSeries'), value: 'multi' }]"

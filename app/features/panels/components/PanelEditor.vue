@@ -34,17 +34,26 @@ const {
   textFields,
   run,
   apply,
-  removeQueryAlias
+  removeQuerySettings
 } = usePanelEditor(props, open, panel => emit('apply', panel))
 provideSensorMapPlacement(draft)
 const styledPreview = usePanelDesign(previewOptions)
+const sampleSeries = computed(() =>
+  toSensorMapSeries(transformResults(results.value, styledPreview.value), styledPreview.value)
+)
 const markerSeries = computed(() =>
-  toSensorMapSeries(transformResults(results.value, styledPreview.value), styledPreview.value).map(
-    item => ({
-      label: item.label,
-      value: item.id ?? item.label
-    })
-  )
+  sampleSeries.value.map(item => ({
+    label: item.label,
+    value: item.id ?? item.label
+  }))
+)
+const seriesCount = computed(() => (results.value.length ? sampleSeries.value.length : undefined))
+const hasHistory = computed(() =>
+  results.value.length
+    ? sampleSeries.value.some(
+        item => item.hasHistory || item.points.length > 1 || (item.statistics?.count ?? 0) > 1
+      )
+    : undefined
 )
 </script>
 
@@ -183,10 +192,13 @@ const markerSeries = computed(() =>
                 </div>
                 <QueryWorkbench
                   v-model="queries"
+                  v-model:aliases="draft.options!.queryAliases"
+                  v-model:colors="draft.options!.queryColors"
+                  :labels="draft.type !== 'table'"
                   :source="source"
                   :range="range"
                   @run="run"
-                  @remove-query="removeQueryAlias"
+                  @remove-query="removeQuerySettings"
                 />
               </template>
               <template v-else>
@@ -202,6 +214,9 @@ const markerSeries = computed(() =>
         <PanelAppearanceForm
           v-model="draft"
           :sensor-series="markerSeries"
+          :series-count="seriesCount"
+          :has-history="hasHistory"
+          :query-indices="queries.flatMap((query, index) => query.trim() ? [index] : [])"
           :fields="textFields"
           :class="mobileSection === 'appearance' ? 'block' : 'hidden lg:block'"
         />

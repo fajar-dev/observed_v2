@@ -154,18 +154,18 @@ export function panelFieldNames(
   ].filter(name => !!name && (type === 'table' || !metadata.has(name)))
 }
 
-/** Keep query display names attached to their query when list indices change. */
-export function reindexQueryAliases(
-  aliases: PanelOptions['queryAliases'],
+/** Keep query labels and colors attached to their query when list indices change. */
+export function reindexQueryOptions(
+  values: Record<string, string> | undefined,
   retainedIndices: number[]
 ) {
-  if (!aliases) {
+  if (!values) {
     return undefined
   }
 
   return Object.fromEntries(
     retainedIndices.flatMap((original, index) =>
-      aliases[String(original)] === undefined ? [] : [[String(index), aliases[String(original)]!]]
+      values[String(original)] === undefined ? [] : [[String(index), values[String(original)]!]]
     )
   )
 }
@@ -231,11 +231,26 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
   }
 
   if (!capabilities.axes) {
-    remove('tooltipMode', 'stacking', 'axisLabel', 'rightAxisLabel', 'rightAxisFields')
+    remove(
+      'tooltipMode',
+      'stacking',
+      'axisLabel',
+      'rightAxisLabel',
+      'rightAxisFields',
+      'queryColors'
+    )
   }
 
   if (!capabilities.lines) {
-    remove('lineInterpolation')
+    remove('lineInterpolation', 'pointSize')
+  }
+
+  if (!capabilities.fill) {
+    remove('areaFill')
+  }
+
+  if (type !== 'bar') {
+    remove('barWidth', 'barShowValues')
   }
 
   if (!capabilities.metric) {
@@ -266,7 +281,9 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
 
       if (
         !visualizationUsesRange(type, options)
-        || (capabilities.axes && !options.rightAxisFields.includes(name))
+        || (capabilities.axes
+          && !options.rightAxisFields.includes(name)
+          && !(options.colorMode === 'thresholds' && options.thresholdMode === 'percentage'))
       ) {
         delete appearance.min
         delete appearance.max

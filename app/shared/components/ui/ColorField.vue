@@ -1,7 +1,10 @@
 <script setup lang="ts">
 const { t } = useLocalization()
 const color = defineModel<string>({ required: true })
-defineProps<{ label?: string }>()
+defineProps<{
+  label?: string
+  automatic?: boolean
+}>()
 const emit = defineEmits<{ change: [value: string] }>()
 
 function update(value: string | undefined) {
@@ -17,13 +20,16 @@ function update(value: string | undefined) {
 <template>
   <UPopover>
     <UButton
-      :label="color"
+      :label="automatic ? t('common.auto') : color"
       :aria-label="label ?? t('common.chooseColor')"
       color="neutral"
       variant="ghost"
       class="font-mono"
     >
-      <template #leading>
+      <template
+        v-if="!automatic"
+        #leading
+      >
         <span
           class="size-icon-sm rounded-sm ring ring-default"
           :style="{ backgroundColor: color }"

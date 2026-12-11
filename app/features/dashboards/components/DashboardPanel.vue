@@ -6,7 +6,7 @@ import {
   panelTitleClass
 } from '~/features/design/utils/design-style'
 import { defaultPanelOptions, panelUsesQueries } from '#shared/domain/panel'
-import { reindexQueryAliases } from '~/features/panels/utils/panel-options'
+import { reindexQueryOptions } from '~/features/panels/utils/panel-options'
 import type { Panel } from '#shared/domain/panel'
 import type { QueryRequest } from '#shared/domain/query'
 
@@ -75,7 +75,8 @@ const ownAppearance = computed(() =>
   props.panel.options
     ? {
         ...props.panel.options,
-        queryAliases: reindexQueryAliases(props.panel.options.queryAliases, activeIndices.value)
+        queryAliases: reindexQueryOptions(props.panel.options.queryAliases, activeIndices.value),
+        queryColors: reindexQueryOptions(props.panel.options.queryColors, activeIndices.value)
       }
     : undefined
 )

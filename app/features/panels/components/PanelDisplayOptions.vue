@@ -3,7 +3,10 @@ import type { Panel, PanelOptions } from '#shared/domain/panel'
 
 const { t, translate, localizeChoices } = useLocalization()
 
-defineProps<{ type: Panel['type'] }>()
+defineProps<{
+  type: Panel['type']
+  hasHistory?: boolean
+}>()
 const options = defineModel<PanelOptions>({ required: true })
 </script>
 
@@ -67,7 +70,11 @@ const options = defineModel<PanelOptions>({ required: true })
         class="w-full"
       />
     </UFormField>
-    <UFormField :label="t('panels.sparkline')">
+    <UFormField
+      v-if="hasHistory !== false || options.statGraphMode === 'area'"
+      :label="t('panels.sparkline')"
+      :description="t('panels.sparklineHelp')"
+    >
       <USelect
         v-model="options.statGraphMode"
         :items="[{ label: t('panels.off'), value: 'none' }, { label: t('panels.area'), value: 'area' }]"
