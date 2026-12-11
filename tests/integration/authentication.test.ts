@@ -214,43 +214,62 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
     )
     await assert.rejects(store.deleteUser(admin.user.id, admin.user.id))
     await assert.rejects(
-      store.oauthUser('google', 'unknown-subject', 'unapproved@example.test', 'New', false)
+      store.federatedUser({
+        provider: 'google',
+        subject: 'unknown-subject',
+        email: 'unapproved@example.test',
+        name: 'New',
+        allowSignup: false
+      })
     )
     await assert.rejects(
-      store.oauthUser('google', 'same-email-subject', admin.user.email, 'Impostor', true)
+      store.federatedUser({
+        provider: 'google',
+        subject: 'same-email-subject',
+        email: admin.user.email,
+        name: 'Impostor',
+        allowSignup: true
+      })
     )
-    const linked = await store.oauthUser(
-      'google',
-      'google-subject',
-      admin.user.email,
-      'Admin Google',
-      false,
-      admin.user.id
-    )
+    const linked = await store.federatedUser({
+      provider: 'google',
+      subject: 'google-subject',
+      email: admin.user.email,
+      name: 'Admin Google',
+      allowSignup: false,
+      link: { userId: admin.user.id }
+    })
     assert.equal(linked.id, admin.user.id)
     assert.deepEqual(await store.linkedProviders(admin.user.id), ['google'])
     assert.equal(
       (
-        await store.oauthUser(
-          'google',
-          'google-subject',
-          'changed@example.test',
-          'Other name',
-          false
-        )
+        await store.federatedUser({
+          provider: 'google',
+          subject: 'google-subject',
+          email: 'changed@example.test',
+          name: 'Other name',
+          allowSignup: false
+        })
       ).id,
       admin.user.id
     )
     await assert.rejects(
-      store.oauthUser('google', 'google-subject', 'changed@example.test', 'Other', false, editor.id)
+      store.federatedUser({
+        provider: 'google',
+        subject: 'google-subject',
+        email: 'changed@example.test',
+        name: 'Other',
+        allowSignup: false,
+        link: { userId: editor.id }
+      })
     )
-    const created = await store.oauthUser(
-      'microsoft',
-      'new-subject',
-      'new@example.test',
-      'New Microsoft',
-      true
-    )
+    const created = await store.federatedUser({
+      provider: 'microsoft',
+      subject: 'new-subject',
+      email: 'new@example.test',
+      name: 'New Microsoft',
+      allowSignup: true
+    })
     assert.equal(created.role, 'viewer')
     assert.equal(created.hasPassword, false)
     await auth.saveUser(

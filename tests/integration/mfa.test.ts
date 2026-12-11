@@ -34,7 +34,7 @@ test('MFA is optional, encrypts secrets, gates password sessions, consumes proof
     new TotpAuthenticator(),
     { now: () => new Date(now) }
   )
-  const auth = new AuthService(accounts, passwords, new JwtAccessTokens(key), false, mfa)
+  const auth = new AuthService(accounts, passwords, new JwtAccessTokens(key), mfa)
   const credentials = {
     email: 'mfa@example.test',
     name: 'MFA analyst',

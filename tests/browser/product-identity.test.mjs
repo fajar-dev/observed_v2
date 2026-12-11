@@ -416,7 +416,18 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
           return fulfillApi(route, {
             json: {
               setupRequired: scenario === 'setup',
-              providers: ['google', 'microsoft']
+              providers: [
+                {
+                  id: 'google',
+                  name: 'Google',
+                  kind: 'google'
+                },
+                {
+                  id: 'microsoft',
+                  name: 'Microsoft',
+                  kind: 'microsoft'
+                }
+              ]
             }
           })
         }
@@ -427,7 +438,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
         })
       })
       const page = await context.newPage()
-      await page.goto(baseUrl + '/sign-in' + (scenario === 'provider-error' ? '?error=oauth' : ''))
+      await page.goto(baseUrl + '/sign-in' + (scenario === 'provider-error' ? '?error=sso' : ''))
       await page
         .getByRole('heading', {
           name: scenario === 'setup' ? 'Set up Observed' : 'Welcome back.',
@@ -459,7 +470,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
               exact: true
             })
             .getAttribute('href'),
-          '/api/auth/oauth/google'
+          '/api/auth/sso/google'
         )
         assert.equal(
           await page
@@ -468,7 +479,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
               exact: true
             })
             .getAttribute('href'),
-          '/api/auth/oauth/microsoft'
+          '/api/auth/sso/microsoft'
         )
       }
 
