@@ -6,7 +6,7 @@
 
 On desktop, the sign-in form is on the left and a SHMS sensor-dashboard banner is on the right. The same layout supports first-administrator setup and MFA verification. The banner presents five static illustrative sensor charts and readings, without motion or live data requests. Mobile keeps the form full-width. A larger AMTI logo sits at the far left of the form area, without an adjacent wordmark or divider. Authentication pages omit Appearance and Language controls while retaining the saved browser preferences.
 
-Use your email and password, or an enabled Google or Microsoft sign-in option. If you do not have access, ask an administrator to create an account.
+Use your email and password, or an enabled Google, Microsoft or custom SSO sign-in option. If you do not have access, ask an administrator to create an account.
 
 **Remember me** is off by default for email/password sign-in. Leave it off to use browser-session cookies, or turn it on to retain cookies across browser restarts. The choice is retained through MFA verification and token refresh. Sessions have no absolute lifetime or inactivity timeout. Access tokens still expire after 10 minutes; successful refresh rotates both tokens, and renews remembered cookie persistence for one year from that refresh. Browser limits or clearing cookies can still require signing in again. Signing out or revoking the session ends it earlier. Browser session-restore settings can restore session cookies; sign out when you need to explicitly end access.
 
@@ -28,13 +28,13 @@ To change your password, enter **Current password**, **New password**, and **Rep
 
 Turning it off keeps notifications in your inbox. It does not stop alerts, other confirmation messages, or email delivery. Turning it back on shows future alert pop-ups without replaying older events.
 
-## Google and Microsoft
+## Google, Microsoft and company SSO
 
-These options appear only when enabled by an administrator. To link an existing account, sign in and open **Profile → Sign-in methods**, then choose **Link Google** or **Link Microsoft**. A matching email address alone does not link accounts automatically.
+These options appear only when enabled by an administrator. To link an existing account, sign in and open **Profile → Sign-in methods**, then choose the linking action for Google, Microsoft, the custom OIDC provider or the custom SAML provider. A matching email address alone does not link accounts automatically.
 
 New accounts created through an enabled provider can immediately view all dashboards, alerts, and notifications. Their role determines whether they can edit content or administer the installation.
 
-Administrators can find provider setup details in the [environment reference](../settings/environment.md).
+Administrators can find provider setup details in the [Auth settings guide](../settings/authentication.md).
 
 
 **Profile → Notifications → Alert pop-ups** also controls the chime for new events. Use **Test sound** to check playback; a click or key press is required to unlock browser audio. See [Notifications](notifications.md#notification-sound).
@@ -100,4 +100,4 @@ A browser label is a clue, not proof of the physical device or person. If you su
 | Provider sign-in does not link an existing account | Sign in with the existing method first, then link the provider from Profile |
 | Setup page unavailable | The installation already has its first administrator; sign in or contact that administrator |
 
-See the [administrator environment reference](../settings/environment.md) for provider setup, and [users and access](users-and-roles.md) for the role matrix.
+See the [Auth settings guide](../settings/authentication.md) for provider setup, and [users and access](users-and-roles.md) for the role matrix.

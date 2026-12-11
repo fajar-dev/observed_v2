@@ -6,18 +6,11 @@ Server environment is read by [configuration.ts](../../server/bootstrap/configur
 
 | Variable | Default/behavior | Purpose |
 | --- | --- | --- |
+| `APP_URL` | `http://localhost:3000` | Canonical public application origin used for all SSO callbacks and SAML metadata; HTTPS required except localhost OIDC development |
 | `APP_COMPANY` | `AMTI` when omitted or blank | Public company label on the authentication banner; whitespace is trimmed, served through auth configuration, and rendered as plain text |
 | `DATABASE_URL` | Required | Application database URL using `postgresql://` or `postgres://` |
 | `OBSERVE_TIMEZONE` | `UTC` when omitted or empty | IANA display time zone shared by dashboards, date inputs, history, notifications, and alert emails, for example `Asia/Jakarta` |
 | `OBSERVE_SECRET_KEY` | Required | Base64 decoding to exactly 32 bytes; credential/MFA-secret encryption and JWT signing-key derivation |
-| `OBSERVE_GOOGLE_ENABLED` | Only `true` enables it | Show and enable Google sign-in |
-| `OBSERVE_GOOGLE_CLIENT_ID` | Empty | Google client ID |
-| `OBSERVE_GOOGLE_CLIENT_SECRET` | Empty | Google client secret |
-| `OBSERVE_MICROSOFT_ENABLED` | Only `true` enables it | Show and enable Microsoft sign-in |
-| `OBSERVE_MICROSOFT_CLIENT_ID` | Empty | Microsoft client ID |
-| `OBSERVE_MICROSOFT_CLIENT_SECRET` | Empty | Microsoft client secret |
-| `OBSERVE_MICROSOFT_TENANT_ID` | Empty | Specific tenant UUID, not `common` or `organizations` |
-| `OBSERVE_OAUTH_ALLOW_SIGNUP` | Only `true` enables it | Allow new OAuth identities to create Viewer accounts after administrator setup |
 | `PORT` | `3000` | HTTP listening port for local development and the built server; set in `.env` for direct Bun runs |
 | `HOST` | Runtime setting | Server listener binding address |
 | `NITRO_HOST`, `NITRO_PORT` | Runtime settings | Listener settings for the compiled Bun server |
@@ -38,7 +31,7 @@ Daily filenames follow `OBSERVE_TIMEZONE`; record timestamps remain UTC. Disable
 
 ## Testing
 
-Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `ROLE_TEST_DATABASE_URL`, `COLLECTION_TEST_DATABASE_URL`, `ACTIVITY_TEST_DATABASE_URL`, `MFA_TEST_DATABASE_URL`, `PROGRESSIVE_TEST_DATABASE_URL`, `LOGGING_TEST_DIRECTORY`, `LOGGING_TEST_ENABLED`) are documented in [testing](../development/testing.md). They are not production application settings. See [isolated environments](../development/isolated-environments.md) for suite-specific safety, matching server/database configuration and setup-account requirements.
+Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `ROLE_TEST_DATABASE_URL`, `COLLECTION_TEST_DATABASE_URL`, `ACTIVITY_TEST_DATABASE_URL`, `MFA_TEST_DATABASE_URL`, `AUTH_TEST_DATABASE_URL`, `PROGRESSIVE_TEST_DATABASE_URL`, `LOGGING_TEST_DIRECTORY`, `LOGGING_TEST_ENABLED`) are documented in [testing](../development/testing.md). They are not production application settings. See [isolated environments](../development/isolated-environments.md) for suite-specific safety, matching server/database configuration and setup-account requirements.
 
 Restart the application process after changing environment values. Editing an environment password does not automatically change an initialized PostgreSQL role's password.
 
@@ -46,7 +39,7 @@ For example, set `PORT=4000` in `.env`, then restart the direct Bun process. The
 
 ## Requests and alert evaluation
 
-Domains/TLS are handled outside the application. Every request origin is accepted. Forwarded host, protocol, and client-address headers are trusted for OAuth callbacks, cookie attributes, and authentication throttling; no origin or proxy allowlist or environment configuration is provided. The alert scheduler always runs while the server is alive. Enable/pause is configured per rule in Alerts.
+Domains/TLS are handled outside the application. Every request origin is accepted. Forwarded host, protocol, and client-address headers are trusted for session-cookie attributes and authentication throttling; no origin or proxy allowlist or environment configuration is provided. The alert scheduler always runs while the server is alive. Enable/pause is configured per rule in Alerts.
 
 ## Display time zone
 
@@ -64,4 +57,8 @@ All users see the same configured zone, regardless of browser or operating-syste
 
 The application validates these values at startup. Unset or empty values use defaults. Apply them through the process environment and restart after changes. These settings govern bounded JSON/internal queries, including alerts, previews and variables. The negotiated display stream instead parses incrementally without a total row/byte prefix cap, retaining a 120-second deadline and bounded per-record/batch guards. It never changes the query interval to fit a limit. The normal overview path stores exact originals in private server temporary files: 256 MiB logical data per result, 1 GiB physical data per process, up to 64 entries and five-minute completed-result expiry. These centralized code budgets are not overridden by the JSON query environment variables. Raw protobuf compatibility separately retains up to 256 MiB encoded input per query in the browser. Larger requests can still exceed device memory or upstream execution capacity; see [streaming queries](../reference/query-behavior.md#exact-streaming-execution). Alerts reject truncated results.
 
-Application endpoints use `/api`; the public readiness check is `/health`. Provider redirect registrations must use the `/api/auth/oauth/:provider/callback` URL for this contract. A previous browser refresh cookie scoped to an older API path is not carried to the new path; signing in issues cookies for `/api/auth` without deleting accounts or monitoring data.
+Application endpoints use `/api`; the public readiness check is `/health`. Provider redirect registrations must use the `/api/auth/sso/:provider/callback` URL for this contract. A previous browser refresh cookie scoped to an older API path is not carried to the new path; signing in issues cookies for `/api/auth` without deleting accounts or monitoring data.
+
+## Sign-in providers
+
+Configure Google, Microsoft, one custom OIDC and one custom SAML provider in [Settings → Auth](authentication.md). Client secrets, tenant/issuer settings, certificates and per-provider registration policy live in the database, not environment variables. Only `APP_URL` supplies the shared application address. No automatic environment-credential import runs during startup.

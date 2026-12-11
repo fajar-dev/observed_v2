@@ -110,8 +110,13 @@ Alert summaries omit query text, variables, and evaluation history. Their `dataS
 | `POST /api/auth/mfa/verify` | Public, valid password challenge and MFA proof | {challengeToken, code}; consume proof/challenge and issue full session cookies | [handler](../../server/api/auth/mfa/verify.post.ts) |
 | `GET /api/auth/me` | Signed-in | Current AuthUser including role and pop-up preference | [handler](../../server/api/auth/me.get.ts) |
 | `PUT /api/auth/notification-preferences` | Signed-in, own account | {realtimeAlertToasts: boolean}; persist preference and return AuthUser without revoking sessions | [handler](../../server/api/auth/notification-preferences.put.ts) |
-| `GET /api/auth/oauth/:provider/callback` | Enabled provider; linking requires a session | OIDC authorization-code callback | [handler](../../server/api/auth/oauth/[provider]/callback.get.ts) |
-| `GET /api/auth/oauth/:provider` | Enabled provider; linking requires a session | Redirect to provider; ?link=1 connects an identity to the signed-in account | [handler](../../server/api/auth/oauth/[provider]/index.get.ts) |
+| `GET /api/auth-providers` | Admin | Server-paged summaries of the four fixed providers, including generated callback URLs | [handler](../../server/api/auth-providers/index.get.ts) |
+| `GET /api/auth-providers/:id` | Admin | Redacted provider configuration | [handler](../../server/api/auth-providers/[id].get.ts) |
+| `PUT /api/auth-providers/:id` | Admin | Update a fixed provider; secrets remain encrypted | [handler](../../server/api/auth-providers/[id].put.ts) |
+| `POST /api/auth/sso/:provider/callback` | Browser-bound initiated SAML flow | Encoded SAML POST response; only saml accepts POST | [handler](../../server/api/auth/sso/[provider]/callback.post.ts) |
+| `GET /api/auth/sso/:provider/metadata` | Enabled SAML provider | Public service provider XML metadata | [handler](../../server/api/auth/sso/[provider]/metadata.get.ts) |
+| `GET /api/auth/sso/:provider/callback` | Enabled provider; linking requires a session | OIDC authorization-code callback | [handler](../../server/api/auth/sso/[provider]/callback.get.ts) |
+| `GET /api/auth/sso/:provider` | Enabled provider; linking requires a session | Redirect to provider; ?link=1 connects an identity to the signed-in account | [handler](../../server/api/auth/sso/[provider]/index.get.ts) |
 | `PUT /api/auth/profile` | Signed-in | profileSchema: update own name/password | [handler](../../server/api/auth/profile.put.ts) |
 | `GET /api/auth/providers` | Signed-in | Identity providers linked to the current account | [handler](../../server/api/auth/providers.get.ts) |
 | `POST /api/auth/refresh` | Valid refresh cookie | Rotate refresh token and update cookies; no body | [handler](../../server/api/auth/refresh.post.ts) |
@@ -192,7 +197,7 @@ The machine-readable specification is **`/swagger.yml`**, with its committed sou
 6. Access tokens expire after ten minutes. **POST /api/auth/refresh** needs the refresh cookie, not the Bearer token. Refresh rotates the cookie and returns a new access token; update the Authorize value if using Bearer authentication.
 7. **POST /api/auth/sign-out** revokes the session and clears browser cookies. Use **Logout** in Swagger Authorize to clear its in-memory Bearer value as well. Closing/reloading the page clears Swagger authorization; it is not persisted to local storage.
 
-Provider sign-in/linking is a browser redirect flow. Navigate to `/api/auth/oauth/google` or `/api/auth/oauth/microsoft`; use `?link=1` only while signed in to explicitly link the account. Swagger does not provide a separate OAuth client or store provider secrets. Callback state, PKCE and nonce must be provided by the actual flow, rather than fabricated in Try it out.
+Provider sign-in/linking is a browser redirect flow. Navigate to `/api/auth/sso/google`, `/api/auth/sso/microsoft`, `/api/auth/sso/oidc` or `/api/auth/sso/saml`; use `?link=1` only while signed in to explicitly link the account. Swagger does not provide a separate OAuth client or store provider secrets. Callback state, PKCE and nonce must be provided by the actual flow, rather than fabricated in Try it out.
 
 ### Request and response details
 
@@ -254,3 +259,5 @@ Session list items contain `id`, `createdAt`, `current`, and `userAgent`; there 
 Sensor-map panels accept `mapMode` (`openstreetmap` or `image`), optional `mapViewport` (`latitude`, `longitude`, integer `zoom` 2–19), optional HTTP/HTTPS `mapTileUrl` containing `{z}/{x}/{y}` placeholders, and plain-text `mapTileCredit`. Geographic markers use paired `latitude` (−85 to 85) and `longitude` (−180 to 180), retaining separate image `x/y` percentages. OpenStreetMap mode requires coordinates for every saved marker; incomplete/out-of-range values and unsafe tile URLs fail normal dashboard validation. Existing image-map JSON remains supported. Options are stored in the existing dashboard JSON/revision structure; no new endpoint or SQL migration is required. See the [validated example](../examples/geographic-dashboard.json).
 
 Overview-stream `POST /api/queries` accepts optional `previousResultId` (a completed result UUID owned by the caller) for automatic rolling refresh. Incompatible or expired references fall back to full evaluation. The terminal overview includes `rolling.mode` (`incremental` or `full`), optional `fetchedFrom`, and `rebased`. These fields describe execution and do not change the stored query. Manual refresh omits the reference. See [query behavior](query-behavior.md#rolling-relative-windows).
+
+Provider management has no POST-create or DELETE operation: exactly one entry exists for each fixed kind. IDs are `google`, `microsoft`, `oidc` and `saml`; these routes do not use resource UUIDs. Callback URLs are generated from `APP_URL`. SAML POST callbacks accept `application/x-www-form-urlencoded`; other validated request bodies remain JSON. See [Auth settings](../settings/authentication.md).

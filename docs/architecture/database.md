@@ -16,7 +16,9 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `alert_rules` | JSONB configuration/runtime, Email and Telegram hook references, enabled state, next evaluation |
 | `users` | Account identity, role, enabled state, optional password hash, MFA status, alert pop-up preference |
 | `auth_setup` | Durable singleton setup-completion marker |
-| `auth_identities` | Provider + subject bindings to users |
+| `auth_identities` | Provider + identity namespace + subject bindings to users |
+| `auth_providers` | Four fixed provider entries, revisions, identity namespace and encrypted configuration |
+| `auth_transient` | Expiring encrypted login flows and atomic SAML request/assertion replay state |
 | `auth_sessions` | Sessions, revocation, user agent, cookie persistence |
 | `auth_refresh_tokens` | Hashed refresh tokens and consumed state |
 | `auth_mfa` | Encrypted active/pending authenticator secrets, MFA revision, replay counter, and hashed recovery codes |
@@ -87,3 +89,7 @@ The session-lifetime migration removes `auth_sessions.expires_at`. Existing sess
 ## User activity history
 
 The generated `0002_activity_log.sql` adds `observe.activity_logs` and event-time, actor/time, and area/time indexes. It does not alter or remove existing records. Actor IDs are indexed but deliberately have no user foreign key: historical name/email/role snapshots survive account deletion. The response embeds the actor once. The application exposes no history edit/delete operation. Activity retention is not automatically capped; include this table in capacity planning and database backups. This is operational history, not cryptographically tamper-evident storage against a database owner.
+
+## Database-managed SSO
+
+The reviewed `0004_database_auth_providers.sql` migration adds fixed provider configuration and transient authentication state. It seeds Google, Microsoft, OIDC and SAML disabled, adds an initially empty namespace to retained identities and replaces provider-only identity uniqueness with provider/namespace uniqueness. The first built-in configuration save adopts existing unscoped bindings. New identity settings use a deterministic namespace, so replacement issuers cannot take over old accounts. No account, session, monitoring record or identity is deleted. Provider secrets/private keys and pending flows are encrypted; transient keys expire and are pruned on insertion. See [Auth settings](../settings/authentication.md).
