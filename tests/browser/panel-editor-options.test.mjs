@@ -447,7 +447,9 @@ test(
     const browser = await chromium.launch(launchOptions)
 
     try {
-      const view = await fixture(browser, state.dashboard)
+      const definition = structuredClone(state.dashboard)
+      definition.panels[0].additionalQueries = [definition.panels[0].query]
+      const view = await fixture(browser, definition)
       const { page } = view
       const editor = await openEditor(page)
       assert.equal(
@@ -473,18 +475,27 @@ test(
         }),
         'value'
       )
-      await editor
-        .getByRole('textbox', {
-          name: 'Sensor label',
-          exact: true
-        })
-        .fill('Deck displacement')
+      assert.equal(
+        await editor
+          .getByRole('textbox', {
+            name: 'Sensor label',
+            exact: true
+          })
+          .count(),
+        0
+      )
       await editor
         .getByRole('tab', {
           name: 'Queries',
           exact: true
         })
         .click()
+      await editor
+        .getByRole('textbox', {
+          name: 'Query A label',
+          exact: true
+        })
+        .fill('Deck displacement')
       await choose(
         page,
         editor.getByRole('combobox', {
@@ -501,6 +512,12 @@ test(
         }),
         'Palette'
       )
+      await editor
+        .getByRole('button', {
+          name: 'Advanced: sensor field colors',
+          exact: true
+        })
+        .click()
       await editor
         .getByRole('button', {
           name: 'Color for value',
@@ -606,7 +623,7 @@ test(
         })
         .waitFor()
       const options = view.saved().panels[0].options
-      assert.equal(options.fieldOptions.value.displayName, 'Deck displacement')
+      assert.equal(options.queryAliases['0'], 'Deck displacement')
       assert.equal(options.lineInterpolation, 'stepAfter')
       assert.match(options.fieldOptions.value.color, /^#[0-9a-f]{6}$/i)
       assert.equal(options.legendPlacement, 'right')
