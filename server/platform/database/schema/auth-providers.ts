@@ -10,7 +10,6 @@ export const authProviders = observe.table(
   {
     id: text().primaryKey(),
     audit_id: uuid().notNull(),
-    name: text().notNull(),
     kind: text().$type<AuthProviderInput['kind']>().notNull(),
     enabled: boolean().notNull().default(false),
     allow_signup: boolean().notNull().default(false),

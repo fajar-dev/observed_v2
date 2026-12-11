@@ -1,8 +1,8 @@
 import {
-  and, asc, desc, eq, ilike, or, sql, count
+  and, asc, desc, eq, ilike, sql, count
 } from 'drizzle-orm'
 import type { CollectionQuery } from '#shared/domain/collection'
-import { authProviderIdSchema } from '#shared/domain/auth-provider'
+import { authProviderIdSchema, authProviderNames } from '#shared/domain/auth-provider'
 import { collectionPage } from '#shared/domain/collection'
 import type { ProviderRecord, AuthProviderRepository } from '../domain/auth-provider.ports'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
@@ -12,7 +12,6 @@ import type { ActivityMutationSink } from '~~/server/features/activity/domain/ac
 
 const map = (row: typeof authProviders.$inferSelect): ProviderRecord => ({
   id: authProviderIdSchema.parse(row.id),
-  name: row.name,
   kind: row.kind,
   enabled: row.enabled,
   allowSignup: row.allow_signup,
@@ -32,15 +31,12 @@ export class PostgresAuthProviderRepository implements AuthProviderRepository {
     return this.database.transaction(async (db) => {
       await db.execute(sql`set transaction isolation level repeatable read`)
       const pattern = '%' + query.q.replace(/[\\%_]/g, '\\$&') + '%'
-      const where = query.q
-        ? or(ilike(authProviders.name, pattern), ilike(authProviders.kind, pattern))
-        : undefined
+      const where = query.q ? ilike(authProviders.id, pattern) : undefined
       const [total] = await db.select({ count: count() }).from(authProviders).where(where)
       const order = query.order === 'asc' ? asc : desc
       const rows = await db
         .select({
           id: authProviders.id,
-          name: authProviders.name,
           kind: authProviders.kind,
           enabled: authProviders.enabled,
           allowSignup: authProviders.allow_signup,
@@ -49,7 +45,7 @@ export class PostgresAuthProviderRepository implements AuthProviderRepository {
         .from(authProviders)
         .where(where)
         .orderBy(
-          order(query.sort === 'name' ? authProviders.name : authProviders.updated_at),
+          order(query.sort === 'name' ? authProviders.id : authProviders.updated_at),
           asc(authProviders.id)
         )
         .limit(query.limit)
@@ -59,6 +55,7 @@ export class PostgresAuthProviderRepository implements AuthProviderRepository {
         rows.map(row => ({
           ...row,
           id: authProviderIdSchema.parse(row.id),
+          name: authProviderNames[authProviderIdSchema.parse(row.id)],
           updatedAt: row.updatedAt.toISOString()
         })),
         total!.count,
@@ -74,7 +71,7 @@ export class PostgresAuthProviderRepository implements AuthProviderRepository {
           .select()
           .from(authProviders)
           .where(eq(authProviders.enabled, true))
-          .orderBy(asc(authProviders.name), asc(authProviders.id))
+          .orderBy(asc(authProviders.id))
       ).map(map)
     )
   }
@@ -122,7 +119,6 @@ export class PostgresAuthProviderRepository implements AuthProviderRepository {
 
       const values = {
         audit_id: record.auditId,
-        name: record.name,
         kind: record.kind,
         enabled: record.enabled,
         allow_signup: record.allowSignup,

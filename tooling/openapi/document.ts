@@ -1181,7 +1181,7 @@ export function buildDocument() {
     tags: Object.entries({
       'Authentication': 'One-time setup, password sessions and refresh rotation.',
       'SSO': 'Browser-based Google, Microsoft, OIDC and SAML sign-in and explicit linking.',
-      'Auth settings': 'Administrator-managed fixed sign-in provider configuration.',
+      'Authentication settings': 'Administrator-managed fixed sign-in provider configuration.',
       'MFA': 'Optional authenticator enrollment, verification and recovery codes.',
       'Profile': 'Own account, session management and realtime toast preferences.',
       'Users': 'Administrator-managed local accounts and MFA status.',

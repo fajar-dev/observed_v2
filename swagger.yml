@@ -22,7 +22,7 @@ tags:
     description: "One-time setup, password sessions and refresh rotation."
   - name: SSO
     description: "Browser-based Google, Microsoft, OIDC and SAML sign-in and explicit linking."
-  - name: Auth settings
+  - name: Authentication settings
     description: Administrator-managed fixed sign-in provider configuration.
   - name: MFA
     description: "Optional authenticator enrollment, verification and recovery codes."
@@ -52,7 +52,7 @@ paths:
   /api/auth-providers:
     get:
       tags:
-        - Auth settings
+        - Authentication settings
       operationId: listAuthProviders
       summary: List the four sign-in providers
       description: "**Access:** Administrator only.\n\nServer-paged, searchable summaries for Google, Microsoft, one custom OIDC and one custom SAML provider. No add/delete provider operations exist."
@@ -122,7 +122,7 @@ paths:
   "/api/auth-providers/{id}":
     get:
       tags:
-        - Auth settings
+        - Authentication settings
       operationId: getAuthProvider
       summary: Read redacted provider settings
       description: "**Access:** Administrator only.\n\nRead only for editing. Client secrets and private keys are omitted; presence flags indicate saved credentials."
@@ -157,7 +157,7 @@ paths:
           $ref: "#/components/responses/Unavailable"
     put:
       tags:
-        - Auth settings
+        - Authentication settings
       operationId: saveAuthProvider
       summary: Configure a fixed sign-in provider
       description: "**Access:** Administrator only.\n\nPersist encrypted configuration. Blank or omitted secrets retain saved credentials. revision rejects stale edits. Changed settings invalidate pending sign-ins; identity namespaces prevent account takeover when issuer/client settings change."
@@ -4218,10 +4218,6 @@ components:
           type: string
           format: uuid
           pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-        name:
-          type: string
-          minLength: 1
-          maxLength: 100
         kind:
           type: string
           enum:
@@ -4307,9 +4303,9 @@ components:
               type: string
               maxLength: 32000
       required:
-        - name
         - kind
         - settings
+      additionalProperties: false
     SignInInput:
       type: object
       properties:
@@ -6277,6 +6273,12 @@ components:
             - saml
         name:
           type: string
+          enum:
+            - Google
+            - Microsoft
+            - SAML
+            - OIDC
+          readOnly: true
         kind:
           type: string
           enum:
@@ -6300,6 +6302,12 @@ components:
             - saml
         name:
           type: string
+          enum:
+            - Google
+            - Microsoft
+            - SAML
+            - OIDC
+          readOnly: true
         kind:
           type: string
           enum:
@@ -6337,6 +6345,12 @@ components:
             - saml
         name:
           type: string
+          enum:
+            - Google
+            - Microsoft
+            - SAML
+            - OIDC
+          readOnly: true
         kind:
           type: string
           enum:

@@ -5,7 +5,7 @@ import type {
 } from '#shared/domain/auth-provider'
 import type { CollectionQuery, Page } from '#shared/domain/collection'
 
-export type ProviderRecord = Omit<AuthProviderSummary, 'updatedAt' | 'callbackUrl'> & {
+export type ProviderRecord = Omit<AuthProviderSummary, 'updatedAt' | 'callbackUrl' | 'name'> & {
   revision: string
   identityScope: string
   auditId: string
