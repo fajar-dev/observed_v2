@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useQueryResultSelection } from '../composables/useQueryResultSelection'
-import { useStoredQueryPage } from '../composables/useStoredQueryPage'
-import { transformResults } from '../domain/time-series'
+import { useStoredQueryWindow } from '../composables/useStoredQueryWindow'
+import type { QueryTableRange } from '../domain/table-window'
 import type { QueryResponse } from '#shared/domain/query'
 import type { PanelOptions } from '#shared/domain/panel'
 
@@ -11,16 +11,18 @@ const props = defineProps<{
   compact?: boolean
 }>()
 const { t } = useLocalization()
-const page = ref(1)
+const range = ref<QueryTableRange>({
+  start: 0,
+  end: 40,
+  before: 0,
+  after: 0
+})
 const { selected, choices, result } = useQueryResultSelection(() => props.results)
 const {
   data: value,
   pending,
   error
-} = useStoredQueryPage(() => result.value?.overview?.snapshotId, page)
-const displayed = computed(() =>
-  value.value ? transformResults([value.value], props.options) : []
-)
+} = useStoredQueryWindow(() => result.value?.overview?.snapshotId, range)
 </script>
 
 <template>
@@ -32,31 +34,22 @@ const displayed = computed(() =>
       size="sm"
     />
     <p
-      v-if="pending"
-      class="text-sm text-muted"
-      role="status"
-    >
-      {{ t('queries.loadingInspector') }}
-    </p>
-    <p
-      v-else-if="error"
+      v-if="error"
       class="text-sm text-error"
+      role="alert"
     >
       {{ error }}
     </p>
-    <template v-else-if="value">
-      <UPagination
-        v-model:page="page"
-        :total="value.pagination?.total??0"
-        :items-per-page="100"
-        size="sm"
-      />
-      <QueryResultTable
-        :results="displayed"
-        :options="options"
-        :compact="compact"
-      />
-    </template>
+    <QueryResultTable
+      v-if="result?.overview?.snapshotId"
+      :key="selected"
+      :results="value ? [value] : []"
+      :options="options"
+      :compact="compact"
+      :stored-window="{ offset: value?.offset ?? 0, total: value?.pagination?.total ?? result.overview.rowCount }"
+      :loading="pending"
+      @viewport="range = $event"
+    />
     <p
       v-else
       class="text-sm text-muted"
