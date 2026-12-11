@@ -61,4 +61,4 @@ Application endpoints use `/api`; the public readiness check is `/health`. Provi
 
 ## Sign-in providers
 
-Configure Google, Microsoft, one custom OIDC and one custom SAML provider in [Settings → Auth](authentication.md). Client secrets, tenant/issuer settings, certificates and per-provider registration policy live in the database, not environment variables. Only `APP_URL` supplies the shared application address. No automatic environment-credential import runs during startup.
+Configure Google, Microsoft, one custom OIDC and one custom SAML provider in [Settings → Authentication](authentication.md). Client secrets, tenant/issuer settings, certificates and per-provider registration policy live in the database, not environment variables. Only `APP_URL` supplies the shared application address. No automatic environment-credential import runs during startup.

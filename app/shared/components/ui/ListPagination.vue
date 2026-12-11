@@ -24,6 +24,7 @@ const last = computed(() => Math.min(page.value * limit.value, props.total))
         <span class="whitespace-nowrap text-xs text-muted">{{ t('common.rowsPerPage') }}</span>
         <USelect
           v-model="limit"
+          :placeholder="t('common.selectFieldValue', { field: t('common.rowsPerPage') })"
           :items="[10, 25, 50, 100]"
           :aria-label="t('common.rowsPerPage')"
           size="xs"

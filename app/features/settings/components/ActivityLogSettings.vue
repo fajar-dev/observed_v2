@@ -94,22 +94,20 @@ const detailOpen = computed({
 <template>
   <section class="space-y-space-lg">
     <div class="flex min-w-none flex-wrap items-center gap-space-sm">
-      <UInput
+      <CollectionSearch
         v-model="search"
-        :placeholder="t('activity.search')"
-        :aria-label="t('activity.search')"
-        icon="i-lucide-search"
-        size="sm"
-        class="w-full sm:max-w-search"
+        :label="t('activity.search')"
       />
       <USelect
         v-model="area"
+        :placeholder="t('common.selectFieldValue', { field: t('activity.area') })"
         :items="areaItems"
         :aria-label="t('activity.area')"
         size="sm"
       />
       <USelect
         v-model="outcome"
+        :placeholder="t('common.selectFieldValue', { field: t('activity.result') })"
         :items="resultItems"
         :aria-label="t('activity.result')"
         size="sm"

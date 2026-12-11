@@ -56,13 +56,12 @@ function menu(provider: AuthProviderSummary) {
 
 <template>
   <section class="space-y-space-lg">
-    <UInput
-      v-model="search"
-      :placeholder="translate('Search providers')"
-      :aria-label="translate('Search providers')"
-      icon="i-lucide-search"
-      class="w-full sm:w-field"
-    />
+    <div class="flex min-w-none flex-wrap items-center gap-space-sm">
+      <CollectionSearch
+        v-model="search"
+        :label="translate('Search providers')"
+      />
+    </div>
     <USkeleton
       v-if="status==='pending'&&!data.length"
       class="h-field-sm"

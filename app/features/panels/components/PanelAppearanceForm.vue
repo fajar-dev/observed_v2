@@ -129,6 +129,7 @@ const sections = computed(() => [
         <UFormField :label="translate('Text size')">
           <USelect
             v-model="options.textSize"
+            :placeholder="t('common.selectFieldValue', { field: translate('Text size') })"
             :items="[{ label: translate('Small'), value: 'sm' }, { label: translate('Normal'), value: 'md' }, { label: translate('Large'), value: 'lg' }]"
             class="w-full"
           />
@@ -136,6 +137,7 @@ const sections = computed(() => [
         <UFormField :label="translate('Alignment')">
           <USelect
             v-model="options.textAlign"
+            :placeholder="t('common.selectFieldValue', { field: translate('Alignment') })"
             :items="['left', 'center', 'right'].map(value => ({ value, label: translate(value[0]!.toUpperCase()+value.slice(1)) }))"
             class="w-full"
           />

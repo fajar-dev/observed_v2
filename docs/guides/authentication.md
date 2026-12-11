@@ -34,7 +34,7 @@ These options appear only when enabled by an administrator. To link an existing 
 
 New accounts created through an enabled provider can immediately view all dashboards, alerts, and notifications. Their role determines whether they can edit content or administer the installation.
 
-Administrators can find provider setup details in the [Auth settings guide](../settings/authentication.md).
+Administrators can find provider setup details in the [Authentication settings guide](../settings/authentication.md).
 
 
 **Profile → Notifications → Alert pop-ups** also controls the chime for new events. Use **Test sound** to check playback; a click or key press is required to unlock browser audio. See [Notifications](notifications.md#notification-sound).
@@ -100,4 +100,4 @@ A browser label is a clue, not proof of the physical device or person. If you su
 | Provider sign-in does not link an existing account | Sign in with the existing method first, then link the provider from Profile |
 | Setup page unavailable | The installation already has its first administrator; sign in or contact that administrator |
 
-See the [Auth settings guide](../settings/authentication.md) for provider setup, and [users and access](users-and-roles.md) for the role matrix.
+See the [Authentication settings guide](../settings/authentication.md) for provider setup, and [users and access](users-and-roles.md) for the role matrix.

@@ -4,7 +4,7 @@ import { defaultMapViewport, openStreetMapTiles } from '#shared/domain/sensor-ma
 import type { MapViewport } from '#shared/domain/sensor-map'
 
 const options = defineModel<PanelOptions>({ required: true })
-const { translate } = useLocalization()
+const { t, translate } = useLocalization()
 const placement = useSensorMapPlacement()
 const viewport = computed(() => options.value.mapViewport ?? defaultMapViewport)
 
@@ -82,6 +82,7 @@ const zoom = coordinate('zoom')
           >
             <UInput
               v-model="options.mapTileCredit"
+              :placeholder="t('common.enterFieldValue', { field: translate('Additional attribution') })"
               class="w-full"
             />
           </UFormField>

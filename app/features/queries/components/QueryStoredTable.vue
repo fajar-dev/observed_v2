@@ -30,6 +30,8 @@ const {
     <USelect
       v-if="results.length>1"
       v-model="selected"
+      :placeholder="t('common.selectFieldValue', { field: t('queries.query') })"
+      :aria-label="t('queries.query')"
       :items="choices"
       size="sm"
     />

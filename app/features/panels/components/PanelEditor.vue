@@ -75,6 +75,7 @@ const hasHistory = computed(() =>
         </h1>
         <USelect
           v-model="draft.type"
+          :placeholder="t('common.selectVisualization')"
           :items="visualizationCatalog.map(item => ({ label: translate(item.label), value: item.value, icon: item.icon }))"
           :aria-label="t('common.selectVisualization')"
           class="w-field-sm max-w-full"

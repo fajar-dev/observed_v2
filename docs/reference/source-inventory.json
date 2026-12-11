@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 480,
+  "runtimeModules": 481,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -44,7 +44,7 @@
     },
     {
       "path": "app/assets/styles/auth.css",
-      "lines": 265,
+      "lines": 272,
       "reachable": null
     },
     {
@@ -79,12 +79,12 @@
     },
     {
       "path": "app/features/alert-hooks/components/AlertHookEditor.vue",
-      "lines": 129,
+      "lines": 130,
       "reachable": true
     },
     {
       "path": "app/features/alert-hooks/components/AlertHooks.vue",
-      "lines": 163,
+      "lines": 159,
       "reachable": true
     },
     {
@@ -119,7 +119,7 @@
     },
     {
       "path": "app/features/alerts/components/AlertRuleSettings.vue",
-      "lines": 195,
+      "lines": 196,
       "reachable": true
     },
     {
@@ -144,7 +144,7 @@
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 318,
+      "lines": 314,
       "reachable": true
     },
     {
@@ -259,12 +259,12 @@
     },
     {
       "path": "app/features/auth/views/SignInView.vue",
-      "lines": 118,
+      "lines": 121,
       "reachable": true
     },
     {
       "path": "app/features/auth/views/UsersView.vue",
-      "lines": 272,
+      "lines": 268,
       "reachable": true
     },
     {
@@ -309,7 +309,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardSettingsDrawer.vue",
-      "lines": 211,
+      "lines": 213,
       "reachable": true
     },
     {
@@ -399,7 +399,7 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 276,
+      "lines": 273,
       "reachable": true
     },
     {
@@ -559,7 +559,7 @@
     },
     {
       "path": "app/features/panels/components/PanelAppearanceForm.vue",
-      "lines": 195,
+      "lines": 197,
       "reachable": true
     },
     {
@@ -574,7 +574,7 @@
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 232,
+      "lines": 233,
       "reachable": true
     },
     {
@@ -599,7 +599,7 @@
     },
     {
       "path": "app/features/panels/components/PanelGeographicMapOptions.vue",
-      "lines": 92,
+      "lines": 93,
       "reachable": true
     },
     {
@@ -644,7 +644,7 @@
     },
     {
       "path": "app/features/panels/components/PanelSensorMapOptions.vue",
-      "lines": 176,
+      "lines": 179,
       "reachable": true
     },
     {
@@ -654,7 +654,7 @@
     },
     {
       "path": "app/features/panels/components/PanelThresholdOptions.vue",
-      "lines": 227,
+      "lines": 231,
       "reachable": true
     },
     {
@@ -669,12 +669,12 @@
     },
     {
       "path": "app/features/panels/components/ThresholdOverrideEditor.vue",
-      "lines": 141,
+      "lines": 142,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/ThresholdRulesEditor.vue",
-      "lines": 191,
+      "lines": 192,
       "reachable": true
     },
     {
@@ -739,7 +739,7 @@
     },
     {
       "path": "app/features/queries/components/QueryEditor.vue",
-      "lines": 196,
+      "lines": 194,
       "reachable": true
     },
     {
@@ -749,7 +749,7 @@
     },
     {
       "path": "app/features/queries/components/QueryInspector.vue",
-      "lines": 190,
+      "lines": 192,
       "reachable": true
     },
     {
@@ -764,7 +764,7 @@
     },
     {
       "path": "app/features/queries/components/QueryStoredTable.vue",
-      "lines": 60,
+      "lines": 62,
       "reachable": true
     },
     {
@@ -909,37 +909,37 @@
     },
     {
       "path": "app/features/settings/components/ActivityLogSettings.vue",
-      "lines": 289,
+      "lines": 287,
       "reachable": true
     },
     {
       "path": "app/features/settings/components/DataSourceSettings.vue",
-      "lines": 185,
+      "lines": 181,
       "reachable": true
     },
     {
       "path": "app/features/settings/components/auth/AuthOAuthFields.vue",
-      "lines": 137,
+      "lines": 152,
       "reachable": true
     },
     {
       "path": "app/features/settings/components/auth/AuthProviderEditor.vue",
-      "lines": 66,
+      "lines": 58,
       "reachable": true
     },
     {
       "path": "app/features/settings/components/auth/AuthSamlFields.vue",
-      "lines": 100,
+      "lines": 115,
       "reachable": true
     },
     {
       "path": "app/features/settings/components/auth/AuthSettings.vue",
-      "lines": 126,
+      "lines": 125,
       "reachable": true
     },
     {
       "path": "app/features/settings/composables/useAuthProviders.ts",
-      "lines": 67,
+      "lines": 69,
       "reachable": true
     },
     {
@@ -1089,7 +1089,12 @@
     },
     {
       "path": "app/shared/components/ui/CodeEditor.vue",
-      "lines": 163,
+      "lines": 168,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/ui/CollectionSearch.vue",
+      "lines": 15,
       "reachable": true
     },
     {
@@ -1114,7 +1119,7 @@
     },
     {
       "path": "app/shared/components/ui/DateTimeInput.vue",
-      "lines": 166,
+      "lines": 167,
       "reachable": true
     },
     {
@@ -1139,7 +1144,7 @@
     },
     {
       "path": "app/shared/components/ui/ListPagination.vue",
-      "lines": 46,
+      "lines": 47,
       "reachable": true
     },
     {
@@ -1149,7 +1154,7 @@
     },
     {
       "path": "app/shared/components/ui/ResourceSelect.vue",
-      "lines": 56,
+      "lines": 57,
       "reachable": true
     },
     {
@@ -1799,7 +1804,7 @@
     },
     {
       "path": "server/features/auth-providers/application/auth-provider.service.ts",
-      "lines": 202,
+      "lines": 200,
       "reachable": true
     },
     {
@@ -1824,7 +1829,7 @@
     },
     {
       "path": "server/features/auth-providers/infrastructure/auth-provider.repository.ts",
-      "lines": 145,
+      "lines": 141,
       "reachable": true
     },
     {
@@ -2158,6 +2163,11 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/0005_static_authentication_provider_names.sql",
+      "lines": 0,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/0000_snapshot.json",
       "lines": 1318,
       "reachable": null
@@ -2183,8 +2193,13 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/meta/0005_snapshot.json",
+      "lines": 1602,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/_journal.json",
-      "lines": 40,
+      "lines": 47,
       "reachable": null
     },
     {
@@ -2214,7 +2229,7 @@
     },
     {
       "path": "server/platform/database/schema/auth-providers.ts",
-      "lines": 45,
+      "lines": 44,
       "reachable": true
     },
     {
@@ -2324,7 +2339,7 @@
     },
     {
       "path": "shared/domain/auth-provider.ts",
-      "lines": 58,
+      "lines": 73,
       "reachable": true
     },
     {

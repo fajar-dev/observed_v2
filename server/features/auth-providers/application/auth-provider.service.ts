@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import {
   authProviderIdSchema,
+  authProviderNames,
   authProviderSettingsSchema,
   providerCallbackPath
 } from '#shared/domain/auth-provider'
@@ -40,9 +41,9 @@ export class AuthProviderService {
   }
 
   async options() {
-    return (await this.repository.enabled()).map(({ id, name, kind }) => ({
+    return (await this.repository.enabled()).map(({ id, kind }) => ({
       id,
-      name,
+      name: authProviderNames[id],
       kind
     }))
   }
@@ -53,7 +54,6 @@ export class AuthProviderService {
       revision: record.revision,
       identityScope: record.identityScope,
       publicUrl: this.publicUrl,
-      name: record.name,
       kind: record.kind,
       enabled: record.enabled,
       allowSignup: record.allowSignup,
@@ -105,7 +105,7 @@ export class AuthProviderService {
     return {
       id: record.id,
       revision: record.revision,
-      name: record.name,
+      name: authProviderNames[record.id],
       kind: record.kind,
       enabled: record.enabled,
       allowSignup: record.allowSignup,
@@ -170,7 +170,6 @@ export class AuthProviderService {
     if (
       previous
       && unchangedSettings
-      && previous.name === input.name
       && previous.enabled === input.enabled
       && previous.allowSignup === input.allowSignup
     ) {
@@ -183,7 +182,6 @@ export class AuthProviderService {
         id: providerId,
         identityScope: providerIdentityScope(input.kind, settings),
         auditId: previous.auditId,
-        name: input.name,
         kind: input.kind,
         enabled: input.enabled,
         allowSignup: input.allowSignup,

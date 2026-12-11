@@ -116,6 +116,7 @@ function numericMode(value: string) {
       >
         <USelect
           v-model="seriesMode"
+          :placeholder="t('common.selectFieldValue', { field: t('panels.seriesColorMode') })"
           :content="{ position: 'item-aligned' }"
           :items="[{ value: 'palette', label: t('panels.palette') }, { value: 'fixed', label: t('panels.fixedColor') }]"
           class="w-full"
@@ -144,6 +145,7 @@ function numericMode(value: string) {
     >
       <USelect
         v-model="scope"
+        :placeholder="t('common.selectFieldValue', { field: t('panels.thresholdScope') })"
         :content="{ position: 'item-aligned' }"
         :items="[{ value: '@panel', label: t('panels.panelDefaults') }, ...(queryIndices ?? []).map(index => ({ value: String(index), label: t('queries.queryName', { query: String.fromCharCode(65 + index) }) + (options.queryAliases?.[String(index)] ? ' · ' + options.queryAliases[String(index)] : '') }))]"
         class="w-full"
@@ -173,6 +175,7 @@ function numericMode(value: string) {
       >
         <USelect
           v-model="display"
+          :placeholder="t('common.selectFieldValue', { field: t('panels.thresholdDisplay') })"
           :content="{ position: 'item-aligned' }"
           :items="[{ value: 'off', label: t('panels.off') }, { value: 'lines', label: t('panels.thresholdLines') }, { value: 'segments', label: t(type === 'bar' ? 'panels.thresholdBars' : 'panels.thresholdSegments') }, { value: 'both', label: t('panels.thresholdBoth') }]"
           class="w-full"
@@ -183,6 +186,7 @@ function numericMode(value: string) {
         :label="t('panels.colorMode')"
       >
         <USelect
+          :placeholder="t('common.selectFieldValue', { field: t('panels.colorMode') })"
           :content="{ position: 'item-aligned' }"
           :model-value="options.colorMode"
           :items="[{ value: 'fixed', label: t('panels.fixedColor') }, { value: 'thresholds', label: t('panels.byThresholds') }]"

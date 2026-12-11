@@ -19,7 +19,7 @@ const tabs = computed(() => [
     icon: 'i-lucide-webhook'
   },
   {
-    label: 'Auth',
+    label: t('settings.authentication'),
     value: 'auth',
     icon: 'i-lucide-key-round'
   },

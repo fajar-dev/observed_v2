@@ -15,7 +15,7 @@ test('SAML verifies signed responses, audience, recipient, issuer, timestamps, r
   const provider: ProviderConfiguration = {
     id: 'saml',
     kind: 'saml',
-    name: 'Company SAML',
+
     enabled: true,
     allowSignup: false,
     revision: randomUUID(),

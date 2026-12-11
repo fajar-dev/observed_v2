@@ -36,6 +36,13 @@
       "when": 1796981338061,
       "tag": "0004_database_auth_providers",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796984700756,
+      "tag": "0005_static_authentication_provider_names",
+      "breakpoints": true
     }
   ]
 }

@@ -84,6 +84,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           >
             <USelect
               v-model="draft.range"
+              :placeholder="t('common.selectFieldValue', { field: t('dashboards.defaultTimeRange') })"
               :items="localizeOptions([...ranges])"
               class="w-full"
             />
@@ -94,6 +95,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           >
             <USelect
               v-model="draft.refresh"
+              :placeholder="t('common.selectFieldValue', { field: t('dashboards.defaultRefresh') })"
               :items="refreshOptionsFor(draft.refresh)"
               class="w-full"
             />

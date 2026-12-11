@@ -60,6 +60,7 @@ useErrorToast(() => (open.value ? props.error : ''))
       :help="hook ? t('alertHooks.typeImmutable') : undefined"
     >
       <USelect
+        :placeholder="t('common.selectFieldValue', { field: t('alertHooks.type') })"
         :model-value="state.type"
         :items="[{ label: 'Email', value: 'email' }, { label: 'Telegram', value: 'telegram' }]"
         :disabled="!!hook"

@@ -113,13 +113,9 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
       />
     </template>
     <div class="flex min-w-none flex-wrap items-center gap-space-sm">
-      <UInput
+      <CollectionSearch
         v-model="search"
-        :placeholder="t('auth.searchUsers')"
-        :aria-label="t('auth.searchUsers')"
-        icon="i-lucide-search"
-        size="sm"
-        class="w-full sm:max-w-search"
+        :label="t('auth.searchUsers')"
       />
     </div>
     <USkeleton

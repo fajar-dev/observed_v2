@@ -2,11 +2,19 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-11 (Consistent forms and fixed authentication names)
+
+Tracking issue: [#46 — Unify forms and searches with fixed authentication provider names](https://github.com/fajar-dev/observed_v2/issues/46).
+
+- Use one shared compact search field across dashboard, alert, user and Settings collections, including Authentication.
+- Align form sizing, query-builder utilities, required provider fields and shared password visibility controls. Add localized, contextual placeholders and safe authentication examples while keeping labels visible.
+- Rename the Settings tab to Authentication and fix provider names to Google, Microsoft, SAML and OIDC. Remove the name input and reject name changes in the API; an incremental migration removes the editable name column while preserving credentials and account bindings.
+
 ## Unreleased — 2026-12-11 (Database-managed authentication providers)
 
 Tracking issue: [#44 — Manage authentication providers in Settings with custom OIDC and SAML](https://github.com/fajar-dev/observed_v2/issues/44).
 
-- Manage Google, Microsoft, one custom OIDC provider and one custom SAML provider in the Admin-only Settings → Auth tab. Keep local password sign-in available.
+- Manage Google, Microsoft, one custom OIDC provider and one custom SAML provider in the Admin-only Settings → Authentication tab. Keep local password sign-in available.
 - Encrypt saved provider credentials, retain blank secrets on edit and exclude secrets from responses and activity history. Preserve explicit account linking, Viewer-only self-registration and existing sessions.
 - Derive callback and metadata URLs from APP_URL; show callback addresses beneath provider names. Remove provider environment settings and use concise, protocol-specific forms with help tooltips.
 - Add browser-bound, expiring, one-time federation state shared through PostgreSQL, PKCE and signed OIDC token validation, and signed SAML response/assertion validation with request correlation and replay protection.

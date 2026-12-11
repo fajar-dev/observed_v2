@@ -1,29 +1,37 @@
 <script setup lang="ts">
 import type { AuthProviderSettings } from '#shared/domain/auth-provider'
 
-const { translate } = useLocalization()
-defineProps<{ hasKey: boolean }>()
+const { t, translate } = useLocalization()
+defineProps<{
+  hasKey: boolean
+  enabled: boolean
+}>()
 const settings = defineModel<AuthProviderSettings>({ required: true })
 const fields = [
   {
     key: 'idpEntityId',
-    label: 'Identity provider entity ID'
+    label: 'Identity provider entity ID',
+    placeholder: 'https://identity.example.com/entity'
   },
   {
     key: 'entryPoint',
-    label: 'Identity provider sign-in URL'
+    label: 'Identity provider sign-in URL',
+    placeholder: 'https://identity.example.com/saml/sso'
   },
   {
     key: 'spEntityId',
-    label: 'Service provider entity ID'
+    label: 'Service provider entity ID',
+    placeholder: 'https://monitoring.example.com/saml'
   },
   {
     key: 'emailClaim',
-    label: 'Email attribute'
+    label: 'Email attribute',
+    placeholder: 'email'
   },
   {
     key: 'nameClaim',
-    label: 'Name attribute'
+    label: 'Name attribute',
+    placeholder: 'name'
   }
 ] as const
 </script>
@@ -35,15 +43,18 @@ const fields = [
       :key="field.key"
       :label="translate(field.label)"
       :name="'settings.'+field.key"
+      :required="enabled && !['emailClaim', 'nameClaim'].includes(field.key)"
     >
       <UInput
         v-model="settings[field.key]"
+        :placeholder="field.placeholder"
         class="w-full"
       />
     </UFormField>
     <UFormField
       :label="translate('Identity provider signing certificate')"
       name="settings.idpCert"
+      :required="enabled"
     >
       <template #hint>
         <FieldHelp
@@ -69,9 +80,11 @@ const fields = [
       <UFormField
         :label="translate('Service provider signing certificate')"
         name="settings.signingCert"
+        :required="enabled"
       >
         <UTextarea
           v-model="settings.signingCert"
+          placeholder="-----BEGIN CERTIFICATE-----"
           :rows="5"
           class="w-full font-mono"
         />
@@ -79,6 +92,7 @@ const fields = [
       <UFormField
         :label="translate('Service provider private key')"
         name="settings.privateKey"
+        :required="enabled && !hasKey"
       >
         <template
           v-if="hasKey"
@@ -90,6 +104,7 @@ const fields = [
         </template>
         <UTextarea
           v-model="settings.privateKey"
+          :placeholder="hasKey ? t('sso.savedSecretPlaceholder') : '-----BEGIN PRIVATE KEY-----'"
           :rows="5"
           autocomplete="off"
           class="w-full font-mono"

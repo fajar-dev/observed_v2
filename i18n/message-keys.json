@@ -446,6 +446,9 @@
   "Contact Us": "common.contactSupport",
   "Need assistance or have a question? Our team is here to help.": "common.monitoringSupportDescription",
   "Need help?": "common.needHelp",
+  "Enter {field}": "common.enterFieldValue",
+  "Select {field}": "common.selectFieldValue",
+  "Select an option": "common.selectAnOption",
   "A dashboard supports up to 100 panels.": "dashboards.aDashboardSupportsUpTo100Panels",
   "A dashboard supports up to 100 rows.": "dashboards.aDashboardSupportsUpTo100Rows",
   "Add": "dashboards.add",
@@ -629,7 +632,7 @@
   "Add data source": "settings.addDataSource",
   "API token": "dataSources.apiToken",
   "Ask an administrator to connect your sensor data source before creating dashboards and alerts.": "dataSources.askAnAdministratorToConnectInfluxdbBeforeCreatingDashboardsAndAlerts",
-  "Authentication": "activityAreas.authentication",
+  "Authentication": "settings.authentication",
   "Connect InfluxDB": "dataSources.connectInfluxdb",
   "Connected · {value1} ms": "dataSources.connectedMs",
   "Connection settings for {value1} have been saved.": "dataSources.connectionSettingsForHaveBeenSaved",
@@ -1026,7 +1029,7 @@
   "Bot token": "alertHooks.botToken",
   "Create a Telegram bot with BotFather. Tokens are stored encrypted.": "alertHooks.botTokenHelp",
   "Secret stored": "alertHooks.secretStored",
-  "Leave blank to keep the saved secret": "alertHooks.keepSecret",
+  "Leave blank to keep the saved secret": "sso.savedSecretPlaceholder",
   "Enter the Telegram bot token": "alertHooks.enterBotToken",
   "Chat IDs": "alertHooks.chatIds",
   "Add up to 50 unique numeric chat IDs or {prefix}channel usernames. Start a chat with the bot, or add it to the target group/channel with permission to post.": "alertHooks.chatIdsHelp",
@@ -1331,5 +1334,7 @@
   "Sign-in provider not found": "sso.signInProviderNotFound",
   "Sign-in provider is disabled": "sso.signInProviderIsDisabled",
   "Provider type must match its fixed identifier.": "sso.providerTypeMustMatchItsFixedIdentifier",
-  "Auth": "sso.auth"
+  "Auth": "sso.auth",
+  "Client ID from your identity provider": "sso.clientIdPlaceholder",
+  "Client secret from your identity provider": "sso.clientSecretPlaceholder"
 }

@@ -145,6 +145,7 @@ function setDelivery(method: AlertDelivery['method']) {
               :label="t('alerts.deliveryMethod')"
             >
               <USelect
+                :placeholder="t('common.selectFieldValue', { field: t('alerts.deliveryMethod') })"
                 :model-value="form.delivery.method"
                 :items="[{ label: t('alerts.inAppOnly'), value: 'in-app' }, { label: 'Email', value: 'email' }, { label: 'Telegram', value: 'telegram' }, { label: 'Email + Telegram', value: 'both' }]"
                 class="w-full"

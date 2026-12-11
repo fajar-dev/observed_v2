@@ -110,6 +110,7 @@ function add() {
     >
       <UFormField :label="t('panels.thresholdComparison', { index: index + 1 })">
         <USelect
+          :placeholder="t('common.selectFieldValue', { field: t('panels.thresholdComparison', { index: index + 1 }) })"
           :content="{ position: 'item-aligned' }"
           :model-value="threshold.operator ?? 'gte'"
           :items="comparisons"
