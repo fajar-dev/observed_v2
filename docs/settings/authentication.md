@@ -1,16 +1,16 @@
-# Auth settings and company SSO
+# Authentication settings and company SSO
 
-Administrators manage sign-in providers under **Settings → Auth**. The installation has exactly four fixed entries: Google, Microsoft, one custom OpenID Connect (OIDC) provider and one custom SAML 2.0 provider. You can rename, configure, enable or disable these entries; additional providers cannot be created or deleted. Password sign-in remains available.
+Administrators manage sign-in providers under **Settings → Authentication**. The installation has exactly four fixed entries: Google, Microsoft, one custom OpenID Connect (OIDC) provider and one custom SAML 2.0 provider. Names are fixed as **Google**, **Microsoft**, **SAML** and **OIDC**. You can configure, enable or disable these entries; additional providers cannot be created or deleted. Password sign-in remains available.
 
 ## Before configuring a provider
 
 1. Set `APP_URL` in the server environment to the installation's public origin, for example `https://monitoring.example.com`. Restart the server after changing it. HTTPS is required except for localhost OIDC development; SAML always requires HTTPS.
-2. Open **Settings → Auth**. The callback address is shown under each provider name, including disabled entries. It is generated from `APP_URL`, rather than request Host or forwarded-host headers.
+2. Open **Settings → Authentication**. The callback address is shown under each provider name, including disabled entries. It is generated from `APP_URL`, rather than request Host or forwarded-host headers.
 3. Open the provider by selecting its name or **Actions → Edit**. Labels remain visible; help icons explain less common settings without filling the form with paragraphs.
 4. Configure the external identity-provider application with the exact callback address, then save the matching client or SAML settings here.
 5. Enable the provider when ready. Test using a separate browser while retaining an administrator password session.
 
-The list supports server-side search and the standard table paging controls. Only enabled providers appear on sign-in and under **Profile → Sign-in methods**. Provider secrets and private keys are encrypted using the existing application encryption key. They are not returned in list, detail or public authentication responses. Leave a secret/private-key input blank to keep its saved value; enter a new value to rotate it.
+Provider names are read-only API output; configuration requests cannot rename them. The list supports server-side search and the standard table paging controls. Only enabled providers appear on sign-in and under **Profile → Sign-in methods**. Provider secrets and private keys are encrypted using the existing application encryption key. They are not returned in list, detail or public authentication responses. Leave a secret/private-key input blank to keep its saved value; enter a new value to rotate it. Client secrets use the shared password field with an independent show/hide button. Required markers follow the enabled state: disabled providers may be saved as drafts, and an already-saved secret or private key does not need to be re-entered.
 
 ## Callback addresses
 
@@ -26,7 +26,7 @@ OIDC callbacks use GET with an authorization code and state. The SAML callback u
 ## Google
 
 1. Create or select a web OAuth client in your Google project.
-2. Register the Google callback from the Auth table as an authorized redirect URI.
+2. Register the Google callback from the Authentication table as an authorized redirect URI.
 3. Enter **Client ID** and **Client secret** in the existing Google entry.
 4. Keep the `openid profile email` scopes unless your deployment requires additional supported scopes.
 5. Choose whether to allow new Viewer accounts, then enable and save.

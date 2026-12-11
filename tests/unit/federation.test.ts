@@ -4,7 +4,11 @@ import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { AuthProviderService } from '~~/server/features/auth-providers/application/auth-provider.service'
 import { FederationService } from '~~/server/features/auth-providers/application/federation.service'
-import { authProviderInputSchema } from '#shared/domain/auth-provider'
+import {
+  authProviderInputSchema,
+  authProviderInputFromDetail,
+  authProviderNames
+} from '#shared/domain/auth-provider'
 import type {
   ProviderRecord,
   AuthProviderRepository
@@ -24,7 +28,6 @@ function harness() {
       {
         id: id as ProviderRecord['id'],
         kind: id as ProviderRecord['kind'],
-        name: id,
         revision: randomUUID(),
         auditId: randomUUID(),
         identityScope: '',
@@ -39,10 +42,10 @@ function harness() {
     list: async query =>
       collectionPage(
         [...records.values()].map(({
-          id, name, kind, enabled, allowSignup, updatedAt
+          id, kind, enabled, allowSignup, updatedAt
         }) => ({
           id,
-          name,
+          name: authProviderNames[id],
           kind,
           enabled,
           allowSignup,
@@ -133,7 +136,6 @@ function harness() {
   const enable = async (id: 'google' | 'microsoft' | 'oidc' = 'google') =>
     providers.save(
       authProviderInputSchema.parse({
-        name: id,
         kind: id,
         enabled: true,
         settings: {
@@ -176,21 +178,21 @@ test('four fixed providers expose redacted settings, retain secrets on edit, and
   assert.ok(!JSON.stringify(detail).includes('test-secret'))
   assert.ok(!f.records.get('google')!.settingsCiphertext.includes('test-secret'))
   const revision = f.records.get('google')!.revision
-  await f.providers.save(authProviderInputSchema.parse(detail), 'google')
+  await f.providers.save(authProviderInputFromDetail(detail), 'google')
   assert.equal(f.records.get('google')!.revision, revision)
-  await f.providers.save(
-    authProviderInputSchema.parse({
-      ...detail,
+  assert.equal(
+    authProviderInputSchema.safeParse({
+      ...authProviderInputFromDetail(detail),
       name: 'Company Google'
-    }),
-    'google'
+    }).success,
+    false
   )
   assert.equal((await f.providers.get('google')).settings.clientSecret, 'test-secret')
-  await assert.rejects(f.providers.save(authProviderInputSchema.parse(detail), 'fifth-provider'))
+  await assert.rejects(f.providers.save(authProviderInputFromDetail(detail), 'fifth-provider'))
   await assert.rejects(
     f.providers.save(
       authProviderInputSchema.parse({
-        ...detail,
+        ...authProviderInputFromDetail(detail),
         kind: 'oidc'
       }),
       'google'
@@ -200,7 +202,7 @@ test('four fixed providers expose redacted settings, retain secrets on edit, and
     {
       id: 'google',
       kind: 'google',
-      name: 'Company Google'
+      name: 'Google'
     }
   ])
 })
@@ -244,7 +246,7 @@ test('federated login binds browser, provider and configuration, consumes each f
   const config = await f.providers.detail('google')
   await f.providers.save(
     authProviderInputSchema.parse({
-      ...config,
+      ...authProviderInputFromDetail(config),
       enabled: false
     }),
     'google'
@@ -310,7 +312,6 @@ test('account linking revalidates the original session and never issues an extra
 test('provider configuration validates canonical URLs, required secrets and single-tenant Microsoft settings', async () => {
   const f = harness()
   const input = authProviderInputSchema.parse({
-    name: 'OIDC',
     kind: 'oidc',
     enabled: true,
     settings: {
@@ -392,8 +393,8 @@ test('flow expiry, live configuration replacement and session revocation during 
   const config = await updated.providers.detail('google')
   await updated.providers.save(
     authProviderInputSchema.parse({
-      ...config,
-      name: 'Updated'
+      ...authProviderInputFromDetail(config),
+      allowSignup: true
     }),
     'google'
   )

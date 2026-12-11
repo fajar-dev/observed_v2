@@ -217,7 +217,6 @@ test(
       ).json()
       assert.equal((await api('auth-providers', { token: viewer.accessToken })).status, 403)
       const oidcBody = {
-        name: 'Company OIDC',
         kind: 'oidc',
         enabled: true,
         allowSignup: true,
@@ -228,6 +227,19 @@ test(
           tokenEndpointAuthMethod: 'client_secret_basic'
         }
       }
+      assert.equal(
+        (
+          await api('auth-providers/oidc', {
+            token: admin,
+            method: 'PUT',
+            body: {
+              ...oidcBody,
+              name: 'Renamed provider'
+            }
+          })
+        ).status,
+        422
+      )
       const saved = await api('auth-providers/oidc', {
         token: admin,
         method: 'PUT',
@@ -303,7 +315,6 @@ test(
       assert.ok((await (await api('auth/providers', { token: admin })).json()).includes('oidc'))
       const signing = certificates()
       const samlBody = {
-        name: 'Company SAML',
         kind: 'saml',
         enabled: true,
         allowSignup: true,

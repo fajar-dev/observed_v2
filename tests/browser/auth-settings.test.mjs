@@ -38,8 +38,8 @@ test(
           : kind === 'microsoft'
             ? 'Microsoft'
             : kind === 'oidc'
-              ? 'Company OIDC'
-              : 'Company SAML',
+              ? 'OIDC'
+              : 'SAML',
       enabled: kind === 'google',
       allowSignup: false,
       revision: '73c7164c-ac3b-4077-a482-d888c479cb5f',
@@ -72,7 +72,7 @@ test(
           if (route.request().method() === 'PUT') {
             const body = route.request().postDataJSON()
             assert.equal(body.settings.publicUrl, undefined)
-            record.name = body.name
+            assert.equal(body.name, undefined)
             record.enabled = body.enabled
             record.settings = { ...body.settings }
             delete record.settings.clientSecret
@@ -115,6 +115,12 @@ test(
       await page
         .getByText('https://observed.example.test/api/auth/sso/google/callback', { exact: true })
         .waitFor()
+      await page
+        .getByRole('tab', {
+          name: 'Authentication',
+          exact: true
+        })
+        .waitFor()
       assert.equal(
         await page
           .getByText('Manage Google, Microsoft and custom SSO providers.', { exact: false })
@@ -130,6 +136,49 @@ test(
           .count(),
         0
       )
+      const searchStyle = (element) => {
+        const style = getComputedStyle(element)
+        const bounds = element.getBoundingClientRect()
+
+        return {
+          height: bounds.height,
+          width: bounds.width,
+          fontSize: style.fontSize,
+          padding: style.padding,
+          radius: style.borderRadius,
+          background: style.backgroundColor
+        }
+      }
+
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({
+          width,
+          height: 1000
+        })
+        await page.goto(baseUrl + '/settings?section=data-sources')
+        const reference = page.getByRole('textbox', {
+          name: 'Search data sources',
+          exact: true
+        })
+        await reference.waitFor()
+        const expected = await reference.evaluate(searchStyle)
+        await page.goto(baseUrl + '/settings?section=auth')
+        const search = page.getByRole('textbox', {
+          name: 'Search providers',
+          exact: true
+        })
+        await search.waitFor()
+        assert.deepEqual(
+          await search.evaluate(searchStyle),
+          expected,
+          `Collection search differs at ${width}`
+        )
+      }
+
+      await page.setViewportSize({
+        width: 1600,
+        height: 1100
+      })
       const row = name =>
         page.getByRole('row').filter({ has: page.getByText(name, { exact: true }) })
       await row('Microsoft').getByText('Microsoft', { exact: true }).click()
@@ -138,6 +187,15 @@ test(
         exact: true
       })
       await editor.waitFor()
+      assert.equal(
+        await editor
+          .getByRole('textbox', {
+            name: 'Name',
+            exact: true
+          })
+          .count(),
+        0
+      )
       assert.equal(await editor.getByText('Provider type', { exact: true }).count(), 0)
       assert.equal(await editor.getByText('Public application URL', { exact: true }).count(), 0)
       assert.equal(
@@ -150,6 +208,31 @@ test(
       )
       assert.equal(await editor.getByLabel('Client secret', { exact: true }).inputValue(), '')
       await editor.getByLabel('Client secret', { exact: true }).fill('synthetic-rotated-secret')
+      const secret = editor.getByLabel('Client secret', { exact: true })
+      await editor.evaluate(element =>
+        Promise.all(
+          element
+            .getAnimations({ subtree: true })
+            .map(animation => animation.finished.catch(() => {}))
+        )
+      )
+      const before = await secret.boundingBox()
+      await editor
+        .getByRole('button', {
+          name: 'Show Client secret',
+          exact: true
+        })
+        .click()
+      assert.equal(await secret.getAttribute('type'), 'text')
+      assert.deepEqual(await secret.boundingBox(), before)
+      await editor
+        .getByRole('button', {
+          name: 'Hide Client secret',
+          exact: true
+        })
+        .click()
+      assert.equal(await secret.getAttribute('type'), 'password')
+
       await editor
         .getByRole('button', {
           name: 'Save provider',
@@ -177,7 +260,7 @@ test(
           width,
           height: 1000
         })
-        await row('Company OIDC').getByText('Company OIDC', { exact: true }).click()
+        await row('OIDC').getByText('OIDC', { exact: true }).click()
         await editor
           .getByRole('textbox', {
             name: 'Issuer URL',
@@ -194,7 +277,7 @@ test(
           })
           .click()
         await editor.waitFor({ state: 'hidden' })
-        await row('Company SAML').getByText('Company SAML', { exact: true }).click()
+        await row('SAML').getByText('SAML', { exact: true }).click()
         await editor
           .getByRole('textbox', {
             name: 'Identity provider entity ID',

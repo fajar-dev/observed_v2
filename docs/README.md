@@ -60,7 +60,7 @@ Read these in order when you are new to Observed:
 
 1. [Settings: InfluxDB data sources](settings/data-sources.md)
 2. [Settings: Alert Hooks](settings/alert-hooks.md)
-3. [Auth settings and company SSO](settings/authentication.md)
+3. [Authentication settings and company SSO](settings/authentication.md)
 4. [Environment reference](settings/environment.md)
 5. [Local installation and production builds](installation/local.md)
 

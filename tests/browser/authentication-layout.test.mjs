@@ -76,12 +76,12 @@ test('authentication controls fit all supported viewport sizes', async () => {
                       },
                       {
                         id: 'oidc',
-                        name: 'Company OIDC',
+                        name: 'OIDC',
                         kind: 'oidc'
                       },
                       {
                         id: 'saml',
-                        name: 'Company SAML',
+                        name: 'SAML',
                         kind: 'saml'
                       }
                     ]

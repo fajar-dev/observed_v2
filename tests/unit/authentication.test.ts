@@ -224,7 +224,7 @@ test('OIDC validates PKCE state nonce and verified Google email using a simulate
   const provider: ProviderConfiguration = {
     id: 'google',
     kind: 'google',
-    name: 'Google',
+
     enabled: true,
     allowSignup: false,
     revision: randomUUID(),
@@ -324,7 +324,7 @@ test('Microsoft OIDC restricts tenant and validates signed ID tokens before retu
   const provider: ProviderConfiguration = {
     id: 'microsoft',
     kind: 'microsoft',
-    name: 'Microsoft',
+
     enabled: true,
     allowSignup: false,
     revision: randomUUID(),
@@ -489,7 +489,7 @@ test('custom OIDC uses configured identity claims and Basic client authenticatio
   const provider: ProviderConfiguration = {
     id: 'oidc',
     kind: 'oidc',
-    name: 'Company SSO',
+
     enabled: true,
     allowSignup: false,
     revision: randomUUID(),

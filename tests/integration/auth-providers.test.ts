@@ -10,7 +10,7 @@ import { PostgresExpiringAuthStore } from '~~/server/features/auth-providers/inf
 import { PostgresIdentityRepository } from '~~/server/features/auth/infrastructure/identity.repository'
 import { AuthProviderService } from '~~/server/features/auth-providers/application/auth-provider.service'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
-import { authProviderInputSchema } from '#shared/domain/auth-provider'
+import { authProviderInputSchema, authProviderInputFromDetail } from '#shared/domain/auth-provider'
 import { collectionQuerySchema } from '#shared/domain/collection'
 
 const connection = process.env.TEST_DATABASE_URL
@@ -25,7 +25,7 @@ test('provider migration retains existing identities; fixed settings and namespa
     connection!,
     undefined,
     undefined,
-    new PostgresSchemaMigrator(migrationFiles().slice(0, -1))
+    new PostgresSchemaMigrator(migrationFiles().slice(0, 4))
   )
   const database = new PostgresDatabase(connection!)
   const accountId = randomUUID()
@@ -68,13 +68,12 @@ test('provider migration retains existing identities; fixed settings and namespa
     assert.equal((await service.list(collectionQuerySchema.parse({ q: '%' }))).pagination.total, 0)
     await assert.rejects(
       pool.query(
-        'INSERT INTO observe.auth_providers(id,audit_id,name,kind,revision,identity_scope) VALUES(\'another-oidc\',$1,\'Invalid\',\'oidc\',$2,\'\')',
+        'INSERT INTO observe.auth_providers(id,audit_id,kind,revision,identity_scope) VALUES(\'another-oidc\',$1,\'oidc\',$2,\'\')',
         [randomUUID(), randomUUID()]
       )
     )
     const input = authProviderInputSchema.parse({
       kind: 'google',
-      name: 'Google',
       enabled: true,
       settings: {
         clientId: 'synthetic-client',
@@ -99,7 +98,6 @@ test('provider migration retains existing identities; fixed settings and namespa
     const oidc = authProviderInputSchema.parse({
       ...input,
       kind: 'oidc',
-      name: 'OIDC',
       allowSignup: true,
       settings: {
         ...input.settings,
@@ -165,7 +163,7 @@ test('provider migration retains existing identities; fixed settings and namespa
     const current = await service.detail('google')
     await service.save(
       authProviderInputSchema.parse({
-        ...current,
+        ...authProviderInputFromDetail(current),
         enabled: false
       }),
       'google'
@@ -173,8 +171,8 @@ test('provider migration retains existing identities; fixed settings and namespa
     await assert.rejects(
       service.save(
         authProviderInputSchema.parse({
-          ...current,
-          name: 'Stale edit'
+          ...authProviderInputFromDetail(current),
+          allowSignup: true
         }),
         'google'
       )
