@@ -251,8 +251,15 @@
   }
 }
 @media (max-height: 24rem) {
+  .auth-brand picture {
+    height: var(--spacing-logo-height);
+    width: var(--spacing-logo);
+  }
+  .auth-provider-separator {
+    display: none;
+  }
   .auth-entry {
-    padding-block: var(--spacing-space-sm);
+    padding-block: var(--spacing-space-xs);
     gap: var(--spacing-space-sm);
   }
   .auth-form [data-slot='container'] {

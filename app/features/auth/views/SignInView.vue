@@ -101,7 +101,10 @@ useNotice(() =>
         />
       </div>
       <template v-if="!challenge && !settingUp && configuration?.providers.length">
-        <USeparator :label="t('common.or')" />
+        <USeparator
+          class="auth-provider-separator"
+          :label="t('common.or')"
+        />
         <div
           class="auth-providers"
           :class="{ 'auth-providers-grid': configuration.providers.length > 2 }"
