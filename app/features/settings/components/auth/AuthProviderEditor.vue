@@ -22,16 +22,6 @@ defineEmits<{ save: [] }>()
     :busy="busy"
     @save="$emit('save')"
   >
-    <UFormField
-      :label="translate('Name')"
-      name="name"
-      required
-    >
-      <UInput
-        v-model="form.name"
-        class="w-full"
-      />
-    </UFormField>
     <USwitch
       v-model="form.enabled"
       :label="translate('Enabled')"
@@ -55,12 +45,14 @@ defineEmits<{ save: [] }>()
       v-if="form.kind==='saml'"
       v-model="form.settings"
       :has-key="editing?.hasPrivateKey??false"
+      :enabled="form.enabled"
     />
     <AuthOAuthFields
       v-else
       v-model="form.settings"
       :kind="form.kind"
       :has-secret="editing?.hasClientSecret??false"
+      :enabled="form.enabled"
     />
   </FormDialog>
 </template>

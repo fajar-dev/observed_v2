@@ -112,13 +112,10 @@ useErrorToast(
       <div
         class="flex w-full min-w-none flex-col gap-space-sm sm:w-auto sm:flex-fill sm:flex-row sm:items-center"
       >
-        <UInput
+        <CollectionSearch
           v-model="filter"
-          size="sm"
-          icon="i-lucide-search"
-          :placeholder="t('dashboards.searchDashboards')"
-          :aria-label="t('dashboards.searchDashboards')"
-          class="w-full sm:max-w-search sm:flex-fill"
+          :label="t('dashboards.searchDashboards')"
+          class="sm:flex-fill"
         />
         <USelect
           v-model="folder"

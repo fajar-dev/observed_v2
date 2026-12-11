@@ -82,6 +82,7 @@ function reducer(value: string) {
       <UFormField :label="t('panels.thresholdShowLabels')">
         <USelect
           v-model="labels"
+          :placeholder="t('common.selectFieldValue', { field: t('panels.thresholdShowLabels') })"
           :content="{ position: 'item-aligned' }"
           :items="[{ value: '@inherit', label: t('panels.inherit') }, { value: 'show', label: t('panels.showLimitLabels') }, { value: 'hide', label: t('panels.hideLimitLabels') }]"
           class="w-full"

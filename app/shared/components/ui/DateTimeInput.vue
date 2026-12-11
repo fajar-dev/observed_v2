@@ -142,6 +142,7 @@ function selectDate(value: DateValue | undefined) {
                   :label="part.label"
                 >
                   <USelect
+                    :placeholder="t('common.selectFieldValue', { field: part.label })"
                     :model-value="calendarBase[part.key]"
                     :items="part.items"
                     :aria-label="part.label"

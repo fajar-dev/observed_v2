@@ -7,6 +7,7 @@ import type { CodeLanguage } from '~/shared/utils/code-editor-languages'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 
+const { t, locale } = useLocalization()
 const props = defineProps<{
   label: string
   placeholder?: string
@@ -33,7 +34,11 @@ function settings() {
       'aria-readonly': String(!!props.disabled),
       'spellcheck': 'false'
     }),
-    editorPlaceholder(props.placeholder ?? '')
+    editorPlaceholder(
+      props.disabled
+        ? ''
+        : (props.placeholder ?? t('common.enterFieldValue', { field: props.label }))
+    )
   ]
 }
 
@@ -140,7 +145,7 @@ watch(value, (text) => {
   }
 })
 watch(
-  () => [props.label, props.placeholder, props.disabled],
+  () => [props.label, props.placeholder, props.disabled, locale.value],
   () => {
     view?.dispatch({ effects: configuration.reconfigure(settings()) })
   }

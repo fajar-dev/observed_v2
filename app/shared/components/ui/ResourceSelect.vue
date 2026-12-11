@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocalization()
 const props = withDefaults(
   defineProps<{
     modelValue?: string | null
@@ -50,7 +51,7 @@ useErrorToast(error)
     :virtualize="items.length > 100"
     :items="items"
     value-key="value"
-    :placeholder="placeholder"
+    :placeholder="placeholder ?? t('common.selectAnOption')"
     :loading="status === 'pending'"
   />
 </template>

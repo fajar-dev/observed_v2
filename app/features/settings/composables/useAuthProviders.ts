@@ -1,4 +1,7 @@
-import { authProviderInputSchema, authProviderSettingsSchema } from '#shared/domain/auth-provider'
+import {
+  authProviderInputFromDetail,
+  authProviderSettingsSchema
+} from '#shared/domain/auth-provider'
 import type {
   AuthProviderInput,
   AuthProviderSummary,
@@ -13,7 +16,6 @@ export function useAuthProviders() {
   const open = ref(false)
   const editing = ref<AuthProviderDetail>()
   const form = reactive<AuthProviderInput>({
-    name: '',
     kind: 'oidc',
     enabled: false,
     allowSignup: false,
@@ -23,7 +25,7 @@ export function useAuthProviders() {
   async function edit(provider: AuthProviderSummary) {
     await perform(async () => {
       editing.value = await api<AuthProviderDetail>('auth-providers/' + provider.id)
-      Object.assign(form, authProviderInputSchema.parse(editing.value))
+      Object.assign(form, authProviderInputFromDetail(editing.value))
       open.value = true
     })
   }

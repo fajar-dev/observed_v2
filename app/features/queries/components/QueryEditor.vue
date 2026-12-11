@@ -52,7 +52,7 @@ useErrorToast(error, () => t('queries.couldNotLoadQueryFields'))
           :label="t('common.from')"
           class="min-w-field-sm flex-fill"
         >
-          <div class="flex gap-space-xs">
+          <div class="flex items-center gap-space-xs">
             <USelectMenu
               v-model="measurement"
               :items="measurements"
@@ -77,7 +77,7 @@ useErrorToast(error, () => t('queries.couldNotLoadQueryFields'))
           :label="t('common.select')"
           class="min-w-field-sm flex-fill"
         >
-          <div class="flex gap-space-xs">
+          <div class="flex items-center gap-space-xs">
             <USelectMenu
               v-model="field"
               :items="fields"
@@ -118,7 +118,6 @@ useErrorToast(error, () => t('queries.couldNotLoadQueryFields'))
         <span class="w-space-page text-xs text-dimmed">{{ index ? 'AND' : 'WHERE' }}</span>
         <USelectMenu
           v-model="tag.key"
-          size="sm"
           :items="tagKeys"
           create-item
           :placeholder="t('queries.tagName')"
@@ -129,7 +128,6 @@ useErrorToast(error, () => t('queries.couldNotLoadQueryFields'))
         <span class="text-muted">=</span>
         <UInput
           v-model="tag.value"
-          size="sm"
           :placeholder="t('queries.tagValue')"
           :aria-label="t('queries.tagValue')"
           class="min-w-none flex-fill"

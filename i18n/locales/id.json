@@ -465,7 +465,10 @@
     "poweredBy": "Powered By",
     "contactSupport": "Hubungi Kami",
     "monitoringSupportDescription": "Butuh bantuan atau memiliki pertanyaan? Tim kami siap membantu Anda.",
-    "needHelp": "Butuh bantuan?"
+    "needHelp": "Butuh bantuan?",
+    "enterFieldValue": "Masukkan {field}",
+    "selectFieldValue": "Pilih {field}",
+    "selectAnOption": "Pilih opsi"
   },
   "dashboards": {
     "aDashboardSupportsUpTo100Panels": "Dashboard mendukung hingga 100 panel.",
@@ -1363,7 +1366,8 @@
     "alertHooks": "Alert Hooks",
     "testConnection": "Uji koneksi",
     "description": "Kelola sumber data, Alert Hooks, autentikasi, dan aktivitas pengguna.",
-    "couldNotLoadSettings": "Tidak dapat memuat pengaturan"
+    "couldNotLoadSettings": "Tidak dapat memuat pengaturan",
+    "authentication": "Autentikasi"
   },
   "maps": {
     "mapBackground": "Latar peta",
@@ -1442,6 +1446,9 @@
     "signInProviderNotFound": "Penyedia masuk tidak ditemukan",
     "signInProviderIsDisabled": "Penyedia masuk dinonaktifkan",
     "providerTypeMustMatchItsFixedIdentifier": "Jenis penyedia harus sesuai dengan pengenal tetapnya.",
-    "auth": "Auth"
+    "auth": "Auth",
+    "clientIdPlaceholder": "Client ID dari penyedia identitas Anda",
+    "clientSecretPlaceholder": "Client secret dari penyedia identitas Anda",
+    "savedSecretPlaceholder": "Kosongkan untuk mempertahankan secret tersimpan"
   }
 }

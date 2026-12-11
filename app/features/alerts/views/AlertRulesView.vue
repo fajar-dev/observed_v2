@@ -157,13 +157,9 @@ useDataSourceRequirement(canWrite)
       />
     </template>
     <div class="flex min-w-none flex-wrap items-center gap-space-sm">
-      <UInput
+      <CollectionSearch
         v-model="search"
-        size="sm"
-        icon="i-lucide-search"
-        :placeholder="t('alerts.searchAlertRules')"
-        :aria-label="t('alerts.searchAlertRules')"
-        class="w-full sm:max-w-search"
+        :label="t('alerts.searchAlertRules')"
       /><USelect
         v-model="stateFilter"
         :placeholder="t('alerts.filterByState')"

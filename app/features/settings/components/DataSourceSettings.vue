@@ -82,13 +82,9 @@ useErrorToast(loadError, () => t('settings.couldNotLoadSettings'))
 <template>
   <section class="space-y-space-lg">
     <div class="flex min-w-none flex-wrap items-center gap-space-sm">
-      <UInput
+      <CollectionSearch
         v-model="search"
-        size="sm"
-        icon="i-lucide-search"
-        :placeholder="t('settings.searchDataSources')"
-        :aria-label="t('settings.searchDataSources')"
-        class="w-full sm:max-w-search"
+        :label="t('settings.searchDataSources')"
       />
     </div>
     <USkeleton

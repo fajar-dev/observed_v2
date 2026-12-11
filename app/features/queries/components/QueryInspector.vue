@@ -76,6 +76,8 @@ async function exportCsv() {
       <USelect
         v-if="results.length > 1 && (tab === 'data' || tab === 'json')"
         v-model="selected"
+        :placeholder="t('common.selectFieldValue', { field: t('queries.query') })"
+        :aria-label="t('queries.query')"
         :items="choices"
         class="mt-space-md w-full"
       />

@@ -57,15 +57,11 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
 </script>
 
 <template>
-  <section class="space-y-space-md">
+  <section class="space-y-space-lg">
     <div class="flex min-w-none flex-wrap items-center gap-space-sm">
-      <UInput
+      <CollectionSearch
         v-model="search"
-        size="sm"
-        icon="i-lucide-search"
-        :placeholder="t('alertHooks.searchAlertHooks')"
-        :aria-label="t('alertHooks.searchAlertHooks')"
-        class="w-full sm:max-w-search"
+        :label="t('alertHooks.searchAlertHooks')"
       />
     </div>
     <USkeleton

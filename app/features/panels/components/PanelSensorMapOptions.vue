@@ -2,7 +2,7 @@
 import { sensorMapMode } from '#shared/domain/sensor-map'
 import type { PanelOptions } from '#shared/domain/panel'
 
-const { translate } = useLocalization()
+const { t, translate } = useLocalization()
 const options = defineModel<PanelOptions>({ required: true })
 const props = defineProps<{
   series: {
@@ -47,6 +47,7 @@ function add() {
     <UFormField :label="translate('Map background')">
       <USelect
         v-model="mode"
+        :placeholder="t('common.selectFieldValue', { field: translate('Map background') })"
         :items="[{ label: 'OpenStreetMap', value: 'openstreetmap' }, { label: translate('Image or plan'), value: 'image' }]"
         class="w-full"
       />
@@ -81,6 +82,7 @@ function add() {
           <UFormField :label="translate('Marker label')">
             <UInput
               v-model="item.marker.label"
+              placeholder="SG-01 · A"
               class="w-full"
             />
           </UFormField>
@@ -131,6 +133,7 @@ function add() {
           <UFormField :label="translate('Marker shape')">
             <USelect
               v-model="item.marker.shape"
+              :placeholder="t('common.selectFieldValue', { field: translate('Marker shape') })"
               :items="['circle', 'square', 'diamond', 'triangle'].map(value => ({ value, label: translate(value[0]!.toUpperCase()+value.slice(1)) }))"
               class="w-full"
             />
