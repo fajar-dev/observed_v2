@@ -253,7 +253,7 @@ test(
       assert.equal(
         (await (await api('auth/config')).json()).providers.find(provider => provider.id === 'oidc')
           .name,
-        'Company OIDC'
+        'OIDC'
       )
 
       async function oidcFlow({
