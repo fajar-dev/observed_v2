@@ -169,7 +169,20 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'bun',
-    externals: { inline: ['devalue'] },
+    externals: {
+      inline: [
+        'devalue',
+        '@node-saml/node-saml',
+        'xml-crypto',
+        'xml-encryption',
+        'xml2js',
+        'xmlbuilder',
+        'xpath',
+        '@xmldom/xmldom',
+        '@xmldom/is-dom-node',
+        'sax'
+      ]
+    },
     minify: true,
     sourceMap: false
   },

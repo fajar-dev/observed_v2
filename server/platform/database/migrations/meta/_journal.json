@@ -29,6 +29,13 @@
       "when": 1796884068657,
       "tag": "0003_activity_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796981338061,
+      "tag": "0004_database_auth_providers",
+      "breakpoints": true
     }
   ]
 }

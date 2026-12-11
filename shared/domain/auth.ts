@@ -20,11 +20,11 @@ export type AuthSession = {
   current: boolean
   userAgent: string
 }
-export type AuthProvider = 'google' | 'microsoft'
+export type AuthProvider = string
 export type AuthConfiguration = {
   company: string
   setupRequired: boolean
-  providers: AuthProvider[]
+  providers: import('./auth-provider').AuthProviderOption[]
 }
 export const sessionRevocationSchema = z.object({ id: z.uuid().optional() })
 

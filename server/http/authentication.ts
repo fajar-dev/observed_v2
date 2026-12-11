@@ -2,6 +2,7 @@ import {
   createError,
   deleteCookie,
   getCookie,
+  parseCookies,
   getHeader,
   getRequestIP,
   getRouterParam,
@@ -9,20 +10,13 @@ import {
   setCookie
 } from 'h3'
 import type { H3Event } from 'h3'
+import { authProviderIdSchema } from '#shared/domain/auth-provider'
 import type { AuthProvider, AuthUser } from '#shared/domain/auth'
 import type { SessionCredentials } from '~~/server/features/auth/domain/authentication.ports'
 
 const accessCookie = 'observe_access'
 export const refreshCookie = 'observe_refresh'
-export const oauthCookie = 'observe_oauth'
-export function oauthCallbackUrl(event: H3Event, provider: AuthProvider) {
-  return (
-    getRequestURL(event, {
-      xForwardedHost: true,
-      xForwardedProto: true
-    }).origin + `/api/auth/oauth/${provider}/callback`
-  )
-}
+export const federationCookie = (id: string) => 'observe_sso_' + id
 
 export function cookieOptions(event: H3Event) {
   return {
@@ -33,10 +27,12 @@ export function cookieOptions(event: H3Event) {
 }
 
 export function clearSessionCookies(event: H3Event) {
-  deleteCookie(event, oauthCookie, {
-    ...cookieOptions(event),
-    path: '/api/auth/oauth'
-  })
+  for (const name of Object.keys(parseCookies(event))) {
+    if (name.startsWith('observe_sso_')) {
+      deleteCookie(event, name, { path: '/api/auth' })
+    }
+  }
+
   deleteCookie(event, accessCookie, {
     ...cookieOptions(event),
     path: '/'
@@ -97,9 +93,9 @@ export function clientIp(event: H3Event) {
 export function requireAuthProvider(event: H3Event): AuthProvider {
   const provider = getRouterParam(event, 'provider')
 
-  if (provider !== 'google' && provider !== 'microsoft') {
+  if (!authProviderIdSchema.safeParse(provider).success) {
     throw createError({ statusCode: 404 })
   }
 
-  return provider
+  return provider!
 }

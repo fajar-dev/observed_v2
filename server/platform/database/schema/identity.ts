@@ -13,6 +13,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import type { AuthProvider, Role } from '#shared/domain/auth'
 import { observe } from './namespace'
+import { authProviders } from './auth-providers'
 
 const instant = (name: string) =>
   timestamp(name, {
@@ -49,16 +50,19 @@ export const authSetup = observe.table(
 export const authIdentities = observe.table(
   'auth_identities',
   {
-    provider: text().$type<AuthProvider>().notNull(),
+    provider: text()
+      .$type<AuthProvider>()
+      .notNull()
+      .references(() => authProviders.id),
     subject: text().notNull(),
+    provider_scope: text().notNull().default(''),
     user_id: uuid()
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' })
   },
   table => [
-    primaryKey({ columns: [table.provider, table.subject] }),
-    unique().on(table.provider, table.user_id),
-    check('auth_identities_provider_check', sql`${table.provider} in ('google','microsoft')`)
+    primaryKey({ columns: [table.provider, table.provider_scope, table.subject] }),
+    unique().on(table.provider, table.provider_scope, table.user_id)
   ]
 )
 export const authSessions = observe.table(

@@ -1,14 +1,15 @@
+import { readApplicationUrl } from './application-url'
 import { readQueryLimits } from './query-limits'
 import type { QueryLimits } from '#shared/config/query-limits'
 import { readTimeZone } from './time-zone'
 import { ApplicationError } from '~~/server/domain/application-error'
 
 export type ApplicationConfiguration = {
+  publicUrl: string
   company: string
   databaseUrl: string
   secretKey: string
   environment: NodeJS.ProcessEnv
-  allowOAuthSignup: boolean
   queryLimits: QueryLimits
   timeZone: string
 }
@@ -44,12 +45,12 @@ export function readApplicationConfiguration(
   }
 
   return {
+    publicUrl: readApplicationUrl(environment),
     company: environment.APP_COMPANY?.trim() || 'AMTI',
     timeZone: readTimeZone(environment),
     queryLimits: readQueryLimits(environment),
     databaseUrl,
     secretKey,
-    environment: { ...environment },
-    allowOAuthSignup: environment.OBSERVE_OAUTH_ALLOW_SIGNUP === 'true'
+    environment: { ...environment }
   }
 }

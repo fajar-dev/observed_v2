@@ -3,10 +3,10 @@ import { getApplication } from '~~/server/bootstrap/application'
 
 export default defineApplicationHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
-  const { auth, oauth, company } = getApplication()
+  const { auth, authProviders, company } = getApplication()
 
   return {
-    ...(await auth.configuration(oauth.enabled())),
+    ...(await auth.configuration(await authProviders.options())),
     company
   }
 })
