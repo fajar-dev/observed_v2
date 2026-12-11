@@ -507,7 +507,7 @@ test(
       await choose(
         page,
         editor.getByRole('combobox', {
-          name: 'Color mode',
+          name: 'Series colors',
           exact: true
         }),
         'Palette'

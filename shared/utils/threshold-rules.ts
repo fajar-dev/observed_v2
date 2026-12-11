@@ -1,6 +1,5 @@
-import type { PanelOptions } from '../domain/panel'
+import type { ThresholdRule as Rule } from '../domain/threshold'
 
-type Rule = PanelOptions['thresholds'][number]
 export interface ThresholdBand {
   gt?: number
   gte?: number

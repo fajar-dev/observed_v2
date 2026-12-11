@@ -1,3 +1,4 @@
+import { documentationSection, documentationOrder } from './navigation'
 import { product } from '#shared/config/product'
 
 export interface DocumentationHeading {
@@ -7,17 +8,7 @@ export interface DocumentationHeading {
   children?: DocumentationHeading[]
 }
 
-export const documentationSections = [
-  'Overview',
-  'User guides',
-  'Installation',
-  'Settings',
-  'Operations',
-  'Architecture',
-  'Development',
-  'Reference',
-  'AI agents'
-]
+export { documentationSections } from './navigation'
 
 export function flattenDocumentationHeadings(
   headings: DocumentationHeading[]
@@ -79,14 +70,18 @@ export function createDocumentationCatalog(sources: Record<string, string>): Doc
         file,
         path: documentationPath(file),
         title,
-        section: sections[file.split('/')[0]!] || 'Overview',
+        section: documentationSection(file) ?? sections[file.split('/')[0]!] ?? 'Overview',
         description: markdown && paragraph ? plainText(paragraph.replace(/\s+/g, ' ')) : '',
         body,
         searchable: plainText(title + ' ' + source).toLowerCase(),
         markdown
       }
     })
-    .sort((first, second) => first.title.localeCompare(second.title, 'en'))
+    .sort(
+      (first, second) =>
+        documentationOrder(first.file) - documentationOrder(second.file)
+        || first.title.localeCompare(second.title, 'en')
+    )
 }
 
 /** Only resolve known bundled documents; never read arbitrary filesystem paths. */

@@ -5169,6 +5169,83 @@ components:
                 type: number
                 minimum: -180
                 maximum: 180
+              thresholdOverride:
+                type: object
+                properties:
+                  color:
+                    default: "#356f9f"
+                    type: string
+                    pattern: "^#[0-9a-fA-F]{6}$"
+                  colorMode:
+                    default: thresholds
+                    type: string
+                    enum:
+                      - fixed
+                      - thresholds
+                  thresholdMode:
+                    default: absolute
+                    type: string
+                    enum:
+                      - absolute
+                      - percentage
+                  thresholds:
+                    default: []
+                    maxItems: 10
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        value:
+                          type: number
+                        operator:
+                          type: string
+                          enum:
+                            - gt
+                            - gte
+                            - lt
+                            - lte
+                        color:
+                          type: string
+                          pattern: "^#[0-9a-fA-F]{6}$"
+                      required:
+                        - value
+                        - color
+                  thresholdDisplay:
+                    type: string
+                    enum:
+                      - "off"
+                      - lines
+                      - segments
+                      - both
+                  thresholdLineStyle:
+                    type: string
+                    enum:
+                      - solid
+                      - dashed
+                      - dotted
+                  thresholdShowLabels:
+                    type: boolean
+                  min:
+                    type: number
+                  max:
+                    type: number
+                  unit:
+                    type: string
+                    maxLength: 80
+                  decimals:
+                    type: integer
+                    minimum: 0
+                    maximum: 8
+                  reducer:
+                    type: string
+                    enum:
+                      - last
+                      - lastNotNull
+                      - mean
+                      - min
+                      - max
+                      - sum
+                      - count
               shape:
                 type: string
                 enum:
@@ -5429,6 +5506,106 @@ components:
             required:
               - value
               - color
+        thresholdDisplay:
+          type: string
+          enum:
+            - "off"
+            - lines
+            - segments
+            - both
+        thresholdBaseColor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        thresholdLineStyle:
+          type: string
+          enum:
+            - solid
+            - dashed
+            - dotted
+        thresholdShowLabels:
+          type: boolean
+        queryThresholds:
+          type: object
+          propertyNames:
+            type: string
+            pattern: "^[0-9]$"
+          additionalProperties:
+            type: object
+            properties:
+              color:
+                default: "#356f9f"
+                type: string
+                pattern: "^#[0-9a-fA-F]{6}$"
+              colorMode:
+                default: thresholds
+                type: string
+                enum:
+                  - fixed
+                  - thresholds
+              thresholdMode:
+                default: absolute
+                type: string
+                enum:
+                  - absolute
+                  - percentage
+              thresholds:
+                default: []
+                maxItems: 10
+                type: array
+                items:
+                  type: object
+                  properties:
+                    value:
+                      type: number
+                    operator:
+                      type: string
+                      enum:
+                        - gt
+                        - gte
+                        - lt
+                        - lte
+                    color:
+                      type: string
+                      pattern: "^#[0-9a-fA-F]{6}$"
+                  required:
+                    - value
+                    - color
+              thresholdDisplay:
+                type: string
+                enum:
+                  - "off"
+                  - lines
+                  - segments
+                  - both
+              thresholdLineStyle:
+                type: string
+                enum:
+                  - solid
+                  - dashed
+                  - dotted
+              thresholdShowLabels:
+                type: boolean
+              min:
+                type: number
+              max:
+                type: number
+              unit:
+                type: string
+                maxLength: 80
+              decimals:
+                type: integer
+                minimum: 0
+                maximum: 8
+              reducer:
+                type: string
+                enum:
+                  - last
+                  - lastNotNull
+                  - mean
+                  - min
+                  - max
+                  - sum
+                  - count
         hiddenFields:
           default: []
           maxItems: 100
@@ -5495,6 +5672,83 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ValueMapping"
+        thresholdOverride:
+          type: object
+          properties:
+            color:
+              default: "#356f9f"
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+            colorMode:
+              default: thresholds
+              type: string
+              enum:
+                - fixed
+                - thresholds
+            thresholdMode:
+              default: absolute
+              type: string
+              enum:
+                - absolute
+                - percentage
+            thresholds:
+              default: []
+              maxItems: 10
+              type: array
+              items:
+                type: object
+                properties:
+                  value:
+                    type: number
+                  operator:
+                    type: string
+                    enum:
+                      - gt
+                      - gte
+                      - lt
+                      - lte
+                  color:
+                    type: string
+                    pattern: "^#[0-9a-fA-F]{6}$"
+                required:
+                  - value
+                  - color
+            thresholdDisplay:
+              type: string
+              enum:
+                - "off"
+                - lines
+                - segments
+                - both
+            thresholdLineStyle:
+              type: string
+              enum:
+                - solid
+                - dashed
+                - dotted
+            thresholdShowLabels:
+              type: boolean
+            min:
+              type: number
+            max:
+              type: number
+            unit:
+              type: string
+              maxLength: 80
+            decimals:
+              type: integer
+              minimum: 0
+              maximum: 8
+            reducer:
+              type: string
+              enum:
+                - last
+                - lastNotNull
+                - mean
+                - min
+                - max
+                - sum
+                - count
         color:
           type: string
           pattern: "^#[0-9a-fA-F]{6}$"

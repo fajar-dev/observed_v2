@@ -118,7 +118,7 @@ Dashboard refresh pauses during editing or while the tab is hidden. A chart that
 
 A line represents readings over time; a Metric or Gauge shows the selected calculation over returned readings. Latest value is not the same as mean or maximum. Decimals change formatting, not original precision. Display units must match the source scale. Missing values, zero, an empty result, and a query error are different conditions.
 
-Use labels and values as well as colors. A display threshold colors a panel; it does not create a notifying alert rule.
+Use labels and values as well as colors. A display threshold shows reference limits or colors values according to the visualization; it does not create a notifying alert rule.
 
 ## 6. Investigate a panel with Query inspector
 
@@ -196,9 +196,11 @@ Only controls supported by the selected visualization are shown. Query letters i
 
 Select units matching the actual values. A laser distance stored in millimetres must not simply be labeled metres; an accelerometer stored in g differs from one stored in m/s². Confirm the query and sensor documentation before deciding scale. Keep unrelated quantities on separate panels or use appropriate axes.
 
-Latest value can retain a returned null; Latest non-null value skips missing values. Mean, maximum, minimum, sum, and count answer different questions. Averages can hide peaks. Display thresholds use their configured values/range; labels alone do not establish limits.
+Latest value can retain a returned null; Latest non-null value skips missing values. Mean, maximum, minimum, sum, and count answer different questions. Averages can hide peaks. Display thresholds use their configured values/range; labels alone do not establish limits. Time-series reference lines and per-query identity colors are independent. Use query/field overrides for distinct limits, and each sensor-map marker’s own threshold settings for different sensor limits on one plan.
 
 Value mappings can turn a returned value into text, such as `0 → Offline`. They affect display, not data or alert decisions. The first matching mapping wins. Null mappings do not manufacture rows for an empty query. See the [complete panel reference](panels-and-queries.md) for field tables and examples.
+
+For separate illustrated instructions for each visualization, open [Guides by panel type](panels/index.md).
 
 ## 9. Arrange panels and choose a design
 

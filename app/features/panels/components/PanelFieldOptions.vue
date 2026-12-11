@@ -14,11 +14,14 @@ const props = defineProps<{
 }>()
 const options = defineModel<PanelOptions>({ required: true })
 const capabilities = computed(() => visualizationCapabilities(props.type))
-const range = computed(() =>
-  !capabilities.value.axes
-    ? visualizationUsesRange(props.type, options.value)
-    : options.value.rightAxisFields.includes(selected.value)
-      || (options.value.colorMode === 'thresholds' && options.value.thresholdMode === 'percentage')
+const range = computed(
+  () =>
+    (field.value ? field.value.thresholdOverride?.thresholdMode === 'percentage' : false)
+    || (!capabilities.value.axes
+      ? visualizationUsesRange(props.type, options.value)
+      : options.value.rightAxisFields.includes(selected.value)
+        || (options.value.colorMode === 'thresholds'
+          && options.value.thresholdMode === 'percentage'))
 )
 const selected = ref('')
 const field = computed(() =>
@@ -191,6 +194,12 @@ function reset() {
         :label="t('panels.overrideValueMappings')"
         size="sm"
         @update:model-value="field.valueMappings = $event ? [] : undefined"
+      />
+      <PanelFieldThresholdOptions
+        :model-value="field"
+        :options="options"
+        :type="type"
+        @update:model-value="options.fieldOptions![selected] = $event"
       />
       <PanelValueMappings
         v-if="field.valueMappings !== undefined"

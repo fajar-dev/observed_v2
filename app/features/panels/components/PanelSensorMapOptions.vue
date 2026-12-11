@@ -135,6 +135,10 @@ function add() {
               class="w-full"
             />
           </UFormField>
+          <PanelMarkerThresholdOptions
+            v-model="item.marker"
+            :options="options"
+          />
           <div class="grid grid-cols-pair items-stretch gap-space-sm">
             <UButton
               v-if="placement"

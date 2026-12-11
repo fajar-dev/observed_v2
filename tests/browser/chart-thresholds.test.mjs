@@ -52,6 +52,7 @@ test(
       panel.options = {
         ...panel.options,
         colorMode: 'thresholds',
+        thresholdDisplay: 'segments',
         color: '#00ff00',
         thresholds: [
           {
@@ -154,7 +155,15 @@ test(
       await choose(
         page,
         editor.getByRole('combobox', {
-          name: 'Color mode',
+          name: 'Threshold display',
+          exact: true
+        }),
+        'Off'
+      )
+      await choose(
+        page,
+        editor.getByRole('combobox', {
+          name: 'Series colors',
           exact: true
         }),
         'Fixed color'

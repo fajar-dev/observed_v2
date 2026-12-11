@@ -179,9 +179,8 @@ const sections = computed(() => [
           <PanelThresholdOptions
             v-model="options"
             :fields="fields"
-            :allow-palette="capabilities.legend"
             :query-indices="queryIndices"
-            :chart="capabilities.axes"
+            :type="draft.type"
           />
         </template>
         <template #labels-body>

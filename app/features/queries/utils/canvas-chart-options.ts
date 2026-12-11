@@ -4,13 +4,19 @@ import type { EChartsCoreOption } from 'echarts/core'
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import type { TimeSeries } from '../domain/time-series'
+import { seriesMetricOptions } from '../domain/threshold-settings'
 import { timeSeriesBounds } from '../domain/time-series'
-import { fieldMetricOptions } from '../domain/field-appearance'
+import { fieldMetricOptions, fieldAppearance } from '../domain/field-appearance'
 import { formatAxisMetric, formatMetric } from '../domain/metric-format'
 import { formatDateTime } from '~/shared/utils/date-time'
 import { numericDomain, seriesKey } from './chart-domain'
 import type { ChartDatum } from './chart-domain'
-import { chartThresholdBands, chartThresholdPieces } from '../domain/chart-thresholds'
+import {
+  chartThresholdBands,
+  chartThresholdPieces,
+  chartThresholdRules,
+  seriesThresholdDisplay
+} from '../domain/chart-thresholds'
 import { chartLineWidth } from './chart-line-width'
 import { sampleChartSeries } from './chart-sampling'
 
@@ -65,6 +71,62 @@ export function canvasChartOptions(
       })
     }
   }
+
+  const lineKeys = new Set<string>()
+  const referenceLines = plotted.map((item) => {
+    const display = seriesThresholdDisplay(type, options, item.queryIndex, item.field)
+
+    if (display !== 'lines' && display !== 'both') {
+      return []
+    }
+
+    const settings = seriesMetricOptions(item, options)
+
+    return chartThresholdRules(item.field, options, item.queryIndex).flatMap((rule) => {
+      const scope = fieldAppearance(item.field, options).thresholdOverride
+        ? `field:${item.field}`
+        : item.queryIndex !== undefined && options.queryThresholds?.[String(item.queryIndex)]
+          ? `query:${item.queryIndex}`
+          : 'panel'
+      const key = `${secondary(item)}:${rule.value}:${rule.operator ?? 'gte'}:${rule.color}:${scope}:${settings.thresholdLineStyle}:${settings.thresholdShowLabels}`
+
+      if (lineKeys.has(key)) {
+        return []
+      }
+
+      lineKeys.add(key)
+      const comparison = {
+        gt: '>',
+        gte: '≥',
+        lt: '<',
+        lte: '≤'
+      }[rule.operator ?? 'gte']
+      const prefix = fieldAppearance(item.field, options).thresholdOverride
+        ? `${item.field} · `
+        : item.queryIndex !== undefined && options.queryThresholds?.[String(item.queryIndex)]
+          ? String.fromCharCode(65 + item.queryIndex) + ' · '
+          : ''
+      const label = `${prefix}${comparison} ${formatMetric(rule.value, {
+        ...settings,
+        valueMappings: []
+      })}`
+
+      return [
+        {
+          name: label,
+          yAxis: rule.value,
+          lineStyle: {
+            color: rule.color,
+            type: settings.thresholdLineStyle ?? 'dashed'
+          },
+          label: {
+            formatter: label,
+            show: settings.thresholdShowLabels !== false
+          }
+        }
+      ]
+    })
+  })
 
   const rightSettings = fieldMetricOptions(series.find(secondary)?.field, {
     ...options,
@@ -183,7 +245,7 @@ export function canvasChartOptions(
             hasTime && reading.timestamp !== undefined
               ? formatDateTime(reading.timestamp) + ' · '
               : ''
-          line.textContent = `${time}${reading.series.label}: ${formatMetric(reading.value, fieldMetricOptions(reading.series.field, options))}`
+          line.textContent = `${time}${reading.series.label}: ${formatMetric(reading.value, seriesMetricOptions(reading.series, options))}`
           root.append(line)
         }
 
@@ -191,7 +253,11 @@ export function canvasChartOptions(
       }
     },
     visualMap: plotted.flatMap((item, index) => {
-      const pieces = chartThresholdPieces(chartThresholdBands(item.field, options))
+      const display = seriesThresholdDisplay(type, options, item.queryIndex, item.field)
+      const pieces =
+        display === 'segments' || display === 'both'
+          ? chartThresholdPieces(chartThresholdBands(item.field, options, item.queryIndex))
+          : []
 
       return pieces.length
         ? [
@@ -207,7 +273,11 @@ export function canvasChartOptions(
         : []
     }),
     series: plotted.map((item, index) => {
-      const bands = chartThresholdBands(item.field, options)
+      const display = seriesThresholdDisplay(type, options, item.queryIndex, item.field)
+      const bands =
+        display === 'segments' || display === 'both'
+          ? chartThresholdBands(item.field, options, item.queryIndex)
+          : []
       const color = bands.length === 1 ? bands[0]!.color : bands.length ? undefined : colors[index]!
       const values =
         type === 'bar' || options.stacking === 'normal'
@@ -216,6 +286,22 @@ export function canvasChartOptions(
 
       return {
         id: seriesKey(item),
+        markLine: {
+          silent: true,
+          animation: false,
+          symbol: ['none', 'none'],
+          lineStyle: {
+            type: options.thresholdLineStyle ?? 'dashed',
+            width: 1.5
+          },
+          label: {
+            show: options.thresholdShowLabels !== false,
+            position: 'insideEndTop',
+            color: theme.text,
+            fontSize: 10
+          },
+          data: referenceLines[index]
+        },
         name: item.label,
         type: type === 'bar' ? 'bar' : 'line',
         yAxisIndex: secondary(item) ? 1 : 0,
@@ -250,7 +336,7 @@ export function canvasChartOptions(
                 position: 'top',
                 color: theme.text,
                 formatter: (input: { value: number }) =>
-                  formatMetric(input.value, fieldMetricOptions(item.field, options))
+                  formatMetric(input.value, seriesMetricOptions(item, options))
               },
               labelLayout: { hideOverlap: true }
             }
@@ -268,7 +354,7 @@ export function canvasChartOptions(
           ? {
               areaStyle: {
                 color:
-                  color && options.areaFill === 'gradient' && options.colorMode !== 'thresholds'
+                  color && options.areaFill === 'gradient' && !bands.length
                     ? {
                         type: 'linear',
                         x: 0,

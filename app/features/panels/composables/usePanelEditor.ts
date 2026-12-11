@@ -40,7 +40,9 @@ export function usePanelEditor(
     ...draft.value.options
   }
   const options = computed(() => draft.value.options!)
-  options.value.colorMode ??= ['stat', 'gauge', 'bargauge', 'table'].includes(draft.value.type)
+  options.value.colorMode ??= ['stat', 'gauge', 'bargauge', 'table', 'sensor-map'].includes(
+    draft.value.type
+  )
     ? 'thresholds'
     : 'palette'
   options.value.thresholdMode ??= 'absolute'
@@ -54,9 +56,22 @@ export function usePanelEditor(
       }))
   }
 
+  function normalizeThresholdDisplay() {
+    if (
+      ['line', 'area', 'bar'].includes(draft.value.type)
+      && options.value.colorMode === 'thresholds'
+    ) {
+      options.value.thresholdDisplay ??= draft.value.type === 'bar' ? 'segments' : 'lines'
+      options.value.colorMode = 'palette'
+    }
+  }
+
+  normalizeThresholdDisplay()
   watch(
     () => draft.value.type,
     (type) => {
+      normalizeThresholdDisplay()
+
       if (!['line', 'area', 'bar'].includes(type) && options.value.colorMode === 'palette') {
         options.value.colorMode = 'thresholds'
       }
@@ -75,7 +90,8 @@ export function usePanelEditor(
   const previewOptions = computed(() => ({
     ...optionsForVisualization(draft.value.type, options.value),
     queryAliases: reindexQueryOptions(options.value.queryAliases, activeQueryIndices.value),
-    queryColors: reindexQueryOptions(options.value.queryColors, activeQueryIndices.value)
+    queryColors: reindexQueryOptions(options.value.queryColors, activeQueryIndices.value),
+    queryThresholds: reindexQueryOptions(options.value.queryThresholds, activeQueryIndices.value)
   }))
   const effectiveSourceId = computed(() => panelDataSourceId(draft.value, props.variables))
   const source = computed(() => sources.value.find(item => item.id === effectiveSourceId.value))
@@ -179,6 +195,7 @@ export function usePanelEditor(
     ).filter(position => position !== index)
     options.value.queryAliases = reindexQueryOptions(options.value.queryAliases, retained)
     options.value.queryColors = reindexQueryOptions(options.value.queryColors, retained)
+    options.value.queryThresholds = reindexQueryOptions(options.value.queryThresholds, retained)
   }
 
   function apply() {
@@ -218,7 +235,8 @@ export function usePanelEditor(
       options: {
         ...appearance,
         queryAliases: reindexQueryOptions(options.value.queryAliases, retained),
-        queryColors: reindexQueryOptions(appearance.queryColors, retained)
+        queryColors: reindexQueryOptions(appearance.queryColors, retained),
+        queryThresholds: reindexQueryOptions(appearance.queryThresholds, retained)
       }
     })
 
