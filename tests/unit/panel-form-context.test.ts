@@ -410,6 +410,7 @@ test('native chart mapping retains finite boundary stops and bypasses empty cons
   const options = {
     ...base,
     colorMode: 'thresholds' as const,
+    thresholdDisplay: 'segments' as const,
     thresholds: [
       {
         value: 80,
@@ -460,6 +461,7 @@ test('incomplete threshold drafts keep the preview stable while Apply still reje
   const draft = {
     ...base,
     colorMode: 'thresholds' as const,
+    thresholdDisplay: 'segments' as const,
     color: green,
     thresholds: [
       {

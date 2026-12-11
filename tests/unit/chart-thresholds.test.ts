@@ -9,6 +9,7 @@ import { reindexQueryOptions } from '~~/app/features/panels/utils/panel-options'
 const settings = {
   ...defaultPanelOptions(),
   colorMode: 'thresholds' as const,
+  thresholdDisplay: 'segments' as const,
   color: '#00ff00',
   thresholds: [
     {
@@ -43,7 +44,8 @@ test('chart bands use sorted inclusive starting values without changing settings
   assert.equal(
     chartThresholdBands('strain', {
       ...settings,
-      colorMode: 'fixed'
+      colorMode: 'fixed',
+      thresholds: []
     }).length,
     0
   )

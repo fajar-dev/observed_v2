@@ -119,7 +119,11 @@ test(
         editor.getByRole('combobox', exact('Area fill style')),
         'Fade to transparent'
       )
-      await choose(page, editor.getByRole('combobox', exact('Color mode')), 'By thresholds')
+      await choose(
+        page,
+        editor.getByRole('combobox', exact('Threshold display')),
+        'Color line and area segments'
+      )
       await choose(
         page,
         editor.getByRole('combobox', exact('Threshold 1 comparison')),
@@ -149,7 +153,7 @@ test(
       assert.deepEqual(app.saved().appearance.palette, ['#00ff00', '#0000ff'])
       await page.getByRole('button', exact('Edit dashboard')).click()
       editor = await openEditor(page)
-      await choose(page, editor.getByRole('combobox', exact('Color mode')), 'Palette')
+      await choose(page, editor.getByRole('combobox', exact('Threshold display')), 'Off')
       await editor.getByRole('switch', exact('Use a palette for this panel only')).click()
       await editor.getByRole('button', exact('Duplicate query B')).click()
       await editor.getByRole('button', exact('Remove query A')).click()
