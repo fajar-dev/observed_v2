@@ -19,6 +19,11 @@ const tabs = computed(() => [
     icon: 'i-lucide-webhook'
   },
   {
+    label: 'Auth',
+    value: 'auth',
+    icon: 'i-lucide-key-round'
+  },
+  {
     label: t('activity.title'),
     value: 'activity-log',
     icon: 'i-lucide-history'
@@ -61,6 +66,7 @@ const tabs = computed(() => [
       v-else-if="section === 'alert-hooks'"
       ref="hooks"
     />
+    <LazyAuthSettings v-else-if="section === 'auth'" />
     <LazyActivityLogSettings v-else />
   </ApplicationPage>
 </template>

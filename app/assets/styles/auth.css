@@ -83,6 +83,12 @@
   line-height: 1.6;
   color: var(--ui-text-muted);
 }
+.auth-providers-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.auth-providers-grid .auth-provider-prefix {
+  display: none;
+}
 .auth-providers {
   display: grid;
   gap: var(--spacing-space-sm);
@@ -217,6 +223,10 @@
   }
 }
 @media (max-height: 28rem) {
+  .auth-entry {
+    padding-block: var(--spacing-space-sm);
+    gap: var(--spacing-space-sm);
+  }
   .auth-form-container {
     max-width: var(--spacing-drawer);
   }

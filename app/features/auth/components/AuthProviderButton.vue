@@ -1,20 +1,15 @@
 <script setup lang="ts">
-import type { AuthProvider } from '#shared/domain/auth'
+import type { AuthProviderOption } from '#shared/domain/auth-provider'
 
 const { t } = useLocalization()
-
-defineProps<{ provider: AuthProvider }>()
-const labels = {
-  google: 'Google',
-  microsoft: 'Microsoft'
-}
+defineProps<{ provider: AuthProviderOption }>()
 </script>
 
 <template>
   <UButton
-    :href="'/api/auth/oauth/' + provider"
+    :href="'/api/auth/sso/' + provider.id"
     external
-    :aria-label="t('auth.continueWithProvider', { provider: labels[provider] })"
+    :aria-label="t('auth.continueWithProvider', { provider: provider.name })"
     size="md"
     color="neutral"
     variant="soft"
@@ -22,8 +17,8 @@ const labels = {
     block
   >
     <template #leading>
-      <AuthProviderLogo :provider="provider" />
+      <AuthProviderLogo :provider="provider.kind" />
     </template>
-    <span><span class="auth-provider-prefix">{{ t('auth.continueWithLabel') + ' ' }}</span>{{ labels[provider] }}</span>
+    <span><span class="auth-provider-prefix">{{ t('auth.continueWithLabel') + ' ' }}</span>{{ provider.name }}</span>
   </UButton>
 </template>

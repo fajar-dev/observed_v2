@@ -35,7 +35,7 @@ useNotice(() => {
 })
 
 useNotice(() =>
-  route.query.error === 'oauth'
+  route.query.error === 'sso'
     ? {
         get title() {
           return t('auth.couldNotSignIn')
@@ -102,10 +102,13 @@ useNotice(() =>
       </div>
       <template v-if="!challenge && !settingUp && configuration?.providers.length">
         <USeparator :label="t('common.or')" />
-        <div class="auth-providers">
+        <div
+          class="auth-providers"
+          :class="{ 'auth-providers-grid': configuration.providers.length > 2 }"
+        >
           <AuthProviderButton
             v-for="provider in configuration.providers"
-            :key="provider"
+            :key="provider.id"
             :provider="provider"
           />
         </div>

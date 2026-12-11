@@ -29,7 +29,7 @@ defineProps<{ provider: AuthProvider }>()
     />
   </svg>
   <svg
-    v-else
+    v-else-if="provider === 'google'"
     viewBox="0 0 24 24"
     class="size-icon-md shrink-none"
     aria-hidden="true"
@@ -51,4 +51,10 @@ defineProps<{ provider: AuthProvider }>()
       d="M12 5.977c1.468 0 2.786.505 3.823 1.496l2.868-2.868C16.959 2.991 14.695 2 12 2a10 10 0 0 0-8.936 5.509L6.404 10.1C7.191 7.736 9.395 5.977 12 5.977Z"
     />
   </svg>
+  <UIcon
+    v-else
+    name="i-lucide-key-round"
+    class="size-icon-md shrink-none"
+    aria-hidden="true"
+  />
 </template>

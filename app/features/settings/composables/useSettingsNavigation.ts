@@ -1,4 +1,4 @@
-const sections = ['data-sources', 'alert-hooks', 'activity-log'] as const
+const sections = ['data-sources', 'alert-hooks', 'auth', 'activity-log'] as const
 export function useSettingsNavigation() {
   const route = useRoute()
   const router = useRouter()
