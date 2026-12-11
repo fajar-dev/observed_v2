@@ -28,7 +28,7 @@ export function createAuthenticationRepository(
     sessionUser: session.sessionUser.bind(session),
     revokeSession: session.revokeSession.bind(session),
     revokeRefresh: session.revokeRefresh.bind(session),
-    oauthUser: identity.oauthUser.bind(identity),
+    federatedUser: identity.federatedUser.bind(identity),
     linkedProviders: identity.linkedProviders.bind(identity),
     resetThrottle: attempt.resetThrottle.bind(attempt),
     throttle: attempt.throttle.bind(attempt)

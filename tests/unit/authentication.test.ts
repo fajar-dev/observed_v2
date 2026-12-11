@@ -4,7 +4,9 @@ import { hkdfSync, randomBytes, randomUUID } from 'node:crypto'
 import { SignJWT, generateKeyPair, exportJWK } from 'jose'
 import { ScryptPasswordHasher } from '~~/server/features/auth/infrastructure/scrypt-password-hasher'
 import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-access-tokens'
-import { OidcProviders } from '~~/server/features/auth/infrastructure/oidc-providers'
+import { OidcIdentityGateway } from '~~/server/features/auth-providers/infrastructure/oidc-identity.gateway'
+import { authProviderSettingsSchema } from '#shared/domain/auth-provider'
+import type { ProviderConfiguration } from '~~/server/features/auth-providers/domain/auth-provider.ports'
 import { isAllowed, isPublicAuthRoute } from '~~/server/http/access-policy'
 import { readApplicationConfiguration } from '~~/server/bootstrap/configuration'
 import {
@@ -63,7 +65,7 @@ test('authorization separates viewer, editor and administrator capabilities', ()
   assert.equal(isAllowed('viewer', 'auth/future-admin-endpoint', 'GET'), false)
   assert.equal(isAllowed('editor', 'future-admin-endpoint', 'GET'), false)
   assert.ok(isPublicAuthRoute('auth/sign-in', 'POST'))
-  assert.ok(isPublicAuthRoute('auth/oauth/google/callback', 'GET'))
+  assert.ok(isPublicAuthRoute('auth/sso/google/callback', 'GET'))
   assert.ok(isPublicAuthRoute('auth/mfa/verify', 'POST'))
 
   for (const path of ['enroll', 'confirm', 'disable', 'recovery-codes']) {
@@ -72,7 +74,7 @@ test('authorization separates viewer, editor and administrator capabilities', ()
 
   assert.equal(isPublicAuthRoute('auth/me', 'GET'), false)
   assert.equal(isPublicAuthRoute('auth/profile', 'PUT'), false)
-  assert.equal(isPublicAuthRoute('auth/oauth/unknown', 'GET'), false)
+  assert.equal(isPublicAuthRoute('auth/sso/unknown', 'GET'), false)
 })
 
 test('password hashes are salted and incorrect or malformed passwords fail verification', async () => {
@@ -152,7 +154,7 @@ test('OIDC validates PKCE state nonce and verified Google email using a simulate
   let verified = true
   let grantCalls = 0
   let signingKey = privateKey
-  const fakeFetch: NonNullable<ConstructorParameters<typeof OidcProviders>[1]> = async (
+  const fakeFetch: NonNullable<ConstructorParameters<typeof OidcIdentityGateway>[0]> = async (
     _url,
     init
   ) => {
@@ -189,7 +191,7 @@ test('OIDC validates PKCE state nonce and verified Google email using a simulate
       assert.ok(params.get('code_verifier'))
       assert.equal(
         params.get('redirect_uri'),
-        'https://observe.example.test/api/auth/oauth/google/callback'
+        'https://observe.example.test/api/auth/sso/google/callback'
       )
       const idToken = await new SignJWT({
         nonce,
@@ -218,48 +220,43 @@ test('OIDC validates PKCE state nonce and verified Google email using a simulate
     throw new Error('Unexpected provider URL')
   }
 
-  const providers = new OidcProviders(
-    {
-      OBSERVE_GOOGLE_ENABLED: 'true',
-      OBSERVE_GOOGLE_CLIENT_ID: 'test-client',
-      OBSERVE_GOOGLE_CLIENT_SECRET: 'test-secret'
-    },
-    fakeFetch
-  )
-  const callback = 'https://observe.example.test/api/auth/oauth/google/callback'
-  const { flow, url } = await providers.start('google', callback)
+  const providers = new OidcIdentityGateway(fakeFetch)
+  const provider: ProviderConfiguration = {
+    id: 'google',
+    kind: 'google',
+    name: 'Google',
+    enabled: true,
+    allowSignup: false,
+    revision: randomUUID(),
+    identityScope: 'test',
+    publicUrl: 'https://observed.example.test',
+    settings: authProviderSettingsSchema.parse({
+      clientId: 'test-client',
+      clientSecret: 'test-secret'
+    })
+  }
+  const callback = 'https://observe.example.test/api/auth/sso/google/callback'
+  const { data: flow, url } = await providers.start(provider, callback, randomUUID())
   nonce = flow.nonce
   assert.equal(new URL(url).searchParams.get('code_challenge_method'), 'S256')
   assert.ok(new URL(url).searchParams.get('code_challenge'))
   const success = new URL(callback + '?code=test-code&state=' + flow.state)
   assert.equal(
-    (await providers.finish('google', success, flow, callback)).subject,
+    (await providers.finish(provider, callback, flow, { url: success })).subject,
     'provider-subject'
   )
   await assert.rejects(
-    providers.finish('google', new URL(callback + '?code=bad&state=wrong'), flow, callback)
+    providers.finish(provider, callback, flow, { url: new URL(callback + '?code=bad&state=wrong') })
   )
   assert.equal(grantCalls, 1)
   nonce = 'wrong-nonce'
-  await assert.rejects(providers.finish('google', success, flow, callback))
+  await assert.rejects(providers.finish(provider, callback, flow, { url: success }))
   nonce = flow.nonce
   verified = false
-  await assert.rejects(providers.finish('google', success, flow, callback))
+  await assert.rejects(providers.finish(provider, callback, flow, { url: success }))
   verified = true
   signingKey = (await generateKeyPair('RS256')).privateKey
-  await assert.rejects(providers.finish('google', success, flow, callback))
-  await assert.rejects(providers.start('microsoft', callback))
-  await assert.rejects(
-    providers.finish(
-      'google',
-      success,
-      {
-        ...flow,
-        expiresAt: 0
-      },
-      callback
-    )
-  )
+  await assert.rejects(providers.finish(provider, callback, flow, { url: success }))
 })
 
 test('Microsoft OIDC restricts tenant and validates signed ID tokens before returning an identity', async () => {
@@ -269,7 +266,9 @@ test('Microsoft OIDC restricts tenant and validates signed ID tokens before retu
   const jwk = await exportJWK(publicKey)
   let nonce = ''
   let returnedTenant = tenant
-  const fakeFetch: NonNullable<ConstructorParameters<typeof OidcProviders>[1]> = async (input) => {
+  const fakeFetch: NonNullable<
+    ConstructorParameters<typeof OidcIdentityGateway>[0]
+  > = async (input) => {
     const url = String(input)
 
     if (url.includes('.well-known')) {
@@ -321,36 +320,32 @@ test('Microsoft OIDC restricts tenant and validates signed ID tokens before retu
     })
   }
 
-  const providers = new OidcProviders(
-    {
-      OBSERVE_MICROSOFT_ENABLED: 'true',
-      OBSERVE_MICROSOFT_CLIENT_ID: 'microsoft-test-client',
-      OBSERVE_MICROSOFT_CLIENT_SECRET: 'test-secret',
-      OBSERVE_MICROSOFT_TENANT_ID: tenant
-    },
-    fakeFetch
-  )
-  const callback = 'https://observe.example.test/api/auth/oauth/microsoft/callback'
-  const { flow } = await providers.start('microsoft', callback)
+  const providers = new OidcIdentityGateway(fakeFetch)
+  const provider: ProviderConfiguration = {
+    id: 'microsoft',
+    kind: 'microsoft',
+    name: 'Microsoft',
+    enabled: true,
+    allowSignup: false,
+    revision: randomUUID(),
+    identityScope: 'test',
+    publicUrl: 'https://observed.example.test',
+    settings: authProviderSettingsSchema.parse({
+      clientId: 'microsoft-test-client',
+      clientSecret: 'test-secret',
+      tenantId: tenant
+    })
+  }
+  const callback = 'https://observe.example.test/api/auth/sso/microsoft/callback'
+  const { data: flow } = await providers.start(provider, callback, randomUUID())
   nonce = flow.nonce
   const url = new URL(callback + '?code=test&state=' + flow.state)
   assert.equal(
-    (await providers.finish('microsoft', url, flow, callback)).subject,
+    (await providers.finish(provider, callback, flow, { url })).subject,
     'microsoft-subject'
   )
   returnedTenant = randomUUID()
-  await assert.rejects(providers.finish('microsoft', url, flow, callback))
-  await assert.rejects(
-    new OidcProviders(
-      {
-        OBSERVE_MICROSOFT_ENABLED: 'true',
-        OBSERVE_MICROSOFT_CLIENT_ID: 'id',
-        OBSERVE_MICROSOFT_CLIENT_SECRET: 'secret',
-        OBSERVE_MICROSOFT_TENANT_ID: 'common'
-      },
-      fakeFetch
-    ).start('microsoft', callback)
-  )
+  await assert.rejects(providers.finish(provider, callback, flow, { url }))
 })
 
 test('notification preferences require an explicit boolean and cannot target another account', () => {
@@ -426,5 +421,104 @@ test('profile password confirmation is required only when changing the password'
       currentPassword: undefined
     }).success,
     false
+  )
+})
+
+test('custom OIDC uses configured identity claims and Basic client authentication without accepting provider roles', async () => {
+  const issuer = 'https://identity.example.test/realms/monitoring'
+  const { privateKey, publicKey } = await generateKeyPair('RS256')
+  const jwk = await exportJWK(publicKey)
+  let nonce = ''
+  let verified = true
+  const gateway = new OidcIdentityGateway(async (url, options) => {
+    if (String(url).includes('.well-known')) {
+      return Response.json({
+        issuer,
+        authorization_endpoint: issuer + '/authorize',
+        token_endpoint: issuer + '/token',
+        jwks_uri: issuer + '/jwks',
+        response_types_supported: ['code'],
+        subject_types_supported: ['public'],
+        id_token_signing_alg_values_supported: ['RS256']
+      })
+    }
+
+    if (String(url).endsWith('/jwks')) {
+      return Response.json({
+        keys: [
+          {
+            ...jwk,
+            kid: 'synthetic-oidc',
+            use: 'sig',
+            alg: 'RS256'
+          }
+        ]
+      })
+    }
+
+    assert.deepEqual(
+      Buffer.from(new Headers(options.headers).get('authorization')!.slice(6), 'base64')
+        .toString()
+        .split(':')
+        .map(decodeURIComponent),
+      ['custom-client', 'custom-secret']
+    )
+
+    return Response.json({
+      access_token: 'synthetic-oidc-access',
+      token_type: 'Bearer',
+      id_token: await new SignJWT({
+        nonce,
+        mail: 'analyst@example.test',
+        mail_verified: verified,
+        displayName: 'Analyst',
+        role: 'admin'
+      })
+        .setProtectedHeader({
+          alg: 'RS256',
+          kid: 'synthetic-oidc'
+        })
+        .setIssuer(issuer)
+        .setAudience('custom-client')
+        .setSubject('custom-subject')
+        .setIssuedAt()
+        .setExpirationTime('5m')
+        .sign(privateKey)
+    })
+  })
+  const provider: ProviderConfiguration = {
+    id: 'oidc',
+    kind: 'oidc',
+    name: 'Company SSO',
+    enabled: true,
+    allowSignup: false,
+    revision: randomUUID(),
+    identityScope: 'synthetic',
+    publicUrl: 'https://observed.example.test',
+    settings: authProviderSettingsSchema.parse({
+      issuer,
+      clientId: 'custom-client',
+      clientSecret: 'custom-secret',
+      tokenEndpointAuthMethod: 'client_secret_basic',
+      emailClaim: 'mail',
+      nameClaim: 'displayName',
+      emailVerifiedClaim: 'mail_verified'
+    })
+  }
+  const callback = provider.publicUrl + '/api/auth/sso/oidc/callback'
+  const start = await gateway.start(provider, callback, randomUUID())
+  nonce = start.data.nonce!
+  const response = { url: new URL(callback + '?code=synthetic-code&state=' + start.data.state) }
+  assert.deepEqual(await gateway.finish(provider, callback, start.data, response), {
+    subject: 'custom-subject',
+    email: 'analyst@example.test',
+    name: 'Analyst'
+  })
+  verified = false
+  await assert.rejects(gateway.finish(provider, callback, start.data, response))
+  provider.settings.requireVerifiedEmail = false
+  assert.equal(
+    (await gateway.finish(provider, callback, start.data, response)).email,
+    'analyst@example.test'
   )
 })

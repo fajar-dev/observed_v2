@@ -44,7 +44,20 @@ test(
           return fulfillApi(route, {
             json: {
               setupRequired,
-              providers: setupRequired ? [] : ['google', 'microsoft']
+              providers: setupRequired
+                ? []
+                : [
+                    {
+                      id: 'google',
+                      name: 'Google',
+                      kind: 'google'
+                    },
+                    {
+                      id: 'microsoft',
+                      name: 'Microsoft',
+                      kind: 'microsoft'
+                    }
+                  ]
             }
           })
         }
@@ -191,7 +204,7 @@ test(
             exact: true
           })
           .getAttribute('href'),
-        '/api/auth/oauth/google'
+        '/api/auth/sso/google'
       )
       await page
         .getByRole('checkbox', {

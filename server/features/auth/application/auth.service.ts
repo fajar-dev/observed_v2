@@ -1,5 +1,6 @@
+import type { FederatedAccountInput } from '~~/server/features/auth/domain/federated-account'
 import type { PasswordSecondFactor, PasswordSessionGuard } from '../domain/mfa.ports'
-import type { AuthProvider, NotificationPreferences, UserInput } from '#shared/domain/auth'
+import type { NotificationPreferences, UserInput } from '#shared/domain/auth'
 import { createHash, randomBytes } from 'node:crypto'
 import type {
   AccessTokens,
@@ -23,11 +24,10 @@ export class AuthService {
     private readonly repository: AuthenticationRepository,
     private readonly passwords: PasswordHasher,
     private readonly tokens: AccessTokens,
-    private readonly allowOAuthSignup = false,
     private readonly mfa?: PasswordSecondFactor
   ) {}
 
-  async configuration(providers: AuthProvider[]) {
+  async configuration(providers: import('#shared/domain/auth-provider').AuthProviderOption[]) {
     return {
       setupRequired: !(await this.repository.isSetupComplete()),
       providers
@@ -255,24 +255,11 @@ export class AuthService {
     return this.repository.sessionUser(userId, sessionId)
   }
 
-  oauthUser(
-    provider: AuthProvider,
-    subject: string,
-    email: string,
-    name: string,
-    linkUserId?: string
-  ) {
-    return this.repository.oauthUser(
-      provider,
-      subject,
-      email,
-      name,
-      this.allowOAuthSignup,
-      linkUserId
-    )
+  federatedUser(input: FederatedAccountInput) {
+    return this.repository.federatedUser(input)
   }
 
-  checkOAuthLimit(ip: string) {
+  checkFederatedSignInLimit(ip: string) {
     return this.repository.throttle('oauth:' + tokenHash(ip), 30)
   }
 }

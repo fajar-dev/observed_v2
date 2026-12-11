@@ -61,7 +61,31 @@ test('authentication controls fit all supported viewport sizes', async () => {
             json: {
               company: 'AMTI',
               setupRequired: scenario === 'setup',
-              providers: scenario === 'providers' ? ['google', 'microsoft'] : []
+              providers:
+                scenario === 'providers'
+                  ? [
+                      {
+                        id: 'google',
+                        name: 'Google',
+                        kind: 'google'
+                      },
+                      {
+                        id: 'microsoft',
+                        name: 'Microsoft',
+                        kind: 'microsoft'
+                      },
+                      {
+                        id: 'oidc',
+                        name: 'Company OIDC',
+                        kind: 'oidc'
+                      },
+                      {
+                        id: 'saml',
+                        name: 'Company SAML',
+                        kind: 'saml'
+                      }
+                    ]
+                  : []
             }
           })
         }

@@ -10,7 +10,12 @@ import { PostgresCatalogRepository } from '~~/server/features/catalog/infrastruc
 import { sql } from 'drizzle-orm'
 import { HttpAccessPolicy } from '~~/server/http/access-policy'
 import { getApplicationLogger } from './logging'
-import { OAuthService } from '~~/server/features/auth/application/oauth.service'
+import { FederationService } from '~~/server/features/auth-providers/application/federation.service'
+import { AuthProviderService } from '~~/server/features/auth-providers/application/auth-provider.service'
+import { PostgresAuthProviderRepository } from '~~/server/features/auth-providers/infrastructure/auth-provider.repository'
+import { PostgresExpiringAuthStore } from '~~/server/features/auth-providers/infrastructure/expiring-auth-store'
+import { OidcIdentityGateway } from '~~/server/features/auth-providers/infrastructure/oidc-identity.gateway'
+import { SamlIdentityGateway } from '~~/server/features/auth-providers/infrastructure/saml-identity.gateway'
 import { MfaService } from '~~/server/features/auth/application/mfa.service'
 import { PostgresMfaRepository } from '~~/server/features/auth/infrastructure/mfa.repository'
 import { TotpAuthenticator } from '~~/server/features/auth/infrastructure/totp-authenticator'
@@ -26,7 +31,6 @@ import { AuthService } from '~~/server/features/auth/application/auth.service'
 import { createAuthenticationRepository } from '~~/server/bootstrap/authentication'
 import { ScryptPasswordHasher } from '~~/server/features/auth/infrastructure/scrypt-password-hasher'
 import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-access-tokens'
-import { OidcProviders } from '~~/server/features/auth/infrastructure/oidc-providers'
 import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { SystemClock } from '~~/server/platform/time/system-clock'
 import { TelegramGateway } from '~~/server/features/alert-hooks/infrastructure/telegram-gateway'
@@ -99,10 +103,25 @@ export function createApplication(configuration: ApplicationConfiguration) {
     authenticationRepository,
     passwords,
     new JwtAccessTokens(configuration.secretKey),
-    configuration.allowOAuthSignup,
     mfa
   )
-  const oauth = new OAuthService(auth, new OidcProviders(configuration.environment), vault, clock)
+  const authProviders = new AuthProviderService(
+    new PostgresAuthProviderRepository(database, activityCapture),
+    vault,
+    clock,
+    configuration.publicUrl
+  )
+  const authStore = new PostgresExpiringAuthStore(database)
+  const saml = new SamlIdentityGateway(authStore)
+  const federation = new FederationService(
+    auth,
+    authProviders,
+    new OidcIdentityGateway(),
+    saml,
+    authStore,
+    vault,
+    clock
+  )
 
   return {
     queryPresentation: new QueryPresentationService(
@@ -125,7 +144,9 @@ export function createApplication(configuration: ApplicationConfiguration) {
     httpAccess: new HttpAccessPolicy(),
     auth,
     mfa,
-    oauth
+    authProviders,
+    saml,
+    federation
   }
 }
 

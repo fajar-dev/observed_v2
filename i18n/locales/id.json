@@ -247,7 +247,8 @@
     "linkAccountDescription": "Hubungkan akun untuk pilihan masuk lainnya.",
     "accountConnected": "Terhubung ke akun Anda",
     "notLinked": "Belum terhubung",
-    "linkAccount": "Hubungkan"
+    "linkAccount": "Hubungkan",
+    "linkProvider": "Hubungkan {provider}"
   },
   "choices": {
     "auto": "Otomatis",
@@ -1341,7 +1342,8 @@
     "source": "Sumber data",
     "hook": "Alert Hooks",
     "user": "Pengguna",
-    "folder": "Folder"
+    "folder": "Folder",
+    "authProvider": "Pengaturan Auth"
   },
   "settings": {
     "actions": "Tindakan",
@@ -1360,7 +1362,7 @@
     "searchDataSources": "Cari sumber data",
     "alertHooks": "Alert Hooks",
     "testConnection": "Uji koneksi",
-    "description": "Kelola sumber data InfluxDB, Alert Hooks, dan aktivitas pengguna.",
+    "description": "Kelola sumber data, Alert Hooks, autentikasi, dan aktivitas pengguna.",
     "couldNotLoadSettings": "Tidak dapat memuat pengaturan"
   },
   "maps": {
@@ -1388,5 +1390,58 @@
     "placeAllMarkers": "Tempatkan semua penanda sensor di peta atau masukkan lintang dan bujurnya.",
     "invalidTileUrl": "Masukkan URL tile HTTP/HTTPS dengan placeholder zoom, kolom, dan baris, tanpa kredensial.",
     "coordinatePair": "Isi lintang dan bujur secara berpasangan."
+  },
+  "sso": {
+    "editSignInProvider": "Edit penyedia masuk",
+    "saveProvider": "Simpan penyedia",
+    "providerType": "Jenis penyedia",
+    "publicApplicationURL": "URL publik aplikasi",
+    "useTheCanonicalHTTPSOriginOfThisInstallationCallbackAddressesDoNotFollowIncomingHostHeaders": "Gunakan alamat asal HTTPS resmi instalasi ini. Alamat callback tidak mengikuti header Host permintaan.",
+    "showThisProviderOnSignInAndAllowLinkedAccountsToAuthenticate": "Tampilkan penyedia ini pada halaman masuk dan izinkan akun tertaut untuk masuk.",
+    "allowNewViewerAccounts": "Izinkan akun Viewer baru",
+    "createViewerAccountsForNewProviderIdentitiesExistingEmailAddressesMustLinkFromProfileTheyAreNeverLinkedAutomatically": "Buat akun Viewer untuk identitas penyedia baru. Alamat email yang sudah ada harus ditautkan melalui Profil dan tidak pernah ditautkan otomatis.",
+    "assertionConsumerServiceURL": "URL layanan penerima assertion",
+    "callbackURL": "URL callback",
+    "serviceProviderMetadataURL": "URL metadata penyedia layanan",
+    "tenantID": "ID tenant",
+    "useASpecificMicrosoftEntraTenantUUIDMultiTenantCommonAndOrganizationsAreNotSupported": "Gunakan UUID tenant Microsoft Entra tertentu. Tenant common dan organizations tidak didukung.",
+    "issuerURL": "URL issuer",
+    "clientID": "ID klien",
+    "clientSecret": "Rahasia klien",
+    "aSecretIsSavedLeaveBlankToKeepItEnterANewValueToRotateIt": "Rahasia sudah tersimpan. Kosongkan untuk mempertahankannya; masukkan nilai baru untuk menggantinya.",
+    "scopes": "Scope",
+    "spaceSeparatedScopesOIDCProvidersMustIncludeOpenid": "Pisahkan scope dengan spasi. Penyedia OIDC harus menyertakan openid.",
+    "identityClaims": "Klaim identitas",
+    "emailClaim": "Klaim email",
+    "nameClaim": "Klaim nama",
+    "verifiedEmailClaim": "Klaim verifikasi email",
+    "requireVerifiedEmail": "Wajibkan email terverifikasi",
+    "rejectIdentitiesUnlessTheConfiguredVerificationClaimIsTrueDisableOnlyWhenYourTrustedProviderDoesNotExposeThisClaim": "Tolak identitas jika klaim verifikasi bukan true. Nonaktifkan hanya bila penyedia tepercaya tidak menyediakan klaim tersebut.",
+    "tokenEndpointAuthentication": "Autentikasi endpoint token",
+    "identityProviderEntityID": "Entity ID penyedia identitas",
+    "identityProviderSignInURL": "URL masuk penyedia identitas",
+    "serviceProviderEntityID": "Entity ID penyedia layanan",
+    "emailAttribute": "Atribut email",
+    "nameAttribute": "Atribut nama",
+    "identityProviderSigningCertificate": "Sertifikat penandatanganan penyedia identitas",
+    "pasteTheTrustedPEMCertificateSignedResponsesAndAssertionsAreRequired": "Tempel sertifikat PEM tepercaya. Response dan assertion wajib ditandatangani.",
+    "signAuthenticationRequests": "Tandatangani permintaan autentikasi",
+    "enableWhenYourIdentityProviderRequiresSignedAuthnRequestMessages": "Aktifkan jika penyedia identitas mewajibkan pesan AuthnRequest bertanda tangan.",
+    "serviceProviderSigningCertificate": "Sertifikat penandatanganan penyedia layanan",
+    "serviceProviderPrivateKey": "Kunci privat penyedia layanan",
+    "aPrivateKeyIsSavedLeaveBlankToKeepItEnterANewValueToRotateIt": "Kunci privat sudah tersimpan. Kosongkan untuk mempertahankannya; masukkan nilai baru untuk menggantinya.",
+    "provider": "Penyedia",
+    "newAccounts": "Akun baru",
+    "searchProviders": "Cari penyedia",
+    "providerActions": "Tindakan penyedia",
+    "viewerAccountsAllowed": "Akun Viewer diizinkan",
+    "linkedAccountsOnly": "Hanya akun tertaut",
+    "noProvidersMatchYourSearch": "Tidak ada penyedia yang cocok dengan pencarian",
+    "couldNotLoadAuthenticationProviders": "Tidak dapat memuat penyedia autentikasi",
+    "providerSettingsChangedReloadBeforeSaving": "Pengaturan penyedia telah berubah. Muat ulang sebelum menyimpan.",
+    "signInProviderNotFound": "Penyedia masuk tidak ditemukan",
+    "signInProviderIsDisabled": "Penyedia masuk dinonaktifkan",
+    "providerTypeMustMatchItsFixedIdentifier": "Jenis penyedia harus sesuai dengan pengenal tetapnya.",
+    "auth": "Auth"
   }
 }

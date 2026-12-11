@@ -57,7 +57,7 @@ Use [runtime flows](../architecture/runtime-flows.md) for detailed sequences. In
 | Alert rules | `app/features/alerts`, `server/features/alerts/application/alert.service.ts` | Pure threshold/availability evaluators, scheduler, persistence and delivery |
 | Alert Hooks | `app/features/alert-hooks`, `server/features/alert-hooks` | Email/Telegram variants, encrypted credentials and recipients |
 | Notifications/sound | `app/features/notifications`, `server/features/notifications` | SSE adapter, bigint cursor, inbox history and Web Audio activation |
-| Sign-in/profile/users | `app/features/auth`, `server/features/auth` | Session repository, MFA ports, OAuth provider adapters and access policy |
+| Sign-in/profile/users | `app/features/auth`, `server/features/auth` | Session/MFA repositories, `server/features/auth-providers` federation/configuration services and protocol adapters, access policy |
 | Settings/activity | `app/features/settings`, `server/features/activity` | Admin-only login/change history, request-local mutation capture, safe differences and server collections |
 | Documentation/Swagger | `app/features/documentation`, `app/features/api-documentation`, `tooling/openapi` | Bundled Markdown/assets, public independent layout and generated YAML |
 | PostgreSQL/migrations | `server/platform/database` | Typed tables, schema migrator, journal, feature repositories and integration tests |

@@ -48,7 +48,7 @@ useErrorToast(
 )
 
 useNotice(() =>
-  route.query.error === 'oauth'
+  route.query.error === 'sso'
     ? {
         get title() {
           return t('auth.theSignInProviderCouldNotBeConnected')

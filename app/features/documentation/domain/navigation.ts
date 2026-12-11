@@ -47,7 +47,12 @@ export const documentationNavigation = [
   },
   {
     section: 'Settings',
-    files: ['settings/data-sources.md', 'settings/alert-hooks.md', 'settings/environment.md']
+    files: [
+      'settings/data-sources.md',
+      'settings/alert-hooks.md',
+      'settings/authentication.md',
+      'settings/environment.md'
+    ]
   },
   {
     section: 'Installation',

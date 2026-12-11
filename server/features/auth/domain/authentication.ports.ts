@@ -1,3 +1,4 @@
+import type { FederatedAccountInput } from '~~/server/features/auth/domain/federated-account'
 import type { PasswordSessionGuard } from './mfa.ports'
 import type {
   AuthProvider,
@@ -48,14 +49,7 @@ export interface AuthenticationRepository {
   revokeRefresh(tokenHash: string): Promise<void>
   resetThrottle(key: string): Promise<void>
   throttle(key: string, limit: number): Promise<void>
-  oauthUser(
-    provider: AuthProvider,
-    subject: string,
-    email: string,
-    name: string,
-    allowSignup: boolean,
-    linkUserId?: string
-  ): Promise<AuthUser>
+  federatedUser(input: FederatedAccountInput): Promise<AuthUser>
   linkedProviders(userId: string): Promise<AuthProvider[]>
 }
 export interface PasswordHasher {

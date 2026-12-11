@@ -1,13 +1,22 @@
 import { z } from 'zod'
 import type { H3Event } from 'h3'
 
-export async function validateBody<T>(event: Parameters<typeof readBody>[0], schema: z.ZodType<T>) {
+export async function validateBody<T>(
+  event: Parameters<typeof readBody>[0],
+  schema: z.ZodType<T>,
+  format: 'json' | 'form' = 'json'
+) {
   const contentType = getHeader(event, 'content-type')?.split(';')[0]?.trim().toLowerCase()
 
-  if (contentType !== 'application/json') {
+  if (
+    contentType !== (format === 'json' ? 'application/json' : 'application/x-www-form-urlencoded')
+  ) {
     throw createError({
       statusCode: 415,
-      statusMessage: 'Send the request body as application/json'
+      statusMessage:
+        format === 'json'
+          ? 'Send the request body as application/json'
+          : 'Send the SAML response as an encoded form'
     })
   }
 
@@ -48,11 +57,21 @@ export async function validateBody<T>(event: Parameters<typeof readBody>[0], sch
   let value: unknown
 
   try {
-    value = JSON.parse(body)
+    if (format === 'json') {
+      value = JSON.parse(body)
+    } else {
+      const params = new URLSearchParams(body)
+
+      if ([...new Set(params.keys())].some(key => params.getAll(key).length !== 1)) {
+        throw new Error('Duplicate form fields')
+      }
+
+      value = Object.fromEntries(params)
+    }
   } catch {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Expected a JSON body'
+      statusMessage: format === 'json' ? 'Expected a JSON body' : 'Expected an encoded form'
     })
   }
 

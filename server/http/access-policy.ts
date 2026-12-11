@@ -8,7 +8,7 @@ export function isPublicAuthRoute(path: string, method: string) {
       && (path === 'auth/config'
         || path === 'auth/time-zone'
         || path === 'auth/session'
-        || /^auth\/oauth\/(google|microsoft)(\/callback)?$/.test(path)))
+        || /^auth\/sso\/(google|microsoft|oidc|saml)(\/(callback|metadata))?$/.test(path)))
       || (method === 'POST'
         && [
           'auth/sign-in',
@@ -17,10 +17,15 @@ export function isPublicAuthRoute(path: string, method: string) {
           'auth/sign-out',
           'auth/mfa/verify'
         ].includes(path))
+        || (method === 'POST' && /^auth\/sso\/saml\/callback$/.test(path))
   )
 }
 
 export function isAllowed(role: Role, path: string, method: string) {
+  if (path === 'auth-providers' || /^auth-providers\/[^/]+$/.test(path)) {
+    return role === 'admin' && ['GET', 'PUT'].includes(method)
+  }
+
   if (path === 'activity-logs') {
     return role === 'admin' && method === 'GET'
   }

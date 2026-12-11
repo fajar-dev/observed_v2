@@ -8,6 +8,7 @@ const resources: Record<string, ActivityEntry['area']> = {
   'data-sources': 'source',
   'alert-hooks': 'hook',
   'users': 'user',
+  'auth-providers': 'authProvider',
   'dashboard-folders': 'folder'
 }
 
@@ -24,7 +25,15 @@ export function describeActivity(pathname: string, method: string) {
     (root === 'auth'
       && method === 'POST'
       && ['sign-in', 'mfa/verify'].includes(parts.slice(1).join('/')))
-    || (method === 'GET' && /^auth\/oauth\/(google|microsoft)\/callback$/.test(parts.join('/')))
+    || (method === 'GET'
+      && /^auth\/sso\/(google|microsoft|oidc|saml)\/callback$/.test(parts.join('/')))
+  const samlLogin = method === 'POST' && /^auth\/sso\/saml\/callback$/.test(parts.join('/'))
+  const providerMutation =
+    root === 'auth-providers'
+    && ((parts.length === 1 && method === 'POST')
+      || (parts.length === 2
+        && ['PUT'].includes(method)
+        && ['google', 'microsoft', 'oidc', 'saml'].includes(parts[1]!)))
   const mutation =
     resources[root]
     && ((parts.length === 1 && method === 'POST')
@@ -54,19 +63,21 @@ export function describeActivity(pathname: string, method: string) {
       && parts[1] === 'mfa'
       && ['confirm', 'disable', 'recovery-codes'].includes(parts[2]!)))
 
-  if (!login && !mutation && !account) {
+  if (!login && !samlLogin && !providerMutation && !mutation && !account) {
     return
   }
 
   return {
-    area: login ? ('authentication' as const) : (resources[root] ?? ('account' as const)),
-    action: login
-      ? ('signIn' as const)
-      : method === 'DELETE'
-        ? ('delete' as const)
-        : method === 'POST' && parts.length === 1
-          ? ('create' as const)
-          : ('update' as const),
+    area:
+      login || samlLogin ? ('authentication' as const) : (resources[root] ?? ('account' as const)),
+    action:
+      login || samlLogin
+        ? ('signIn' as const)
+        : method === 'DELETE'
+          ? ('delete' as const)
+          : method === 'POST' && parts.length === 1
+            ? ('create' as const)
+            : ('update' as const),
     route: '/api/' + parts.map(part => (uuid.safeParse(part).success ? ':id' : part)).join('/'),
     resourceId: parts.find(part => uuid.safeParse(part).success) ?? null,
     method: method as ActivityEntry['method']

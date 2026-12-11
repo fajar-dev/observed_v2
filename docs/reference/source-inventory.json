@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 456,
+  "runtimeModules": 480,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -7,6 +7,7 @@
     "alerts",
     "api-documentation",
     "auth",
+    "auth-providers",
     "catalog",
     "dashboards",
     "data-sources",
@@ -43,7 +44,7 @@
     },
     {
       "path": "app/assets/styles/auth.css",
-      "lines": 255,
+      "lines": 265,
       "reachable": null
     },
     {
@@ -173,12 +174,12 @@
     },
     {
       "path": "app/features/auth/components/AuthProviderButton.vue",
-      "lines": 29,
+      "lines": 24,
       "reachable": true
     },
     {
       "path": "app/features/auth/components/AuthProviderLogo.vue",
-      "lines": 54,
+      "lines": 60,
       "reachable": true
     },
     {
@@ -218,7 +219,7 @@
     },
     {
       "path": "app/features/auth/components/ProfileSignInMethods.vue",
-      "lines": 63,
+      "lines": 60,
       "reachable": true
     },
     {
@@ -258,7 +259,7 @@
     },
     {
       "path": "app/features/auth/views/SignInView.vue",
-      "lines": 115,
+      "lines": 118,
       "reachable": true
     },
     {
@@ -503,7 +504,7 @@
     },
     {
       "path": "app/features/documentation/domain/navigation.ts",
-      "lines": 125,
+      "lines": 130,
       "reachable": true
     },
     {
@@ -578,7 +579,7 @@
     },
     {
       "path": "app/features/panels/components/PanelFieldHelp.vue",
-      "lines": 18,
+      "lines": 7,
       "reachable": true
     },
     {
@@ -917,13 +918,38 @@
       "reachable": true
     },
     {
+      "path": "app/features/settings/components/auth/AuthOAuthFields.vue",
+      "lines": 137,
+      "reachable": true
+    },
+    {
+      "path": "app/features/settings/components/auth/AuthProviderEditor.vue",
+      "lines": 66,
+      "reachable": true
+    },
+    {
+      "path": "app/features/settings/components/auth/AuthSamlFields.vue",
+      "lines": 100,
+      "reachable": true
+    },
+    {
+      "path": "app/features/settings/components/auth/AuthSettings.vue",
+      "lines": 126,
+      "reachable": true
+    },
+    {
+      "path": "app/features/settings/composables/useAuthProviders.ts",
+      "lines": 67,
+      "reachable": true
+    },
+    {
       "path": "app/features/settings/composables/useSettingsNavigation.ts",
       "lines": 15,
       "reachable": true
     },
     {
       "path": "app/features/settings/views/SettingsView.vue",
-      "lines": 66,
+      "lines": 72,
       "reachable": true
     },
     {
@@ -1089,6 +1115,11 @@
     {
       "path": "app/shared/components/ui/DateTimeInput.vue",
       "lines": 166,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/ui/FieldHelp.vue",
+      "lines": 18,
       "reachable": true
     },
     {
@@ -1317,6 +1348,21 @@
       "reachable": true
     },
     {
+      "path": "server/api/auth-providers/[id].get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth-providers/[id].put.ts",
+      "lines": 12,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth-providers/index.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
       "path": "server/api/auth/config.get.ts",
       "lines": 12,
       "reachable": true
@@ -1362,16 +1408,6 @@
       "reachable": true
     },
     {
-      "path": "server/api/auth/oauth/[provider]/callback.get.ts",
-      "lines": 49,
-      "reachable": true
-    },
-    {
-      "path": "server/api/auth/oauth/[provider]/index.get.ts",
-      "lines": 28,
-      "reachable": true
-    },
-    {
       "path": "server/api/auth/profile.put.ts",
       "lines": 16,
       "reachable": true
@@ -1414,6 +1450,26 @@
     {
       "path": "server/api/auth/sign-out.post.ts",
       "lines": 31,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth/sso/[provider]/callback.get.ts",
+      "lines": 4,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth/sso/[provider]/callback.post.ts",
+      "lines": 4,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth/sso/[provider]/index.get.ts",
+      "lines": 4,
+      "reachable": true
+    },
+    {
+      "path": "server/api/auth/sso/[provider]/metadata.get.ts",
+      "lines": 12,
       "reachable": true
     },
     {
@@ -1577,8 +1633,13 @@
       "reachable": true
     },
     {
+      "path": "server/bootstrap/application-url.ts",
+      "lines": 29,
+      "reachable": true
+    },
+    {
       "path": "server/bootstrap/application.ts",
-      "lines": 146,
+      "lines": 167,
       "reachable": true
     },
     {
@@ -1588,7 +1649,7 @@
     },
     {
       "path": "server/bootstrap/configuration.ts",
-      "lines": 55,
+      "lines": 56,
       "reachable": true
     },
     {
@@ -1653,12 +1714,12 @@
     },
     {
       "path": "server/features/activity/domain/activity-mutations.ts",
-      "lines": 194,
+      "lines": 196,
       "reachable": true
     },
     {
       "path": "server/features/activity/domain/activity-policy.ts",
-      "lines": 74,
+      "lines": 85,
       "reachable": true
     },
     {
@@ -1737,8 +1798,58 @@
       "reachable": true
     },
     {
+      "path": "server/features/auth-providers/application/auth-provider.service.ts",
+      "lines": 202,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/application/federation.service.ts",
+      "lines": 192,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/domain/auth-provider.ports.ts",
+      "lines": 36,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/domain/federation.ports.ts",
+      "lines": 52,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/domain/provider-settings.ts",
+      "lines": 133,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/infrastructure/auth-provider.repository.ts",
+      "lines": 145,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/infrastructure/expiring-auth-store.ts",
+      "lines": 59,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/infrastructure/identity-fetch.ts",
+      "lines": 51,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/infrastructure/oidc-identity.gateway.ts",
+      "lines": 123,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth-providers/infrastructure/saml-identity.gateway.ts",
+      "lines": 146,
+      "reachable": true
+    },
+    {
       "path": "server/features/auth/application/auth.service.ts",
-      "lines": 278,
+      "lines": 265,
       "reachable": true
     },
     {
@@ -1747,23 +1858,18 @@
       "reachable": true
     },
     {
-      "path": "server/features/auth/application/oauth.service.ts",
-      "lines": 100,
+      "path": "server/features/auth/domain/authentication.ports.ts",
+      "lines": 65,
       "reachable": true
     },
     {
-      "path": "server/features/auth/domain/authentication.ports.ts",
-      "lines": 71,
+      "path": "server/features/auth/domain/federated-account.ts",
+      "lines": 14,
       "reachable": true
     },
     {
       "path": "server/features/auth/domain/mfa.ports.ts",
       "lines": 73,
-      "reachable": true
-    },
-    {
-      "path": "server/features/auth/domain/oauth.ts",
-      "lines": 68,
       "reachable": true
     },
     {
@@ -1778,7 +1884,7 @@
     },
     {
       "path": "server/features/auth/infrastructure/identity.repository.ts",
-      "lines": 112,
+      "lines": 164,
       "reachable": true
     },
     {
@@ -1789,11 +1895,6 @@
     {
       "path": "server/features/auth/infrastructure/mfa.repository.ts",
       "lines": 197,
-      "reachable": true
-    },
-    {
-      "path": "server/features/auth/infrastructure/oidc-providers.ts",
-      "lines": 156,
       "reachable": true
     },
     {
@@ -1948,7 +2049,7 @@
     },
     {
       "path": "server/http/access-policy.ts",
-      "lines": 113,
+      "lines": 118,
       "reachable": true
     },
     {
@@ -1957,8 +2058,13 @@
       "reachable": true
     },
     {
+      "path": "server/http/auth-provider-id.ts",
+      "lines": 13,
+      "reachable": true
+    },
+    {
       "path": "server/http/authentication.ts",
-      "lines": 105,
+      "lines": 101,
       "reachable": true
     },
     {
@@ -1969,6 +2075,11 @@
     {
       "path": "server/http/event-stream.ts",
       "lines": 88,
+      "reachable": true
+    },
+    {
+      "path": "server/http/federation.ts",
+      "lines": 93,
       "reachable": true
     },
     {
@@ -1988,7 +2099,7 @@
     },
     {
       "path": "server/http/request-validation.ts",
-      "lines": 87,
+      "lines": 106,
       "reachable": true
     },
     {
@@ -2042,6 +2153,11 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/0004_database_auth_providers.sql",
+      "lines": 33,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/0000_snapshot.json",
       "lines": 1318,
       "reachable": null
@@ -2062,8 +2178,13 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/meta/0004_snapshot.json",
+      "lines": 1608,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/_journal.json",
-      "lines": 33,
+      "lines": 40,
       "reachable": null
     },
     {
@@ -2083,7 +2204,7 @@
     },
     {
       "path": "server/platform/database/schema.ts",
-      "lines": 4,
+      "lines": 5,
       "reachable": true
     },
     {
@@ -2092,8 +2213,13 @@
       "reachable": true
     },
     {
+      "path": "server/platform/database/schema/auth-providers.ts",
+      "lines": 45,
+      "reachable": true
+    },
+    {
       "path": "server/platform/database/schema/identity.ts",
-      "lines": 125,
+      "lines": 129,
       "reachable": true
     },
     {
@@ -2183,7 +2309,7 @@
     },
     {
       "path": "shared/domain/activity.ts",
-      "lines": 65,
+      "lines": 66,
       "reachable": true
     },
     {
@@ -2194,6 +2320,11 @@
     {
       "path": "shared/domain/alert-rule.ts",
       "lines": 75,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/auth-provider.ts",
+      "lines": 58,
       "reachable": true
     },
     {

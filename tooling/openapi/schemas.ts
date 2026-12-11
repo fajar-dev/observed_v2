@@ -1,3 +1,8 @@
+import {
+  authProviderInputSchema,
+  authProviderOptionSchema,
+  authProviderSettingsSchema
+} from '../../shared/domain/auth-provider'
 import { activityEntrySchema } from '../../shared/domain/activity'
 import { paginationSchema } from '../../shared/domain/collection'
 import { z } from 'zod'
@@ -153,6 +158,7 @@ const panelDiagnostic = z.object({
 
 /** Input schemas come from the same Zod definitions used by HTTP handlers. */
 export const inputSchemas = {
+  AuthProviderInput: authProviderInputSchema,
   SignInInput: signInSchema,
   SetupInput: setupSchema,
   ProfileInput: profileSchema,
@@ -186,11 +192,37 @@ const schemas = {
   ValueMapping: valueMappingSchema,
   DashboardVariable: variableSchema,
   DashboardRow: dashboardSectionSchema,
+  AuthProviderOption: authProviderOptionSchema,
+  AuthProviderSummary: authProviderOptionSchema.extend({
+    enabled: z.boolean(),
+    allowSignup: z.boolean(),
+    updatedAt: instant,
+    callbackUrl: z.string()
+  }),
+  AuthProviderDetail: authProviderOptionSchema.extend({
+    enabled: z.boolean(),
+    allowSignup: z.boolean(),
+    updatedAt: instant,
+    revision: z.uuid(),
+    settings: authProviderSettingsSchema.omit({
+      clientSecret: true,
+      privateKey: true
+    }),
+    hasClientSecret: z.boolean(),
+    hasPrivateKey: z.boolean(),
+    callbackUrl: z.string(),
+    metadataUrl: z.string().optional()
+  }),
+  SamlResponseInput: z.object({
+    RelayState: z.uuid(),
+    SAMLResponse: z.string().min(1).max(1000000)
+  }),
+  SamlMetadata: z.string(),
   AuthUser: user,
   AuthConfiguration: z.object({
     company: z.string(),
     setupRequired: z.boolean(),
-    providers: z.array(z.enum(['google', 'microsoft']))
+    providers: z.array(authProviderOptionSchema)
   }),
   AuthCredentials: z.object({
     user,
@@ -365,6 +397,7 @@ const collectionSchemas = {
   AlertRulePage: paged(alertSummary),
   DataSourcePage: paged(schemas.DataSource),
   AlertHookPage: paged(schemas.AlertHook),
+  AuthProviderPage: paged(schemas.AuthProviderSummary),
   UserPage: paged(schemas.AuthUser),
   SessionPage: paged(schemas.AuthSession),
   FolderPage: paged(schemas.Folder),

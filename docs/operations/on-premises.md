@@ -84,7 +84,7 @@ A tmpfs mount uses RAM. Named/bind volumes can survive restarts and retain orpha
 
 The current application accepts all request origins and trusts forwarded host/protocol/client-address headers. Those are retained product/security characteristics, not a deployment allowlist. Restrict exposure at the network/proxy and overwrite forwarded headers from trusted deployment facts. Do not forward arbitrary client-supplied headers as authoritative.
 
-Set the canonical public host/protocol consistently so secure cookies and OAuth callback URLs match the actual installation. Register exact `/api/auth/oauth/:provider/callback` paths with enabled providers. Recheck cookie behavior after HTTP-to-HTTPS changes.
+Set `APP_URL` to the canonical public origin and forward the correct scheme for secure session cookies. Register exact `/api/auth/sso/:provider/callback` paths with enabled providers. Recheck cookie behavior after HTTP-to-HTTPS changes.
 
 Streaming queries and notification SSE require buffering/timeout handling distinct from ordinary JSON. Illustrative Nginx location fragments inside an already configured trusted TLS server:
 

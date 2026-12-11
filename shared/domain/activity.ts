@@ -4,6 +4,7 @@ import { roles } from './auth'
 
 export const activityAreas = [
   'authentication',
+  'authProvider',
   'account',
   'dashboard',
   'alert',

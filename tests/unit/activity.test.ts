@@ -26,7 +26,7 @@ test('activity metadata admits known routes without storing unknown path segment
     '/api/auth/session',
     '/api/notifications/stream',
     '/api/data-sources/options',
-    '/api/auth/oauth/secret-token/callback',
+    '/api/auth/sso/secret-token/callback',
     '/api/dashboards/password-here'
   ]) {
     expect(describeActivity(path, 'GET')).toBeUndefined()

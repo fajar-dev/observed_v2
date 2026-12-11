@@ -37,6 +37,8 @@ const visible = new Set([
   'role',
   'enabled',
   'type',
+  'kind',
+  'allow_signup',
   'folder',
   'queryLanguage',
   'organization',
