@@ -481,6 +481,7 @@ for (const name of ['DataSource', 'AlertHook', 'Dashboard', 'Folder', 'AlertRule
 }
 
 const dashboardSummary = {
+  deletedAt: null,
   id,
   name: dashboard.name,
   description: dashboard.description,
@@ -489,6 +490,7 @@ const dashboardSummary = {
   updatedAt: instant
 }
 const alertSummary = {
+  deletedAt: null,
   ...alert,
   id,
   updatedAt: instant,
@@ -1043,12 +1045,22 @@ export function buildDocument() {
           }
         },
         listDashboards: {
+          lifecycle: {
+            type: 'string',
+            enum: ['active', 'deleted'],
+            default: 'active'
+          },
           folder: {
             type: 'string',
             maxLength: 120
           }
         },
         listAlertRules: {
+          lifecycle: {
+            type: 'string',
+            enum: ['active', 'deleted'],
+            default: 'active'
+          },
           state: {
             type: 'string',
             enum: ['paused', 'unevaluated', 'pending', 'normal', 'firing', 'no_data', 'error']

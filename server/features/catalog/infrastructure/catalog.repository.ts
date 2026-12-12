@@ -1,6 +1,6 @@
 import { ApplicationError } from '~~/server/domain/application-error'
 import {
-  and, asc, count, desc, eq, ilike, or, sql, type SQL
+  and, asc, count, desc, eq, ilike, isNull, or, sql, type SQL
 } from 'drizzle-orm'
 import { collectionPage } from '#shared/domain/collection'
 import type { CollectionQuery } from '#shared/domain/collection'
@@ -36,7 +36,7 @@ export class PostgresCatalogRepository implements CatalogRepository {
         await db
           .select({ id: dashboards.id })
           .from(dashboards)
-          .where(eq(dashboards.id, scope.dashboardId!))
+          .where(and(eq(dashboards.id, scope.dashboardId!), isNull(dashboards.deleted_at)))
           .limit(1)
       ).length
     ) {
@@ -128,9 +128,9 @@ export class PostgresCatalogRepository implements CatalogRepository {
       await db.execute(sql`set transaction isolation level repeatable read read only`)
       const [totals] = await db
         .select({
-          dashboards: sql<number>`(select count(*)::int from ${dashboards})`,
-          activeRules: sql<number>`(select count(*)::int from ${alertRules} where ${alertRules.enabled})`,
-          firingRules: sql<number>`(select count(*)::int from ${alertRules} where ${alertRules.enabled} and ${alertRules.runtime}->'evaluation'->>'state' = 'firing')`,
+          dashboards: sql<number>`(select count(*)::int from ${dashboards} where ${dashboards.deleted_at} is null)`,
+          activeRules: sql<number>`(select count(*)::int from ${alertRules} where ${alertRules.deleted_at} is null and ${alertRules.enabled})`,
+          firingRules: sql<number>`(select count(*)::int from ${alertRules} where ${alertRules.deleted_at} is null and ${alertRules.enabled} and ${alertRules.runtime}->'evaluation'->>'state' = 'firing')`,
           alertHooks: sql<number>`(select count(*)::int from ${alertHooks})`,
           dataSources: sql<number>`(select count(*)::int from ${dataSources})`
         })
@@ -138,6 +138,7 @@ export class PostgresCatalogRepository implements CatalogRepository {
       const recent = await db
         .select(dashboardFields)
         .from(dashboards)
+        .where(isNull(dashboards.deleted_at))
         .orderBy(
           ...(recentIds.length
             ? [
@@ -158,6 +159,7 @@ export class PostgresCatalogRepository implements CatalogRepository {
         ...totals!,
         recent: recent.map(item => ({
           ...item,
+          deletedAt: item.deletedAt?.toISOString() ?? null,
           updatedAt: item.updatedAt.toISOString()
         }))
       }

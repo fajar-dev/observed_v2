@@ -13,6 +13,7 @@ const integer = (fallback: number, maximum: number) =>
     z.number().int().min(1).max(maximum)
   )
 export const collectionQuerySchema = z.strictObject({
+  lifecycle: z.enum(['active', 'deleted']).default('active'),
   q: z.string().trim().max(200).default(''),
   page: integer(1, 1_000_000),
   limit: integer(defaultCollectionLimit, 100),

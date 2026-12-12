@@ -735,7 +735,31 @@ export const operations: OperationDefinition[] = [
     manageContent,
     'Empty',
     undefined,
-    'Returns 204 with no body. Cleans up dependent dashboard relations.'
+    'Moves an active dashboard to Deleted and returns 204. Preserves panels, versions, and source references. Repeated deletion returns 409. Deleted dashboards are excluded from normal reads and Overview.'
+  ),
+  op(
+    'post',
+    '/dashboards/{id}/restore',
+    'restoreDeletedDashboard',
+    'Dashboards',
+    'Restore a deleted dashboard',
+    manageContent,
+    'Empty',
+    undefined,
+    'Restores a deleted dashboard with its panels and versions. Advances revision to reject stale saves. Requires Deleted state; otherwise 409.',
+    [409]
+  ),
+  op(
+    'delete',
+    '/dashboards/{id}/permanent',
+    'deleteDashboardPermanently',
+    'Dashboards',
+    'Permanently delete a dashboard',
+    manageContent,
+    'Empty',
+    undefined,
+    'Requires Deleted state. Removes the dashboard, saved versions and source references. Activity history remains. Active items return 409.',
+    [409]
   ),
   op(
     'get',
@@ -849,7 +873,31 @@ export const operations: OperationDefinition[] = [
     manageContent,
     'Empty',
     undefined,
-    'Removes the rule under its evaluation lock and returns 204. An ongoing evaluation can cause 409.',
+    'Moves the rule to Deleted under its evaluation lock and returns 204. Deleted rules cannot be read, edited or evaluated and are excluded from scheduling and Overview. An ongoing evaluation or already deleted rule returns 409.',
+    [409]
+  ),
+  op(
+    'post',
+    '/alert-rules/{id}/restore',
+    'restoreDeletedAlertRule',
+    'Alert rules',
+    'Restore a deleted alert rule',
+    manageContent,
+    'Empty',
+    undefined,
+    'Restores the rule paused, clears evaluation runtime and preserves configuration. Review and explicitly resume evaluation. Requires Deleted state and evaluation lock; otherwise 409.',
+    [409]
+  ),
+  op(
+    'delete',
+    '/alert-rules/{id}/permanent',
+    'deleteAlertRulePermanently',
+    'Alert rules',
+    'Permanently delete an alert rule',
+    manageContent,
+    'Empty',
+    undefined,
+    'Requires Deleted state and evaluation lock. Permanently removes the rule; notification and activity history remain. Active items return 409.',
     [409]
   ),
   op(
