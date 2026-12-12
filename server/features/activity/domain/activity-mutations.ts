@@ -3,13 +3,19 @@ import type { ActivityEntry, ActivityChange } from '#shared/domain/activity'
 export type ActivityMutation = {
   area: ActivityEntry['area']
   resourceId: string
-  action: 'create' | 'update' | 'delete'
+  action: Exclude<ActivityEntry['action'], 'signIn'>
   changes: ActivityChange[]
 }
 
 export interface ActivityMutationSink {
   readonly active: boolean
-  record(area: ActivityEntry['area'], resourceId: string, before: unknown, after: unknown): void
+  record(
+    area: ActivityEntry['area'],
+    resourceId: string,
+    before: unknown,
+    after: unknown,
+    action?: ActivityMutation['action']
+  ): void
 }
 
 const omitted = new Set([
@@ -30,6 +36,7 @@ const omitted = new Set([
 const sensitive =
   /password|secret|token|ciphertext|credential|hash|recovery|subject|query$|queries$|url$|image$|content$|headers?/i
 const visible = new Set([
+  'deletedAt',
   'name',
   'title',
   'description',

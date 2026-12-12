@@ -20,7 +20,14 @@ export const activityChangeSchema = z.object({
   redacted: z.boolean()
 })
 export type ActivityChange = z.infer<typeof activityChangeSchema>
-export const activityActionSchema = z.enum(['signIn', 'create', 'update', 'delete'])
+export const activityActionSchema = z.enum([
+  'signIn',
+  'create',
+  'update',
+  'delete',
+  'restore',
+  'deletePermanently'
+])
 export const activityActorSchema = z.object({
   id: z.uuid(),
   name: z.string(),

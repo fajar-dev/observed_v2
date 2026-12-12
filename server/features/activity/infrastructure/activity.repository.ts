@@ -42,7 +42,9 @@ export class PostgresActivityRepository implements ActivityRepository {
           'providerSignIn',
           'create',
           'update',
-          'delete'
+          'delete',
+          'restore',
+          'deletePermanently'
         ]),
         or(
           inArray(logs.action, ['signIn', 'verifyMfa', 'providerSignIn']),

@@ -1,4 +1,6 @@
-import { and, desc, eq, notInArray } from 'drizzle-orm'
+import {
+  and, isNull, desc, eq, notInArray
+} from 'drizzle-orm'
 import { dashboards, dashboardVersions } from '~~/server/platform/database/schema'
 import { randomUUID } from 'node:crypto'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
@@ -16,7 +18,11 @@ export class PostgresDashboardRepository implements DashboardPersistence {
 
   saveDashboard(id: string, value: DashboardDefinition) {
     return this.database.transaction(async (client) => {
-      const rows = await client.select().from(dashboards).where(eq(dashboards.id, id)).for('update')
+      const rows = await client
+        .select()
+        .from(dashboards)
+        .where(and(eq(dashboards.id, id), isNull(dashboards.deleted_at)))
+        .for('update')
 
       if (!rows[0]) {
         throw new ApplicationError({
