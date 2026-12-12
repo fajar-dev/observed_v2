@@ -118,7 +118,18 @@ const records = {
   'auth/config': {
     company: 'Example Structural Monitoring',
     setupRequired: false,
-    providers: ['google', 'microsoft']
+    providers: [
+      {
+        id: 'google',
+        name: 'Google',
+        kind: 'google'
+      },
+      {
+        id: 'microsoft',
+        name: 'Microsoft',
+        kind: 'microsoft'
+      }
+    ]
   },
   'auth/me': user,
   'auth/mfa': {

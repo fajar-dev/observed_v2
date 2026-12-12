@@ -36,6 +36,8 @@ Screenshots cover sign-in, Query inspector, dashboard Appearance/Variables, sens
 
 ## Built documentation checks
 
+Navigation loads only article metadata. The build plugin in `tooling/docs/metadata-plugin.ts` extracts titles, descriptions and format; article bodies are separate lazy imports. `DocumentationRepository` caches selected articles and loads full-text search in batches of four, stopping subsequent batches when the search changes or its component unmounts. Keep text out of the eager navigation bundle and preserve body search when adding formats or navigation features.
+
 1. Run `bun run docs:check` for local links, JSON examples, environment templates, and API catalog coverage.
 2. Run type/unit checks after changing the renderer or asset resolution.
 3. Build the application so Markdown and image assets are bundled.
@@ -51,3 +53,7 @@ Never treat a successful Markdown link check as proof that images render in the 
 The shared navigation order is defined in `app/features/documentation/domain/navigation.ts`. It drives the desktop/mobile navigation and previous/next article links. Keep introductory guides before dashboard workflows, group the separate panel guides together, and place deployment/developer references afterward. Update this manifest and the documentation index when adding a guide. Unknown documents remain discoverable through their folder group and an alphabetical fallback; JSON examples stay linked from reference pages.
 
 Panel-specific guides live in `docs/guides/panels/`, one Markdown file per visualization, with separate image-plan and OpenStreetMap sensor-map guides. Each includes a result screenshot, an editor screenshot, supported controls, worked examples, troubleshooting and save checks. Use synthetic readings and approved example assets for screenshots.
+
+## Authentication screenshots
+
+Run `BROWSER_BASE_URL=http://127.0.0.1:3222 node tooling/docs/authentication-screenshots.mjs` against a local QA build to capture the overview, four fixed-provider forms, expanded OIDC claims and SAML request signing. Pass selected image basenames to limit writes. All application API responses are synthetic; configuration saves are rejected. Private inputs remain empty, public identifiers use example domains, and finite entry animations are completed before capture. Provider console instructions link to official documentation rather than fabricated external-console screenshots. Review all generated images before publication.

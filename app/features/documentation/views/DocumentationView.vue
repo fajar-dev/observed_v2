@@ -3,12 +3,25 @@ import { useClipboard } from '@vueuse/core'
 import { useScrollspy } from '@nuxt/ui/composables/useScrollspy'
 import type { DocumentationHeading } from '../domain/catalog'
 import { documentationSections, flattenDocumentationHeadings } from '../domain/catalog'
-import { documentation, findDocumentationPage } from '../infrastructure/documentation-catalog'
+import {
+  documentation,
+  findDocumentationPage,
+  loadDocumentationPage
+} from '../infrastructure/documentation-catalog'
 
 const { t } = useLocalization()
 
 const route = useRoute()
-const page = findDocumentationPage(route.path)!
+const metadata = findDocumentationPage(route.path)!
+const {
+  data: content,
+  error: loadError,
+  refresh: reload
+} = await useAsyncData('documentation:' + route.path, () => loadDocumentationPage(route.path), {
+  server: false
+})
+const page = computed(() => content.value ?? metadata)
+useErrorToast(loadError, () => t('documentation.couldNotLoadDocumentation'))
 let disposed = false
 onScopeDispose(() => {
   disposed = true
@@ -29,12 +42,12 @@ const siblings = [
     documentation.filter(item => item.markdown && item.path !== '/docs' && item.section === section)
   )
 ]
-const position = siblings.findIndex(item => item.path === page.path)
+const position = siblings.findIndex(item => item.path === metadata.path)
 const previous = siblings[position - 1]
 const next = siblings[position + 1]
 const { copy, copied } = useClipboard({ legacy: true })
 const { add } = useNotifications()
-usePageSeo(page.title, page.description || t('documentation.observedDocumentation'))
+usePageSeo(metadata.title, metadata.description || t('documentation.observedDocumentation'))
 
 async function acceptHeadings(value: DocumentationHeading[]) {
   headings.value = value
@@ -53,7 +66,11 @@ async function acceptHeadings(value: DocumentationHeading[]) {
 
 async function copyPage() {
   try {
-    await copy('# ' + page.title + '\n\n' + page.body)
+    if (!content.value) {
+      return
+    }
+
+    await copy('# ' + content.value.title + '\n\n' + content.value.body)
   } catch {
     add({
       get title() {
@@ -87,13 +104,26 @@ async function copyPage() {
             color="neutral"
             variant="ghost"
             size="sm"
+            :disabled="!content"
             @click="copyPage"
           />
         </template>
       </UPageHeader>
       <UPageBody class="min-w-none">
+        <UButton
+          v-if="loadError"
+          :label="t('overview.tryAgain')"
+          color="neutral"
+          variant="soft"
+          @click="reload()"
+        />
+        <USkeleton
+          v-else-if="!content"
+          class="h-placeholder w-full"
+        />
         <DocumentationArticle
-          :page="page"
+          v-else
+          :page="content"
           @headings="acceptHeadings"
         />
       </UPageBody>

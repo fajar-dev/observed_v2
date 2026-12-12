@@ -51,6 +51,10 @@ export const documentationNavigation = [
       'settings/data-sources.md',
       'settings/alert-hooks.md',
       'settings/authentication.md',
+      'settings/authentication/google.md',
+      'settings/authentication/microsoft.md',
+      'settings/authentication/saml.md',
+      'settings/authentication/oidc.md',
       'settings/environment.md'
     ]
   },

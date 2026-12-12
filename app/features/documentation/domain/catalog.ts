@@ -1,3 +1,5 @@
+import { parseDocumentationSource } from './source'
+import type { DocumentationSourceMetadata } from './source'
 import { documentationSection, documentationOrder } from './navigation'
 import { product } from '#shared/config/product'
 
@@ -42,50 +44,56 @@ const sections: Record<string, string> = {
   examples: 'Examples'
 }
 
-function plainText(value: string) {
-  return value
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/[`*_]/g, '')
-    .trim()
-}
-
 export function documentationPath(file: string) {
   const slug = file.replace(/\.(?:md|json)$/i, '').replace(/(?:^|\/)README$/i, '')
 
   return '/docs' + (slug ? '/' + slug : '')
 }
 
+export type DocumentationSummary = Omit<DocumentationPage, 'body' | 'searchable'>
+
+function indexEntry(file: string, metadata: DocumentationSourceMetadata): DocumentationSummary {
+  return {
+    ...metadata,
+    file,
+    path: documentationPath(file),
+    section: documentationSection(file) ?? sections[file.split('/')[0]!] ?? 'Overview'
+  }
+}
+
+function ordered<T extends DocumentationSummary>(pages: T[]): T[] {
+  return pages.sort(
+    (a, b) =>
+      documentationOrder(a.file) - documentationOrder(b.file)
+      || a.title.localeCompare(b.title, 'en')
+  )
+}
+
+export function createDocumentationIndex(
+  sources: Record<string, DocumentationSourceMetadata>
+): DocumentationSummary[] {
+  return ordered(Object.entries(sources).map(([file, metadata]) => indexEntry(file, metadata)))
+}
+
 export function createDocumentationCatalog(sources: Record<string, string>): DocumentationPage[] {
-  return Object.entries(sources)
-    .map(([file, source]) => {
-      const markdown = file.endsWith('.md')
-      const heading = markdown ? source.match(/^# (.+)\r?\n/) : undefined
-      const title = heading ? plainText(heading[1]!) : file.split('/').at(-1)!
-      const body = markdown
-        ? source.slice(heading?.[0].length || 0).trim()
-        : '````json\n' + source + '\n````'
-      const paragraph = body.split(/\n\s*\n/).find(block => /^[A-Za-z]/.test(block))
+  return ordered(
+    Object.entries(sources).map(([file, source]) => {
+      const parsed = parseDocumentationSource(file, source)
 
       return {
-        file,
-        path: documentationPath(file),
-        title,
-        section: documentationSection(file) ?? sections[file.split('/')[0]!] ?? 'Overview',
-        description: markdown && paragraph ? plainText(paragraph.replace(/\s+/g, ' ')) : '',
-        body,
-        searchable: plainText(title + ' ' + source).toLowerCase(),
-        markdown
+        ...indexEntry(file, parsed),
+        ...parsed
       }
     })
-    .sort(
-      (first, second) =>
-        documentationOrder(first.file) - documentationOrder(second.file)
-        || first.title.localeCompare(second.title, 'en')
-    )
+  )
 }
 
 /** Only resolve known bundled documents; never read arbitrary filesystem paths. */
-export function resolveDocumentationLink(href: string, file: string, pages: DocumentationPage[]) {
+export function resolveDocumentationLink(
+  href: string,
+  file: string,
+  pages: readonly Pick<DocumentationPage, 'file' | 'path'>[]
+) {
   const value = href.trim()
 
   if (!value || value.startsWith('#')) {

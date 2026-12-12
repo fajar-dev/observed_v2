@@ -1,3 +1,4 @@
+import { documentationMetadataPlugin } from './tooling/docs/metadata-plugin'
 import { assertClientChunkBudget } from './tooling/release/client-chunk-budget'
 import { readFileSync } from 'node:fs'
 import { product } from './shared/config/product'
@@ -188,6 +189,7 @@ export default defineNuxtConfig({
   },
   vite: {
     plugins: [
+      documentationMetadataPlugin(),
       {
         name: 'observed-client-chunk-budgets',
         enforce: 'post',

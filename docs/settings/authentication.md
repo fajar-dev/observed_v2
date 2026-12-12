@@ -1,111 +1,134 @@
 # Authentication settings and company SSO
 
-Administrators manage sign-in providers under **Settings → Authentication**. The installation has exactly four fixed entries: Google, Microsoft, one custom OpenID Connect (OIDC) provider and one custom SAML 2.0 provider. Names are fixed as **Google**, **Microsoft**, **SAML** and **OIDC**. You can configure, enable or disable these entries; additional providers cannot be created or deleted. Password sign-in remains available.
+Use **Settings → Authentication** to connect company identities to Observed. Only an **Admin** can change these settings. Google, Microsoft, SAML and OIDC are four fixed entries: their names cannot be changed, and providers cannot be added or deleted. Password sign-in remains available.
 
-## Before configuring a provider
+![Authentication settings with the four fixed providers and their callback addresses](../assets/screenshots/authentication-settings.png)
 
-1. Set `APP_URL` in the server environment to the installation's public origin, for example `https://monitoring.example.com`. Restart the server after changing it. HTTPS is required except for localhost OIDC development; SAML always requires HTTPS.
-2. Open **Settings → Authentication**. The callback address is shown under each provider name, including disabled entries. It is generated from `APP_URL`, rather than request Host or forwarded-host headers.
-3. Open the provider by selecting its name or **Actions → Edit**. Labels remain visible; help icons explain less common settings without filling the form with paragraphs.
-4. Configure the external identity-provider application with the exact callback address, then save the matching client or SAML settings here.
-5. Enable the provider when ready. Test using a separate browser while retaining an administrator password session.
+*Demonstration configuration. All addresses and identifiers in this guide are examples. Screenshots show the Observed configuration forms, not an external provider's administration console; no live credentials are included.*
 
-Provider names are read-only API output; configuration requests cannot rename them. The list supports server-side search and the standard table paging controls. Only enabled providers appear on sign-in and under **Profile → Sign-in methods**. Provider secrets and private keys are encrypted using the existing application encryption key. They are not returned in list, detail or public authentication responses. Leave a secret/private-key input blank to keep its saved value; enter a new value to rotate it. Client secrets use the shared password field with an independent show/hide button. Required markers follow the enabled state: disabled providers may be saved as drafts, and an already-saved secret or private key does not need to be re-entered.
+## Browse records
 
-## Callback addresses
+Use **List view** or **Grid view** beside Search providers. Both show provider status, new-account policy, callback URL and the Edit action. Switching views does not change provider configuration.
 
-| Provider | Sign-in callback |
+## Choose your provider guide
+
+| Entry | Use it for | Detailed instructions |
+| --- | --- | --- |
+| Google | Google accounts allowed by your Google application | [Configure Google](authentication/google.md) |
+| Microsoft | Accounts in one Microsoft Entra tenant | [Configure Microsoft](authentication/microsoft.md) |
+| SAML | A company SAML 2.0 identity provider | [Configure SAML](authentication/saml.md) |
+| OIDC | A company OpenID Connect identity provider | [Configure OIDC](authentication/oidc.md) |
+
+Each guide explains provider registration, every visible field, activation, linking, verification, credential rotation and common failures. You can enable several entries together, but there is only one SAML configuration and one custom OIDC configuration.
+
+## Prepare the installation
+
+1. Keep a working administrator password session available while configuring SSO.
+2. Ask the installation administrator to set `APP_URL` to the public application origin, such as `https://monitoring.example.com`, and restart the application after a change. This is an environment setting, not a modal field. See [Environment reference](environment.md).
+3. Use the same origin consistently in the browser and at the identity provider. Do not include a path, query, fragment or credentials in `APP_URL`. Production origins use HTTPS; localhost HTTP is supported for OIDC development. SAML requires HTTPS.
+4. Verify that users can reach the application and the provider's sign-in page. For OIDC, the application server also needs access to discovery, token and signing-key endpoints. Certificate trust, DNS and clock configuration belong to the installation administrator.
+5. Sign in as Admin and open **Settings → Authentication**. Copy the callback displayed beneath the relevant provider name.
+6. Complete registration at the external provider, then enter the matching configuration in Observed. Use **Enabled** only when the required settings are ready.
+
+## Understand the list
+
+| Column/control | Meaning |
 | --- | --- |
-| Google | `{APP_URL}/api/auth/sso/google/callback` |
-| Microsoft | `{APP_URL}/api/auth/sso/microsoft/callback` |
-| Custom OIDC | `{APP_URL}/api/auth/sso/oidc/callback` |
-| Custom SAML | `{APP_URL}/api/auth/sso/saml/callback` |
+| Search providers | Searches the fixed provider names using the server collection endpoint |
+| Provider | Fixed name; the line below is the callback derived from `APP_URL` |
+| Status | Whether this entry is available for new sign-ins and account linking |
+| New accounts | Whether unknown identities can create Viewer accounts or only previously linked identities can sign in |
+| Actions → Edit | Opens the same editor as selecting the provider name |
+| Rows per page | Standard collection control; there are four entries in total |
 
-OIDC callbacks use GET with an authorization code and state. The SAML callback uses HTTP-POST with `SAMLResponse` and `RelayState`. Addresses are read-only output, not fields that administrators must repeatedly enter. A stale open editor cannot overwrite a more recently saved revision; close and reopen it if asked to reload.
+The callback line is displayed even when a provider is disabled. It is output to copy into the provider registration, not an editable input.
 
-## Google
+## Common editor controls
 
-1. Create or select a web OAuth client in your Google project.
-2. Register the Google callback from the Authentication table as an authorized redirect URI.
-3. Enter **Client ID** and **Client secret** in the existing Google entry.
-4. Keep the `openid profile email` scopes unless your deployment requires additional supported scopes.
-5. Choose whether to allow new Viewer accounts, then enable and save.
-
-Google identities require a verified email claim and a valid signed ID token. Discovery, issuer, audience, PKCE, state and nonce are checked. A matching local email never silently links an existing account.
-
-## Microsoft Entra ID
-
-1. Register a web application in the intended tenant.
-2. Register the Microsoft callback from the table.
-3. Enter **Tenant ID**, **Client ID** and **Client secret**. Tenant ID must be a specific tenant UUID; `common` and `organizations` are not accepted.
-4. Configure `openid profile email` scopes and the necessary email claim in the identity-provider application.
-5. Choose the new-account policy, enable and save.
-
-The signed token must belong to the configured tenant. Email and stable subject claims must be available; email alone is not an identity key.
-
-## The single custom OIDC provider
-
-OIDC is the supported custom OAuth-based sign-in protocol. There is one configurable OIDC entry, not a list of arbitrary OAuth clients. It uses authorization code flow with PKCE S256, state, nonce and signed ID-token validation.
-
-1. Register an OIDC client with your company identity provider, such as a compatible Keycloak or enterprise identity service.
-2. Register the custom OIDC callback from the table.
-3. Enter the exact **Issuer URL** advertised by that provider. Discovery must return matching issuer metadata and signing keys.
-4. Enter the client ID, client secret and scopes, including `openid`.
-5. Choose **Token endpoint authentication**: Client secret POST or Client secret Basic, matching the client registration.
-6. Under **Identity claims**, set the email and display-name claim keys when they differ from `email` and `name`. These are direct claim names, not JSON-path expressions. The immutable identity subject is the standard `sub` claim.
-7. **Require verified email** is on by default. The verification claim must be Boolean `true`. Disable this only when the configured, trusted issuer does not expose such a claim and its account-verification policy is understood.
-8. Save and test sign-in/linking.
-
-Plain OAuth access tokens without OIDC identity verification, implicit grants and provider-issued role/group mapping are not supported. New-account creation always grants Viewer, never an administrator role from a claim.
-
-## The single custom SAML provider
-
-The SAML entry supports service-provider-initiated sign-in using Redirect AuthnRequest and HTTP-POST response binding.
-
-1. Set an HTTPS `APP_URL`.
-2. Enter the **Identity provider entity ID**, **Identity provider sign-in URL** and trusted PEM **Identity provider signing certificate**. Multiple PEM certificates can be pasted together for a planned signing-certificate rollover.
-3. Set a stable **Service provider entity ID** matching the audience configured at the IdP.
-4. Set **Email attribute** and **Name attribute** to the IdP's direct attribute names. The stable user identity comes from the signed NameID; a persistent NameID is requested.
-5. Configure the IdP to sign both the response and assertion. Include the expected audience, bearer Recipient, InResponseTo and validity timestamps.
-6. If the IdP requires signed requests, turn on **Sign authentication requests** and enter a matching service-provider PEM signing certificate and private key. SHA-256 algorithms are used. Blank private-key updates retain the existing encrypted key.
-7. Save, enable, and use the **Service provider metadata URL** to obtain XML registration details. Metadata contains public identifiers/addresses and an optional public signing certificate, never a private key.
-8. Begin a sign-in from Observed and complete it at the IdP.
-
-Metadata is available at `{APP_URL}/api/auth/sso/saml/metadata` for an enabled, configured SAML entry. Responses require a live browser-bound initiated request. Unsolicited IdP-initiated responses, expired requests, incorrect issuer/audience/recipient and replayed assertions are rejected. Request and assertion IDs are stored in PostgreSQL with atomic consumption/expiry so callbacks can reach another application instance. SAML single logout and encrypted assertions are not implemented; sign-out ends the local application session.
-
-## New accounts and explicit linking
-
-**Allow new Viewer accounts** is independent for each provider and is off by default. With it off, only already linked identities can sign in. A user with an existing password account must sign in first, open **Profile → Sign-in methods**, and choose the provider's linking action. The original session must still be valid when the provider returns.
-
-With registration enabled, a new verified provider identity can create a Viewer after first-administrator setup is complete. An email already used by an account cannot create or take over that account. Link explicitly instead. Administrators manage any later role changes through Users.
-
-Provider-managed MFA applies to SSO. The application's optional authenticator challenge applies to password sign-in. SSO still creates the normal application session, with ten-minute access tokens, refresh rotation, revocation and no absolute session-age deadline.
-
-## Changing configuration safely
-
-- Saved changes invalidate pending sign-in flows; start again rather than reusing an old callback.
-- Secret or certificate rotation retains account bindings when the issuer/client identity settings remain the same.
-- Changing issuer, Microsoft tenant, client ID or SAML identity/audience configuration selects a different identity namespace. Previously linked identities are retained but cannot authenticate as identities from the replacement configuration. Link the new identity explicitly from an existing account; administrators can arrange local password access for provider-only accounts when necessary.
-- Disabling a provider blocks new provider sign-ins and linking. It does not silently revoke already-issued application sessions; use Profile/Users session controls when revocation is required.
-- Keep the application encryption key with your backups. Changing `OBSERVE_SECRET_KEY` without a credential-migration procedure makes stored configuration unreadable.
-
-## Upgrading from environment-based providers
-
-Provider settings are now database-managed. Old provider environment variables are not read by the application. The schema migration preserves accounts, sessions and existing provider bindings and creates four disabled provider entries. An administrator must enter the previously used credentials in Settings and register the current callback URLs before enabling providers. Do not rely on a first sign-in to import environment secrets.
-
-A one-time, operator-requested configuration copy is an operational action, not part of application startup. No environment-to-database importer or secret-printing endpoint is included. Existing sessions and monitoring data do not need to be reset.
-
-## Troubleshooting
-
-| Symptom | Check |
+| Control | How to use it |
 | --- | --- |
-| Provider button missing | The fixed entry must be enabled and visible to the current installation |
-| Redirect URI rejected | Copy the exact callback under the provider name; check `APP_URL`, scheme and port |
-| Callback says sign-in failed | Start a fresh flow in the same browser; review issuer/tenant, registration and signing configuration |
-| SAML callback fails after returning from IdP | Check HTTPS, Secure/SameSite=None browser-cookie support, response/assertion signatures, Recipient, audience, request ID and timestamps |
-| Cannot configure a second custom provider | There is exactly one OIDC and one SAML entry by design |
-| Existing email will not sign in with a new identity | Sign in with the existing account and explicitly link the provider from Profile |
-| Issuer replacement no longer recognizes old links | The replacement has a separate namespace; arrange explicit relinking |
-| Saved secret input is blank | This is intentional; the API returns presence flags, not saved credentials |
+| Enabled | Off keeps the entry unavailable for new sign-ins/linking. You can save an incomplete disabled draft. On requires the provider's required configuration. |
+| Allow new Viewer accounts | Off permits sign-in only for identities already linked to application accounts. On also permits eligible unknown identities to create Viewer accounts after initial application setup. It never grants Admin or Editor from provider claims. |
+| Client secret/private key | Saved material is never filled back into the form. Blank retains the existing value; a new value replaces it. Presence is indicated through saved-credential help. |
+| Help icon | Explains the adjacent setting without replacing its visible label. |
+| Save provider | Validates and stores the configuration. It does not perform a real external sign-in or prove that registration, connectivity or claims are correct. |
+| Cancel/close | Discards unsaved edits. Sensitive draft inputs are cleared when the editor closes. |
 
-For session/MFA controls, read [Sign-in and profile](../guides/authentication.md). For runtime variables, read [Environment reference](environment.md).
+Names and provider types are fixed. There is no Name, Provider type or Public application URL field. If another administrator saves first, a stale edit is rejected; close/reopen the editor and review the latest values before saving again.
+
+## Callback and metadata addresses
+
+For the example origin `https://monitoring.example.com`:
+
+| Entry | Exact callback |
+| --- | --- |
+| Google | `https://monitoring.example.com/api/auth/sso/google/callback` |
+| Microsoft | `https://monitoring.example.com/api/auth/sso/microsoft/callback` |
+| SAML | `https://monitoring.example.com/api/auth/sso/saml/callback` |
+| OIDC | `https://monitoring.example.com/api/auth/sso/oidc/callback` |
+
+Google, Microsoft and OIDC return an authorization code using GET. SAML returns `SAMLResponse` and `RelayState` using HTTP-POST. Do not append a slash or replace the callback with the sign-in page. Callback scheme, host, port and path must agree with the installation.
+
+SAML metadata is available at `https://monitoring.example.com/api/auth/sso/saml/metadata` after SAML is configured and enabled. The SAML editor displays its **Service provider metadata URL**. See the [SAML guide](authentication/saml.md) for the bootstrap sequence when an IdP asks for metadata before activation.
+
+## Link an existing account
+
+Matching email addresses do **not** link accounts automatically.
+
+1. Sign in using the existing application's password or another working linked provider.
+2. Open **Profile → Sign-in methods**.
+3. Choose the link action for the enabled provider.
+4. Complete sign-in at the provider in the same browser. Select the intended company account if the provider offers several accounts.
+5. Return to Profile and check that the provider is linked.
+6. Test the provider in a separate browser session before relying on it as your normal sign-in method.
+
+The original application session must still be valid when the provider returns. Revoking it during linking makes that attempt fail. A provider identity already associated with another account cannot be reassigned by matching an email address. There is no provider unlink action in this settings tab.
+
+## Register a new account
+
+1. An Admin enables **Allow new Viewer accounts** for the intended provider.
+2. The user starts from the application's sign-in button and authenticates at the provider.
+3. Observed validates the provider response and required identity/email claims.
+4. If the identity and email are eligible and not already owned by another application account, a new **Viewer** is created.
+5. Any later permission change is made by an Admin through **Users**.
+
+With registration off, an unknown identity is denied rather than silently creating an account. With it on, an email already used by a local account still requires explicit linking. The provider's audience, application assignment or access policies should also match the intended organization.
+
+## Sessions, MFA and sign-out
+
+SSO creates the normal application session: access tokens last ten minutes, refresh tokens rotate, and there is no absolute session-age deadline. The browser handles renewal through the existing application session flow.
+
+The application's optional MFA challenge applies to password sign-in. SSO uses the identity provider's authentication policy; configure company MFA there when required. Do not assume that enabling SSO automatically imposes MFA at the provider.
+
+Application sign-out ends the local session; it does not guarantee that the browser has signed out of Google, Microsoft or the company IdP. A subsequent provider sign-in may reuse that provider's existing session. SAML single logout is not implemented.
+
+## Maintain configuration
+
+- **Rotate a secret/key:** replace only the credential when possible, save, test a fresh sign-in, then retire the previous credential according to the provider's process. Blank does not delete a saved credential.
+- **Change issuer/tenant/client:** treat this as an identity replacement. Existing account links remain stored but belong to their prior identity namespace. Arrange local access and explicit relinking before switching.
+- **Disable a provider:** new SSO starts and linking are blocked. Existing application sessions are not automatically revoked; use the normal session controls if revocation is intended.
+- **Change APP_URL:** restart, update every enabled provider's registered callback and any SAML metadata/ACS registration, then begin fresh sign-in attempts.
+- **Recover from a failed change:** use the retained password Admin session, restore the intended values, and start a new flow. Saved changes invalidate pending sign-in flows; an old browser tab is not a valid retest.
+
+Backups need the database and its matching application encryption key. See [Backup and recovery](../operations/backup-and-recovery.md); do not place secrets in screenshots, tickets or public documentation.
+
+## Common troubleshooting
+
+| Symptom | Next step |
+| --- | --- |
+| Authentication tab missing | Confirm the account is Admin; Editors/Viewers cannot administer providers. |
+| Provider button missing | Confirm Enabled is on and refresh sign-in/Profile after saving. |
+| Provider rejects the redirect | Compare the callback under the provider name with the external registration, including scheme, port, path and trailing slash. |
+| Save succeeds but sign-in fails | Save checks configuration structure; use the specific provider guide to verify registration, claims, signatures and connectivity. |
+| Existing email cannot sign in with SSO | Sign in through the existing method and link explicitly from Profile. |
+| New account is denied | Review Allow new Viewer accounts, email ownership and provider-side assignment/audience restrictions. |
+| Callback fails after a long pause or replay | Start a new attempt from Observed in the same browser; initiated flows expire after ten minutes and are consumed once. |
+| Secret input is blank after reopening | Expected: stored secrets are not returned. Leave blank to retain them. |
+| Old provider links stop working after a configuration switch | The new issuer/client has a different identity namespace; follow the relinking plan. |
+| Need two SAML or two OIDC providers | Unsupported: each custom protocol has one fixed configuration. |
+
+## Installation baseline and older development databases
+
+The current unreleased schema starts from one fresh baseline with four disabled providers. Old Google/Microsoft environment keys are not read at runtime. There is no automatic credential importer, legacy identity adoption or automatic database reset on startup. An older development database needs an explicitly authorized, backed-up operator transition; do not replace its migration journal during a routine upgrade. See [Database architecture](../architecture/database.md) for baseline rules.
+
+Continue with [Google](authentication/google.md), [Microsoft](authentication/microsoft.md), [SAML](authentication/saml.md), or [OIDC](authentication/oidc.md). For account security controls, see [Sign-in and profile](../guides/authentication.md).
