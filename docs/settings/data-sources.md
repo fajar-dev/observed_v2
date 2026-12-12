@@ -2,6 +2,10 @@
 
 Only Administrators can add, edit, test, or delete connections. Every signed-in user can read source metadata and run queries. There are no per-source permissions.
 
+## Browse records
+
+Use **List view** or **Grid view** beside the search field. Both show the current server page and retain connection details and permitted edit, test and remove actions.
+
 ## Add a connection
 
 ![Settings page showing a connected data source and its action menu](../assets/screenshots/settings.png)

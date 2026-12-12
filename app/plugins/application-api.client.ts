@@ -1,12 +1,10 @@
+import type { RequestOptions } from '~/shared/application/api-request'
 import { ApplicationApi } from '~/shared/http/application-api'
 import { SessionRenewal } from '~/shared/http/session-renewal'
 
 export default defineNuxtPlugin<{ applicationApi: ApplicationApi }>((app) => {
   let expiring: Promise<void> | undefined
-  const fetcher = async <T>(
-    path: string,
-    options?: import('~/shared/http/application-api').RequestOptions
-  ): Promise<T> => {
+  const fetcher = async <T>(path: string, options?: RequestOptions): Promise<T> => {
     if (options?.responseType === 'stream') {
       const response = await $fetch.raw(path, options)
 

@@ -468,7 +468,8 @@
     "needHelp": "Butuh bantuan?",
     "enterFieldValue": "Masukkan {field}",
     "selectFieldValue": "Pilih {field}",
-    "selectAnOption": "Pilih opsi"
+    "selectAnOption": "Pilih opsi",
+    "collectionDisplay": "Tampilan koleksi"
   },
   "dashboards": {
     "aDashboardSupportsUpTo100Panels": "Dashboard mendukung hingga 100 panel.",
@@ -659,7 +660,9 @@
     "selectVariable": "Pilih {name}",
     "enterVariable": "Masukkan {name}",
     "defaultRefresh": "Refresh default",
-    "defaultRefreshHelp": "Interval refresh awal saat dashboard dibuka. Default Off. Perubahan toolbar hanya berlaku pada tampilan saat ini."
+    "defaultRefreshHelp": "Interval refresh awal saat dashboard dibuka. Default Off. Perubahan toolbar hanya berlaku pada tampilan saat ini.",
+    "sensorFiltersSummary": "Filter dashboard yang dapat digunakan kembali.",
+    "advancedJsonSummary": "Edit konfigurasi dashboard."
   },
   "dataSources": {
     "addAnInfluxdbDataSourceToCreateDashboardsAndAlerts": "Hubungkan sumber InfluxDB yang berisi pembacaan sensor untuk membuat dashboard dan alert SHMS.",
@@ -1005,7 +1008,8 @@
     "fieldThresholds": "Threshold field",
     "fieldThresholdInheritance": "Ikuti aturan query/panel untuk field ini. Nonaktifkan untuk batas field atau kolom tabel tersendiri.",
     "showLimitLabels": "Tampilkan",
-    "hideLimitLabels": "Sembunyikan"
+    "hideLimitLabels": "Sembunyikan",
+    "unitLabelHelp": "Satuan hanya mengubah label tampilan, bukan mengonversi nilai sensor. Pilih satuan yang sudah digunakan oleh query Anda."
   },
   "queries": {
     "absoluteTimeRange": "Rentang waktu absolut",
@@ -1125,7 +1129,9 @@
     "telegramHookRequired": "Pilih hook Telegram yang memiliki penerima.",
     "telegramFailure": "Permintaan Telegram gagal. Periksa token bot, chat ID, dan akses bot.",
     "partialDeliveryFailure": "Sebagian pengiriman alert gagal. Tujuan yang berhasil tidak dikirimi ulang. Periksa Alert Hooks di Pengaturan.",
-    "needsRecipients": "Tambahkan penerima sebelum memilih hook ini."
+    "needsRecipients": "Tambahkan penerima sebelum memilih hook ini.",
+    "allHooks": "Semua Hook",
+    "filterByType": "Filter jenis hook"
   },
   "validation": {
     "codeLength": "Masukkan kode 6 digit.",
@@ -1365,7 +1371,7 @@
     "searchDataSources": "Cari sumber data",
     "alertHooks": "Alert Hooks",
     "testConnection": "Uji koneksi",
-    "description": "Kelola sumber data, Alert Hooks, autentikasi, dan aktivitas pengguna.",
+    "description": "Kelola sumber data InfluxDB, Alert Hooks, autentikasi, dan aktivitas pengguna.",
     "couldNotLoadSettings": "Tidak dapat memuat pengaturan",
     "authentication": "Autentikasi"
   },

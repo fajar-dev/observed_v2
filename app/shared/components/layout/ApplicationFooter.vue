@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const { t } = useLocalization()
-const { configuration } = useAuthentication()
-const { data } = useAsyncData('auth-config', configuration, { server: false })
+const { data } = useAuthConfiguration()
 </script>
 
 <template>

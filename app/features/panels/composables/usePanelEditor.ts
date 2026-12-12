@@ -1,10 +1,10 @@
+import { panelValidationMessage } from '~/features/panels/domain/panel-validation'
 import { cloneValue } from '#shared/utils/clone'
 import { sensorMapMode } from '#shared/domain/sensor-map'
 import {
   optionsForVisualization,
   panelFieldNames,
-  reindexQueryOptions,
-  panelValidationMessage
+  reindexQueryOptions
 } from '~/features/panels/utils/panel-options'
 import { defaultPanelOptions, panelSchema, panelUsesQueries } from '#shared/domain/panel'
 import { panelDataSourceId } from '#shared/utils/dashboard-variables'

@@ -73,8 +73,10 @@ const options = defineModel<PanelOptions>({ required: true })
     <UFormField
       v-if="hasHistory !== false || options.statGraphMode === 'area'"
       :label="t('panels.sparkline')"
-      :description="t('panels.sparklineHelp')"
     >
+      <template #hint>
+        <FieldHelp :text="t('panels.sparklineHelp')" />
+      </template>
       <USelect
         v-model="options.statGraphMode"
         :items="[{ label: t('panels.off'), value: 'none' }, { label: t('panels.area'), value: 'area' }]"

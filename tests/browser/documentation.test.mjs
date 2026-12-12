@@ -465,3 +465,78 @@ test('panel customization guide exposes operator examples and readable screensho
     await browser.close()
   }
 })
+
+test(
+  'authentication overview and provider guides render complete local illustrations without private API access',
+  { timeout: 120000 },
+  async () => {
+    const browser = await chromium.launch(launchOptions)
+    const calls = []
+    const errors = []
+
+    try {
+      const context = await browser.newContext()
+      await context.route('**/api/**', (route) => {
+        if (new URL(route.request().url()).pathname.startsWith('/api/_nuxt_icon/')) {
+          return route.continue()
+        }
+
+        calls.push(route.request().url())
+
+        return fulfillApi(route, {
+          status: 503,
+          json: { statusMessage: 'Private API unavailable in public guide test' }
+        })
+      })
+      const page = await context.newPage()
+      page.on('pageerror', e => errors.push(e.message))
+
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({
+          width,
+          height: 960
+        })
+
+        for (const [path, title] of [
+          ['authentication', 'Authentication settings and company SSO'],
+          ['authentication/google', 'Configure Google sign-in'],
+          ['authentication/microsoft', 'Configure Microsoft sign-in'],
+          ['authentication/saml', 'Configure SAML sign-in'],
+          ['authentication/oidc', 'Configure custom OIDC sign-in']
+        ]) {
+          await page.goto(baseUrl + '/docs/settings/' + path)
+          const article = page.getByRole('article')
+          await page
+            .getByRole('heading', {
+              name: title,
+              exact: true
+            })
+            .waitFor()
+          await article.waitFor()
+          const images = article.getByRole('img')
+          assert.ok((await images.count()) > 0)
+
+          for (const image of await images.all()) {
+            await image.scrollIntoViewIfNeeded()
+            await image.evaluate(img => img.decode())
+            const bounds = await image.boundingBox()
+            assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width + 1)
+            assert.equal(
+              new URL(await image.getAttribute('src'), baseUrl).origin,
+              new URL(baseUrl).origin
+            )
+          }
+
+          assert.ok(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
+          )
+        }
+      }
+
+      assert.deepEqual(calls, [])
+      assert.deepEqual(errors, [])
+    } finally {
+      await browser.close()
+    }
+  }
+)

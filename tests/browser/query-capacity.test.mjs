@@ -6,7 +6,7 @@ import { baseUrl, launchOptions } from './environment.mjs'
 import { state } from './fixtures.mjs'
 
 test(
-  'large query results render bounded lines and page to the final original table row',
+  'large query results render bounded lines and scroll to the final original table row',
   { timeout: 90000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
@@ -153,14 +153,20 @@ test(
         await table.getByText('sample-0', { exact: true }).waitFor()
         assert.ok(
           (await table.locator('tbody tr').count()) <= 100,
-          'Table must page rather than mount all 50000 rows'
+          'Table must virtualize rather than mount all 50000 rows'
         )
-        await table
-          .getByRole('button', {
-            name: 'Last page',
-            exact: true
-          })
-          .click()
+        assert.equal(
+          await table
+            .getByRole('button', {
+              name: 'Last page',
+              exact: true
+            })
+            .count(),
+          0
+        )
+        await table.evaluate((element) => {
+          element.scrollTop = element.scrollHeight
+        })
         await table.getByText('sample-49,999', { exact: true }).waitFor()
         assert.equal(await page.getByText(/Partial query result/).count(), 0)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))

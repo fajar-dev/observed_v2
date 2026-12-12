@@ -273,7 +273,7 @@ test('metric field names do not resolve inherited object properties as appearanc
 })
 
 test('editor validation keeps messages readable while naming affected field overrides', async () => {
-  const { panelValidationMessage } = await import('~~/app/features/panels/utils/panel-options')
+  const { panelValidationMessage } = await import('~~/app/features/panels/domain/panel-validation')
   const message = 'Maximum must be greater than minimum.'
   assert.equal(
     panelValidationMessage([
@@ -292,5 +292,27 @@ test('editor validation keeps messages readable while naming affected field over
       }
     ]),
     'latency · ' + message
+  )
+})
+
+test('collection-level marker validation stays readable without an invented marker index', async () => {
+  const { panelValidationMessage } = await import('~~/app/features/panels/domain/panel-validation')
+  assert.equal(
+    panelValidationMessage([
+      {
+        path: ['options', 'sensorMarkers'],
+        message: 'Place each sensor.'
+      }
+    ]),
+    'Place each sensor.'
+  )
+  assert.equal(
+    panelValidationMessage([
+      {
+        path: ['options', 'queryThresholds'],
+        message: 'Invalid rule.'
+      }
+    ]),
+    'Invalid rule.'
   )
 })

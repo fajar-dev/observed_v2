@@ -93,9 +93,11 @@ function setVariableSource(variable: DashboardVariable, value: string) {
 
 <template>
   <div class="space-y-space-lg">
-    <p class="text-sm text-muted">
-      {{ t('dashboards.sensorFiltersHelp') }}
-    </p>
+    <div class="flex items-center gap-space-sm text-sm text-muted">
+      <span>{{ t('dashboards.sensorFiltersSummary') }}</span><FieldHelp
+        :text="t('dashboards.sensorFiltersHelp')"
+      />
+    </div>
     <UEmpty
       v-if="!items.length"
       :title="t('dashboards.noSensorFilters')"

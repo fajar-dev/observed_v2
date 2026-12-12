@@ -2,6 +2,10 @@
 
 Alert rules monitor a metric against a condition and notify you when it fires or recovers.
 
+## Browse records
+
+Use **List view** or **Grid view** beside the search and state filter. Both display the same server-paged rules, conditions, delivery method and evaluation status, with the same permitted actions. Switching views does not evaluate a rule or change its configuration.
+
 ## Create an alert rule
 
 ![Alert editor showing query preview, comparison, threshold, and evaluation settings](../assets/screenshots/alert-editor.png)

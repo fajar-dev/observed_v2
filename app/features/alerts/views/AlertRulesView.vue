@@ -138,6 +138,7 @@ useErrorToast(
 )
 
 useDataSourceRequirement(canWrite)
+const view = ref('list')
 </script>
 
 <template>
@@ -167,6 +168,10 @@ useDataSourceRequirement(canWrite)
         :items="localizeOptions(alertStateOptions)"
         :aria-label="t('alerts.filterAlertState')"
       />
+      <ViewToggle
+        v-model="view"
+        class="ms-auto"
+      />
     </div>
     <USkeleton
       v-if="status === 'pending' && !alerts.length"
@@ -182,119 +187,119 @@ useDataSourceRequirement(canWrite)
       size="sm"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
     />
-    <ContentPanel v-else>
-      <UTable
-        :data="alerts"
-        :columns="columns"
-      >
-        <template #state-cell="{ row }">
-          <UBadge
-            :label="translate(indicator(row.original).label)"
-            :color="indicator(row.original).color"
-            variant="soft"
-          />
-        </template>
-        <template #name-cell="{ row }">
-          <TableRecord
-            :title="row.original.name"
-            :description="(row.original.dataSource.name ?? t('alerts.unavailableDataSource')) + (row.original.severity ? ' · ' + row.original.severity : '')"
-            :clickable="canWrite"
-            @select="edit(row.original)"
-          />
-        </template>
-        <template #condition-cell="{ row }">
-          <p class="text-sm text-highlighted">
-            <template v-if="row.original.condition === 'no_data'">
-              {{ t('alerts.noDataFor') }} {{ durationLabel(row.original.noDataFor!) }}
-            </template>
-            <template v-else>
-              {{ reducerLabels[row.original.reducer] }} {{ operatorSymbols[row.original.operator] }}
-              {{ row.original.threshold.toLocaleString(getFormattingLocale()) }}
-            </template>
-          </p>
-          <p class="mt-space-xs text-xs text-muted">
-            {{ t('alerts.every') }} {{ duration(row.original.interval) }} ·
-            {{ row.original.pendingFor ? t('alerts.for') + duration(row.original.pendingFor) : t('alerts.immediate') }}
-          </p>
-        </template>
-        <template #delivery-cell="{ row }">
-          <p
-            class="flex items-center gap-space-sm text-sm text-muted"
-            :title="deliveryLabel(row.original)"
-          >
-            <span
-              class="max-w-field-sm truncate"
-            >{{ deliveryLabel(row.original) || t('alerts.inAppOnly') }}</span>
-          </p>
-          <p
-            v-if="row.original.muteUntil && Date.parse(row.original.muteUntil) > Date.now()"
-            class="mt-space-xs text-xs text-muted"
-            :title="t('alerts.mutedUntil') + formatDateTime(row.original.muteUntil)"
-          >
-            {{ t('alerts.notificationsMuted') }}
-          </p>
-        </template>
-        <template #evaluation-cell="{ row }">
-          <template v-if="row.original.evaluation">
-            <div class="flex items-center gap-space-sm">
-              <span
-                class="text-sm font-medium tabular-nums text-highlighted"
-              >{{ row.original.evaluation.value === null ? '—' : row.original.condition === 'no_data' ? durationLabel(row.original.evaluation.value) : row.original.evaluation.value.toLocaleString('en', { maximumSignificantDigits: 4 }) }}</span>
-              <UTooltip
-                v-if="row.original.evaluation.message || row.original.evaluation.deliveryError"
-                :text="row.original.evaluation.message || row.original.evaluation.deliveryError"
-              >
-                <UIcon
-                  name="i-lucide-circle-alert"
-                  class="size-icon-sm text-error"
-                  :aria-label="row.original.evaluation.message || row.original.evaluation.deliveryError"
-                />
-              </UTooltip>
-            </div>
-            <time
-              :datetime="row.original.evaluation.time"
-              :title="formatDateTime(row.original.evaluation.time)"
-              class="mt-space-xs block text-xs text-muted"
-            >{{ formatDateTime(row.original.evaluation.time, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</time>
+    <CollectionRecords
+      v-else
+      :view="view"
+      :data="alerts"
+      :columns="columns"
+    >
+      <template #state-cell="{ row }">
+        <UBadge
+          :label="translate(indicator(row.original).label)"
+          :color="indicator(row.original).color"
+          variant="soft"
+        />
+      </template>
+      <template #name-cell="{ row }">
+        <TableRecord
+          :title="row.original.name"
+          :description="(row.original.dataSource.name ?? t('alerts.unavailableDataSource')) + (row.original.severity ? ' · ' + row.original.severity : '')"
+          :clickable="canWrite"
+          @select="edit(row.original)"
+        />
+      </template>
+      <template #condition-cell="{ row }">
+        <p class="text-sm text-highlighted">
+          <template v-if="row.original.condition === 'no_data'">
+            {{ t('alerts.noDataFor') }} {{ durationLabel(row.original.noDataFor!) }}
           </template>
+          <template v-else>
+            {{ reducerLabels[row.original.reducer] }} {{ operatorSymbols[row.original.operator] }}
+            {{ row.original.threshold.toLocaleString(getFormattingLocale()) }}
+          </template>
+        </p>
+        <p class="mt-space-xs text-xs text-muted">
+          {{ t('alerts.every') }} {{ duration(row.original.interval) }} ·
+          {{ row.original.pendingFor ? t('alerts.for') + duration(row.original.pendingFor) : t('alerts.immediate') }}
+        </p>
+      </template>
+      <template #delivery-cell="{ row }">
+        <p
+          class="flex items-center gap-space-sm text-sm text-muted"
+          :title="deliveryLabel(row.original)"
+        >
           <span
-            v-else
-            class="text-xs text-dimmed"
-          >{{ t('alerts.notEvaluated') }}</span>
-        </template>
-        <template #actions-cell="{ row }">
-          <div class="flex items-center justify-end gap-space-xs">
+            class="max-w-field-sm truncate"
+          >{{ deliveryLabel(row.original) || t('alerts.inAppOnly') }}</span>
+        </p>
+        <p
+          v-if="row.original.muteUntil && Date.parse(row.original.muteUntil) > Date.now()"
+          class="mt-space-xs text-xs text-muted"
+          :title="t('alerts.mutedUntil') + formatDateTime(row.original.muteUntil)"
+        >
+          {{ t('alerts.notificationsMuted') }}
+        </p>
+      </template>
+      <template #evaluation-cell="{ row }">
+        <template v-if="row.original.evaluation">
+          <div class="flex items-center gap-space-sm">
+            <span
+              class="text-sm font-medium tabular-nums text-highlighted"
+            >{{ row.original.evaluation.value === null ? '—' : row.original.condition === 'no_data' ? durationLabel(row.original.evaluation.value) : row.original.evaluation.value.toLocaleString('en', { maximumSignificantDigits: 4 }) }}</span>
             <UTooltip
-              v-if="canWrite"
-              :text="t('alerts.evaluateNow')"
+              v-if="row.original.evaluation.message || row.original.evaluation.deliveryError"
+              :text="row.original.evaluation.message || row.original.evaluation.deliveryError"
             >
-              <UButton
-                size="sm"
-                icon="i-lucide-play"
-                :aria-label="t('alerts.evaluateNow')"
-                color="neutral"
-                variant="ghost"
-                :loading="evaluating === row.original.id"
-                :disabled="busy"
-                @click="evaluate(row.original)"
+              <UIcon
+                name="i-lucide-circle-alert"
+                class="size-icon-sm text-error"
+                :aria-label="row.original.evaluation.message || row.original.evaluation.deliveryError"
               />
             </UTooltip>
-            <UDropdownMenu
-              :items="menu(row.original)"
-              :content="{ align: 'end' }"
-            >
-              <UButton
-                size="sm"
-                icon="i-lucide-ellipsis-vertical"
-                :aria-label="t('alerts.alertActions')"
-                color="neutral"
-                variant="ghost"
-              />
-            </UDropdownMenu>
           </div>
+          <time
+            :datetime="row.original.evaluation.time"
+            :title="formatDateTime(row.original.evaluation.time)"
+            class="mt-space-xs block text-xs text-muted"
+          >{{ formatDateTime(row.original.evaluation.time, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</time>
         </template>
-      </UTable>
-    </ContentPanel>
+        <span
+          v-else
+          class="text-xs text-dimmed"
+        >{{ t('alerts.notEvaluated') }}</span>
+      </template>
+      <template #actions-cell="{ row }">
+        <div class="flex items-center justify-end gap-space-xs">
+          <UTooltip
+            v-if="canWrite"
+            :text="t('alerts.evaluateNow')"
+          >
+            <UButton
+              size="sm"
+              icon="i-lucide-play"
+              :aria-label="t('alerts.evaluateNow')"
+              color="neutral"
+              variant="ghost"
+              :loading="evaluating === row.original.id"
+              :disabled="busy"
+              @click="evaluate(row.original)"
+            />
+          </UTooltip>
+          <UDropdownMenu
+            :items="menu(row.original)"
+            :content="{ align: 'end' }"
+          >
+            <UButton
+              size="sm"
+              icon="i-lucide-ellipsis-vertical"
+              :aria-label="t('alerts.alertActions')"
+              color="neutral"
+              variant="ghost"
+            />
+          </UDropdownMenu>
+        </div>
+      </template>
+    </CollectionRecords>
     <ListPagination
       v-model:page="page"
       v-model:limit="limit"

@@ -1,12 +1,50 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { documentationSections } from '../domain/catalog'
-import { documentation } from '../infrastructure/documentation-catalog'
+import { documentation, searchDocumentation } from '../infrastructure/documentation-catalog'
 
 const { t } = useLocalization()
 
 const emit = defineEmits<{ navigate: [] }>()
 const query = useDocumentationSearch()
+const matches = shallowRef<Set<string>>()
+const loading = ref(false)
+const failure = ref<unknown>()
+useErrorToast(failure, () => t('documentation.couldNotLoadDocumentation'))
+watch(
+  query,
+  async (value, _old, cleanup) => {
+    const controller = new AbortController()
+    cleanup(() => controller.abort())
+    matches.value = undefined
+    failure.value = undefined
+
+    if (!value.trim()) {
+      loading.value = false
+
+      return
+    }
+
+    loading.value = true
+
+    try {
+      const results = await searchDocumentation(value, controller.signal)
+
+      if (!controller.signal.aborted) {
+        matches.value = new Set(results)
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        failure.value = error
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        loading.value = false
+      }
+    }
+  },
+  { immediate: true }
+)
 const groups = computed<NavigationMenuItem[][]>(() => [
   [
     {
@@ -26,7 +64,9 @@ const groups = computed<NavigationMenuItem[][]>(() => [
           page.markdown
           && page.path !== '/docs'
           && page.section === section
-          && page.searchable.includes(query.value.trim().toLowerCase())
+          && (!query.value.trim()
+            || matches.value?.has(page.path)
+            || page.title.toLowerCase().includes(query.value.trim().toLowerCase()))
       )
 
       return pages.length
@@ -52,6 +92,7 @@ const groups = computed<NavigationMenuItem[][]>(() => [
   <nav :aria-label="t('documentation.documentationNavigation')">
     <UInput
       v-model="query"
+      :loading="loading"
       icon="i-lucide-search"
       :placeholder="t('documentation.searchDocumentation')"
       :aria-label="t('documentation.searchDocumentation')"
@@ -68,7 +109,7 @@ const groups = computed<NavigationMenuItem[][]>(() => [
       :ui="{ list: 'gap-space-xxs', link: 'py-space-sm', label: 'mt-space-lg text-xs font-semibold', linkLabel: 'whitespace-normal' }"
     />
     <p
-      v-if="groups.length === 1 && query"
+      v-if="groups.length === 1 && query && !loading"
       class="p-space-md text-sm text-muted"
     >
       {{ t('documentation.noMatchingDocuments') }}

@@ -96,6 +96,7 @@ const roleOptions = [
   }
 ]
 useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
+const view = ref('list')
 </script>
 
 <template>
@@ -117,6 +118,10 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         v-model="search"
         :label="t('auth.searchUsers')"
       />
+      <ViewToggle
+        v-model="view"
+        class="ms-auto"
+      />
     </div>
     <USkeleton
       v-if="status === 'pending' && !users.length"
@@ -134,57 +139,57 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
       size="sm"
       :actions="[{ label: 'Add user', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
     />
-    <ContentPanel v-else>
-      <UTable
-        :data="users"
-        :columns="columns"
-      >
-        <template #name-cell="{ row }">
-          <TableRecord
-            :title="row.original.name + (row.original.id === current?.id ? ' (you)' : '')"
-            :description="row.original.email"
-            clickable
-            @select="edit(row.original)"
+    <CollectionRecords
+      v-else
+      :view="view"
+      :data="users"
+      :columns="columns"
+    >
+      <template #name-cell="{ row }">
+        <TableRecord
+          :title="row.original.name + (row.original.id === current?.id ? ' (you)' : '')"
+          :description="row.original.email"
+          clickable
+          @select="edit(row.original)"
+        />
+      </template>
+      <template #role-cell="{ row }">
+        <span class="capitalize">{{ row.original.role }}</span>
+      </template>
+      <template #mfaEnabled-cell="{ row }">
+        <UBadge
+          :label="row.original.mfaEnabled ? t('auth.enabled') : t('auth.notEnabled')"
+          :color="row.original.mfaEnabled ? 'success' : 'neutral'"
+          variant="soft"
+        />
+      </template>
+      <template #enabled-cell="{ row }">
+        <UBadge
+          :label="row.original.enabled ? t('auth.active') : t('auth.disabled')"
+          :color="row.original.enabled ? 'success' : 'neutral'"
+          variant="soft"
+        />
+      </template>
+      <template #lastSignInAt-cell="{ row }">
+        <span
+          class="whitespace-nowrap text-xs text-muted"
+        >{{ row.original.lastSignInAt ? formatDateTime(row.original.lastSignInAt) : t('auth.never') }}</span>
+      </template>
+      <template #actions-cell="{ row }">
+        <UDropdownMenu
+          :items="menu(row.original)"
+          :content="{ align: 'end' }"
+        >
+          <UButton
+            icon="i-lucide-ellipsis-vertical"
+            :aria-label="t('auth.userActions')"
+            size="sm"
+            color="neutral"
+            variant="ghost"
           />
-        </template>
-        <template #role-cell="{ row }">
-          <span class="capitalize">{{ row.original.role }}</span>
-        </template>
-        <template #mfaEnabled-cell="{ row }">
-          <UBadge
-            :label="row.original.mfaEnabled ? t('auth.enabled') : t('auth.notEnabled')"
-            :color="row.original.mfaEnabled ? 'success' : 'neutral'"
-            variant="soft"
-          />
-        </template>
-        <template #enabled-cell="{ row }">
-          <UBadge
-            :label="row.original.enabled ? t('auth.active') : t('auth.disabled')"
-            :color="row.original.enabled ? 'success' : 'neutral'"
-            variant="soft"
-          />
-        </template>
-        <template #lastSignInAt-cell="{ row }">
-          <span
-            class="whitespace-nowrap text-xs text-muted"
-          >{{ row.original.lastSignInAt ? formatDateTime(row.original.lastSignInAt) : t('auth.never') }}</span>
-        </template>
-        <template #actions-cell="{ row }">
-          <UDropdownMenu
-            :items="menu(row.original)"
-            :content="{ align: 'end' }"
-          >
-            <UButton
-              icon="i-lucide-ellipsis-vertical"
-              :aria-label="t('auth.userActions')"
-              size="sm"
-              color="neutral"
-              variant="ghost"
-            />
-          </UDropdownMenu>
-        </template>
-      </UTable>
-    </ContentPanel>
+        </UDropdownMenu>
+      </template>
+    </CollectionRecords>
     <ListPagination
       v-model:page="page"
       v-model:limit="limit"

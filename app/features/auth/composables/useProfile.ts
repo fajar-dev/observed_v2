@@ -8,14 +8,10 @@ export function useProfile() {
   const apiRequest = useApiRequest()
   const auth = useAuthentication()
   const route = useRoute()
-  const { data: configuration, error: configurationError } = useAsyncData(
-    'auth-config',
-    auth.configuration,
-    { server: false }
-  )
+  const { data: configuration, error: configurationError } = useAuthConfiguration()
   const { data: linked, error: linkedError } = useAsyncData<AuthProvider[]>(
     'auth-linked',
-    () => apiRequest<AuthProvider[]>('auth/providers'),
+    (_app, { signal }) => apiRequest<AuthProvider[]>('auth/providers', { signal }),
     {
       server: false,
       default: () => []

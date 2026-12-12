@@ -28,6 +28,8 @@ tags:
     description: "Optional authenticator enrollment, verification and recovery codes."
   - name: Profile
     description: "Own account, session management and realtime toast preferences."
+  - name: Activity
+    description: Administrator-visible sign-in and resource change history.
   - name: Users
     description: Administrator-managed local accounts and MFA status.
   - name: Data sources

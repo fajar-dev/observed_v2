@@ -312,28 +312,3 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
     ...result
   }
 }
-
-/** User-facing validation keeps query, field and marker scope without exposing raw schema paths. */
-export function panelValidationMessage(
-  issues: readonly {
-    path: PropertyKey[]
-    message: string
-  }[]
-): string {
-  return issues
-    .map((issue) => {
-      const field =
-        issue.path[0] === 'options' && issue.path[1] === 'fieldOptions' ? issue.path[2] : undefined
-
-      if (issue.path[0] === 'options' && issue.path[1] === 'queryThresholds') {
-        return `Query ${String.fromCharCode(65 + Number(issue.path[2]))} · ${issue.message}`
-      }
-
-      if (issue.path[0] === 'options' && issue.path[1] === 'sensorMarkers') {
-        return `Marker ${Number(issue.path[2]) + 1} · ${issue.message}`
-      }
-
-      return field === undefined ? issue.message : `${String(field)} · ${issue.message}`
-    })
-    .join(' · ')
-}

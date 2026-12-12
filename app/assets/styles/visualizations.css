@@ -15,35 +15,6 @@
   background: color-mix(in srgb, var(--ui-primary) 8%, transparent) !important;
   border-radius: var(--radius-sm);
 }
-.panel-surface {
-  box-shadow: var(--shadow-card);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border-radius: var(--radius-card);
-}
-.panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-  min-height: var(--spacing-control-md);
-  padding: var(--spacing-space-xs) var(--spacing-space-md);
-  border-bottom: none;
-}
-.panel-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-  padding: var(
-    --panel-padding,
-    var(--spacing-space-xs) var(--spacing-space-md) var(--spacing-space-md)
-  );
-}
 .chart-legend,
 .visualization-table {
   scrollbar-width: thin;

@@ -19,11 +19,12 @@ const inherited = computed({
     <h4 class="text-sm font-medium">
       {{ t('panels.markerThresholds') }}
     </h4>
-    <USwitch
-      v-model="inherited"
-      :label="t('panels.useDefaultThresholds')"
-      :description="t('panels.markerThresholdInheritance')"
-    />
+    <div class="flex items-center gap-space-sm">
+      <USwitch
+        v-model="inherited"
+        :label="t('panels.useDefaultThresholds')"
+      /><FieldHelp :text="t('panels.markerThresholdInheritance')" />
+    </div>
     <ThresholdOverrideEditor
       v-if="marker.thresholdOverride"
       v-model="marker.thresholdOverride"

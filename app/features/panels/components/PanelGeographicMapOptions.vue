@@ -65,10 +65,12 @@ const zoom = coordinate('zoom')
     <UAccordion :items="[{ label: translate('Tile server'), value: 'tiles' }]">
       <template #body>
         <div class="space-y-space-md">
-          <UFormField
-            :label="translate('Tile URL')"
-            :description="translate('Keep the zoom, column and row placeholders from the example URL. Leave empty for OpenStreetMap; use your own OSM tile server for offline installations.')"
-          >
+          <UFormField :label="translate('Tile URL')">
+            <template #hint>
+              <FieldHelp
+                :text="translate('Keep the zoom, column and row placeholders from the example URL. Leave empty for OpenStreetMap; use your own OSM tile server for offline installations.')"
+              />
+            </template>
             <UInput
               :model-value="options.mapTileUrl ?? ''"
               :placeholder="openStreetMapTiles"
@@ -76,10 +78,12 @@ const zoom = coordinate('zoom')
               @update:model-value="options.mapTileUrl = String($event).trim() || undefined"
             />
           </UFormField>
-          <UFormField
-            :label="translate('Additional attribution')"
-            :description="translate('Plain-text credit required by your tile provider. OpenStreetMap attribution is always displayed.')"
-          >
+          <UFormField :label="translate('Additional attribution')">
+            <template #hint>
+              <FieldHelp
+                :text="translate('Plain-text credit required by your tile provider. OpenStreetMap attribution is always displayed.')"
+              />
+            </template>
             <UInput
               v-model="options.mapTileCredit"
               :placeholder="t('common.enterFieldValue', { field: translate('Additional attribution') })"

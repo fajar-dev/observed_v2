@@ -67,8 +67,10 @@ function setSecurity(security: EmailHookInput['security']) {
   <UFormField
     name="username"
     :label="t('alertHooks.username')"
-    :help="t('alertHooks.relayHelp')"
   >
+    <template #hint>
+      <FieldHelp :text="t('alertHooks.relayHelp')" />
+    </template>
     <UInput
       :model-value="state.username"
       placeholder="alerts@example.com"

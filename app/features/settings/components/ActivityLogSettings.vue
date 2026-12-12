@@ -89,6 +89,7 @@ const detailOpen = computed({
     }
   }
 })
+const view = ref('list')
 </script>
 
 <template>
@@ -112,6 +113,10 @@ const detailOpen = computed({
         :aria-label="t('activity.result')"
         size="sm"
       />
+      <ViewToggle
+        v-model="view"
+        class="ms-auto"
+      />
     </div>
     <USkeleton
       v-if="status === 'pending' && !data.length"
@@ -130,55 +135,55 @@ const detailOpen = computed({
       size="sm"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
     />
-    <ContentPanel v-else>
-      <UTable
-        :data="data"
-        :columns="columns"
-      >
-        <template #occurredAt-cell="{ row }">
-          <time
-            :datetime="row.original.occurredAt"
-            class="whitespace-nowrap text-xs text-muted"
-          >{{ formatDateTime(row.original.occurredAt) }}</time>
-        </template>
-        <template #actor-cell="{ row }">
-          <TableRecord
-            :title="row.original.actor?.name ?? t('activity.anonymous')"
-            :description="row.original.actor?.email"
+    <CollectionRecords
+      v-else
+      :view="view"
+      :data="data"
+      :columns="columns"
+    >
+      <template #occurredAt-cell="{ row }">
+        <time
+          :datetime="row.original.occurredAt"
+          class="whitespace-nowrap text-xs text-muted"
+        >{{ formatDateTime(row.original.occurredAt) }}</time>
+      </template>
+      <template #actor-cell="{ row }">
+        <TableRecord
+          :title="row.original.actor?.name ?? t('activity.anonymous')"
+          :description="row.original.actor?.email"
+        />
+      </template>
+      <template #action-cell="{ row }">
+        <p class="font-medium">
+          {{ t('activityActions.' + row.original.action) }}
+        </p>
+        <p class="mt-space-xs block text-xs text-muted">
+          {{ t('activityAreas.' + row.original.area) }}
+        </p>
+      </template>
+      <template #outcome-cell="{ row }">
+        <UBadge
+          :color="row.original.outcome === 'success' ? 'success' : 'error'"
+          variant="soft"
+        >
+          {{ t('activity.' + row.original.outcome) }}
+        </UBadge>
+      </template>
+      <template #actions-cell="{ row }">
+        <UDropdownMenu
+          :items="[{ label: t('activity.details'), icon: 'i-lucide-info', onSelect: () => { selected = row.original } }]"
+          :content="{ align: 'end' }"
+        >
+          <UButton
+            :aria-label="t('activity.actionsMenu')"
+            icon="i-lucide-ellipsis-vertical"
+            color="neutral"
+            variant="ghost"
+            size="sm"
           />
-        </template>
-        <template #action-cell="{ row }">
-          <p class="font-medium">
-            {{ t('activityActions.' + row.original.action) }}
-          </p>
-          <p class="mt-space-xs block text-xs text-muted">
-            {{ t('activityAreas.' + row.original.area) }}
-          </p>
-        </template>
-        <template #outcome-cell="{ row }">
-          <UBadge
-            :color="row.original.outcome === 'success' ? 'success' : 'error'"
-            variant="soft"
-          >
-            {{ t('activity.' + row.original.outcome) }}
-          </UBadge>
-        </template>
-        <template #actions-cell="{ row }">
-          <UDropdownMenu
-            :items="[{ label: t('activity.details'), icon: 'i-lucide-info', onSelect: () => { selected = row.original } }]"
-            :content="{ align: 'end' }"
-          >
-            <UButton
-              :aria-label="t('activity.actionsMenu')"
-              icon="i-lucide-ellipsis-vertical"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-            />
-          </UDropdownMenu>
-        </template>
-      </UTable>
-    </ContentPanel>
+        </UDropdownMenu>
+      </template>
+    </CollectionRecords>
     <ListPagination
       v-model:page="page"
       v-model:limit="limit"

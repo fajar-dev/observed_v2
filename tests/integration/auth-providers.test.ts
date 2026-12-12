@@ -3,8 +3,6 @@ import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { PostgresDatabase } from '~~/server/platform/database/database'
-import { PostgresSchemaMigrator } from '~~/server/platform/database/schema-migrator'
-import { migrationFiles } from '~~/server/platform/database/migration-files'
 import { PostgresAuthProviderRepository } from '~~/server/features/auth-providers/infrastructure/auth-provider.repository'
 import { PostgresExpiringAuthStore } from '~~/server/features/auth-providers/infrastructure/expiring-auth-store'
 import { PostgresIdentityRepository } from '~~/server/features/auth/infrastructure/identity.repository'
@@ -19,31 +17,20 @@ if (!connection || !new URL(connection).pathname.endsWith('_test')) {
   throw new Error('Set TEST_DATABASE_URL to an isolated database ending in _test')
 }
 
-test('provider migration retains existing identities; fixed settings and namespaces persist without revealing credentials', async () => {
+test('provider baseline retains configured identities; fixed settings and namespaces persist without revealing credentials', async () => {
   const pool = new pg.Pool({ connectionString: connection })
-  const legacy = new PostgresDatabase(
-    connection!,
-    undefined,
-    undefined,
-    new PostgresSchemaMigrator(migrationFiles().slice(0, 4))
-  )
   const database = new PostgresDatabase(connection!)
   const accountId = randomUUID()
 
   try {
     await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
-    await legacy.ready()
+    await database.ready()
     await pool.query('INSERT INTO observe.users(id,email,name,role) VALUES($1,$2,$3,$4)', [
       accountId,
       'existing@example.test',
       'Existing administrator',
       'admin'
     ])
-    await pool.query(
-      'INSERT INTO observe.auth_identities(provider,subject,user_id) VALUES($1,$2,$3)',
-      ['google', 'existing-google-subject', accountId]
-    )
-    await database.ready()
     const vault = new CredentialVault(randomBytes(32).toString('base64'))
     const repository = new PostgresAuthProviderRepository(database)
     const service = new AuthProviderService(
@@ -82,6 +69,10 @@ test('provider migration retains existing identities; fixed settings and namespa
     })
     const saved = await service.save(input, 'google')
     const configured = await service.get('google')
+    await pool.query(
+      'INSERT INTO observe.auth_identities(provider,subject,user_id,provider_scope) VALUES($1,$2,$3,$4)',
+      ['google', 'existing-google-subject', accountId, configured.identityScope]
+    )
     assert.equal(saved.hasClientSecret, true)
     assert.ok(!JSON.stringify(saved).includes('synthetic-client-secret'))
     assert.deepEqual(await identities.linkedProviders(accountId), ['google'])
@@ -211,7 +202,6 @@ test('provider migration retains existing identities; fixed settings and namespa
       1
     )
   } finally {
-    await legacy.close()
     await database.close()
     await pool.end()
   }

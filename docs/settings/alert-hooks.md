@@ -6,6 +6,10 @@ Alert Hooks are reusable delivery configurations. Each hook has a name, one deli
 
 *Demonstration data only. Select the image to view it at full size.*
 
+## Browse records
+
+Use **All Hooks**, **Email** or **Telegram** beside the search field to filter delivery types. Filtering runs on the server and returns to the first page; it combines with search. **List view** and **Grid view** show the same current page, destinations and actions. Switching views does not test connections or send notifications.
+
 ## Email hook
 
 1. Choose **Add alert hook**, enter a recognizable name, and select **Email**.

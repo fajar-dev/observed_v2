@@ -11,14 +11,14 @@ defineEmits<{ select: [] }>()
 </script>
 
 <template>
-  <div class="min-w-field-sm">
+  <div class="min-w-field-sm max-w-full">
     <component
       :is="to ? NuxtLink : clickable ? 'button' : 'div'"
       :to="to"
       :type="clickable && !to ? 'button' : undefined"
       :aria-label="to || clickable ? title : undefined"
       :title="title"
-      class="min-w-none text-left text-highlighted"
+      class="min-w-none max-w-full text-left text-highlighted"
       :class="to || clickable ? 'hover:text-primary' : ''"
       @click="clickable ? $emit('select') : undefined"
     >

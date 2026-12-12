@@ -1,14 +1,7 @@
 import { apiErrorStatus, apiRequiresSessionRenewal } from './api-error'
 
-export type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
-  body?: Record<string, unknown>
-  signal?: AbortSignal
-  headers?: Record<string, string>
-  responseType?: 'stream'
-  query?: Record<string, string | number | boolean | undefined>
-}
-export type ApiFetcher = <T>(path: string, options?: RequestOptions) => Promise<T>
+import type { ApiRequest, ApiFetcher, RequestOptions } from '../application/api-request'
+
 const publicAuthPaths = new Set([
   'auth/session',
   'auth/config',
@@ -19,7 +12,7 @@ const publicAuthPaths = new Set([
   'auth/sign-out'
 ])
 
-export class ApplicationApi {
+export class ApplicationApi implements ApiRequest {
   constructor(
     private readonly fetcher: ApiFetcher,
     private readonly renew: () => Promise<void>,

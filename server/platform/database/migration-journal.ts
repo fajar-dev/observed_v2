@@ -1,7 +1,7 @@
 import { bigint, serial, text } from 'drizzle-orm/pg-core'
 import { observe } from './schema/namespace'
 
-/** Drizzle's migration journal is separate from the retained historical version ledger. */
+/** Ordered Drizzle hashes identify the schema history used by this build. */
 export const migrationJournal = observe.table('drizzle_migrations', {
   id: serial().primaryKey(),
   hash: text().notNull(),

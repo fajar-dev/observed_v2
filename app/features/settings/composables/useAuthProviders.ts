@@ -1,3 +1,4 @@
+import { LatestRequest } from '~/shared/application/latest-request'
 import {
   authProviderInputFromDetail,
   authProviderSettingsSchema
@@ -12,7 +13,7 @@ export function useAuthProviders() {
   const { translate } = useLocalization()
   const api = useApiRequest()
   const collection = useServerCollection<AuthProviderSummary>('auth-providers')
-  const { busy, error, perform } = useAsyncAction()
+  const { busy: saving, error, perform } = useAsyncAction()
   const open = ref(false)
   const editing = ref<AuthProviderDetail>()
   const form = reactive<AuthProviderInput>({
@@ -22,17 +23,46 @@ export function useAuthProviders() {
     settings: authProviderSettingsSchema.parse({})
   })
 
+  const detailRequest = new LatestRequest()
+  const loadingDetail = ref(false)
+  const busy = computed(() => saving.value || loadingDetail.value)
+  onScopeDispose(() => detailRequest.cancel())
+
   async function edit(provider: AuthProviderSummary) {
-    await perform(async () => {
-      editing.value = await api<AuthProviderDetail>('auth-providers/' + provider.id)
-      Object.assign(form, authProviderInputFromDetail(editing.value))
+    if (saving.value) {
+      return
+    }
+
+    error.value = ''
+    loadingDetail.value = true
+
+    try {
+      const detail = await detailRequest.run(signal =>
+        api<AuthProviderDetail>('auth-providers/' + provider.id, { signal })
+      )
+
+      if (!detail) {
+        return
+      }
+
+      editing.value = detail
+      Object.assign(form, authProviderInputFromDetail(detail))
       open.value = true
-    })
+    } catch (failure) {
+      error.value = apiErrorMessage(failure)
+    } finally {
+      loadingDetail.value = detailRequest.running
+    }
   }
 
   async function save() {
+    if (!editing.value) {
+      return
+    }
+
+    const id = editing.value.id
     await perform(async () => {
-      await api('auth-providers' + (editing.value ? '/' + editing.value.id : ''), {
+      await api('auth-providers/' + id, {
         method: 'PUT',
         body: form
       })

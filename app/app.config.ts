@@ -229,7 +229,13 @@ export default defineAppConfig({
         variant: 'pill'
       }
     },
-    tooltip: { slots: { content: 'rounded-md shadow-card' } },
+    tooltip: {
+      slots: {
+        content:
+          'h-auto max-w-tooltip items-start rounded-md px-space-md py-space-sm leading-relaxed whitespace-normal shadow-card',
+        text: 'min-w-none overflow-visible whitespace-normal break-words text-clip'
+      }
+    },
     popover: { slots: { content: 'rounded-lg ring ring-muted shadow-popover' } },
     dropdownMenu: { slots: { content: 'rounded-lg ring ring-muted shadow-popover' } },
     empty: {

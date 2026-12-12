@@ -2,6 +2,10 @@
 
 Administrators use **Settings → Activity log** to review sign-ins and saved data changes. Editors and Viewers cannot read cross-account history. The log records only login outcomes and successful **create, update and delete** operations, rather than every request or page visit.
 
+## Browse records
+
+Use **List view** or **Grid view** beside the search and filters. Both retain the current server page, actor, action, outcome, timestamp and Details action. Switching presentation does not create an activity entry.
+
 ## Open and search the history
 
 ![Activity log with synthetic sign-ins and saved changes](../assets/screenshots/activity-log.png)

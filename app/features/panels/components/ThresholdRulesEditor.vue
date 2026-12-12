@@ -85,6 +85,9 @@ function add() {
 <template>
   <section class="space-y-space-md">
     <UFormField :label="t('panels.thresholdMode')">
+      <template #hint>
+        <FieldHelp :text="t('panels.operatorThresholdHelp')" />
+      </template>
       <USelect
         :content="{ position: 'item-aligned' }"
         :model-value="options.thresholdMode"
@@ -94,15 +97,14 @@ function add() {
         @update:model-value="changeMode"
       />
     </UFormField>
-    <p class="text-xs text-muted">
-      {{ t('panels.operatorThresholdHelp') }}
-    </p>
-    <p
+    <div
       v-if="options.thresholdMode === 'percentage'"
-      class="text-xs text-muted"
+      class="flex items-center gap-space-sm text-xs text-muted"
     >
-      {{ t('panels.percentagesUseMinAndMaxSetTheRangeExplicitlyWhenYourValuesAre') }}
-    </p>
+      <span>{{ t('panels.percentageOfRange') }}</span><FieldHelp
+        :text="t('panels.percentagesUseMinAndMaxSetTheRangeExplicitlyWhenYourValuesAre')"
+      />
+    </div>
     <div
       v-for="(threshold, index) in options.thresholds"
       :key="index"

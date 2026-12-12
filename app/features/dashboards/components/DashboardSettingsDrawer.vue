@@ -78,10 +78,10 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               @update:model-value="draft.folder = $event === '@general' ? '' : $event.slice(7)"
             />
           </UFormField>
-          <UFormField
-            :label="t('dashboards.defaultTimeRange')"
-            :help="t('dashboards.defaultTimeRangeHelp')"
-          >
+          <UFormField :label="t('dashboards.defaultTimeRange')">
+            <template #hint>
+              <FieldHelp :text="t('dashboards.defaultTimeRangeHelp')" />
+            </template>
             <USelect
               v-model="draft.range"
               :placeholder="t('common.selectFieldValue', { field: t('dashboards.defaultTimeRange') })"
@@ -89,10 +89,10 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               class="w-full"
             />
           </UFormField>
-          <UFormField
-            :label="t('dashboards.defaultRefresh')"
-            :help="t('dashboards.defaultRefreshHelp')"
-          >
+          <UFormField :label="t('dashboards.defaultRefresh')">
+            <template #hint>
+              <FieldHelp :text="t('dashboards.defaultRefreshHelp')" />
+            </template>
             <USelect
               v-model="draft.refresh"
               :placeholder="t('common.selectFieldValue', { field: t('dashboards.defaultRefresh') })"
@@ -149,9 +149,11 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           />
         </template>
         <template v-else>
-          <p class="text-sm text-muted">
-            {{ t('dashboards.advancedJsonHelp') }}
-          </p>
+          <div class="flex items-center gap-space-sm text-sm text-muted">
+            <span>{{ t('dashboards.advancedJsonSummary') }}</span><FieldHelp
+              :text="t('dashboards.advancedJsonHelp')"
+            />
+          </div>
           <CodeEditor
             v-model="jsonDocument"
             :label="t('dashboards.dashboardJson')"

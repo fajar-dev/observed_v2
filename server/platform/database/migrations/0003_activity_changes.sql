@@ -1,1 +1,0 @@
-ALTER TABLE "observe"."activity_logs" ADD COLUMN "changes" jsonb DEFAULT '[]'::jsonb NOT NULL;

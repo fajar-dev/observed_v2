@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ApplicationApi } from '../../app/shared/http/application-api'
 import { SessionRenewal } from '../../app/shared/http/session-renewal'
-import type { ApiFetcher } from '../../app/shared/http/application-api'
+import type { ApiFetcher } from '../../app/shared/application/api-request'
 
 function sessionFailure() {
   return {

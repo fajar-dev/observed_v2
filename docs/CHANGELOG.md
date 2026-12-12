@@ -2,6 +2,23 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-12 (Collection views and Alert Hook filters)
+
+Tracking issue: [#48 — Complete application audit, illustrated authentication guides and collection views](https://github.com/fajar-dev/observed_v2/issues/48).
+
+- Add consistent list/grid presentation to Alerts, Users and every Settings collection while retaining server-side search, pagination and actions.
+- Filter Alert Hooks by All Hooks, Email or Telegram on the server and reset paging when the filter changes.
+
+## Unreleased — 2026-12-12 (Application audit and illustrated authentication guides)
+
+- Consolidate the unreleased migration history into one generated baseline containing the current schema and fixed provider seeds. Keep automatic startup strict; development resets and retained-data transitions remain explicitly authorized operator actions.
+- Separate the browser API port, scope-owned request lifecycle, HTTP/session adapter and shared authentication configuration. Cancel orphaned work and ignore late results; retain explicit Nuxt/query cancellation ownership.
+- Use Nuxt UI/Tailwind slot classes for panel structure, consolidate help controls, wrap tooltips within viewport bounds and move long field explanations into accessible hints.
+- Fix collection-level marker validation and notification-history loading when scroll visibility remains unchanged across a request.
+- Add separate, detailed Google, Microsoft, SAML and OIDC guides with synthetic screenshots, field references, testing, rotation and troubleshooting instructions.
+- Load documentation articles separately, cache selected pages and search full text in cancellable batches instead of eagerly bundling every article.
+- Declare the Activity API group and verify that every operation uses a documented tag.
+
 ## Unreleased — 2026-12-11 (Consistent forms and fixed authentication names)
 
 Tracking issue: [#46 — Unify forms and searches with fixed authentication provider names](https://github.com/fajar-dev/observed_v2/issues/46).

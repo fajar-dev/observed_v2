@@ -72,9 +72,11 @@ useErrorToast(() => (open.value ? props.error : ''))
       <UFormField
         name="recipients"
         :label="t('alertHooks.emailRecipients')"
-        :help="t('alertHooks.emailRecipientsHelp')"
         required
       >
+        <template #hint>
+          <FieldHelp :text="t('alertHooks.emailRecipientsHelp')" />
+        </template>
         <UInputTags
           :model-value="state.recipients"
           placeholder="alerts@example.com"
@@ -96,10 +98,11 @@ useErrorToast(() => (open.value ? props.error : ''))
       <UFormField
         name="botToken"
         :label="t('alertHooks.botToken')"
-        :hint="hook?.hasSecret ? t('alertHooks.secretStored') : undefined"
-        :help="t('alertHooks.botTokenHelp')"
         :required="!hook?.hasSecret"
       >
+        <template #hint>
+          <span class="inline-flex items-center gap-space-xs"><span v-if="hook?.hasSecret">{{ t('alertHooks.secretStored') }}</span><FieldHelp :text="t('alertHooks.botTokenHelp')" /></span>
+        </template>
         <PasswordInput
           :model-value="state.botToken"
           :placeholder="hook?.hasSecret ? t('alertHooks.keepSecret') : t('alertHooks.enterBotToken')"
@@ -111,9 +114,11 @@ useErrorToast(() => (open.value ? props.error : ''))
       <UFormField
         name="chatIds"
         :label="t('alertHooks.chatIds')"
-        :help="t('alertHooks.chatIdsHelp', { prefix: '@' })"
         required
       >
+        <template #hint>
+          <FieldHelp :text="t('alertHooks.chatIdsHelp', { prefix: '@' })" />
+        </template>
         <UInputTags
           :model-value="state.chatIds"
           placeholder="-1001234567890"

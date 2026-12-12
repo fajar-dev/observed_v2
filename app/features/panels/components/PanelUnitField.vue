@@ -29,6 +29,9 @@ const customUnit = computed({
 
 <template>
   <UFormField :label="label ?? t('common.unit')">
+    <template #hint>
+      <FieldHelp :text="t('panels.unitLabelHelp')" />
+    </template>
     <USelect
       v-model="selection"
       :items="[...(optional ? [{ label: t('panels.inherit'), value: '@inherit' }] : []), ...localizeOptions(unitItems)]"

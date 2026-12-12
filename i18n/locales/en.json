@@ -468,7 +468,8 @@
     "needHelp": "Need help?",
     "enterFieldValue": "Enter {field}",
     "selectFieldValue": "Select {field}",
-    "selectAnOption": "Select an option"
+    "selectAnOption": "Select an option",
+    "collectionDisplay": "Collection display"
   },
   "dashboards": {
     "aDashboardSupportsUpTo100Panels": "A dashboard supports up to 100 panels.",
@@ -659,7 +660,9 @@
     "selectVariable": "Select {name}",
     "enterVariable": "Enter {name}",
     "defaultRefresh": "Default refresh",
-    "defaultRefreshHelp": "Initial refresh interval when this dashboard opens. Off by default. Toolbar changes apply to the current view."
+    "defaultRefreshHelp": "Initial refresh interval when this dashboard opens. Off by default. Toolbar changes apply to the current view.",
+    "sensorFiltersSummary": "Reusable dashboard filters.",
+    "advancedJsonSummary": "Edit the dashboard configuration."
   },
   "dataSources": {
     "addAnInfluxdbDataSourceToCreateDashboardsAndAlerts": "Connect an InfluxDB source containing sensor readings to create SHMS dashboards and alerts.",
@@ -1005,7 +1008,8 @@
     "fieldThresholds": "Field thresholds",
     "fieldThresholdInheritance": "Follow this field’s query/panel rules. Turn off for independent field or table-column limits.",
     "showLimitLabels": "Show",
-    "hideLimitLabels": "Hide"
+    "hideLimitLabels": "Hide",
+    "unitLabelHelp": "The unit changes display labels only. It does not convert sensor values; choose the unit already used by your query."
   },
   "queries": {
     "absoluteTimeRange": "Absolute time range",
@@ -1125,7 +1129,9 @@
     "telegramHookRequired": "Select an existing telegram hook with recipients.",
     "telegramFailure": "Telegram request failed. Check the bot token, chat IDs, and bot access.",
     "partialDeliveryFailure": "Some alert deliveries failed. Successful destinations will not be sent again. Check Alert Hooks in Settings.",
-    "needsRecipients": "Add recipients before selecting this hook."
+    "needsRecipients": "Add recipients before selecting this hook.",
+    "allHooks": "All Hooks",
+    "filterByType": "Filter hook type"
   },
   "validation": {
     "codeLength": "Enter a 6-digit code.",
@@ -1365,7 +1371,7 @@
     "searchDataSources": "Search data sources",
     "alertHooks": "Alert Hooks",
     "testConnection": "Test connection",
-    "description": "Manage data sources, Alert Hooks, authentication and user activity.",
+    "description": "Manage InfluxDB data sources, Alert Hooks, authentication and user activity.",
     "couldNotLoadSettings": "Could not load settings",
     "authentication": "Authentication"
   },
