@@ -428,3 +428,21 @@ test('dashboard restore keeps distinct identities and row membership for panels 
   )
   assert.equal(new Set(repaired.panels.map(item => item.id)).size, 2)
 })
+
+test('a scheduled alert removed after candidate selection is skipped without querying or notifying', async () => {
+  const store = new MemoryStore()
+  const sources: DataSourceAccess = {
+    listSources: async () => [],
+    validateSources: async () => {},
+    query: async () => assert.fail('A missing scheduled rule must not query its source')
+  }
+  const service = new AlertService(
+    store,
+    sources,
+    fakeAlertDelivery([], async () => assert.fail('A missing rule must not notify')),
+    { now: () => new Date() }
+  )
+  const id = randomUUID()
+  assert.equal(await service.evaluateAlert(id, true), undefined)
+  await assert.rejects(() => service.evaluateAlert(id), { statusCode: 404 })
+})

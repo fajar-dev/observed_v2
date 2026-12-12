@@ -1,3 +1,4 @@
+import type { ResourceLifecycle, RecyclableResource } from '~~/server/domain/resource-lifecycle'
 import { selectedAlertHooks } from '#shared/domain/alert-hook'
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import { randomUUID } from 'node:crypto'
@@ -8,18 +9,25 @@ import type { DashboardPersistence } from '~~/server/features/dashboards/domain/
 import type { AlertPersistence } from '~~/server/features/alerts/domain/alert.repository'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 
-export class MemoryStore implements ResourceStore, DashboardPersistence, AlertPersistence {
+export class MemoryStore
+implements ResourceStore, DashboardPersistence, AlertPersistence, ResourceLifecycle {
   notifications: AlertNotificationInput[] = []
+
+  private deleted = new Set<string>()
 
   private records = new Map<string, StoredEntity<unknown>>()
 
   async list<K extends Resource>(resource: K) {
     return [...this.records]
-      .filter(([key]) => key.startsWith(resource + ':'))
+      .filter(([key]) => key.startsWith(resource + ':') && !this.deleted.has(key))
       .map(([, record]) => record as StoredEntity<ResourceValues[K]>)
   }
 
   async find<K extends Resource>(resource: K, id: string) {
+    if (this.deleted.has(resource + ':' + id)) {
+      return undefined
+    }
+
     return this.records.get(resource + ':' + id) as StoredEntity<ResourceValues[K]> | undefined
   }
 
@@ -81,6 +89,49 @@ export class MemoryStore implements ResourceStore, DashboardPersistence, AlertPe
 
   async delete(resource: Resource, id: string) {
     this.records.delete(resource + ':' + id)
+  }
+
+  async trash(resource: RecyclableResource, id: string) {
+    await this.get(resource, id)
+    this.deleted.add(resource + ':' + id)
+  }
+
+  async restore(resource: RecyclableResource, id: string) {
+    const key = resource + ':' + id
+
+    if (!this.deleted.has(key)) {
+      throw new ApplicationError({
+        statusCode: 409,
+        statusMessage: 'Move this item to Deleted first'
+      })
+    }
+
+    this.deleted.delete(key)
+
+    if (resource === 'alertRules') {
+      await this.update(resource, id, {
+        enabled: false,
+        evaluation: undefined,
+        evaluationHistory: [],
+        notifiedTargets: [],
+        notificationFiring: false,
+        pendingSince: null
+      })
+    }
+  }
+
+  async deletePermanently(resource: RecyclableResource, id: string) {
+    const key = resource + ':' + id
+
+    if (!this.deleted.has(key)) {
+      throw new ApplicationError({
+        statusCode: 409,
+        statusMessage: 'Move this item to Deleted first'
+      })
+    }
+
+    this.deleted.delete(key)
+    this.records.delete(key)
   }
 
   async saveDashboard(id: string, value: DashboardDefinition) {
