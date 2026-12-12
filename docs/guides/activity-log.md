@@ -64,3 +64,11 @@ Account names, emails and permitted changed settings are visible to Admins. Do n
 See [Users and roles](users-and-roles.md), [Authentication](authentication.md) and [operational logging](../operations/logging.md). Operational file logs and alert evaluation history are separate facilities with their own purpose.
 
 Soft deletion records the saved `deletedAt` transition. Restoration and permanent deletion have distinct action labels. Historical actor snapshots and change records survive permanent dashboard or alert removal.
+
+## External System changes
+
+![External System actor alongside historical user actors](../assets/screenshots/activity-external.png)
+
+*Demonstration activity only; no API key or live account material is shown.*
+
+Requests authenticated by the installation's `x-api-key` header use **External System** as their actor. This is an integration identity, not a user account: no email or user ID is displayed, and deleting a user does not affect these entries. Search for `External System` to find its saved changes. Personal user entries continue showing the name/email snapshot recorded at the time. The table and detail label use **Actor** to cover both kinds.

@@ -7,6 +7,7 @@ Server environment is read by [configuration.ts](../../server/bootstrap/configur
 | Variable | Default/behavior | Purpose |
 | --- | --- | --- |
 | `APP_URL` | `http://localhost:3000` | Canonical public application origin used for all SSO callbacks and SAML metadata; HTTPS required except localhost OIDC development |
+| `APP_API_KEY` | Empty / disabled | Optional server-only key for `x-api-key` administrative resource requests after initial setup; 32–256 URL-safe characters; never returned to the browser; restart after changing or disabling it |
 | `APP_COMPANY` | `AMTI` when omitted or blank | Public company label on the authentication banner; whitespace is trimmed, served through auth configuration, and rendered as plain text |
 | `DATABASE_URL` | Required | Application database URL using `postgresql://` or `postgres://` |
 | `OBSERVE_TIMEZONE` | `UTC` when omitted or empty | IANA display time zone shared by dashboards, date inputs, history, notifications, and alert emails, for example `Asia/Jakarta` |
@@ -62,3 +63,11 @@ Application endpoints use `/api`; the public readiness check is `/health`. Provi
 ## Sign-in providers
 
 Configure Google, Microsoft, one custom OIDC and one custom SAML provider in [Settings → Authentication](authentication.md). Client secrets, tenant/issuer settings, certificates and per-provider registration policy live in the database, not environment variables. Only `APP_URL` supplies the shared application address. No automatic environment-credential import runs during startup.
+
+## External-system API key
+
+Set `APP_API_KEY` in the installation's private runtime environment. Use a newly generated high-entropy value, for example 32 random bytes represented as 64 hexadecimal characters. Accepted characters are letters, numbers, `.`, `_`, `~` and `-`, with a length from 32 to 256. Blank disables this authentication method; malformed configured values fail startup. Do not reuse `OBSERVE_SECRET_KEY`, a user's password or a provider credential.
+
+Restart the application after setting, replacing or clearing the value. Send it only in the `x-api-key` header; query parameters and request-body fields do not authenticate. The key is never included in auth configuration, account DTOs or browser runtime configuration. Existing user sessions and the credential-encryption key are independent of this setting.
+
+The first administrator must complete the normal initial setup before key access becomes available. The key grants administrative resource access, including settings and account administration, while personal `/api/auth` routes require user authentication. Changes are attributed to **External System**. See [external API usage](../reference/api.md#external-system-access).

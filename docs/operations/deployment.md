@@ -21,7 +21,7 @@ Use a dedicated QA database for built-server verification. Keep the application 
 
 ## Health and diagnostics
 
-`GET /health` is public, uses `Cache-Control: no-store`, and returns `{"status":"ok"}` (200) or `{"status":"unavailable"}` (503). It checks PostgreSQL connectivity and migration readiness, not individual InfluxDB, SMTP, or OAuth services.
+`GET /health` is public, uses `Cache-Control: no-store`, and returns `{"success":true,"code":200,"message":"Request completed successfully","data":{"status":"ok"}}` (200) or a failure envelope with `code: 503`, `message: "Service unavailable"` and `error.stack` (503). It checks PostgreSQL connectivity and migration readiness, not individual InfluxDB, SMTP, or OAuth services.
 
 ```sh
 curl --fail http://localhost:3000/health

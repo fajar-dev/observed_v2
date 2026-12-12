@@ -45,7 +45,7 @@ For end-user behavior, start with the [illustrated manual](../guides/user-manual
 | Area | Preserve |
 | --- | --- |
 | Access | Admin administers; Editor writes dashboards/alerts; Viewer reads. All signed-in accounts can query all sources and see all monitoring history. Connection/account administration remains Admin-only. |
-| Authentication | One-time setup, revocation, rotating refresh tokens, ten-minute access tokens, optional per-account MFA, explicit provider linking, and no absolute session-age deadline. |
+| Authentication | Optional server-only `x-api-key` resource access uses External System after initial setup, without a user/session; personal auth endpoints remain session-only. Preserve one-time setup, revocation, rotating refresh tokens, ten-minute access tokens, optional per-account MFA, explicit provider linking, and no absolute session-age deadline. |
 | Secret handling | Saved connection/provider/MFA material stays encrypted or hashed as designed. Never expose it through collections, logs, screenshots, examples or commits. |
 | Dashboard persistence | Stable IDs, revisions, optimistic concurrency, row membership and desktop geometry survive editing/import. Mobile presentation must not overwrite desktop coordinates. |
 | Query fidelity | Do not silently change authored query text, aggregate function, explicit interval, filters or limits. Drawing samples are not replacement measurement values. |
