@@ -2,6 +2,17 @@
 
 This review covers the runtime source inventory, dependency boundaries, shared contracts, database initialization, and desktop/mobile application flows. Automated checks inspect every indexed module; focused manual review covers composition, authentication, persistence, asynchronous requests, and shared UI. Neither static reachability nor test coverage proves every possible deployment correct.
 
+## December 12, 2026 review
+
+- Consolidated the unreleased schema into one generated and reviewed baseline. Startup validates exact migration history and never resets or adopts an unknown database. Retaining selected records during an authorized development reset is an operator procedure, separate from normal initialization.
+- Separated the browser API request port, scope lifecycle and transport. Implicit component requests abort on disposal and reject late results; explicitly supplied Nuxt/query signals retain their own lifecycle owner. Provider-detail selection rejects superseded responses.
+- Moved panel layout into semantic Nuxt UI slot classes. Long form explanations use shared keyboard-accessible help controls; global tooltip sizing wraps text and long identifiers within narrow viewports while keeping labels and validation visible.
+- Fixed marker collection validation that incorrectly displayed an invalid index, and notification history loading when the sentinel remains visible after a page finishes.
+- Split documentation metadata from article bodies to stay within the existing client bundle budget. Articles are cached individually; full-text search uses cancellable batches. Added illustrated guides for each fixed authentication provider using synthetic inputs.
+- Added a declared Activity API group and a contract check for undeclared operation tags.
+
+The review does not certify external identity-provider registrations, production-duration behavior or client-specific infrastructure. Provider screenshots show the application configuration forms, not fabricated third-party consoles.
+
 ## Structure and dependency ownership
 
 The frontend now groups reusable presentation, composables, HTTP adapters, and pure request coordination under `app/shared`. Data sources and Alert Hooks own their components and collection access; Settings composes their tabs together with the Admin-only Activity log. Thin page entries mount feature views. No compatibility barrels remain for the moved modules.
