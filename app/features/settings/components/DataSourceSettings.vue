@@ -77,6 +77,7 @@ function menu(source: DataSource) {
 defineExpose({ create: () => edit() })
 
 useErrorToast(loadError, () => t('settings.couldNotLoadSettings'))
+const view = ref('list')
 </script>
 
 <template>
@@ -85,6 +86,10 @@ useErrorToast(loadError, () => t('settings.couldNotLoadSettings'))
       <CollectionSearch
         v-model="search"
         :label="t('settings.searchDataSources')"
+      />
+      <ViewToggle
+        v-model="view"
+        class="ms-auto"
       />
     </div>
     <USkeleton
@@ -101,68 +106,68 @@ useErrorToast(loadError, () => t('settings.couldNotLoadSettings'))
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
       :actions="[{ label: 'Add data source', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
     />
-    <ContentPanel v-else>
-      <UTable
-        :data="sources"
-        :columns="columns"
-      >
-        <template #name-cell="{ row }">
-          <TableRecord
-            :title="row.original.name"
-            :description="t('settings.influxdb') + ' ' + (row.original.queryLanguage === 'flux' ? 'Flux' : 'InfluxQL')"
-            clickable
-            @select="edit(row.original)"
+    <CollectionRecords
+      v-else
+      :view="view"
+      :data="sources"
+      :columns="columns"
+    >
+      <template #name-cell="{ row }">
+        <TableRecord
+          :title="row.original.name"
+          :description="t('settings.influxdb') + ' ' + (row.original.queryLanguage === 'flux' ? 'Flux' : 'InfluxQL')"
+          clickable
+          @select="edit(row.original)"
+        />
+      </template>
+      <template #connection-cell="{ row }">
+        <div class="min-w-field-sm text-xs text-muted">
+          <p>{{ row.original.url }}</p>
+          <p class="mt-space-xs text-dimmed">
+            {{ row.original.database }}
+          </p>
+        </div>
+      </template>
+      <template #actions-cell="{ row }">
+        <div class="flex flex-wrap items-center justify-end gap-space-sm">
+          <UBadge
+            v-if="connectionStatus[row.original.id]"
+            :label="connectionStatus[row.original.id]?.label"
+            :color="connectionStatus[row.original.id]?.ok ? 'success' : 'error'"
+            variant="soft"
+            class="max-w-field"
           />
-        </template>
-        <template #connection-cell="{ row }">
-          <div class="min-w-field-sm text-xs text-muted">
-            <p>{{ row.original.url }}</p>
-            <p class="mt-space-xs text-dimmed">
-              {{ row.original.database }}
-            </p>
-          </div>
-        </template>
-        <template #actions-cell="{ row }">
-          <div class="flex flex-wrap items-center justify-end gap-space-sm">
-            <UBadge
-              v-if="connectionStatus[row.original.id]"
-              :label="connectionStatus[row.original.id]?.label"
-              :color="connectionStatus[row.original.id]?.ok ? 'success' : 'error'"
-              variant="soft"
-              class="max-w-field"
+          <UTooltip :text="t('settings.testConnection')">
+            <UButton
+              size="sm"
+              icon="i-lucide-plug"
+              :aria-label="t('settings.testConnection')"
+              color="neutral"
+              variant="ghost"
+              :disabled="!!testing || busy"
+              :loading="testing === row.original.id"
+              @click="test(row.original)"
             />
-            <UTooltip :text="t('settings.testConnection')">
-              <UButton
-                size="sm"
-                icon="i-lucide-plug"
-                :aria-label="t('settings.testConnection')"
-                color="neutral"
-                variant="ghost"
-                :disabled="!!testing || busy"
-                :loading="testing === row.original.id"
-                @click="test(row.original)"
-              />
-            </UTooltip>
-            <UDropdownMenu
-              :items="menu(row.original)"
-              :content="{ align: 'end' }"
-            >
-              <UButton
-                size="sm"
-                icon="i-lucide-ellipsis-vertical"
-                :aria-label="t('settings.dataSourceActions')"
-                color="neutral"
-                variant="ghost"
-                :disabled="busy"
-              />
-            </UDropdownMenu>
-          </div>
-        </template>
-        <template #empty>
-          {{ t('settings.noDataSourcesMatchYourSearch') }}
-        </template>
-      </UTable>
-    </ContentPanel>
+          </UTooltip>
+          <UDropdownMenu
+            :items="menu(row.original)"
+            :content="{ align: 'end' }"
+          >
+            <UButton
+              size="sm"
+              icon="i-lucide-ellipsis-vertical"
+              :aria-label="t('settings.dataSourceActions')"
+              color="neutral"
+              variant="ghost"
+              :disabled="busy"
+            />
+          </UDropdownMenu>
+        </div>
+      </template>
+      <template #empty>
+        {{ t('settings.noDataSourcesMatchYourSearch') }}
+      </template>
+    </CollectionRecords>
     <ListPagination
       v-model:page="page"
       v-model:limit="limit"

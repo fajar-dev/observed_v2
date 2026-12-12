@@ -52,6 +52,8 @@ function menu(provider: AuthProviderSummary) {
     }
   ]
 }
+
+const view = ref('list')
 </script>
 
 <template>
@@ -61,54 +63,58 @@ function menu(provider: AuthProviderSummary) {
         v-model="search"
         :label="translate('Search providers')"
       />
+      <ViewToggle
+        v-model="view"
+        class="ms-auto"
+      />
     </div>
     <USkeleton
       v-if="status==='pending'&&!data.length"
       class="h-field-sm"
     />
-    <ContentPanel v-else-if="!loadError">
-      <UTable
-        :data="data"
-        :columns="columns"
-      >
-        <template #name-cell="{ row }">
-          <TableRecord
-            :title="row.original.name"
-            :description="row.original.callbackUrl"
-            clickable
-            @select="edit(row.original)"
+    <CollectionRecords
+      v-else-if="!loadError"
+      :view="view"
+      :data="data"
+      :columns="columns"
+    >
+      <template #name-cell="{ row }">
+        <TableRecord
+          :title="row.original.name"
+          :description="row.original.callbackUrl"
+          clickable
+          @select="edit(row.original)"
+        />
+      </template>
+      <template #status-cell="{ row }">
+        <UBadge
+          :label="row.original.enabled?translate('Enabled'):translate('Disabled')"
+          :color="row.original.enabled?'success':'neutral'"
+          variant="soft"
+        />
+      </template>
+      <template #signup-cell="{ row }">
+        {{ row.original.allowSignup?translate('Viewer accounts allowed'):translate('Linked accounts only') }}
+      </template>
+      <template #actions-cell="{ row }">
+        <UDropdownMenu
+          :items="menu(row.original)"
+          :content="{ align: 'end' }"
+        >
+          <UButton
+            :aria-label="translate('Provider actions')"
+            icon="i-lucide-ellipsis-vertical"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            :disabled="busy"
           />
-        </template>
-        <template #status-cell="{ row }">
-          <UBadge
-            :label="row.original.enabled?translate('Enabled'):translate('Disabled')"
-            :color="row.original.enabled?'success':'neutral'"
-            variant="soft"
-          />
-        </template>
-        <template #signup-cell="{ row }">
-          {{ row.original.allowSignup?translate('Viewer accounts allowed'):translate('Linked accounts only') }}
-        </template>
-        <template #actions-cell="{ row }">
-          <UDropdownMenu
-            :items="menu(row.original)"
-            :content="{ align: 'end' }"
-          >
-            <UButton
-              :aria-label="translate('Provider actions')"
-              icon="i-lucide-ellipsis-vertical"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              :disabled="busy"
-            />
-          </UDropdownMenu>
-        </template>
-        <template #empty>
-          {{ translate('No providers match your search') }}
-        </template>
-      </UTable>
-    </ContentPanel>
+        </UDropdownMenu>
+      </template>
+      <template #empty>
+        {{ translate('No providers match your search') }}
+      </template>
+    </CollectionRecords>
     <ListPagination
       v-model:page="page"
       v-model:limit="limit"

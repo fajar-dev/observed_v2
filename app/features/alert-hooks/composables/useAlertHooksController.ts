@@ -5,6 +5,7 @@ import type { AlertHook, AlertHookInput } from '#shared/domain/alert-hook'
 export function useAlertHooksController() {
   const { t } = useLocalization()
   const api = useApiRequest()
+  const type = ref<'all' | 'email' | 'telegram'>('all')
   const {
     data: hooks,
     error: loadError,
@@ -14,7 +15,9 @@ export function useAlertHooksController() {
     page,
     limit,
     total
-  } = useServerCollection<AlertHook>('alert-hooks')
+  } = useServerCollection<AlertHook>('alert-hooks', () => ({
+    type: type.value === 'all' ? undefined : type.value
+  }))
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
   const open = ref(false)
@@ -138,6 +141,7 @@ export function useAlertHooksController() {
 
   return {
     hooks,
+    type,
     loadError,
     status,
     busy,

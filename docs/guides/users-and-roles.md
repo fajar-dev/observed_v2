@@ -2,6 +2,10 @@
 
 Every signed-in user can see all dashboards, alert rules, and notification history. The account role determines which actions are available. There are no resource assignments, individual grants, or creator-only editing/deletion rules.
 
+## Browse records
+
+Use **List view** or **Grid view** beside Search users. Cards retain account roles, status, MFA status, last sign-in and account actions. Search and pagination remain server-side in both views.
+
 ## Role matrix
 
 | Action | Admin | Editor | Viewer |

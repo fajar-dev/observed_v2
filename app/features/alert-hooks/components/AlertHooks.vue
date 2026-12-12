@@ -6,6 +6,7 @@ const { t } = useLocalization()
 
 const {
   hooks,
+  type,
   loadError,
   status,
   busy,
@@ -54,6 +55,7 @@ const columns: TableColumn<AlertHook>[] = [
 ]
 defineExpose({ create: () => edit() })
 useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error.value : ''))
+const view = ref('list')
 </script>
 
 <template>
@@ -62,6 +64,16 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
       <CollectionSearch
         v-model="search"
         :label="t('alertHooks.searchAlertHooks')"
+      />
+      <USelect
+        v-model="type"
+        :items="[{ label: t('alertHooks.allHooks'), value: 'all' }, { label: 'Email', value: 'email' }, { label: 'Telegram', value: 'telegram' }]"
+        :aria-label="t('alertHooks.filterByType')"
+        size="sm"
+      />
+      <ViewToggle
+        v-model="view"
+        class="ms-auto"
       />
     </div>
     <USkeleton
@@ -75,64 +87,64 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
       :title="t('alertHooks.noAlertHooks')"
       role="region"
       :aria-label="t('alertHooks.noAlertHooks')"
-      :description="t('alertHooks.addAnAlertHookToSendAlertEmails')"
+      :description="search || type !== 'all' ? t('alertHooks.noAlertHooksMatchYourSearch') : t('alertHooks.addAnAlertHookToSendAlertEmails')"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
       size="sm"
-      :actions="[{ label: t('alertHooks.addHook'), icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
+      :actions="search || type !== 'all' ? [] : [{ label: t('alertHooks.addHook'), icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
     />
-    <ContentPanel v-else>
-      <UTable
-        :data="hooks"
-        :columns="columns"
-      >
-        <template #name-cell="{ row }">
-          <TableRecord
-            :title="row.original.name"
-            :description="row.original.type === 'email' ? 'Email' : 'Telegram'"
-          />
-        </template>
-        <template #connection-cell="{ row }">
-          <div class="min-w-field-sm text-xs text-muted">
-            <p>{{ row.original.type === 'email' ? 'Email' : 'Telegram' }}</p>
-            <p class="mt-space-xs break-words text-dimmed">
-              {{ row.original.type === 'email' ? row.original.recipients.join(', ') || t('alertHooks.needsRecipients') : row.original.chatIds.join(', ') }}
-            </p>
-          </div>
-        </template>
-        <template #actions-cell="{ row }">
-          <div class="flex items-center justify-end gap-space-sm">
-            <UTooltip :text="t('alertHooks.testConnection')">
-              <UButton
-                size="sm"
-                icon="i-lucide-plug"
-                :aria-label="t('alertHooks.testConnection')"
-                color="neutral"
-                variant="ghost"
-                :loading="testing === row.original.id"
-                :disabled="busy || !!testing"
-                @click="test(row.original)"
-              />
-            </UTooltip>
-            <UDropdownMenu
-              :items="menu(row.original)"
-              :content="{ align: 'end' }"
-            >
-              <UButton
-                size="sm"
-                icon="i-lucide-ellipsis-vertical"
-                :aria-label="t('alertHooks.alertHookActions')"
-                color="neutral"
-                variant="ghost"
-                :disabled="busy"
-              />
-            </UDropdownMenu>
-          </div>
-        </template>
-        <template #empty>
-          {{ t('alertHooks.noAlertHooksMatchYourSearch') }}
-        </template>
-      </UTable>
-    </ContentPanel>
+    <CollectionRecords
+      v-else
+      :view="view"
+      :data="hooks"
+      :columns="columns"
+    >
+      <template #name-cell="{ row }">
+        <TableRecord
+          :title="row.original.name"
+          :description="row.original.type === 'email' ? 'Email' : 'Telegram'"
+        />
+      </template>
+      <template #connection-cell="{ row }">
+        <div class="min-w-field-sm text-xs text-muted">
+          <p>{{ row.original.type === 'email' ? 'Email' : 'Telegram' }}</p>
+          <p class="mt-space-xs break-words text-dimmed">
+            {{ row.original.type === 'email' ? row.original.recipients.join(', ') || t('alertHooks.needsRecipients') : row.original.chatIds.join(', ') }}
+          </p>
+        </div>
+      </template>
+      <template #actions-cell="{ row }">
+        <div class="flex items-center justify-end gap-space-sm">
+          <UTooltip :text="t('alertHooks.testConnection')">
+            <UButton
+              size="sm"
+              icon="i-lucide-plug"
+              :aria-label="t('alertHooks.testConnection')"
+              color="neutral"
+              variant="ghost"
+              :loading="testing === row.original.id"
+              :disabled="busy || !!testing"
+              @click="test(row.original)"
+            />
+          </UTooltip>
+          <UDropdownMenu
+            :items="menu(row.original)"
+            :content="{ align: 'end' }"
+          >
+            <UButton
+              size="sm"
+              icon="i-lucide-ellipsis-vertical"
+              :aria-label="t('alertHooks.alertHookActions')"
+              color="neutral"
+              variant="ghost"
+              :disabled="busy"
+            />
+          </UDropdownMenu>
+        </div>
+      </template>
+      <template #empty>
+        {{ t('alertHooks.noAlertHooksMatchYourSearch') }}
+      </template>
+    </CollectionRecords>
     <ListPagination
       v-model:page="page"
       v-model:limit="limit"

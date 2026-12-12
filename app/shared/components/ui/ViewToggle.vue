@@ -6,7 +6,7 @@ const view = defineModel<string>({ required: true })
 
 <template>
   <UFieldGroup
-    :aria-label="t('common.dashboardDisplay')"
+    :aria-label="t('common.collectionDisplay')"
     role="group"
   >
     <UButton
