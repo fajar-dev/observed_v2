@@ -227,3 +227,6 @@ For the live protocol regression, start a compiled application against a disposa
 ## Shared ownership and help controls
 
 Request-scope unit regressions verify caller isolation, disposal and rejection of late results from transports that ignore abort. Browser help coverage checks focus access, long unbroken text, tooltip bounds at 320/390/1440 pixels and visible trigger sizing. The full fixture suite exercises collections, charts, maps, import, panels, authentication, layout, documentation and exports without live external services. Live suites remain opt-in with dedicated isolated databases. Authentication guide screenshots are verified through the public documentation renderer without account API access.
+
+
+Soft-delete regressions use `tests/integration/resource-lifecycle.test.ts` against an isolated `_test` database. They upgrade the previous baseline without dropping retained users/sources, verify active/deleted collection and Overview boundaries, stale dashboard revision rejection, versions/source-reference retention, concurrent transitions, paused alert restoration, skipped deleted evaluations and preserved notification/activity history. The synthetic browser lifecycle suite verifies both collections, restore/permanent confirmation, list/grid presentation and mobile bounds without a live InfluxDB or notification destination.

@@ -143,3 +143,19 @@ Alert Hooks are managed under **Settings → Alert Hooks**. Alert-rule settings 
 ## SHMS interpretation
 
 Use rules to track the sensor conditions and data-availability windows defined by your monitoring plan. Confirm the sensor identity, units, aggregation, and timestamps before enabling a rule. Firing and recovery describe this rule's condition; they are not independent assessments of structural safety. Missing data identifies an absence of readings in the query window, not its physical cause.
+
+## Deleted alert rules
+
+![Deleted alert-rules collection with demonstration data](../assets/screenshots/alert-rules-deleted.png)
+
+*Demonstration data only. Restore and permanent removal are available to Admins and Editors through the action menu.*
+
+Use the **Active / Deleted** filter to switch the server-paged collection. Active rules include both enabled and paused rules; Deleted is a separate lifecycle state. Search and list/grid views work in both collections.
+
+- **Move to Deleted** retains the rule configuration and its last stored evaluation history. It excludes the rule from scheduling, active counts and normal detail reads. Deleted rules cannot be edited, evaluated, paused/resumed or muted through the regular actions.
+- **Restore** returns the configuration to Active in **Paused** state. Previous evaluation runtime, pending duration, firing episode and delivery receipts are cleared. Review its condition and notification targets, then explicitly resume evaluation. A newly firing condition can create a new notification episode after resuming.
+- **Delete permanently** is offered only in Deleted. It removes the rule configuration irreversibly. Existing in-app notification and Activity Log history remains; the operation does not send a recovery message.
+
+Admins and Editors have these actions. Viewers can browse deleted metadata without changing it. Lifecycle commands use the same evaluation lock as edits and evaluations: if an evaluation is in progress, wait and retry the command. Once deletion succeeds, no subsequent evaluation starts for that rule. An evaluation already in progress may finish before deletion can acquire the lock.
+
+Deleted rules retain their data-source, folder and Alert Hook references. Restore and edit the rule, or permanently remove it, before deleting those dependencies. Neither form of deletion removes InfluxDB measurements or retracts already delivered Email/Telegram messages.

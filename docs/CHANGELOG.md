@@ -2,6 +2,15 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-12 (Dashboard and alert soft deletion)
+
+Tracking issue: [#52 — Add recoverable dashboard and alert deletion](https://github.com/fajar-dev/observed_v2/issues/52).
+
+- Move dashboard and alert removal to a Deleted collection with server-side lifecycle filtering, restoration and separately confirmed permanent deletion.
+- Preserve deleted dashboard versions and dependencies, reject normal reads/edits/evaluations, exclude deleted content from Overview and scheduling, and invalidate stale dashboard revisions.
+- Restore alerts paused with cleared evaluation runtime; retain notification and activity history after permanent deletion.
+- Add an incremental migration preserving existing records, lifecycle API contracts, localized actions, guides and isolated database/browser coverage.
+
 ## Unreleased — 2026-12-12 (Monitoring overview and mobile consistency)
 
 Tracking issue: [#50 — Improve monitoring overview and mobile UI consistency](https://github.com/fajar-dev/observed_v2/issues/50).

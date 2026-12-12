@@ -69,9 +69,11 @@ A folder is an organizational label. Moving a dashboard into a folder does not c
 | Open | Opens the saved dashboard |
 | Duplicate | Creates a separate dashboard configuration that can be edited independently |
 | Export JSON | Downloads configuration for reuse; does not export all historical readings |
-| Remove | Removes the dashboard after confirmation, subject to your access |
+| Move to Deleted | Hides the dashboard while retaining panels and versions |
+| Restore | Returns a deleted dashboard to the active library |
+| Delete permanently | Removes an already deleted dashboard and its saved versions |
 
-Available actions depend only on your role. Admins and Editors can remove any dashboard; Viewers cannot change dashboards. Removing a dashboard does not remove its source data or independently created alert rules.
+Available actions depend only on your role. Admins and Editors can remove any dashboard; Viewers cannot change dashboards. Moving or permanently deleting a dashboard does not remove its InfluxDB data or independently created alert rules.
 
 ## Pagination examples
 
@@ -83,3 +85,20 @@ Use Language beside Appearance to choose English or Bahasa Indonesia. English is
 ## Create and use a folder
 
 As an Admin, open **Dashboards → New folder**, enter a unique descriptive **Folder name**, then choose **Create folder**. Creating a folder does not move existing dashboards automatically. An Admin or Editor can open a dashboard, enter edit mode, choose its folder under **Dashboard settings → General**, and save the dashboard. Use **General** for no folder. The library folder filter only changes what you are browsing; it does not move dashboards.
+
+## Deleted dashboards
+
+![Deleted dashboards collection with demonstration data](../assets/screenshots/dashboards-deleted.png)
+
+*Demonstration data only. Restore and permanent removal are available to Admins and Editors through the action menu.*
+
+The **Active / Deleted** filter selects a server-paged list. Active is the default, including Overview, search and recently opened dashboard suggestions. Search, folders, sorting, pagination and list/grid presentation still apply to the selected list.
+
+1. In Active, open the dashboard action menu and choose **Move to Deleted**. Confirm the move. Dashboard Settings offers the same action.
+2. Choose **Deleted** to see removed dashboards. Their names do not open the dashboard editor or run panel queries.
+3. Choose **Restore** to return a dashboard to Active with its original panels, appearance, variables and saved version history.
+4. Choose **Delete permanently** only when the dashboard is already in Deleted. Confirm the irreversible action. Its configuration, saved versions and source-reference records are removed.
+
+Admins and Editors can move, restore and permanently delete dashboards. Viewers can browse the lists but cannot change their lifecycle. Restoring advances the revision, so an editor opened before deletion must reload rather than overwrite the restored configuration. Deleted dashboards cannot be read through the normal detail/version API, edited, duplicated or exported until restored.
+
+Deleted dashboards continue to reserve referenced folders and data sources so restoration remains valid. Restore and change the configuration, or permanently remove the dashboard, before removing those dependencies. Activity history remains available after permanent deletion. InfluxDB measurements are unaffected.

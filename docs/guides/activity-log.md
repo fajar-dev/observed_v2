@@ -1,6 +1,6 @@
 # Activity log
 
-Administrators use **Settings → Activity log** to review sign-ins and saved data changes. Editors and Viewers cannot read cross-account history. The log records only login outcomes and successful **create, update and delete** operations, rather than every request or page visit.
+Administrators use **Settings → Activity log** to review sign-ins and saved data changes. Editors and Viewers cannot read cross-account history. The log records only login outcomes and successful **create, update, delete, restore and permanent-delete** operations, rather than every request or page visit.
 
 ## Browse records
 
@@ -51,7 +51,7 @@ Names/emails/roles are historical actor snapshots. Renaming or deleting an accou
 
 Opening a page/dashboard, listing/searching records, queries and dashboard refresh, inspector reads, variable discovery, previews, connection tests, manual alert evaluation, downloads/exports, sign-out, session renewal, notification traffic and reading Activity log do not create entries. Unsaved typing, hovering and background scheduler work are also excluded.
 
-Earlier broad activity rows are retained in the database without deletion, but only login/create/update/delete records in the supported areas are shown. Historic failed change attempts are excluded. No migration fabricates before/after values for older entries.
+Earlier broad activity rows are retained in the database without deletion, but only login/create/update/delete/restore/permanent-delete records in the supported areas are shown. Historic failed change attempts are excluded. No migration fabricates before/after values for older entries.
 
 ## Privacy and reliability
 
@@ -62,3 +62,5 @@ Only successful request-scoped mutations are emitted. Field differences are coll
 Account names, emails and permitted changed settings are visible to Admins. Do not put secrets in display names or descriptions. For a support investigation, share only the necessary time, action, resource identifier and sanitized change details.
 
 See [Users and roles](users-and-roles.md), [Authentication](authentication.md) and [operational logging](../operations/logging.md). Operational file logs and alert evaluation history are separate facilities with their own purpose.
+
+Soft deletion records the saved `deletedAt` transition. Restoration and permanent deletion have distinct action labels. Historical actor snapshots and change records survive permanent dashboard or alert removal.
