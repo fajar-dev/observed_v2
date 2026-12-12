@@ -1,8 +1,8 @@
 type ApiFailure = {
   response?: { headers?: Pick<Headers, 'get'> }
   data?: {
-    data?: { message?: string }
-    statusMessage?: string
+    message?: string
+    error?: { message?: string } | null
   }
   statusCode?: number
   status?: number
@@ -17,8 +17,8 @@ export function apiErrorMessage(error: unknown): string {
   const failure = error as ApiFailure
 
   return (
-    failure.data?.data?.message
-    || failure.data?.statusMessage
+    failure.data?.error?.message
+    || failure.data?.message
     || failure.statusMessage
     || failure.message
     || 'The request could not be completed.'

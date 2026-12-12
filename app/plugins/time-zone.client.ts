@@ -1,3 +1,6 @@
+import type { PublicConfiguration } from '#shared/domain/application-config'
+import { unwrapApiResponse } from '#shared/transport/api-response'
+import type { ApiResponse } from '#shared/transport/api-response'
 import { configureTimeZone } from '~/shared/utils/date-time'
 
 export default defineNuxtPlugin(() => {
@@ -11,8 +14,9 @@ export default defineNuxtPlugin(() => {
         return
       }
 
-      loading ??= $fetch<{ timeZone: string }>('/api/auth/time-zone')
-        .then((settings) => {
+      loading ??= $fetch<ApiResponse<PublicConfiguration>>('/api/config')
+        .then((response) => {
+          const settings = unwrapApiResponse(response)
           configureTimeZone(settings.timeZone)
           initialized = true
         })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { activityActorEmail, activityAreas } from '#shared/domain/activity'
 import type { TableColumn } from '@nuxt/ui'
 import type { ActivityEntry, ActivityChange } from '#shared/domain/activity'
-import { activityAreas } from '#shared/domain/activity'
 import { formatDateTime } from '~/shared/utils/date-time'
 
 const { t } = useLocalization()
@@ -13,7 +13,7 @@ useErrorToast(error, () => t('activity.loadFailed'))
 const columns = computed<TableColumn<ActivityEntry>[]>(() => [
   {
     accessorKey: 'actor',
-    header: t('activity.user')
+    header: t('activity.actor')
   },
   {
     accessorKey: 'occurredAt',
@@ -153,7 +153,7 @@ const view = ref('list')
       <template #actor-cell="{ row }">
         <TableRecord
           :title="row.original.actor?.name ?? t('activity.anonymous')"
-          :description="row.original.actor?.email"
+          :description="activityActorEmail(row.original.actor)"
         />
       </template>
       <template #action-cell="{ row }">
@@ -208,14 +208,14 @@ const view = ref('list')
           </div>
           <div>
             <dt class="text-muted">
-              {{ t('activity.user') }}
+              {{ t('activity.actor') }}
             </dt><dd>
               {{ selected.actor?.name ?? t('activity.anonymous')
               }}<p
-                v-if="selected.actor"
+                v-if="activityActorEmail(selected.actor)"
                 class="mt-space-xs block text-xs text-muted"
               >
-                {{ selected.actor.email }}
+                {{ activityActorEmail(selected.actor) }}
               </p>
             </dd>
           </div>

@@ -1,7 +1,7 @@
 import { queryResultRequestSchema } from '#shared/domain/query'
 import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { getApplication } from '~~/server/bootstrap/application'
-import { requirePrincipal } from '~~/server/http/authentication'
+import { queryOwner } from '~~/server/http/authentication'
 import { resourceId } from '~~/server/http/request-validation'
 import { sendStoredQueryResult } from '~~/server/http/query-result-response'
 
@@ -18,7 +18,7 @@ export default defineApplicationHandler(async (event) => {
   return sendStoredQueryResult(
     event,
     getApplication().queryPresentation,
-    requirePrincipal(event).user.id,
+    queryOwner(event),
     resourceId(event),
     parsed.data
   )

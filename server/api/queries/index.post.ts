@@ -1,5 +1,5 @@
 import { getHeader } from 'h3'
-import { requirePrincipal } from '~~/server/http/authentication'
+import { queryOwner } from '~~/server/http/authentication'
 import { queryOverviewType, queryStreamType } from '#shared/transport/query-stream'
 import { sendQueryStream } from '~~/server/http/query-stream-response'
 import { sendQueryResponse } from '~~/server/http/query-response'
@@ -13,7 +13,7 @@ export default defineApplicationHandler(async (event) => {
   const service = getApplication().dataSources
 
   if (getHeader(event, 'accept')?.includes(queryOverviewType)) {
-    const owner = requirePrincipal(event).user.id
+    const owner = queryOwner(event)
 
     return sendQueryStream(
       event,

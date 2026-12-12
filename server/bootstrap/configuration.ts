@@ -1,13 +1,15 @@
 import { readApplicationUrl } from './application-url'
+import { isApiKeyCredential } from '~~/server/features/auth/domain/api-key'
 import { readQueryLimits } from './query-limits'
 import type { QueryLimits } from '#shared/config/query-limits'
-import { readTimeZone } from './time-zone'
+import { readPublicConfiguration } from './public-configuration'
 import { ApplicationError } from '~~/server/domain/application-error'
 
 export type ApplicationConfiguration = {
   publicUrl: string
   company: string
   databaseUrl: string
+  apiKey: string
   secretKey: string
   environment: NodeJS.ProcessEnv
   queryLimits: QueryLimits
@@ -16,6 +18,16 @@ export type ApplicationConfiguration = {
 export function readApplicationConfiguration(
   environment: NodeJS.ProcessEnv = process.env
 ): ApplicationConfiguration {
+  const apiKey = environment.APP_API_KEY || ''
+
+  if (apiKey && !isApiKeyCredential(apiKey)) {
+    throw new ApplicationError({
+      statusCode: 503,
+      statusMessage:
+        'Set APP_API_KEY to 32–256 URL-safe characters, or leave it empty to disable external API access'
+    })
+  }
+
   const databaseUrl = environment.DATABASE_URL
   const secretKey = environment.OBSERVE_SECRET_KEY || ''
 
@@ -46,10 +58,10 @@ export function readApplicationConfiguration(
 
   return {
     publicUrl: readApplicationUrl(environment),
-    company: environment.APP_COMPANY?.trim() || 'AMTI',
-    timeZone: readTimeZone(environment),
+    ...readPublicConfiguration(environment),
     queryLimits: readQueryLimits(environment),
     databaseUrl,
+    apiKey,
     secretKey,
     environment: { ...environment }
   }

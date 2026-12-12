@@ -182,7 +182,7 @@ export class AuthService {
     }
   }
 
-  async saveUser(input: UserInput, actorId: string, id?: string) {
+  async saveUser(input: UserInput, actorId: string | undefined, id?: string) {
     if (!id && !input.password) {
       throw new ApplicationError({
         statusCode: 422,
@@ -239,7 +239,7 @@ export class AuthService {
     return this.repository.updateNotificationPreferences(userId, input)
   }
 
-  deleteUser(id: string, actorId: string) {
+  deleteUser(id: string, actorId?: string) {
     return this.repository.deleteUser(id, actorId)
   }
 

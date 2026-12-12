@@ -2,11 +2,11 @@ import type { AuthUser, Role } from '#shared/domain/auth'
 import { canEdit } from '../../shared/domain/auth'
 import { ApplicationError } from '../domain/application-error'
 
-export function isPublicAuthRoute(path: string, method: string) {
+export function isPublicApiRoute(path: string, method: string) {
   return (
     (method === 'GET'
       && (path === 'auth/config'
-        || path === 'auth/time-zone'
+        || path === 'config'
         || path === 'auth/session'
         || /^auth\/sso\/(google|microsoft|oidc|saml)(\/(callback|metadata))?$/.test(path)))
       || (method === 'POST'
@@ -105,9 +105,29 @@ export function isAllowed(role: Role, path: string, method: string) {
   return /^(dashboards|dashboard-folders|dashboard-imports|alert-rules)(\/|$)/.test(path)
 }
 
+/** API keys have administrative resource access, without a personal browser identity. */
+export function isApiKeyAllowed(path: string, method: string) {
+  return (
+    ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'].includes(method)
+    && /^(config|overview|dashboards|dashboard-imports|dashboard-folders|alert-rules|data-sources|alert-hooks|auth-providers|users|activity-logs|notifications|variables|queries)(\/|$)/.test(
+      path
+    )
+    && isAllowed('admin', path, method)
+  )
+}
+
 /** Enforce the same role capabilities for every authenticated HTTP request. */
 export class HttpAccessPolicy {
-  assertRoute(user: AuthUser, path: string, method: string) {
+  assertApiKeyRoute(path: string, method: string) {
+    if (!isApiKeyAllowed(path, method)) {
+      throw new ApplicationError({
+        statusCode: 403,
+        statusMessage: 'API keys cannot access personal authentication endpoints'
+      })
+    }
+  }
+
+  assertRoute(user: Pick<AuthUser, 'role'>, path: string, method: string) {
     if (!isAllowed(user.role, path, method)) {
       throw new ApplicationError({
         statusCode: 403,

@@ -172,7 +172,7 @@ export class PostgresAccountRepository implements Pick<
     }
   }
 
-  async deleteUser(id: string, actorId: string) {
+  async deleteUser(id: string, actorId?: string) {
     await this.database.transaction(async (db) => {
       await db.execute(sql`select pg_advisory_xact_lock(hashtextextended('observe:users',0))`)
 

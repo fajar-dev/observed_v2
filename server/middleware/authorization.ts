@@ -1,8 +1,8 @@
 import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { getApplication } from '~~/server/bootstrap/application'
 import { accessToken } from '~~/server/http/authentication'
-import { handleCors } from 'h3'
-import { isPublicAuthRoute } from '~~/server/http/access-policy'
+import { getHeader, handleCors } from 'h3'
+import { isPublicApiRoute } from '~~/server/http/access-policy'
 
 export default defineApplicationHandler(async (event) => {
   const pathname = getRequestURL(event).pathname
@@ -29,7 +29,27 @@ export default defineApplicationHandler(async (event) => {
 
   const path = pathname.slice('/api/'.length).replace(/\/$/, '')
 
-  if (isPublicAuthRoute(path, method)) {
+  const apiKey = getHeader(event, 'x-api-key')
+
+  if (apiKey !== undefined) {
+    const services = getApplication()
+
+    try {
+      event.context.externalPrincipal = await services.apiKey.authenticate(apiKey)
+    } catch (error) {
+      if ((error as { statusCode?: number }).statusCode === 401) {
+        setResponseHeader(event, 'WWW-Authenticate', 'ApiKey realm="Observed"')
+      }
+
+      throw error
+    }
+
+    services.httpAccess.assertApiKeyRoute(path, method)
+
+    return
+  }
+
+  if (isPublicApiRoute(path, method)) {
     return
   }
 

@@ -1,10 +1,11 @@
+import { formatApiSuccess, formatApiFailure } from '../../server/http/response-formatter'
 import { defaultCollectionLimit } from '../../shared/domain/collection'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildSchemas } from './schemas'
 import { operations } from './operations'
-import { isAllowed, isPublicAuthRoute } from '../../server/http/access-policy'
+import { isAllowed, isPublicApiRoute, isApiKeyAllowed } from '../../server/http/access-policy'
 
 export const root = fileURLToPath(new URL('../../', import.meta.url))
 export const ref = (name: string) => ({ $ref: '#/components/schemas/' + name })
@@ -341,7 +342,10 @@ export const requestExamples: Record<
 
 const responseExamples: Record<string, unknown> = {
   'Health': { status: 'ok' },
-  'TimeZone': { timeZone: 'UTC' },
+  'PublicConfiguration': {
+    company: 'AMTI',
+    timeZone: 'UTC'
+  },
   'AuthConfiguration': {
     company: 'AMTI',
     setupRequired: false,
@@ -674,23 +678,16 @@ export function buildDocument() {
       )
       .replace('{id}', id)
     const isPublic =
-      entry.path === '/health' || isPublicAuthRoute(normalized, entry.method.toUpperCase())
+      entry.path === '/health' || isPublicApiRoute(normalized, entry.method.toUpperCase())
 
     if (isPublic !== Boolean(entry.public)) {
       throw new Error(`Incorrect public policy: ${entry.id}`)
     }
 
     const status =
-      entry.response === 'Empty'
-        ? '204'
-        : entry.response === 'Redirect'
-          ? '302'
-          : entry.response === 'SeeOther'
-            ? '303'
-            : '200'
+      entry.response === 'Redirect' ? '302' : entry.response === 'SeeOther' ? '303' : '200'
     const success: Record<string, unknown> = {
-      description:
-        status === '204' ? 'Removed successfully; no response body.' : 'Successful response.'
+      description: 'Successful response.'
     }
 
     if (
@@ -824,6 +821,56 @@ export function buildDocument() {
       }
     }
 
+    if (entry.response === 'Empty') {
+      success.content = {
+        'application/json': {
+          schema: { type: 'null' },
+          example: null
+        }
+      }
+    }
+
+    const json = (
+      success.content as
+      | Record<
+        string,
+        {
+          schema: unknown
+          example?: unknown
+          examples?: Record<string, { value: unknown }>
+        }
+      >
+      | undefined
+    )?.['application/json']
+
+    if (json) {
+      json.schema = {
+        type: 'object',
+        required: ['success', 'code', 'message', 'data'],
+        additionalProperties: false,
+        properties: {
+          success: {
+            type: 'boolean',
+            const: true
+          },
+          code: {
+            type: 'integer',
+            const: Number(status)
+          },
+          message: { type: 'string' },
+          data: json.schema
+        }
+      }
+
+      if ('example' in json) {
+        json.example = formatApiSuccess(json.example, Number(status))
+      }
+
+      for (const example of Object.values(json.examples || {})) {
+        example.value = formatApiSuccess(example.value, Number(status))
+      }
+    }
+
     const responses: Record<string, unknown> = { [status]: success }
     const codes = new Set([
       500,
@@ -840,18 +887,6 @@ export function buildDocument() {
 
     for (const code of [...codes].sort()) {
       responses[code] = { $ref: '#/components/responses/' + errors[code]![0] }
-    }
-
-    if (entry.path === '/health') {
-      responses['503'] = {
-        description: 'Database or schema initialization unavailable.',
-        content: {
-          'application/json': {
-            schema: ref('Health'),
-            example: { status: 'unavailable' }
-          }
-        }
-      }
     }
 
     const parameters = [
@@ -1132,9 +1167,12 @@ export function buildDocument() {
             isAllowed(role as 'admin' | 'editor' | 'viewer', normalized, entry.method.toUpperCase())
           ),
       'x-handler': route.file,
+      'x-api-key-access': !isPublic && isApiKeyAllowed(normalized, entry.method.toUpperCase()),
       ...(isPublic
         ? { security: entry.id === 'refreshSession' ? [{ RefreshCookie: [] }] : [] }
-        : {}),
+        : isApiKeyAllowed(normalized, entry.method.toUpperCase())
+          ? { security: [{ ExternalApiKey: [] }, { AccessBearer: [] }, { AccessCookie: [] }] }
+          : {}),
       ...(parameters.length ? { parameters } : {}),
       ...(entry.input
         ? {
@@ -1182,7 +1220,7 @@ export function buildDocument() {
         name: 'AMTI',
         url: 'https://amti.co.id/'
       },
-      description: `HTTP contract for the Observed Structural Health Monitoring System (SHMS): sensor dashboards, configured monitoring alerts, and account administration. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/Alert Hook configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nValidated request bodies use JSON except encoded SAML POST callbacks; maximum 2 MiB. Resource IDs are UUIDs except the four fixed authentication-provider keys. Resource tables use bounded items/pagination envelopes with q, page, limit, sort, and order. Dedicated select option endpoints return complete minimal arrays without pagination. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api return 204 without authentication. Access control still applies to actual requests. Session cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; SAML browser-binding cookies use SameSite=None and Secure; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver Email or Telegram notifications. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract.`
+      description: `HTTP contract for the Observed Structural Health Monitoring System (SHMS): sensor dashboards, configured monitoring alerts, and account administration. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; an optional server-only APP_API_KEY enables x-api-key authentication for administrative resource APIs after initial setup. API keys do not create a user/session and cannot access /api/auth personal or login endpoints. Their mutation actor is External System. Invalid key headers return 401 without falling back to cookies/Bearer; the configured key remains valid until changed/disabled and the application restarted. There is no refresh-token JSON field or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/Alert Hook configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nValidated request bodies use JSON except encoded SAML POST callbacks; maximum 2 MiB. Resource IDs are UUIDs except the four fixed authentication-provider keys. Resource tables use bounded items/pagination envelopes with q, page, limit, sort, and order. Dedicated select option endpoints return complete minimal arrays without pagination. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api return 204 without authentication. Access control still applies to actual requests. Session cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; SAML browser-binding cookies use SameSite=None and Secure; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver Email or Telegram notifications. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nAll JSON responses use success, code (HTTP status), message, and exactly one of data or error. Errors include sanitized call frames in error.stack and optional validation detail in error.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. Error stacks omit raw exception messages and causes; frames may vary across builds.`
     },
     servers: [
       {
@@ -1208,7 +1246,8 @@ export function buildDocument() {
         'Email/Telegram delivery settings, recipients, verification, and selectable hooks.',
       'Alert rules': 'Threshold and no-data conditions, previews and real evaluations.',
       'Notifications': 'Shared event history and realtime SSE replay for all signed-in users.',
-      'Health': 'Readiness and display time-zone configuration.'
+      'Configuration': 'Public company and display time-zone settings.',
+      'Health': 'Application and database readiness.'
     }).map(([name, description]) => ({
       name,
       description
@@ -1216,6 +1255,13 @@ export function buildDocument() {
     paths,
     components: {
       securitySchemes: {
+        ExternalApiKey: {
+          type: 'apiKey',
+          in: 'header',
+          name: 'x-api-key',
+          description:
+            'Server-only APP_API_KEY for administrative resource integrations after initial setup. Does not authenticate personal /api/auth endpoints. Activity mutations use External System. Swagger keeps authorization in memory only.'
+        },
         AccessBearer: {
           type: 'http',
           scheme: 'bearer',
@@ -1322,7 +1368,7 @@ export function buildDocument() {
                     'WWW-Authenticate': {
                       schema: { type: 'string' },
                       description:
-                        'Bearer challenge only for a missing/invalid access session. Invalid MFA proof returns 401 without this header; clients must not refresh or sign out on that business failure.'
+                        'API-key failures use an ApiKey challenge; missing/invalid browser access sessions use a Bearer challenge. Invalid MFA proof returns 401 without this header; clients must not refresh or sign out on that business failure.'
                     }
                   }
                 }
@@ -1330,11 +1376,11 @@ export function buildDocument() {
             content: {
               'application/json': {
                 schema: ref('ApiError'),
-                example: {
+                example: formatApiFailure({
                   statusCode: Number(code),
                   statusMessage: message,
                   ...(code === '422' ? { data: { message: 'dataSourceId · Invalid UUID' } } : {})
-                }
+                })
               }
             }
           }

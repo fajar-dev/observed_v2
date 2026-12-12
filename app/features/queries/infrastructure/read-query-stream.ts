@@ -1,3 +1,5 @@
+import { unwrapApiResponse } from '#shared/transport/api-response'
+import type { ApiResponse } from '#shared/transport/api-response'
 import type { QueryResponse } from '#shared/domain/query'
 import { streamedQueryRows } from '#shared/transport/query-rows'
 import type { QueryBlock } from '#shared/transport/query-rows'
@@ -152,7 +154,9 @@ export async function readQueryStream(
     signal?.throwIfAborted()
 
     if (format === 'json') {
-      const result = JSON.parse(await new Blob(json as BlobPart[]).text()) as QueryResponse
+      const result = unwrapApiResponse(
+        JSON.parse(await new Blob(json as BlobPart[]).text()) as ApiResponse<QueryResponse>
+      )
 
       if (
         !Array.isArray(result.rows)
