@@ -124,6 +124,9 @@ const view = ref('list')
     />
     <UEmpty
       v-else-if="error && !data.length"
+      variant="naked"
+      size="sm"
+      class="rounded-lg border border-muted bg-default py-space-lg shadow-card"
       :title="t('activity.loadFailed')"
     />
     <UEmpty

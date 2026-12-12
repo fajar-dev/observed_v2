@@ -134,13 +134,19 @@ useNotice(() =>
       />
       <UEmpty
         v-else-if="!draft.panels.length"
+        variant="naked"
+        size="sm"
+        class="rounded-lg border border-muted bg-default py-space-lg shadow-card"
         icon="i-lucide-panels-top-left"
         :title="kiosk ? t('dashboards.noPanels') : t('dashboards.addYourFirstPanel')"
         :description="t('dashboards.chooseADataSourceBuildAQueryAndSelectAVisualization')"
-        :actions="kiosk || !canWrite ? [] : [{ label: 'Add panel', disabled: !hasDataSources, icon: 'i-lucide-plus', onClick: () => editPanel() }]"
+        :actions="kiosk || !canWrite ? [] : [{ label: t('dashboards.addPanel'), disabled: !hasDataSources, icon: 'i-lucide-plus', size: 'sm', onClick: () => editPanel() }]"
       />
       <UEmpty
         v-else
+        variant="naked"
+        size="sm"
+        class="rounded-lg border border-muted bg-default py-space-lg shadow-card"
         icon="i-lucide-list-filter"
         :title="t('dashboards.chooseFilterValues')"
         :description="t('dashboards.resolveTheFiltersAboveToLoadYourPanels')"

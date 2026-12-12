@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DropdownMenuItem } from '@nuxt/ui'
+const { t } = useLocalization()
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(
@@ -16,21 +16,7 @@ const props = withDefaults(
     variant: 'soft'
   }
 )
-const { t, locale, setLocale } = useLocalization()
-const items = computed<DropdownMenuItem[]>(() => [
-  {
-    label: 'English',
-    type: 'checkbox',
-    checked: locale.value === 'en',
-    onSelect: () => setLocale('en')
-  },
-  {
-    label: 'Bahasa Indonesia',
-    type: 'checkbox',
-    checked: locale.value === 'id',
-    onSelect: () => setLocale('id')
-  }
-])
+const items = useLanguageMenuItems()
 </script>
 
 <template>

@@ -239,7 +239,10 @@ export default defineAppConfig({
     popover: { slots: { content: 'rounded-lg ring ring-muted shadow-popover' } },
     dropdownMenu: { slots: { content: 'rounded-lg ring ring-muted shadow-popover' } },
     empty: {
-      defaultVariants: { variant: 'soft' },
+      defaultVariants: {
+        variant: 'soft',
+        size: 'sm'
+      },
       slots: {
         root: 'rounded-xl p-space-xxl',
         title: 'font-heading text-heading font-semibold',

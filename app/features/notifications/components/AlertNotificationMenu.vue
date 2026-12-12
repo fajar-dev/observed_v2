@@ -61,7 +61,7 @@ watch(
         icon="i-lucide-bell"
         :aria-label="t('notifications.notifications')"
         color="neutral"
-        variant="ghost"
+        variant="soft"
         square
         @click="dismissIndicator"
       />

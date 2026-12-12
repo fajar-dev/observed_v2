@@ -83,34 +83,10 @@ const groups = computed(() => [
         collapsed
         tooltip
         size="sm"
-        variant="ghost"
+        variant="soft"
         class="lg:hidden"
       />
-      <UTooltip :text="t('common.documentation')">
-        <UButton
-          to="/docs"
-          external
-          target="_blank"
-          rel="noopener noreferrer"
-          icon="i-lucide-book-open"
-          :aria-label="t('common.documentation')"
-          size="sm"
-          color="neutral"
-          variant="ghost"
-          square
-          class="lg:hidden"
-        />
-      </UTooltip>
-      <AppearanceMenu
-        variant="ghost"
-        size="sm"
-        class="lg:hidden"
-      />
-      <LanguageMenu
-        variant="ghost"
-        size="sm"
-        class="lg:hidden"
-      />
+      <MobileUtilitiesMenu class="lg:hidden" />
       <AlertNotificationMenu />
       <div class="flex lg:hidden">
         <AccountMenu
