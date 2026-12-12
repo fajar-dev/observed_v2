@@ -1,1 +1,0 @@
-ALTER TABLE "observe"."auth_providers" DROP COLUMN "name";

@@ -6,7 +6,7 @@ import { authProviderIdSchema, authProviderNames } from '#shared/domain/auth-pro
 import { collectionPage } from '#shared/domain/collection'
 import type { ProviderRecord, AuthProviderRepository } from '../domain/auth-provider.ports'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
-import { authProviders, authIdentities } from '~~/server/platform/database/schema'
+import { authProviders } from '~~/server/platform/database/schema'
 import { ApplicationError } from '~~/server/domain/application-error'
 import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
 
@@ -104,17 +104,6 @@ export class PostgresAuthProviderRepository implements AuthProviderRepository {
           statusCode: 409,
           statusMessage: 'Provider settings changed. Reload before saving.'
         })
-      }
-
-      if (
-        previous
-        && !previous.settings_ciphertext
-        && ['google', 'microsoft'].includes(record.id)
-      ) {
-        await db
-          .update(authIdentities)
-          .set({ provider_scope: identityScope })
-          .where(eq(authIdentities.provider, record.id))
       }
 
       const values = {

@@ -29,7 +29,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 
 [schema.ts](../../server/platform/database/schema.ts) exports the typed Drizzle model, composed from [identity](../../server/platform/database/schema/identity.ts), [resources](../../server/platform/database/schema/resources.ts), and [notifications](../../server/platform/database/schema/notifications.ts). Edit these definitions for a new schema change and generate its SQL with Drizzle Kit. [drizzle.config.ts](../../drizzle.config.ts) scopes generation to `observe`; [migrations](../../server/platform/database/migrations) contain generated SQL, snapshots, and the Drizzle journal. There is no independent source or notification ACL.
 
-Fresh installations start from the generated `0000_shms_schema.sql` baseline followed by reviewed incremental migrations and use `observe.drizzle_migrations`. The active migration folder contains the baseline, supported incremental SQL, generated snapshots and the ordered journal. The activity-change migration adds a non-null JSONB array defaulting to empty; it does not delete old history or reconstruct missing differences. Historical SMTP, resource-permission, notification-read-state, and placeholder migrations are not replayed.
+Fresh installations use the generated `0000_shms_baseline.sql` and `observe.drizzle_migrations`. This unreleased baseline contains the current nineteen application tables, constraints, indexes, session/MFA capabilities, activity changes, and four disabled fixed authentication providers. There are no historical ALTER migrations in the active migration folder. Future schema changes must be generated and reviewed as new migrations after this baseline.
 
 ## Relationships and deletion
 
@@ -61,7 +61,7 @@ The runner reads generated migrations through Drizzle's migration reader, obtain
 
 Initialization does not adopt, rename, repair, or delete historical tables. An existing journal must be an exact ordered prefix of this release's migration history. Unknown, modified, duplicate, or out-of-order entries fail before any pending statement is applied. Empty/comment-only generated migrations are rejected before they can be recorded, including during development reloads. An unjournaled populated schema also fails rather than being silently reinterpreted.
 
-This release deliberately starts a new migration baseline. Existing installations require an explicit operator-reviewed transition before deployment: create a private verified backup, compare columns/constraints/indexes against a fresh installation, align schema metadata if needed, and deliberately adopt the new baseline journal. Do not point startup at an incompatible history and expect automatic conversion. The current local installation was reconciled separately with transactional row fingerprints; all application records were retained. Historical dumps and migration files are stored privately outside the repository.
+This unreleased baseline replaces the earlier development journal. Startup never resets data or guesses that an incompatible journal is equivalent. Adopting it on an existing development database requires an explicitly authorized operator procedure: make a private backup, compare the existing schema with a fresh baseline, deliberately reset the agreed content, verify protected rows, and adopt the new journal transactionally. Do not use that procedure as a routine production upgrade.
 
 ## Migration workflow
 
@@ -84,14 +84,12 @@ Dashboard versions retain up to 100 snapshots; evaluation history retains 50 ent
 
 Back up the database and its matching encryption key, storing them securely and separately. [Backup and recovery](../operations/backup-and-recovery.md) covers ownership restoration and credential verification.
 
-The session-lifetime migration removes `auth_sessions.expires_at`. Existing session records, refresh-token hashes, and revocations are retained. The new policy applies to every non-revoked session regardless of its previous age deadline. It does not alter account, dashboard, alert, connection, or notification data. Session validity is based on revocation and current account state rather than session age.
+The baseline has no absolute session-expiry column. Session validity is based on revocation and current account state rather than session age; refresh rotation and replay detection remain enforced.
 
 ## User activity history
 
-The generated `0002_activity_log.sql` adds `observe.activity_logs` and event-time, actor/time, and area/time indexes. It does not alter or remove existing records. Actor IDs are indexed but deliberately have no user foreign key: historical name/email/role snapshots survive account deletion. The response embeds the actor once. The application exposes no history edit/delete operation. Activity retention is not automatically capped; include this table in capacity planning and database backups. This is operational history, not cryptographically tamper-evident storage against a database owner.
+The baseline includes `observe.activity_logs` and event-time, actor/time, and area/time indexes. Actor IDs are indexed but deliberately have no user foreign key: historical name/email/role snapshots survive account deletion. The response embeds the actor once. The application exposes no history edit/delete operation. Activity retention is not automatically capped; include this table in capacity planning and database backups. This is operational history, not cryptographically tamper-evident storage against a database owner.
 
 ## Database-managed SSO
 
-The reviewed `0004_database_auth_providers.sql` migration adds fixed provider configuration and transient authentication state. It seeds Google, Microsoft, OIDC and SAML disabled, adds an initially empty namespace to retained identities and replaces provider-only identity uniqueness with provider/namespace uniqueness. The first built-in configuration save adopts existing unscoped bindings. New identity settings use a deterministic namespace, so replacement issuers cannot take over old accounts. No account, session, monitoring record or identity is deleted. Provider secrets/private keys and pending flows are encrypted; transient keys expire and are pruned on insertion. See [Authentication settings](../settings/authentication.md).
-
-The `0005_static_authentication_provider_names.sql` migration removes the editable provider-name column. Display names come from the shared fixed-provider catalog; credentials, revisions, namespaces, identities and sessions are retained.
+The baseline seeds four disabled fixed providers and creates the provider/namespace identity constraints, encrypted configuration storage and expiring authentication state. Provider display names come from the shared catalog and have no editable database column. Saving issuer/client identity settings selects a deterministic namespace; there is no legacy binding-adoption path. Secrets/private keys and pending flows stay encrypted; transient keys expire and are pruned on insertion. See [Authentication settings](../settings/authentication.md).

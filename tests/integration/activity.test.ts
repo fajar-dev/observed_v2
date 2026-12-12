@@ -1,5 +1,3 @@
-import { migrationFiles } from '~~/server/platform/database/migration-files'
-import { PostgresSchemaMigrator } from '~~/server/platform/database/schema-migrator'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -158,15 +156,9 @@ test('activity migration and history retain snapshots with SQL search, filters, 
   }
 })
 
-test('activity detail migration preserves existing history and fills only the empty change array', async () => {
+test('activity baseline defaults omitted changes and preserves history across restart', async () => {
   const pool = new pg.Pool({ connectionString: connection })
-  const history = migrationFiles()
-  const previous = new PostgresDatabase(
-    connection!,
-    undefined,
-    undefined,
-    new PostgresSchemaMigrator(history.slice(0, -1))
-  )
+  const previous = new PostgresDatabase(connection!)
   const upgraded = new PostgresDatabase(connection!)
   const eventId = randomUUID()
 

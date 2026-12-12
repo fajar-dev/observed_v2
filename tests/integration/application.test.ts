@@ -447,7 +447,7 @@ test('unknown migration history fails without changing application records', asy
   }
 })
 
-test('session lifetime migration preserves existing sessions and revocations without an age deadline', async () => {
+test('session baseline retains old sessions and revocations across restart without an age deadline', async () => {
   const pool = new pg.Pool({ connectionString: connection })
   const previous = new PostgresDatabase(
     connection!,
@@ -458,7 +458,7 @@ test('session lifetime migration preserves existing sessions and revocations wit
   const current = new PostgresDatabase(connection!)
   const userId = randomUUID()
   const activeId = randomUUID()
-  const expiredId = randomUUID()
+  const oldId = randomUUID()
   const revokedId = randomUUID()
 
   try {
@@ -469,11 +469,11 @@ test('session lifetime migration preserves existing sessions and revocations wit
       [userId]
     )
     await pool.query(
-      `INSERT INTO observe.auth_sessions(id,user_id,created_at,expires_at,revoked_at,user_agent)
-       VALUES($1,$4,now()-interval '29 days',now()+interval '1 day',null,'Active'),
-             ($2,$4,now()-interval '31 days',now()-interval '1 day',null,'Expired'),
-             ($3,$4,now(),now()+interval '30 days','2026-01-01T00:00:00Z','Revoked')`,
-      [activeId, expiredId, revokedId, userId]
+      `INSERT INTO observe.auth_sessions(id,user_id,created_at,revoked_at,user_agent)
+       VALUES($1,$4,now()-interval '29 days',null,'Active'),
+             ($2,$4,now()-interval '31 days',null,'Old'),
+             ($3,$4,now(),'2026-01-01T00:00:00Z','Revoked')`,
+      [activeId, oldId, revokedId, userId]
     )
     await pool.query(
       'INSERT INTO observe.auth_refresh_tokens(token_hash,session_id) VALUES(\'retained-token-hash\',$1)',
@@ -491,7 +491,7 @@ test('session lifetime migration preserves existing sessions and revocations wit
     const rows = (await pool.query('SELECT id,revoked_at FROM observe.auth_sessions')).rows
     assert.equal(rows.length, 3)
     assert.equal(rows.find(row => row.id === activeId).revoked_at, null)
-    assert.equal(rows.find(row => row.id === expiredId).revoked_at, null)
+    assert.equal(rows.find(row => row.id === oldId).revoked_at, null)
     assert.equal(
       rows.find(row => row.id === revokedId).revoked_at.toISOString(),
       '2026-01-01T00:00:00.000Z'
@@ -502,7 +502,7 @@ test('session lifetime migration preserves existing sessions and revocations wit
     )
     const sessions = createAuthenticationRepository(current)
     assert.equal((await sessions.sessionUser(userId, activeId))?.id, userId)
-    assert.equal((await sessions.sessionUser(userId, expiredId))?.id, userId)
+    assert.equal((await sessions.sessionUser(userId, oldId))?.id, userId)
     assert.equal(await sessions.sessionUser(userId, revokedId), undefined)
   } finally {
     await previous.close()
