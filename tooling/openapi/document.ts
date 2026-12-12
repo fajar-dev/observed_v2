@@ -1184,6 +1184,7 @@ export function buildDocument() {
       'Authentication settings': 'Administrator-managed fixed sign-in provider configuration.',
       'MFA': 'Optional authenticator enrollment, verification and recovery codes.',
       'Profile': 'Own account, session management and realtime toast preferences.',
+      'Activity': 'Administrator-visible sign-in and resource change history.',
       'Users': 'Administrator-managed local accounts and MFA status.',
       'Data sources': 'InfluxDB connection metadata and administrator configuration.',
       'Queries': 'InfluxDB queries and dashboard variable resolution.',

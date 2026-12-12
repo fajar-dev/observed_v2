@@ -62,9 +62,16 @@ export function checkOpenApi() {
 
   visit(document)
 
+  const declaredTags = new Set(document.tags.map(tag => tag.name))
+
   for (const entry of operations) {
     const operation = document.paths[entry.path]![entry.method] as {
       responses: Record<string, unknown>
+      tags: string[]
+    }
+
+    for (const tag of operation.tags) {
+      assert.ok(declaredTags.has(tag), 'Undeclared API tag: ' + tag)
     }
 
     if (!entry.public) {

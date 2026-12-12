@@ -1,4 +1,5 @@
 import { fulfillApi } from './support/api-fixture.mjs'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -62,7 +63,14 @@ test('Swagger serves the full local contract without initializing the applicatio
       assert.match(spec.headers()['content-type'], /application\/yaml/)
       const yaml = await spec.text()
       assert.match(yaml, /openapi: ['"]?3\.1\.0/)
-      assert.equal([...yaml.matchAll(/\boperationId:/g)].length, 67)
+      assert.equal(
+        [...yaml.matchAll(/\boperationId:/g)].length,
+        [
+          ...readFileSync(new URL('../../swagger.yml', import.meta.url), 'utf8').matchAll(
+            /\boperationId:/g
+          )
+        ].length
+      )
       assert.doesNotMatch(
         yaml,
         /users\/\{id\}\/permissions|UserPermissions|activity-logs\/events|ActivityInteractionInput|\bcreatedBy:|notifications\/read|NotificationReadInput|\breadAt:|\bunread:/
@@ -99,7 +107,11 @@ test('Swagger serves the full local contract without initializing the applicatio
         1
       )
       assert.match(await page.title(), /API reference.*Observed/)
-      assert.equal(await page.locator('.opblock-tag').count(), 15)
+      const declaredTags = yaml.split('\ntags:')[1]?.split('\npaths:')[0] || ''
+      assert.equal(
+        await page.locator('.opblock-tag').count(),
+        [...declaredTags.matchAll(/\n {2}- name:/g)].length
+      )
       assert.equal(await page.locator('.errors-wrapper').count(), 0)
       assert.equal(
         await page
