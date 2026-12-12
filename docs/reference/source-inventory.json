@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 492,
+  "runtimeModules": 499,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -129,7 +129,7 @@
     },
     {
       "path": "app/features/alerts/composables/useAlertRules.ts",
-      "lines": 303,
+      "lines": 344,
       "reachable": true
     },
     {
@@ -144,7 +144,7 @@
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 319,
+      "lines": 340,
       "reachable": true
     },
     {
@@ -349,7 +349,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardLibrary.ts",
-      "lines": 197,
+      "lines": 232,
       "reachable": true
     },
     {
@@ -399,12 +399,12 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardEditorView.vue",
-      "lines": 196,
+      "lines": 197,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 273,
+      "lines": 282,
       "reachable": true
     },
     {
@@ -1144,7 +1144,7 @@
     },
     {
       "path": "app/shared/components/ui/ConfirmDeleteDialog.vue",
-      "lines": 85,
+      "lines": 105,
       "reachable": true
     },
     {
@@ -1180,6 +1180,11 @@
     {
       "path": "app/shared/components/ui/LanguageMenu.vue",
       "lines": 38,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/ui/LifecycleFilter.vue",
+      "lines": 23,
       "reachable": true
     },
     {
@@ -1393,8 +1398,18 @@
       "reachable": true
     },
     {
-      "path": "server/api/alert-rules/index.get.ts",
+      "path": "server/api/alert-rules/[id]/permanent.delete.ts",
       "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/alert-rules/[id]/restore.post.ts",
+      "lines": 5,
+      "reachable": true
+    },
+    {
+      "path": "server/api/alert-rules/index.get.ts",
+      "lines": 10,
       "reachable": true
     },
     {
@@ -1588,8 +1603,18 @@
       "reachable": true
     },
     {
+      "path": "server/api/dashboards/[id]/permanent.delete.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
       "path": "server/api/dashboards/[id]/restore-import.post.ts",
       "lines": 11,
+      "reachable": true
+    },
+    {
+      "path": "server/api/dashboards/[id]/restore.post.ts",
+      "lines": 7,
       "reachable": true
     },
     {
@@ -1729,7 +1754,7 @@
     },
     {
       "path": "server/bootstrap/resources.ts",
-      "lines": 34,
+      "lines": 43,
       "reachable": true
     },
     {
@@ -1758,6 +1783,11 @@
       "reachable": true
     },
     {
+      "path": "server/domain/resource-lifecycle.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
       "path": "server/domain/resource-repository.ts",
       "lines": 25,
       "reachable": true
@@ -1774,12 +1804,12 @@
     },
     {
       "path": "server/features/activity/domain/activity-mutations.ts",
-      "lines": 196,
+      "lines": 203,
       "reachable": true
     },
     {
       "path": "server/features/activity/domain/activity-policy.ts",
-      "lines": 85,
+      "lines": 90,
       "reachable": true
     },
     {
@@ -1789,12 +1819,12 @@
     },
     {
       "path": "server/features/activity/infrastructure/activity-capture.ts",
-      "lines": 36,
+      "lines": 42,
       "reachable": true
     },
     {
       "path": "server/features/activity/infrastructure/activity.repository.ts",
-      "lines": 99,
+      "lines": 101,
       "reachable": true
     },
     {
@@ -1829,7 +1859,7 @@
     },
     {
       "path": "server/features/alerts/application/alert.service.ts",
-      "lines": 274,
+      "lines": 289,
       "reachable": true
     },
     {
@@ -1854,7 +1884,7 @@
     },
     {
       "path": "server/features/alerts/infrastructure/alert.repository.ts",
-      "lines": 78,
+      "lines": 88,
       "reachable": true
     },
     {
@@ -1979,7 +2009,7 @@
     },
     {
       "path": "server/features/catalog/application/catalog.service.ts",
-      "lines": 24,
+      "lines": 32,
       "reachable": true
     },
     {
@@ -1989,12 +2019,12 @@
     },
     {
       "path": "server/features/catalog/infrastructure/catalog-definition.ts",
-      "lines": 231,
+      "lines": 241,
       "reachable": true
     },
     {
       "path": "server/features/catalog/infrastructure/catalog.repository.ts",
-      "lines": 166,
+      "lines": 168,
       "reachable": true
     },
     {
@@ -2004,7 +2034,7 @@
     },
     {
       "path": "server/features/dashboards/application/dashboard.service.ts",
-      "lines": 214,
+      "lines": 225,
       "reachable": true
     },
     {
@@ -2019,7 +2049,7 @@
     },
     {
       "path": "server/features/dashboards/infrastructure/dashboard.repository.ts",
-      "lines": 72,
+      "lines": 78,
       "reachable": true
     },
     {
@@ -2198,23 +2228,38 @@
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/0001_resource_soft_delete.sql",
+      "lines": 1,
+      "reachable": null
+    },
+    {
       "path": "server/platform/database/migrations/meta/0000_snapshot.json",
       "lines": 1602,
       "reachable": null
     },
     {
-      "path": "server/platform/database/migrations/meta/_journal.json",
-      "lines": 12,
+      "path": "server/platform/database/migrations/meta/0001_snapshot.json",
+      "lines": 1614,
       "reachable": null
     },
     {
+      "path": "server/platform/database/migrations/meta/_journal.json",
+      "lines": 19,
+      "reachable": null
+    },
+    {
+      "path": "server/platform/database/repositories/resource-lifecycle.ts",
+      "lines": 108,
+      "reachable": true
+    },
+    {
       "path": "server/platform/database/repositories/resource-store.ts",
-      "lines": 278,
+      "lines": 307,
       "reachable": true
     },
     {
       "path": "server/platform/database/resource-mapping.ts",
-      "lines": 177,
+      "lines": 181,
       "reachable": true
     },
     {
@@ -2254,7 +2299,7 @@
     },
     {
       "path": "server/platform/database/schema/resources.ts",
-      "lines": 148,
+      "lines": 156,
       "reachable": true
     },
     {
@@ -2329,7 +2374,7 @@
     },
     {
       "path": "shared/domain/activity.ts",
-      "lines": 66,
+      "lines": 73,
       "reachable": true
     },
     {
@@ -2354,12 +2399,12 @@
     },
     {
       "path": "shared/domain/catalog.ts",
-      "lines": 80,
+      "lines": 81,
       "reachable": true
     },
     {
       "path": "shared/domain/collection.ts",
-      "lines": 54,
+      "lines": 55,
       "reachable": true
     },
     {

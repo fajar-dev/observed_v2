@@ -10,6 +10,7 @@ export type ResourceMapping = {
   fields: Record<string, Field>
   payload?: string
   runtime?: readonly string[]
+  deletedAt?: typeof tables.dashboards.deleted_at | typeof tables.alertRules.deleted_at
 }
 type ResourceMappingFor<K extends Resource> = Omit<
   ResourceMapping,
@@ -57,6 +58,7 @@ export const resourceMappings: { [K in Resource]: ResourceMappingFor<K> } = {
   },
   dashboards: {
     table: tables.dashboards,
+    deletedAt: tables.dashboards.deleted_at,
     fields: {
       name: { column: 'name' },
       description: {
@@ -84,6 +86,7 @@ export const resourceMappings: { [K in Resource]: ResourceMappingFor<K> } = {
   },
   alertRules: {
     table: tables.alertRules,
+    deletedAt: tables.alertRules.deleted_at,
     fields: {
       name: { column: 'name' },
       dataSourceId: { column: 'data_source_id' },
@@ -157,6 +160,7 @@ export function encodeResource(mapping: ResourceMapping, value: object) {
     'id',
     'updatedAt',
     'createdAt',
+    'deletedAt',
     ...Object.keys(mapping.fields),
     ...(mapping.runtime ?? [])
   ])

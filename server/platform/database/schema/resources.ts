@@ -69,6 +69,10 @@ export const dashboards = observe.table(
     ...metadata(),
     name: text().notNull(),
     description: text().notNull().default(''),
+    deleted_at: timestamp({
+      withTimezone: true,
+      mode: 'date'
+    }),
     folder_name: text().references(() => dashboardFolders.name, {
       onUpdate: 'cascade',
       onDelete: 'restrict'
@@ -123,6 +127,10 @@ export const alertRules = observe.table(
     email_hook_id: uuid().references(() => alertHooks.id, { onDelete: 'restrict' }),
     telegram_hook_id: uuid().references(() => alertHooks.id, { onDelete: 'restrict' }),
     enabled: boolean().notNull(),
+    deleted_at: timestamp({
+      withTimezone: true,
+      mode: 'date'
+    }),
     next_evaluation_at: instant('next_evaluation_at'),
     evaluation_interval: integer().notNull(),
     configuration: jsonb().$type<Record<string, unknown>>().notNull(),

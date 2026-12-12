@@ -40,17 +40,22 @@ export function describeActivity(pathname: string, method: string) {
       || (parts.length === 2
         && uuid.safeParse(parts[1]).success
         && ['PUT', 'DELETE'].includes(method))
-      || (uuid.safeParse(parts[1]).success
+      || (['dashboards', 'alert-rules'].includes(root)
+        && uuid.safeParse(parts[1]).success
         && parts.length === 3
-        && method === 'POST'
-        && ((root === 'dashboards' && parts[2] === 'restore-import')
-          || (root === 'alert-rules' && ['pause', 'mute'].includes(parts[2]!))))
-        || (root === 'dashboards'
-          && parts.length === 5
-          && parts[2] === 'versions'
-          && uuid.safeParse(parts[3]).success
-          && parts[4] === 'restore'
-          && method === 'POST'))
+        && ((method === 'POST' && parts[2] === 'restore')
+          || (method === 'DELETE' && parts[2] === 'permanent')))
+        || (uuid.safeParse(parts[1]).success
+          && parts.length === 3
+          && method === 'POST'
+          && ((root === 'dashboards' && parts[2] === 'restore-import')
+            || (root === 'alert-rules' && ['pause', 'mute'].includes(parts[2]!))))
+          || (root === 'dashboards'
+            && parts.length === 5
+            && parts[2] === 'versions'
+            && uuid.safeParse(parts[3]).success
+            && parts[4] === 'restore'
+            && method === 'POST'))
   const account =
     root === 'auth'
     && ((method === 'PUT'

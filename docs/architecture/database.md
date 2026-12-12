@@ -93,3 +93,9 @@ The baseline includes `observe.activity_logs` and event-time, actor/time, and ar
 ## Database-managed SSO
 
 The baseline seeds four disabled fixed providers and creates the provider/namespace identity constraints, encrypted configuration storage and expiring authentication state. Provider display names come from the shared catalog and have no editable database column. Saving issuer/client identity settings selects a deterministic namespace; there is no legacy binding-adoption path. Secrets/private keys and pending flows stay encrypted; transient keys expire and are pruned on insertion. See [Authentication settings](../settings/authentication.md).
+
+## Dashboard and alert lifecycle
+
+Migration `0001_resource_soft_delete` adds nullable `deleted_at` columns without resetting existing data. Null means Active; a timestamp means Deleted. Metadata collections support `lifecycle=active|deleted` (default Active), and deleted rows are excluded from normal resource reads, updates, dashboard revisions, Overview and scheduled alert candidates.
+
+The injected `ResourceLifecycle` port is implemented by a transaction-based adapter. Row locks serialize transitions; permanent deletion requires a deleted row and returns 409 for active rows. Dashboard deletion/restoration advances revision to invalidate stale editors. Alert lifecycle commands additionally share the alert evaluation advisory lock, and restoration pauses the rule and clears evaluation runtime. Schema foreign keys retain dependencies while soft deleted; dashboard versions and source joins cascade only at permanent deletion. Notification payloads and Activity Log rows have independent historical lifetimes.

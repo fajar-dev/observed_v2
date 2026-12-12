@@ -94,7 +94,9 @@ Alert summaries omit query text, variables, and evaluation history. Their `dataS
 | `GET /api/dashboards/:id/versions/:versionId` | View dashboard | One selected version snapshot, scoped to its parent | [handler](../../server/api/dashboards/[id]/versions/[versionId].get.ts) |
 | `GET /health` | Public | Database/migration readiness; 200 ok or 503 unavailable | [handler](../../server/routes/health.get.ts) |
 | `POST /api/alert-rules/:id/evaluate` | Edit alert | Real evaluation; enabled/unmuted rules may notify; no body | [handler](../../server/api/alert-rules/[id]/evaluate.post.ts) |
-| `DELETE /api/alert-rules/:id` | Delete alert | Delete under the evaluation lock | [handler](../../server/api/alert-rules/[id].delete.ts) |
+| `DELETE /api/alert-rules/:id` | Delete alert | Move an active rule to Deleted under the evaluation lock | [handler](../../server/api/alert-rules/[id].delete.ts) |
+| `POST /api/alert-rules/:id/restore` | Admin, Editor | Restore a deleted rule paused with cleared runtime | [handler](../../server/api/alert-rules/[id]/restore.post.ts) |
+| `DELETE /api/alert-rules/:id/permanent` | Admin, Editor | Permanently delete an already deleted rule, retaining historical notifications | [handler](../../server/api/alert-rules/[id]/permanent.delete.ts) |
 | `GET /api/alert-rules/:id` | View alert | One AlertRule | [handler](../../server/api/alert-rules/[id].get.ts) |
 | `PUT /api/alert-rules/:id` | Edit alert | alertRuleSchema; update and reset active state when the condition changes | [handler](../../server/api/alert-rules/[id].put.ts) |
 | `GET /api/alert-rules` | Signed-in | Paged AlertRuleSummary records | [handler](../../server/api/alert-rules/index.get.ts) |
@@ -134,7 +136,9 @@ Alert summaries omit query text, variables, and evaluation history. Their `dataS
 | `POST /api/dashboards/:id/diagnostics` | View dashboard | Diagnose saved queries/variables; no body | [handler](../../server/api/dashboards/[id]/diagnostics.post.ts) |
 | `POST /api/dashboards/:id/restore-import` | Edit dashboard | {dataSourceId: UUID or null, restorePanelOptions?: boolean}; repair an imported dashboard | [handler](../../server/api/dashboards/[id]/restore-import.post.ts) |
 | `GET /api/dashboards/:id/versions` | View dashboard | Paged version summaries; fetch one selected snapshot separately | [handler](../../server/api/dashboards/[id]/versions.get.ts) |
-| `DELETE /api/dashboards/:id` | Delete dashboard | Delete dashboard and associated relations | [handler](../../server/api/dashboards/[id].delete.ts) |
+| `DELETE /api/dashboards/:id` | Delete dashboard | Move an active dashboard to Deleted; retain configuration and versions | [handler](../../server/api/dashboards/[id].delete.ts) |
+| `POST /api/dashboards/:id/restore` | Admin, Editor | Restore a deleted dashboard and advance revision | [handler](../../server/api/dashboards/[id]/restore.post.ts) |
+| `DELETE /api/dashboards/:id/permanent` | Admin, Editor | Permanently delete an already deleted dashboard and its versions | [handler](../../server/api/dashboards/[id]/permanent.delete.ts) |
 | `GET /api/dashboards/:id` | View dashboard | One Dashboard | [handler](../../server/api/dashboards/[id].get.ts) |
 | `PUT /api/dashboards/:id` | Edit dashboard | dashboardSchema with current revision; update and save previous version | [handler](../../server/api/dashboards/[id].put.ts) |
 | `GET /api/dashboards` | Signed-in | Paged DashboardSummary records | [handler](../../server/api/dashboards/index.get.ts) |

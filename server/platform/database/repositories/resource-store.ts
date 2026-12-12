@@ -1,7 +1,9 @@
 import type { ActivityMutationSink } from '~~/server/features/activity/domain/activity-mutations'
 import type { ActivityEntry } from '#shared/domain/activity'
 import { randomUUID } from 'node:crypto'
-import { desc, eq, or, sql } from 'drizzle-orm'
+import {
+  and, desc, eq, isNull, or, sql
+} from 'drizzle-orm'
 import { dashboardSourceIds } from '#shared/utils/dashboard-source-mapping'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { Resource, ResourceValues } from '~~/server/domain/resources'
@@ -47,6 +49,7 @@ export class PostgresResourceStore implements ResourceStore {
         await db
           .select()
           .from(mapping.table)
+          .where(mapping.deletedAt ? isNull(mapping.deletedAt) : undefined)
           .orderBy(desc(mapping.table.updated_at), mapping.table.id)
       ).map(row => decodeResource<ResourceValues[K]>(mapping, row))
     )
@@ -56,7 +59,13 @@ export class PostgresResourceStore implements ResourceStore {
     const mapping: ResourceMapping = resourceMappings[resource]
 
     return this.database.read(async (db) => {
-      const [row] = await db.select().from(mapping.table).where(eq(mapping.table.id, id)).limit(1)
+      const [row] = await db
+        .select()
+        .from(mapping.table)
+        .where(
+          and(eq(mapping.table.id, id), mapping.deletedAt ? isNull(mapping.deletedAt) : undefined)
+        )
+        .limit(1)
 
       return row ? decodeResource<ResourceValues[K]>(mapping, row) : undefined
     })
@@ -83,7 +92,18 @@ export class PostgresResourceStore implements ResourceStore {
     const area = this.activityArea(resource)
     const previous =
       this.activity?.active && area && !create
-        ? (await db.select().from(mapping.table).where(eq(mapping.table.id, id)).for('update'))[0]
+        ? (
+            await db
+              .select()
+              .from(mapping.table)
+              .where(
+                and(
+                  eq(mapping.table.id, id),
+                  mapping.deletedAt ? isNull(mapping.deletedAt) : undefined
+                )
+              )
+              .for('update')
+          )[0]
         : undefined
     const record = { ...value } as Record<string, unknown>
 
@@ -131,7 +151,9 @@ export class PostgresResourceStore implements ResourceStore {
             ...values,
             updated_at: sql`now()`
           })
-          .where(eq(mapping.table.id, id))
+          .where(
+            and(eq(mapping.table.id, id), mapping.deletedAt ? isNull(mapping.deletedAt) : undefined)
+          )
           .returning()
 
     if (!rows[0]) {
@@ -181,7 +203,9 @@ export class PostgresResourceStore implements ResourceStore {
       const [row] = await db
         .select()
         .from(mapping.table)
-        .where(eq(mapping.table.id, id))
+        .where(
+          and(eq(mapping.table.id, id), mapping.deletedAt ? isNull(mapping.deletedAt) : undefined)
+        )
         .for('update')
 
       if (!row) {
@@ -204,7 +228,12 @@ export class PostgresResourceStore implements ResourceStore {
   async delete(resource: Resource, id: string) {
     const mapping: ResourceMapping = resourceMappings[resource]
     await this.database.transaction(async (db) => {
-      const [row] = await db.delete(mapping.table).where(eq(mapping.table.id, id)).returning()
+      const [row] = await db
+        .delete(mapping.table)
+        .where(
+          and(eq(mapping.table.id, id), mapping.deletedAt ? isNull(mapping.deletedAt) : undefined)
+        )
+        .returning()
 
       if (!row) {
         throw missing()

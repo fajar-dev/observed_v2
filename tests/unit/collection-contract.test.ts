@@ -3,6 +3,7 @@ import { collectionPage, collectionQuerySchema } from '~~/shared/domain/collecti
 
 test('collection parameters are bounded, typed, trimmed and reject malformed pagination', () => {
   expect(collectionQuerySchema.parse({})).toMatchObject({
+    lifecycle: 'active',
     q: '',
     page: 1,
     limit: 10,
@@ -31,6 +32,8 @@ test('collection parameters are bounded, typed, trimmed and reject malformed pag
     { sort: 'query' },
     { order: 'random' },
     { unknown: true },
+    { lifecycle: 'all' },
+    { lifecycle: ['active', 'deleted'] },
     { ids: 'invalid' }
   ]) {
     expect(collectionQuerySchema.safeParse(value).success).toBe(false)

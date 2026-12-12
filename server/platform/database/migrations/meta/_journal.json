@@ -8,6 +8,13 @@
       "when": 1797053958522,
       "tag": "0000_shms_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797065944890,
+      "tag": "0001_resource_soft_delete",
+      "breakpoints": true
     }
   ]
 }

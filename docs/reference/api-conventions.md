@@ -120,3 +120,11 @@ A source-query call has no dashboard write side effect. Inspector/CSV reads do n
 7. Test invalid input, direct role requests, minimal response fields, secret exclusion, concurrency and compatibility.
 
 The generated YAML, handwritten endpoint catalog and runtime handlers must agree. Do not manually patch a generated schema to make a check pass while leaving the runtime input different.
+
+## Deleted dashboards and alert rules
+
+`GET /api/dashboards` and `GET /api/alert-rules` accept `lifecycle=active|deleted`, defaulting to `active`, alongside their existing paging/search filters. Summary items include nullable ISO `deletedAt`. Other collections reject `lifecycle=deleted`.
+
+For either resource, `DELETE /api/{resource}/{id}` moves an active item to Deleted. `POST /api/{resource}/{id}/restore` restores only a deleted item. `DELETE /api/{resource}/{id}/permanent` permanently removes only a deleted item. Successful commands return 204. Wrong lifecycle returns 409 and missing IDs return 404. Admins and Editors may mutate; Viewers may list but cannot mutate. The normal detail, update, dashboard-version and alert-evaluation paths treat deleted items as unavailable (404).
+
+Deleted resources retain their existing dependency references. Restored dashboards advance revision; restored alert rules are paused with cleared evaluation runtime. Permanent deletion retains historical activity and notification records. These commands never delete InfluxDB measurements.

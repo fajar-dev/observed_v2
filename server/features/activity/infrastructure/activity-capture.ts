@@ -15,7 +15,13 @@ export class ActivityCapture implements ActivityMutationSink {
     return !!this.scope.getStore()
   }
 
-  record(area: ActivityEntry['area'], resourceId: string, before: unknown, after: unknown) {
+  record(
+    area: ActivityEntry['area'],
+    resourceId: string,
+    before: unknown,
+    after: unknown,
+    action?: ActivityMutation['action']
+  ) {
     const entries = this.scope.getStore()
 
     if (!entries) {
@@ -28,7 +34,7 @@ export class ActivityCapture implements ActivityMutationSink {
       entries.push({
         area,
         resourceId,
-        action: before == null ? 'create' : after == null ? 'delete' : 'update',
+        action: action ?? (before == null ? 'create' : after == null ? 'delete' : 'update'),
         changes
       })
     }

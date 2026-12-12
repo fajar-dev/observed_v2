@@ -1,3 +1,4 @@
+import type { ResourceLifecycle } from '~~/server/domain/resource-lifecycle'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -206,7 +207,7 @@ test('preview performs no metric queries, diagnostics resolve mapped sources, an
     create: async (_resource: string, input: unknown) => {
       saved = input
     }
-  } as unknown as ResourceStore & DashboardPersistence
+  } as unknown as ResourceStore & DashboardPersistence & ResourceLifecycle
   const service = new DashboardService(
     repository,
     sources,

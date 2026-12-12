@@ -546,6 +546,7 @@ paths:
                 dataSources: 1
                 recent:
                   - &item3
+                    deletedAt: null
                     id: 11111111-1111-4111-8111-111111111111
                     name: Structure A sensor monitoring
                     description: "Synthetic SHMS dashboard; replace the source UUID, sensor filters, and measurement schema before importing."
@@ -2921,6 +2922,15 @@ paths:
               - asc
               - desc
             default: desc
+        - name: lifecycle
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - active
+              - deleted
+            default: active
         - name: folder
           in: query
           required: false
@@ -3116,7 +3126,7 @@ paths:
         - Dashboards
       operationId: deleteDashboard
       summary: Remove a dashboard
-      description: "**Access:** Administrator or Editor.\n\nReturns 204 with no body. Cleans up dependent dashboard relations."
+      description: "**Access:** Administrator or Editor.\n\nMoves an active dashboard to Deleted and returns 204. Preserves panels, versions, and source references. Repeated deletion returns 409. Deleted dashboards are excluded from normal reads and Overview."
       x-access: Administrator or Editor.
       x-roles:
         - admin
@@ -3133,6 +3143,68 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  "/api/dashboards/{id}/restore":
+    post:
+      tags:
+        - Dashboards
+      operationId: restoreDeletedDashboard
+      summary: Restore a deleted dashboard
+      description: "**Access:** Administrator or Editor.\n\nRestores a deleted dashboard with its panels and versions. Advances revision to reject stale saves. Requires Deleted state; otherwise 409."
+      x-access: Administrator or Editor.
+      x-roles:
+        - admin
+        - editor
+      x-handler: "server/api/dashboards/[id]/restore.post.ts"
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "204":
+          description: Removed successfully; no response body.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  "/api/dashboards/{id}/permanent":
+    delete:
+      tags:
+        - Dashboards
+      operationId: deleteDashboardPermanently
+      summary: Permanently delete a dashboard
+      description: "**Access:** Administrator or Editor.\n\nRequires Deleted state. Removes the dashboard, saved versions and source references. Activity history remains. Active items return 409."
+      x-access: Administrator or Editor.
+      x-roles:
+        - admin
+        - editor
+      x-handler: "server/api/dashboards/[id]/permanent.delete.ts"
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "204":
+          description: Removed successfully; no response body.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/InvalidInput"
         "500":
@@ -3493,6 +3565,15 @@ paths:
               - asc
               - desc
             default: desc
+        - name: lifecycle
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - active
+              - deleted
+            default: active
         - name: state
           in: query
           required: false
@@ -3523,7 +3604,8 @@ paths:
                 $ref: "#/components/schemas/AlertRulePage"
               example:
                 items:
-                  - name: Sensor-02 displacement above configured limit
+                  - deletedAt: null
+                    name: Sensor-02 displacement above configured limit
                     summary: Review displacement readings and timestamps for sensor-02 on Structure A.
                     severity: warning
                     enabled: true
@@ -3772,12 +3854,74 @@ paths:
         - Alert rules
       operationId: deleteAlertRule
       summary: Remove an alert rule
-      description: "**Access:** Administrator or Editor.\n\nRemoves the rule under its evaluation lock and returns 204. An ongoing evaluation can cause 409."
+      description: "**Access:** Administrator or Editor.\n\nMoves the rule to Deleted under its evaluation lock and returns 204. Deleted rules cannot be read, edited or evaluated and are excluded from scheduling and Overview. An ongoing evaluation or already deleted rule returns 409."
       x-access: Administrator or Editor.
       x-roles:
         - admin
         - editor
       x-handler: "server/api/alert-rules/[id].delete.ts"
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "204":
+          description: Removed successfully; no response body.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  "/api/alert-rules/{id}/restore":
+    post:
+      tags:
+        - Alert rules
+      operationId: restoreDeletedAlertRule
+      summary: Restore a deleted alert rule
+      description: "**Access:** Administrator or Editor.\n\nRestores the rule paused, clears evaluation runtime and preserves configuration. Review and explicitly resume evaluation. Requires Deleted state and evaluation lock; otherwise 409."
+      x-access: Administrator or Editor.
+      x-roles:
+        - admin
+        - editor
+      x-handler: "server/api/alert-rules/[id]/restore.post.ts"
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "204":
+          description: Removed successfully; no response body.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  "/api/alert-rules/{id}/permanent":
+    delete:
+      tags:
+        - Alert rules
+      operationId: deleteAlertRulePermanently
+      summary: Permanently delete an alert rule
+      description: "**Access:** Administrator or Editor.\n\nRequires Deleted state and evaluation lock. Permanently removes the rule; notification and activity history remain. Active items return 409."
+      x-access: Administrator or Editor.
+      x-roles:
+        - admin
+        - editor
+      x-handler: "server/api/alert-rules/[id]/permanent.delete.ts"
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -7957,6 +8101,8 @@ components:
             - create
             - update
             - delete
+            - restore
+            - deletePermanently
         changes:
           default: []
           type: array
@@ -8088,6 +8234,12 @@ components:
     DashboardSummary:
       type: object
       properties:
+        deletedAt:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            - type: "null"
         id:
           type: string
           format: uuid
@@ -8107,6 +8259,7 @@ components:
           format: date-time
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
       required:
+        - deletedAt
         - id
         - name
         - description
@@ -8235,6 +8388,12 @@ components:
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
         evaluation:
           $ref: "#/components/schemas/AlertEvaluation"
+        deletedAt:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            - type: "null"
         dataSource:
           type: object
           properties:
@@ -8256,6 +8415,7 @@ components:
         - interval
         - id
         - updatedAt
+        - deletedAt
         - dataSource
     DashboardVersionSummary:
       type: object

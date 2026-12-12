@@ -1,5 +1,5 @@
 import {
-  and, asc, eq, lte, sql
+  and, isNull, asc, eq, lte, sql
 } from 'drizzle-orm'
 import { alertRules, alertNotifications } from '~~/server/platform/database/schema'
 import { randomUUID } from 'node:crypto'
@@ -23,7 +23,11 @@ export class PostgresAlertRepository implements AlertPersistence {
     notification?: AlertNotificationInput
   ) {
     await this.database.transaction(async (client) => {
-      const rows = await client.select().from(alertRules).where(eq(alertRules.id, id)).for('update')
+      const rows = await client
+        .select()
+        .from(alertRules)
+        .where(and(eq(alertRules.id, id), isNull(alertRules.deleted_at)))
+        .for('update')
 
       if (!rows[0]) {
         throw new ApplicationError({
@@ -63,7 +67,13 @@ export class PostgresAlertRepository implements AlertPersistence {
       db
         .select()
         .from(alertRules)
-        .where(and(eq(alertRules.enabled, true), lte(alertRules.next_evaluation_at, now)))
+        .where(
+          and(
+            isNull(alertRules.deleted_at),
+            eq(alertRules.enabled, true),
+            lte(alertRules.next_evaluation_at, now)
+          )
+        )
         .orderBy(asc(alertRules.next_evaluation_at), asc(alertRules.id))
     )
 

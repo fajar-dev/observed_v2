@@ -1,3 +1,4 @@
+import type { ResourceLifecycle } from '~~/server/domain/resource-lifecycle'
 import type { ApplicationLogger } from '~~/server/domain/logging'
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import { ApplicationError } from '~~/server/domain/application-error'
@@ -16,7 +17,7 @@ import { deliverAlertNotifications } from './alert-delivery'
 
 export class AlertService {
   constructor(
-    private readonly repository: ResourceStore<'alertRules'> & AlertPersistence,
+    private readonly repository: ResourceStore<'alertRules'> & AlertPersistence & ResourceLifecycle,
     private readonly dataSources: DataSourceAccess,
     private readonly hooks: AlertDeliveryAccess,
     private readonly clock: Clock,
@@ -95,9 +96,11 @@ export class AlertService {
 
   async evaluateAlert(id: string, scheduled = false) {
     const result = await this.repository.withLock('alert:' + id, async () => {
-      const rule = await this.repository.get('alertRules', id)
+      const rule = scheduled
+        ? await this.repository.find('alertRules', id)
+        : await this.repository.get('alertRules', id)
 
-      if (scheduled && !this.isDue(rule)) {
+      if (!rule || (scheduled && !this.isDue(rule))) {
         return undefined
       }
 
@@ -238,9 +241,21 @@ export class AlertService {
     )
   }
 
-  async deleteAlert(id: string) {
+  deleteAlert(id: string) {
+    return this.changeLifecycle(id, 'trash')
+  }
+
+  restore(id: string) {
+    return this.changeLifecycle(id, 'restore')
+  }
+
+  deletePermanently(id: string) {
+    return this.changeLifecycle(id, 'deletePermanently')
+  }
+
+  private async changeLifecycle(id: string, action: keyof ResourceLifecycle) {
     const removed = await this.repository.withLock('alert:' + id, async () => {
-      await this.repository.delete('alertRules', id)
+      await this.repository[action]('alertRules', id)
 
       return true
     })

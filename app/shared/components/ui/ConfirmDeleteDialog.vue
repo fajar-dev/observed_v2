@@ -5,15 +5,29 @@ const props = withDefaults(
   defineProps<{
     label: string
     resource?: 'item' | 'panel' | 'dashboard' | 'alert rule' | 'data source' | 'Alert Hook' | 'user'
+    mode?: 'remove' | 'trash' | 'permanent'
     loading?: boolean
     error?: string
   }>(),
-  { resource: 'item' }
+  {
+    resource: 'item',
+    mode: 'remove'
+  }
 )
 const open = defineModel<boolean>('open', { required: true })
 defineEmits<{ confirm: [] }>()
-const title = computed(() => t('common.removeResource', { value1: translate(props.resource) }))
-const question = computed(() => t('common.removeResource', { value1: props.label }))
+const title = computed(() =>
+  props.mode === 'permanent'
+    ? t('common.deletePermanently')
+    : props.mode === 'trash'
+      ? t('common.moveToDeleted')
+      : t('common.removeResource', { value1: translate(props.resource) })
+)
+const question = computed(() =>
+  props.mode === 'remove'
+    ? t('common.removeResource', { value1: props.label })
+    : title.value + ': ' + props.label
+)
 const dialogUi = {
   content: (defaults: string) => [
     defaults
@@ -60,6 +74,12 @@ useErrorToast(
             {{ label }}
           </p>
         </div>
+        <p
+          v-if="mode !== 'remove'"
+          class="text-xs leading-relaxed text-muted"
+        >
+          {{ mode === 'permanent' ? t('common.permanentDeleteHint') : t('common.softDeleteHint') }}
+        </p>
         <div class="grid grid-cols-pair gap-space-md">
           <UButton
             size="md"
@@ -73,7 +93,7 @@ useErrorToast(
           <UButton
             size="md"
             block
-            :label="t('common.remove')"
+            :label="mode === 'permanent' ? t('common.deletePermanently') : mode === 'trash' ? t('common.moveToDeleted') : t('common.remove')"
             color="error"
             :loading="loading"
             @click="$emit('confirm')"

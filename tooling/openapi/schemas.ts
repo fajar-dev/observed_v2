@@ -342,6 +342,7 @@ const schemas = {
 }
 
 const dashboardSummary = z.object({
+  deletedAt: instant.nullable(),
   id: uuid,
   name: z.string(),
   description: z.string(),
@@ -368,6 +369,7 @@ const alertSummary = schemas.AlertRule.omit({
   notificationFiring: true,
   evaluationHistory: true
 }).extend({
+  deletedAt: instant.nullable(),
   dataSource: z.object({
     id: uuid,
     name: z.string()

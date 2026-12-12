@@ -8,7 +8,7 @@ import type { AlertHook, AlertHookOption } from './alert-hook'
 export type DashboardSummary = Pick<
   Dashboard,
   'id' | 'name' | 'description' | 'folder' | 'updatedAt' | 'revision'
->
+> & { deletedAt: string | null }
 export type AlertRuleSummary = Pick<
   AlertRule,
   | 'id'
@@ -28,6 +28,7 @@ export type AlertRuleSummary = Pick<
   | 'delivery'
   | 'evaluation'
 > & {
+  deletedAt: string | null
   dataSource: {
     id: string
     name: string

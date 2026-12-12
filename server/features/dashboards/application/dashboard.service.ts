@@ -1,3 +1,4 @@
+import type { ResourceLifecycle } from '~~/server/domain/resource-lifecycle'
 import { ApplicationError } from '~~/server/domain/application-error'
 import { mapDashboardSources, dashboardSourceIssues } from '#shared/utils/dashboard-source-mapping'
 import { panelOptionsSchema } from '#shared/domain/panel'
@@ -20,7 +21,8 @@ export class DashboardService {
     private readonly repository: ResourceStore<
       'dashboards' | 'dashboardFolders' | 'dashboardVersions'
     >
-    & DashboardPersistence,
+    & DashboardPersistence
+    & ResourceLifecycle,
     private readonly dataSources: DataSourceAccess,
     private readonly importer: DashboardImporter,
     private readonly variableResolver: DashboardVariableResolver,
@@ -177,10 +179,19 @@ export class DashboardService {
   }
 
   delete(id: string) {
-    return this.repository.delete('dashboards', id)
+    return this.repository.trash('dashboards', id)
+  }
+
+  restore(id: string) {
+    return this.repository.restore('dashboards', id)
+  }
+
+  deletePermanently(id: string) {
+    return this.repository.deletePermanently('dashboards', id)
   }
 
   async version(dashboardId: string, versionId: string) {
+    await this.get(dashboardId)
     const version = await this.repository.get('dashboardVersions', versionId)
 
     if (version.dashboardId !== dashboardId) {

@@ -11,7 +11,11 @@ const collections = new Set([
 ])
 
 export function fixturePage(path, records, params) {
-  let items = records
+  let items = ['dashboards', 'alert-rules'].includes(path)
+    ? records.filter(item =>
+        params.get('lifecycle') === 'deleted' ? !!item.deletedAt : !item.deletedAt
+      )
+    : records
   const q = (params.get('q') || '').trim().toLowerCase()
 
   if (q) {
@@ -74,6 +78,7 @@ export function fixturePage(path, records, params) {
     if (path === 'dashboards') {
       return {
         id: item.id,
+        deletedAt: item.deletedAt ?? null,
         name: item.name,
         description: item.description || '',
         folder: item.folder || '',

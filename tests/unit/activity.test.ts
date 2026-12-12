@@ -179,3 +179,22 @@ test('activity policy excludes non-mutating traffic for every method and keeps a
     expect(describeActivity('/api/' + root + '/' + id, 'GET')).toBeUndefined()
   }
 })
+
+test('dashboard and alert lifecycle commands retain content roles and enter activity capture', () => {
+  const id = '10b5db67-8448-4e9d-9f2b-83354317aaf0'
+
+  for (const root of ['dashboards', 'alert-rules']) {
+    for (const [suffix, method] of [
+      ['restore', 'POST'],
+      ['permanent', 'DELETE']
+    ]) {
+      const path = root + '/' + id + '/' + suffix
+      expect(isAllowed('admin', path, method)).toBe(true)
+      expect(isAllowed('editor', path, method)).toBe(true)
+      expect(isAllowed('viewer', path, method)).toBe(false)
+      expect(describeActivity('/api/' + path, method)?.area).toBe(
+        root === 'dashboards' ? 'dashboard' : 'alert'
+      )
+    }
+  }
+})

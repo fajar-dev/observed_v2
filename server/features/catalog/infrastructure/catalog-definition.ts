@@ -1,4 +1,6 @@
-import { eq, isNull, sql, type SQL } from 'drizzle-orm'
+import {
+  eq, isNull, isNotNull, sql, type SQL
+} from 'drizzle-orm'
 import type { PgTable, SelectedFields } from 'drizzle-orm/pg-core'
 import type { CollectionQuery } from '#shared/domain/collection'
 import type { Catalog, AlertRuleSummary } from '#shared/domain/catalog'
@@ -20,6 +22,7 @@ export const dashboardFields = {
   description: dashboards.description,
   folder: sql<string>`coalesce(${dashboards.folder_name}, '')`,
   revision: dashboards.revision,
+  deletedAt: dashboards.deleted_at,
   updatedAt: dashboards.updated_at
 }
 /** Whitelist presentation fields instead of spreading persisted JSON into public responses. */
@@ -79,6 +82,9 @@ export function catalogDefinition(
         created: sql`${dashboards.created_at}`,
         text: [sql`${dashboards.name}`, sql`${dashboards.description}`],
         conditions: [
+          query.lifecycle === 'deleted'
+            ? isNotNull(dashboards.deleted_at)
+            : isNull(dashboards.deleted_at),
           query.folder === undefined
             ? undefined
             : query.folder === ''
@@ -91,6 +97,7 @@ export function catalogDefinition(
         table: alertRules,
         fields: {
           id: alertRules.id,
+          deletedAt: alertRules.deleted_at,
           updatedAt: alertRules.updated_at,
           name: alertRules.name,
           enabled: alertRules.enabled,
@@ -108,6 +115,9 @@ export function catalogDefinition(
         created: sql`${alertRules.created_at}`,
         text: [sql`${alertRules.name}`, sql`${alertRules.configuration}->>'summary'`],
         conditions: [
+          query.lifecycle === 'deleted'
+            ? isNotNull(alertRules.deleted_at)
+            : isNull(alertRules.deleted_at),
           query.state ? eq(alertState, query.state) : undefined,
           query.enabled ? eq(alertRules.enabled, query.enabled === 'true') : undefined
         ]
