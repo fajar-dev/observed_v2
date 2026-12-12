@@ -1,5 +1,5 @@
 import type { MfaChallenge } from '#shared/domain/mfa'
-import type { AuthUser, AuthConfiguration } from '#shared/domain/auth'
+import type { AuthUser } from '#shared/domain/auth'
 import { canEdit } from '#shared/domain/auth'
 
 export function useAuthentication() {
@@ -176,8 +176,6 @@ export function useAuthentication() {
     }
   }
 
-  const configuration = () => apiRequest<AuthConfiguration>('auth/config')
-
   return {
     user,
     initialized,
@@ -189,7 +187,6 @@ export function useAuthentication() {
     verifyMfa,
     setup,
     signOut,
-    refreshAccount,
-    configuration
+    refreshAccount
   }
 }

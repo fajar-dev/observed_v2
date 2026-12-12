@@ -19,6 +19,7 @@ const {
 const open = ref(false)
 const scrollArea = useTemplateRef('scrollArea')
 const sentinel = useTemplateRef('sentinel')
+const sentinelVisible = ref(false)
 watch(open, (value) => {
   if (value) {
     dismissIndicator()
@@ -28,11 +29,18 @@ watch(open, (value) => {
 useIntersectionObserver(
   sentinel,
   ([entry]) => {
-    if (entry?.isIntersecting && open.value && !historyError.value) {
+    sentinelVisible.value = !!entry?.isIntersecting
+  },
+  { root: scrollArea }
+)
+watch(
+  [sentinelVisible, open, loadingMore, nextBefore, historyError],
+  ([visible, opened, pending, cursor, failure]) => {
+    if (visible && opened && !pending && cursor && !failure) {
       void loadMore()
     }
   },
-  { root: scrollArea }
+  { flush: 'post' }
 )
 </script>
 

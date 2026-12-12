@@ -7,7 +7,11 @@ export function useOverview() {
   const { ids } = useRecentDashboards()
   const { data, error, status, refresh } = useAsyncData(
     computed(() => 'observe:overview:' + user.value?.id + ':' + ids.value.join(',')),
-    () => api<OverviewSummary>('overview', { query: { recent: ids.value.join(',') } }),
+    (_app, { signal }) =>
+      api<OverviewSummary>('overview', {
+        query: { recent: ids.value.join(',') },
+        signal
+      }),
     { server: false }
   )
   const name = computed(() => user.value?.name.trim().split(/\s+/)[0])

@@ -14,7 +14,9 @@ export function useMfa() {
     data: status,
     error: loadError,
     refresh
-  } = useAsyncData('auth-mfa', () => api<MfaStatus>('auth/mfa'), { server: false })
+  } = useAsyncData('auth-mfa', (_app, { signal }) => api<MfaStatus>('auth/mfa', { signal }), {
+    server: false
+  })
   const { busy, error, perform } = useAsyncAction()
   const open = ref(false)
   const action = ref<'setup' | 'disable' | 'regenerate'>('setup')

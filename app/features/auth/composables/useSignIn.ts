@@ -9,7 +9,7 @@ export function useSignIn() {
     data: configuration,
     error: loadError,
     refresh: refreshConfiguration
-  } = useAsyncData('auth-config', auth.configuration, { server: false })
+  } = useAuthConfiguration()
   const { busy, error, perform } = useAsyncAction()
   const form = reactive<SignInFormState>({
     email: '',
@@ -33,7 +33,7 @@ export function useSignIn() {
           })
         } catch (failure) {
           if ((failure as { statusCode?: number }).statusCode === 409) {
-            configuration.value = await auth.configuration()
+            await refreshConfiguration()
             form.password = ''
           }
 

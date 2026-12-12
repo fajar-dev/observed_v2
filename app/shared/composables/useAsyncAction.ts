@@ -1,9 +1,13 @@
 export function useAsyncAction() {
   const busy = ref(false)
   const error = ref('')
+  let active = true
+  onScopeDispose(() => {
+    active = false
+  })
 
   async function perform<T>(action: () => Promise<T>) {
-    if (busy.value) {
+    if (!active || busy.value) {
       return undefined
     }
 
@@ -13,9 +17,13 @@ export function useAsyncAction() {
     try {
       return await action()
     } catch (failure) {
-      error.value = apiErrorMessage(failure)
+      if (active) {
+        error.value = apiErrorMessage(failure)
+      }
     } finally {
-      busy.value = false
+      if (active) {
+        busy.value = false
+      }
     }
   }
 
