@@ -53,6 +53,7 @@ export type Catalog = keyof CatalogItems
 export type OverviewSummary = {
   dashboards: number
   activeRules: number
+  firingRules: number
   alertHooks: number
   dataSources: number
   recent: DashboardSummary[]

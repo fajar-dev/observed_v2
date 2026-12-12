@@ -405,6 +405,7 @@ const collectionSchemas = {
   Overview: z.object({
     dashboards: z.number().int().nonnegative(),
     activeRules: z.number().int().nonnegative(),
+    firingRules: z.number().int().nonnegative(),
     alertHooks: z.number().int().nonnegative(),
     dataSources: z.number().int().nonnegative(),
     recent: z.array(dashboardSummary).max(4)

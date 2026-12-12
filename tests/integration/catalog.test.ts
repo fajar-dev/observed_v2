@@ -271,6 +271,18 @@ test('SQL collections search and page complete results, project summaries, scope
         dataSources: 1
       }
     )
+    assert.equal(
+      overview.firingRules,
+      0,
+      'Paused firing rules do not count as active firing alerts'
+    )
+    await database.read(db =>
+      db
+        .update(alertRules)
+        .set({ runtime: { evaluation: { state: 'firing' } } })
+        .where(eq(alertRules.enabled, true))
+    )
+    assert.equal((await repository.overview()).firingRules, 1)
     assert.equal(overview.recent.length, 4)
     const visited = await repository.overview([
       dashboardId,
