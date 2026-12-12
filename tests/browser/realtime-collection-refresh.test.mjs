@@ -21,7 +21,7 @@ test(
         const url = new URL(route.request().url())
         const path = url.pathname.slice('/api/'.length)
 
-        if (path === 'auth/time-zone') {
+        if (path === 'config') {
           return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 

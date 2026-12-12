@@ -82,7 +82,7 @@ test(
 
       const text = await response.text()
 
-      return text ? JSON.parse(text) : undefined
+      return text ? JSON.parse(text).data : undefined
     }
 
     try {

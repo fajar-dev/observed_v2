@@ -67,7 +67,7 @@ test(
         })
         assert.equal(response.status(), status, path + ': ' + (await response.text()))
 
-        return response.json()
+        return (await response.json()).data
       }
 
       const session = await api(context, 'auth/setup', 'POST', {
@@ -285,7 +285,7 @@ test(
           password
         }
       })
-      const challenge = await begin.json()
+      const challenge = (await begin.json()).data
       assert.equal(challenge.mfaRequired, true)
       assert.equal('accessToken' in challenge, false)
       assert.equal(begin.headers()['set-cookie'], undefined)

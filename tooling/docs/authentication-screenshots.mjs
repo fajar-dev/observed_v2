@@ -107,7 +107,7 @@ try {
       })
     }
 
-    if (path === 'auth/time-zone') {
+    if (path === 'config') {
       return fulfillApi(route, { json: { timeZone: 'UTC' } })
     }
 

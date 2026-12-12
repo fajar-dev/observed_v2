@@ -97,7 +97,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       }
 
       const records = {
-        'auth/time-zone': { timeZone: 'UTC' },
+        'config': { timeZone: 'UTC' },
         'auth/session': {
           user,
           canRefresh: false

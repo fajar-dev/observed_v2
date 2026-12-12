@@ -55,7 +55,7 @@ for (const resource of ['dashboards', 'alert-rules']) {
             })
           }
 
-          if (path === 'auth/time-zone') {
+          if (path === 'config') {
             return fulfillApi(route, { json: { timeZone: 'UTC' } })
           }
 

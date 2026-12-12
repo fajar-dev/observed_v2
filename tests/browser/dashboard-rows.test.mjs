@@ -77,7 +77,7 @@ test('rows collapse, reorder and persist panel drag/resize without losing layout
         .replace('/api/', '')
         .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
-      if (path === 'auth/time-zone') {
+      if (path === 'config') {
         return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 

@@ -25,10 +25,16 @@ test('activity page searches and filters server pages, shows detail and remains 
     const entries = Array.from({ length: 57 }, (_, index) => ({
       id: randomUUID(),
       occurredAt: new Date(Date.UTC(2026, 11, 8, 0, index)).toISOString(),
-      actor: {
-        ...actor,
-        name: index === 4 ? 'Special Engineer' : actor.name
-      },
+      actor:
+        index === 56
+          ? {
+              type: 'external',
+              name: 'External System'
+            }
+          : {
+              ...actor,
+              name: index === 4 ? 'Special Engineer' : actor.name
+            },
       area: index % 2 ? 'dashboard' : 'account',
       action: 'update',
       changes: [
@@ -58,7 +64,7 @@ test('activity page searches and filters server pages, shows detail and remains 
       const path = url.pathname.slice(5)
       paths.push(path)
 
-      if (path === 'auth/time-zone') {
+      if (path === 'config') {
         return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
@@ -149,13 +155,20 @@ test('activity page searches and filters server pages, shows detail and remains 
     )
     assert.equal(
       await page.getByRole('table').getByRole('columnheader').first().innerText(),
-      'User'
+      'Actor'
     )
     assert.equal(
       await page.getByRole('table').getByRole('columnheader').last().innerText(),
       'Actions'
     )
     assert.equal(await page.getByRole('table').locator('tbody tr').count(), 10)
+    await page
+      .getByRole('cell', {
+        name: 'External System',
+        exact: true
+      })
+      .waitFor()
+    await page.screenshot({ path: '/tmp/observed-activity-external.png' })
     assert.equal(
       await page
         .getByRole('tab', {
@@ -186,6 +199,7 @@ test('activity page searches and filters server pages, shows detail and remains 
     })
     await detail.waitFor()
     assert.ok((await detail.innerText()).includes('/api/dashboards/:id'))
+    assert.equal((await detail.innerText()).includes('undefined'), false)
     await detail.getByText('Original sensor view', { exact: true }).waitFor()
     await detail.getByText('Updated sensor view', { exact: true }).waitFor()
     await detail.getByText('Value hidden for privacy', { exact: true }).waitFor()
@@ -196,13 +210,13 @@ test('activity page searches and filters server pages, shows detail and remains 
       })
       .click()
     await page
-      .getByRole('textbox', { name: 'Search users, actions or resources' })
+      .getByRole('textbox', { name: 'Search actors, actions or resources' })
       .fill('Special Engineer')
     await page.getByRole('cell', { name: /Special Engineer/ }).waitFor()
     await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 1)
     assert.equal(await page.getByRole('table').locator('tbody tr').count(), 1)
     assert.ok(requests.some(query => query.q === 'Special Engineer' && query.page === '1'))
-    await page.getByRole('textbox', { name: 'Search users, actions or resources' }).fill('')
+    await page.getByRole('textbox', { name: 'Search actors, actions or resources' }).fill('')
     await page
       .getByRole('combobox', {
         name: 'Result',
@@ -296,7 +310,7 @@ test(
 
     try {
       const admin = await browser.newContext()
-      const config = await (await admin.request.get(baseUrl + '/api/auth/config')).json()
+      const config = (await (await admin.request.get(baseUrl + '/api/auth/config')).json()).data
       assert.equal(config.setupRequired, true, 'Use a fresh isolated activity database')
       const login = await admin.request.post(baseUrl + '/api/auth/setup', {
         data: {
@@ -306,7 +320,7 @@ test(
         }
       })
       assert.equal(login.status(), 200)
-      const adminUser = (await login.json()).user
+      const adminUser = (await login.json()).data.user
       const folder = await admin.request.post(baseUrl + '/api/dashboard-folders', {
         data: { name: 'Activity structure' }
       })
@@ -329,7 +343,7 @@ test(
         }
       })
       assert.equal(signedIn.status(), 200)
-      const viewerUser = (await signedIn.json()).user
+      const viewerUser = (await signedIn.json()).data.user
       assert.equal((await viewer.request.get(baseUrl + '/api/overview')).status(), 200)
       assert.equal((await viewer.request.get(baseUrl + '/api/activity-logs')).status(), 403)
       assert.equal(
@@ -346,15 +360,18 @@ test(
         ).status(),
         403
       )
-      const folderData = await folder.json()
-      const edited = await admin.request.put(baseUrl + '/api/users/' + (await newUser.json()).id, {
-        data: {
-          name: 'Updated Audit Viewer',
-          email: 'activity-viewer@example.test',
-          role: 'viewer',
-          enabled: true
+      const folderData = (await folder.json()).data
+      const edited = await admin.request.put(
+        baseUrl + '/api/users/' + (await newUser.json()).data.id,
+        {
+          data: {
+            name: 'Updated Audit Viewer',
+            email: 'activity-viewer@example.test',
+            role: 'viewer',
+            enabled: true
+          }
         }
-      })
+      )
       assert.equal(edited.status(), 200)
       assert.equal(
         (await admin.request.delete(baseUrl + '/api/dashboard-folders/' + folderData.id)).status(),
@@ -368,7 +385,9 @@ test(
         }
       })
       assert.equal(failed.status(), 401)
-      const logs = await (await admin.request.get(baseUrl + '/api/activity-logs?limit=100')).json()
+      const logs = (
+        await (await admin.request.get(baseUrl + '/api/activity-logs?limit=100')).json()
+      ).data
       assert.ok(
         logs.items.some(item => item.action === 'create' && item.resourceId === adminUser.id)
       )

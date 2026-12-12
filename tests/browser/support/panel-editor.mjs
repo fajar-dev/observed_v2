@@ -25,7 +25,7 @@ export async function fixture(
       .replace('/api/', '')
       .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
-    if (path === 'auth/time-zone') {
+    if (path === 'config') {
       return fulfillApi(route, { json: { timeZone: 'UTC' } })
     }
 

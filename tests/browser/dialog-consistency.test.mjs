@@ -35,7 +35,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
         .replace('/api/', '')
         .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
-      if (path === 'auth/time-zone') {
+      if (path === 'config') {
         return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
@@ -313,7 +313,7 @@ test('empty Alert Hook and user lists open their creation forms on desktop and m
         .replace('/api/', '')
         .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
-      if (path === 'auth/time-zone') {
+      if (path === 'config') {
         return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 

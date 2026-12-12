@@ -138,6 +138,26 @@ test('activity migration and history retain snapshots with SQL search, filters, 
         redacted: false
       }
     ])
+    await service.record({
+      actor: {
+        type: 'external',
+        name: 'External System'
+      },
+      area: 'dashboard',
+      action: 'update',
+      changes: [],
+      resourceId: randomUUID(),
+      method: 'PUT',
+      route: '/api/dashboards/:id',
+      status: 200
+    })
+    const external = await repository.page(activityQuerySchema.parse({ q: 'External System' }))
+    assert.equal(external.pagination.total, 1)
+    assert.deepEqual(external.items[0]!.actor, {
+      type: 'external',
+      name: 'External System'
+    })
+
     const restarted = new PostgresDatabase(connection)
 
     try {

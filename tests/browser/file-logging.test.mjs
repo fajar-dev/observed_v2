@@ -73,7 +73,7 @@ test(
       })
     })
     assert.equal(setup.status, 200)
-    const { user } = await setup.json()
+    const { user } = (await setup.json()).data
     const cookie = setup.headers
       .getSetCookie()
       .map(value => value.split(';')[0])
@@ -107,7 +107,7 @@ test(
         })
       })
       assert.equal(source.status, 200)
-      const { id } = await source.json()
+      const { id } = (await source.json()).data
       const query = await fetch(baseUrl + '/api/queries', {
         method: 'POST',
         headers: {
