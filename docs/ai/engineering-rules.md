@@ -35,7 +35,7 @@ The architecture audit checks static imports, type imports, worker URLs, selecte
 
 Prefer explicit public request/response types, literal unions and validated enums. Avoid `any`, suppression comments, broad casts and optional properties used merely to conceal an incomplete model. An API DTO is not a database row. Preserve existing public/persisted identifiers unless the task explicitly includes their migration.
 
-Use the shared `Page<T>` envelope for resource collections and `QueryResultPage` for stored query rows; they serve different purposes. A dashboard list returns summary records, not complete panel definitions. Fetch detail when a dashboard opens. Minimal `/options` endpoints return complete allowed choices without table pagination, excluding credentials and unrelated details.
+The central HTTP formatter wraps every application JSON response in `{success, code, message, data|error}`; feature code receives unwrapped domain payloads through the browser fetch adapter. Never wrap individual handlers or persisted documents. Use the shared `Page<T>` payload for resource collections and `QueryResultPage` for stored query rows; they serve different purposes. A dashboard list returns summary records, not complete panel definitions. Fetch detail when a dashboard opens. Minimal `/options` endpoints return complete allowed choices without table pagination, excluding credentials and unrelated details.
 
 When an object already embeds a relation, do not add a redundant top-level identifier merely for convenience. Follow the specific endpoint's current DTO; do not remove a foreign key from a distinct write model because a read model embeds an object.
 

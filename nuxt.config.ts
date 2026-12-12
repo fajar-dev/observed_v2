@@ -169,6 +169,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   nitro: {
+    errorHandler: '~~/server/http/error-handler.ts',
     preset: 'bun',
     externals: {
       inline: [

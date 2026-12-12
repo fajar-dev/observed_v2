@@ -43,7 +43,7 @@ export async function exerciseMetricAlertFlow(browser) {
       assert.ok(response.ok(), method + ' ' + path + ': ' + (await response.text()))
       const text = await response.text()
 
-      return text ? JSON.parse(text) : undefined
+      return text ? JSON.parse(text).data : undefined
     }
 
     await api('auth/sign-in', {

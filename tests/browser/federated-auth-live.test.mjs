@@ -145,7 +145,7 @@ test(
     }
 
     try {
-      const config = await (await api('auth/config')).json()
+      const config = (await (await api('auth/config')).json()).data
       const owners = (await database.query('SELECT email,name FROM observe.users')).rows
 
       if (!config.setupRequired) {
@@ -169,9 +169,9 @@ test(
         }
       })
       assert.equal(setup.status, 200)
-      const admin = (await setup.json()).accessToken
+      const admin = (await setup.json()).data.accessToken
       assert.ok(admin)
-      const list = await (await api('auth-providers', { token: admin })).json()
+      const list = (await (await api('auth-providers', { token: admin })).json()).data
       assert.deepEqual(list.items.map(row => row.id).sort(), [
         'google',
         'microsoft',
@@ -206,15 +206,17 @@ test(
         }
       })
       assert.ok([200, 409].includes(localUser.status))
-      const viewer = await (
-        await api('auth/sign-in', {
-          method: 'POST',
-          body: {
-            email: 'auth-viewer@example.test',
-            password: 'isolated-viewer-password'
-          }
-        })
-      ).json()
+      const viewer = (
+        await (
+          await api('auth/sign-in', {
+            method: 'POST',
+            body: {
+              email: 'auth-viewer@example.test',
+              password: 'isolated-viewer-password'
+            }
+          })
+        ).json()
+      ).data
       assert.equal((await api('auth-providers', { token: viewer.accessToken })).status, 403)
       const oidcBody = {
         kind: 'oidc',
@@ -246,13 +248,14 @@ test(
         body: oidcBody
       })
       assert.equal(saved.status, 200)
-      const detail = await saved.json()
+      const detail = (await saved.json()).data
       assert.equal(detail.hasClientSecret, true)
       assert.equal(detail.settings.clientSecret, undefined)
       assert.equal(detail.settings.publicUrl, undefined)
       assert.equal(
-        (await (await api('auth/config')).json()).providers.find(provider => provider.id === 'oidc')
-          .name,
+        (await (await api('auth/config')).json()).data.providers.find(
+          provider => provider.id === 'oidc'
+        ).name,
         'OIDC'
       )
 
@@ -291,7 +294,7 @@ test(
       const complete = await api(flow.url, { headers: { cookie: flow.cookie } })
       assert.equal(complete.status, 303)
       assert.equal(complete.headers.get('location'), '/', JSON.stringify(diagnostics))
-      const member = await (await api('auth/me', { token: access(complete) })).json()
+      const member = (await (await api('auth/me', { token: access(complete) })).json()).data
       assert.equal(member.role, 'viewer')
       const replay = await api(flow.url, { headers: { cookie: flow.cookie } })
       assert.equal(replay.headers.get('location'), '/sign-in?error=sso')
@@ -312,7 +315,9 @@ test(
       const linked = await api(link.url, { headers: { cookie: link.cookie } })
       assert.equal(linked.headers.get('location'), '/profile?linked=1')
       assert.equal(access(linked), undefined)
-      assert.ok((await (await api('auth/providers', { token: admin })).json()).includes('oidc'))
+      assert.ok(
+        (await (await api('auth/providers', { token: admin })).json()).data.includes('oidc')
+      )
       const signing = certificates()
       const samlBody = {
         kind: 'saml',
@@ -375,7 +380,10 @@ test(
       })
       assert.equal(saml.status, 303)
       assert.equal(saml.headers.get('location'), '/')
-      assert.equal((await (await api('auth/me', { token: access(saml) })).json()).role, 'viewer')
+      assert.equal(
+        (await (await api('auth/me', { token: access(saml) })).json()).data.role,
+        'viewer'
+      )
       const samlReplay = await fetch(baseUrl + '/api/auth/sso/saml/callback', {
         method: 'POST',
         redirect: 'manual',
@@ -386,7 +394,7 @@ test(
         body: encoded
       })
       assert.equal(samlReplay.headers.get('location'), '/sign-in?error=sso')
-      const activity = await (await api('activity-logs?limit=100', { token: admin })).json()
+      const activity = (await (await api('activity-logs?limit=100', { token: admin })).json()).data
       assert.ok(activity.items.some(entry => entry.area === 'authProvider'))
       assert.ok(!JSON.stringify(activity).includes('synthetic-client-secret'))
     } finally {

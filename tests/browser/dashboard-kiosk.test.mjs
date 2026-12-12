@@ -41,7 +41,7 @@ test('kiosk retains toolbar and filters, hides editing actions and exits from th
         .replace('/api/', '')
         .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
-      if (path === 'auth/time-zone') {
+      if (path === 'config') {
         return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 

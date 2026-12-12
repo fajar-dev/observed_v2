@@ -89,7 +89,7 @@ test(
         assert.ok(response.ok(), path + ': ' + (await response.text()))
         const body = await response.text()
 
-        return body ? JSON.parse(body) : undefined
+        return body ? JSON.parse(body).data : undefined
       }
 
       const config = await api('auth/config')
@@ -464,7 +464,7 @@ test(
         data: importedDefinition
       })
       assert.equal(invalidSave.status(), 422)
-      const invalidMessage = (await invalidSave.json()).data.message
+      const invalidMessage = (await invalidSave.json()).error.message
       assert.match(invalidMessage, /Panel "Instance latency"/)
       assert.match(invalidMessage, /Variable "Bucket"/)
       await api('dashboards/' + importedId, 'PUT', {

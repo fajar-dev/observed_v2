@@ -16,7 +16,7 @@ export class PostgresActivityRepository implements ActivityRepository {
       db.insert(logs).values({
         id: entry.id,
         occurred_at: new Date(entry.occurredAt),
-        actor_id: entry.actor?.id,
+        actor_id: entry.actor && 'id' in entry.actor ? entry.actor.id : undefined,
         actor: entry.actor,
         area: entry.area,
         action: entry.action,

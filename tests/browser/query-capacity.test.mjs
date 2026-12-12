@@ -78,7 +78,7 @@ test(
         }
 
         const records = {
-          'auth/time-zone': { timeZone: 'UTC' },
+          'config': { timeZone: 'UTC' },
           'auth/session': {
             user: {
               id: state.source.id,

@@ -6,14 +6,19 @@ export default defineEventHandler(async (event) => {
   try {
     const result = await getApplication().health.check()
 
-    if (result.status !== 'ok') {
-      setResponseStatus(event, 503)
+    if (result.status === 'ok') {
+      return result
     }
-
-    return result
-  } catch {
-    setResponseStatus(event, 503)
-
-    return { status: 'unavailable' }
+  } catch (cause) {
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Service unavailable',
+      cause
+    })
   }
+
+  throw createError({
+    statusCode: 503,
+    statusMessage: 'Service unavailable'
+  })
 })

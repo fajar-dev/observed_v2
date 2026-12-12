@@ -28,7 +28,7 @@ export interface AuthenticationRepository {
     actorId?: string,
     first?: boolean
   ): Promise<AuthUser>
-  deleteUser(id: string, actorId: string): Promise<void>
+  deleteUser(id: string, actorId?: string): Promise<void>
   updateProfile(
     id: string,
     name: string,

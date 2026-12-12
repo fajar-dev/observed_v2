@@ -176,3 +176,9 @@ All threshold scopes use the same strict/inclusive operator evaluator. Query dup
 ## Fixed authentication providers
 
 `AuthProviderInput` configures one of `google`, `microsoft`, `oidc` or `saml`, with optional revision checking. Provider type must match the route identifier; entries cannot be created or deleted. Provider names are fixed as Google, Microsoft, SAML and OIDC. `name` is read-only output and is rejected in configuration requests. List summaries contain only id/name/kind, enabled/registration policy, update time and the callback URL generated from `APP_URL`. Detail responses add redacted settings, revision, saved-secret/key flags and optional SAML metadata URL. `clientSecret` and `privateKey` are write-only; blank updates retain their saved values. Public auth configuration contains only enabled provider descriptors `{ id, name, kind }`, not settings or client IDs. Linking reads retain provider identifiers without repeating the complete configuration.
+
+Activity `actor` is a historical user snapshot `{id,name,email,role}`, an external snapshot `{type:"external",name:"External System"}`, or null for unauthenticated outcomes. External snapshots omit user IDs/emails and require no user record. Existing user history remains unchanged.
+
+## JSON transport envelope
+
+All application-owned JSON responses wrap the domain payload in `data` with `success: true`, numeric HTTP `code`, and `message`. Failures use `success: false` and `error` (sanitized `stack` frames and optional validation `message`) instead of `data`. Domain schemas below describe the payload, not a second nested envelope. See [API conventions](api-conventions.md#json-response-formatter).

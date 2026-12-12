@@ -1347,14 +1347,13 @@
     "description": "Tinjau login dan perubahan yang disimpan di seluruh instalasi.",
     "loadFailed": "Tidak dapat memuat log aktivitas",
     "time": "Waktu",
-    "user": "Pengguna",
     "action": "Aktivitas",
     "result": "Hasil",
     "details": "Detail aktivitas",
     "allAreas": "Semua bagian",
     "allResults": "Semua hasil",
     "area": "Bagian",
-    "search": "Cari pengguna, aktivitas, atau sumber daya",
+    "search": "Cari pelaku, tindakan, atau resource",
     "success": "Berhasil",
     "failure": "Gagal",
     "empty": "Tidak ada aktivitas ditemukan",
@@ -1371,7 +1370,8 @@
     "after": "Sesudah",
     "changed": "Diubah",
     "privateChange": "Nilai disembunyikan demi privasi",
-    "noChangeDetails": "Rincian perubahan belum dicatat untuk entri lama ini."
+    "noChangeDetails": "Rincian perubahan belum dicatat untuk entri lama ini.",
+    "actor": "Pelaku"
   },
   "activityActions": {
     "create": "Membuat data",

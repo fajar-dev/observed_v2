@@ -17,7 +17,7 @@ test(
     const viewer = await request.newContext({ baseURL: baseUrl })
 
     try {
-      const config = await (await api.get('/api/auth/config')).json()
+      const config = (await (await api.get('/api/auth/config')).json()).data
       assert.equal(config.setupRequired, true, 'Use a fresh isolated lifecycle database')
       const setup = await api.post('/api/auth/setup', {
         data: {
@@ -58,7 +58,7 @@ test(
         }
       })
       assert.equal(source.status(), 200)
-      const sourceId = (await source.json()).id
+      const sourceId = (await source.json()).data.id
 
       for (const resource of ['dashboards', 'alert-rules']) {
         const data =
@@ -85,11 +85,11 @@ test(
               }
         const created = await api.post('/api/' + resource, { data })
         assert.equal(created.status(), 200)
-        const { id } = await created.json()
+        const { id } = (await created.json()).data
         const path = '/api/' + resource + '/' + id
         assert.equal((await api.delete(path + '/permanent')).status(), 409)
         assert.equal((await viewer.delete(path)).status(), 403)
-        assert.equal((await api.delete(path)).status(), 204)
+        assert.equal((await api.delete(path)).status(), 200)
         assert.equal((await api.get(path)).status(), 404)
         assert.equal((await api.put(path, { data })).status(), 404)
 
@@ -99,27 +99,27 @@ test(
 
         const removed = await api.get('/api/' + resource + '?lifecycle=deleted')
         assert.equal(removed.status(), 200)
-        const deleted = await removed.json()
+        const deleted = (await removed.json()).data
         assert.equal(deleted.items[0].id, id)
         assert.ok(deleted.items[0].deletedAt)
         assert.equal((await viewer.get('/api/' + resource + '?lifecycle=deleted')).status(), 200)
         assert.equal((await viewer.post(path + '/restore')).status(), 403)
         assert.equal((await viewer.delete(path + '/permanent')).status(), 403)
-        assert.equal((await api.post(path + '/restore')).status(), 204)
+        assert.equal((await api.post(path + '/restore')).status(), 200)
         const restored = await api.get(path)
         assert.equal(restored.status(), 200)
 
         if (resource === 'alert-rules') {
-          assert.equal((await restored.json()).enabled, false)
+          assert.equal((await restored.json()).data.enabled, false)
         }
 
-        assert.equal((await api.delete(path)).status(), 204)
-        assert.equal((await api.delete(path + '/permanent')).status(), 204)
+        assert.equal((await api.delete(path)).status(), 200)
+        assert.equal((await api.delete(path + '/permanent')).status(), 200)
         assert.equal((await api.post(path + '/restore')).status(), 404)
         assert.equal((await api.get('/api/' + resource + '?lifecycle=all')).status(), 422)
       }
 
-      const events = await (await api.get('/api/activity-logs?limit=100')).json()
+      const events = (await (await api.get('/api/activity-logs?limit=100')).json()).data
       assert.ok(events.items.some(event => event.action === 'restore'))
       assert.ok(events.items.some(event => event.action === 'deletePermanently'))
     } finally {

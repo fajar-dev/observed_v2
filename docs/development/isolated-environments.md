@@ -122,6 +122,7 @@ Inspect each file's guard, expected account and cleanup before enabling it:
 | --- | --- | --- |
 | `PROGRESSIVE_TEST_DATABASE_URL` | Progressive/rolling query browser tests | Local synthetic Influx server; actual snapshot storage |
 | `COLLECTION_TEST_DATABASE_URL` | Server collections and console audit | Synthetic account/records; whole-result search and projections |
+| `EXTERNAL_API_TEST_DATABASE_URL`, `EXTERNAL_API_TEST_KEY` | External-system API/header, activity, query and streaming regression | Fresh setup database and matching synthetic `APP_API_KEY` on the QA server |
 | `LIFECYCLE_TEST_DATABASE_URL` | Dashboard/alert lifecycle HTTP regression | Fresh setup database; paused synthetic alert with no delivery |
 | `ACTIVITY_TEST_DATABASE_URL` | Live activity capture | Requires a fresh setup database |
 | `MFA_TEST_DATABASE_URL` | Profile/password MFA flow | Fresh setup, transient provisioning/recovery material |

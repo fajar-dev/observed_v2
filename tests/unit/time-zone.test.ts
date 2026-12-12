@@ -1,3 +1,5 @@
+import { readPublicConfiguration } from '~~/server/bootstrap/public-configuration'
+import { isPublicApiRoute, isApiKeyAllowed } from '~~/server/http/access-policy'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { resolveTimeZone, parseZonedDateTime, zonedDateTimeInput } from '#shared/utils/time-zone'
@@ -68,4 +70,28 @@ test('UI dates, tables, and time labels use the configured zone', () => {
   } finally {
     configureTimeZone('UTC')
   }
+})
+
+test('public configuration exposes presentation settings only and stays outside authentication', () => {
+  assert.deepEqual(readPublicConfiguration({}), {
+    company: 'AMTI',
+    timeZone: 'UTC'
+  })
+  assert.deepEqual(
+    readPublicConfiguration({
+      APP_COMPANY: ' Example Company ',
+      OBSERVE_TIMEZONE: 'Asia/Jakarta',
+      APP_API_KEY: 'private-test-key',
+      DATABASE_URL: 'private-test-database',
+      OBSERVE_SECRET_KEY: 'private-test-secret'
+    }),
+    {
+      company: 'Example Company',
+      timeZone: 'Asia/Jakarta'
+    }
+  )
+  assert.equal(isPublicApiRoute('config', 'GET'), true)
+  assert.equal(isPublicApiRoute('config', 'POST'), false)
+  assert.equal(isPublicApiRoute('auth/time-zone', 'GET'), false)
+  assert.equal(isApiKeyAllowed('config', 'GET'), true)
 })

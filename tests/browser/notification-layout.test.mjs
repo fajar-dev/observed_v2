@@ -58,7 +58,7 @@ test('notification inbox delivers event history without read controls or mobile 
           notificationRequests.push(route.request().method())
         }
 
-        if (path === 'auth/time-zone') {
+        if (path === 'config') {
           return fulfillApi(route, { json: { timeZone: 'Asia/Jakarta' } })
         }
 

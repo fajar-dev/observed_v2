@@ -83,7 +83,7 @@ Domain/shared code must not depend on Vue, HTTP controllers, or database drivers
 
 ## Application time zone
 
-`server/bootstrap/time-zone.ts` validates `OBSERVE_TIMEZONE` at runtime, defaulting to UTC. The public, credential-free `GET /api/auth/time-zone` endpoint supplies the same zone through awaited application-route middleware before application views mount. Standalone documentation routes skip this request and do not initialize application sessions or notification streams. Frontend formatting uses `app/shared/utils/date-time.ts`; absolute range conversion uses shared pure functions in `shared/utils/time-zone.ts`. The composition root injects the zone into AlertService for firing and recovery email formatting. Database timestamps and query boundaries remain absolute UTC instants.
+`server/bootstrap/time-zone.ts` validates `OBSERVE_TIMEZONE` at runtime, defaulting to UTC. The public, credential-free `GET /api/config` endpoint supplies company and the same zone through awaited application-route middleware before application views mount. Standalone documentation routes skip this request and do not initialize application sessions or notification streams. Frontend formatting uses `app/shared/utils/date-time.ts`; absolute range conversion uses shared pure functions in `shared/utils/time-zone.ts`. The composition root injects the zone into AlertService for firing and recovery email formatting. Database timestamps and query boundaries remain absolute UTC instants.
 
 ## Production build pipeline
 
@@ -163,3 +163,7 @@ Rolling window compatibility and boundary planning live in the pure `rolling-win
 ## Browser request ownership
 
 The shared API port is defined in `app/shared/application/api-request.ts`. `ApplicationApi` implements session renewal and HTTP adaptation; `RequestScope` owns requests without an explicit caller signal, aborts them on Vue scope disposal and rejects late results even if the transport ignores cancellation. Requests that already supply a signal retain their explicit owner, including Nuxt AsyncData caches and query runners. Shared authentication configuration has one composable for sign-in and Profile. LatestRequest separately handles superseded editor/preview work; it does not replace component ownership or global session renewal.
+
+`ApiKeyService` validates external credentials through an injected digest verifier and setup repository. Bootstrap supplies the server-only environment key; authorization keeps external and session principals separate. Resource APIs retain their existing services and administrative policies. Personal auth routes remain unavailable to external principals; activity stores an external actor snapshot and query snapshots use a private key-derived namespace.
+
+Application JSON output is formatted once by the Nitro response hook and error handler in `server/http`; the browser fetch adapter unwraps `data` before feature/application code sees it. Streaming and file transports remain native. HTTP codes are preserved, while formerly empty resource commands use HTTP 200 and `data: null`.

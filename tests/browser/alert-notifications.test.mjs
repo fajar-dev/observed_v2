@@ -24,7 +24,8 @@ test(
           height: 900
         }
       })
-      const configuration = await (await context.request.get(baseUrl + '/api/auth/config')).json()
+      const configuration = (await (await context.request.get(baseUrl + '/api/auth/config')).json())
+        .data
       const login = await context.request.post(
         baseUrl + '/api/auth/' + (configuration.setupRequired ? 'setup' : 'sign-in'),
         {
@@ -121,7 +122,8 @@ test(
       await event('Request latency', 'firing')
       await page.getByText('Firing · Request latency', { exact: true }).waitFor({ timeout: 10000 })
       await inboxPanel.getByText('Request latency', { exact: true }).waitFor()
-      const delivered = await (await context.request.get(baseUrl + '/api/notifications')).json()
+      const delivered = (await (await context.request.get(baseUrl + '/api/notifications')).json())
+        .data
       assert.equal(delivered.items.length, 2)
       assert.equal('unread' in delivered, false)
       assert.ok(delivered.items.every(item => !('readAt' in item)))
@@ -158,7 +160,8 @@ test(
         .waitFor({ timeout: 10000 })
       await inboxPanel.getByText('Recovered', { exact: true }).waitFor()
       assert.equal(
-        (await (await context.request.get(baseUrl + '/api/notifications')).json()).items.length,
+        (await (await context.request.get(baseUrl + '/api/notifications')).json()).data.items
+          .length,
         3
       )
       await page.reload()
@@ -192,7 +195,7 @@ test(
         }
       })
       assert.ok(createUser.ok(), await createUser.text())
-      const createdViewer = await createUser.json()
+      const createdViewer = (await createUser.json()).data
       assert.equal(createdViewer.role, 'viewer')
       const viewer = await browser.newContext()
       const viewerLogin = await viewer.request.post(baseUrl + '/api/auth/sign-in', {
@@ -203,7 +206,7 @@ test(
         }
       })
       assert.ok(viewerLogin.ok())
-      const inbox = await (await viewer.request.get(baseUrl + '/api/notifications')).json()
+      const inbox = (await (await viewer.request.get(baseUrl + '/api/notifications')).json()).data
       assert.equal(inbox.items.length, 3)
       const forbidden = await viewer.request.post(baseUrl + '/api/data-sources', {
         headers: { origin: baseUrl },
@@ -267,7 +270,7 @@ test(
         })
         .click()
       await editor.waitFor({ state: 'hidden' })
-      const rules = await (await context.request.get(baseUrl + '/api/alert-rules')).json()
+      const rules = (await (await context.request.get(baseUrl + '/api/alert-rules')).json()).data
       assert.deepEqual(
         rules.items.find(rule => rule.name === ruleName).delivery,
         { method: 'in-app' },

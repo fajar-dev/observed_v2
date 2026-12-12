@@ -61,4 +61,4 @@ bun run typecheck
 bun run test
 ```
 
-A successful health check returns `{"status":"ok"}`. HTTP 503 means the application/database is not ready; see [troubleshooting](../operations/troubleshooting.md). Integration tests require a separate database, not this application database.
+A successful health check returns `{"success":true,"code":200,"message":"Request completed successfully","data":{"status":"ok"}}`. HTTP 503 means the application/database is not ready; see [troubleshooting](../operations/troubleshooting.md). Integration tests require a separate database, not this application database.

@@ -6,7 +6,7 @@ This is the implementation reference for query transport, storage, Workers and r
 
 | Mode | Accept / response strategy | Original rows |
 | --- | --- | --- |
-| JSON compatibility/internal | JSON query response with `rows/columns/duration/truncated` | Bounded by JSON/internal safeguards |
+| JSON compatibility/internal | HTTP JSON places `rows/columns/duration/truncated` under the standard success `data`; internal service values remain unwrapped | Bounded by JSON/internal safeguards |
 | Raw stream compatibility | `application/vnd.observed.query.v1+protobuf` | Browser retains encoded original blocks under its memory budget |
 | Application overview | `application/vnd.observed.query.overview.v1+protobuf` | Server private snapshots; browser receives bounded replacement drawings and original reductions |
 

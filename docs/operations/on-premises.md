@@ -145,3 +145,5 @@ Record what was actually tested. Building the application successfully is not pr
 ## Code visibility
 
 Production minification and removal of source maps reduce casual readability but do not prevent an operator with image/host access from extracting JavaScript. Browser assets and bundled public documentation remain readable. Keep server credentials out of the image/client bundle and use contractual/licensing and deployment controls for ownership concerns. Containerization is not a cryptographic source-protection boundary.
+
+For administrative server-to-server integration, optionally configure private `APP_API_KEY` and forward the `x-api-key` header through the reverse proxy. Do not expose the setting as a public frontend variable or bake it into image assets. Rotate/disable with a configuration change and restart. See [external API usage](../reference/api.md#external-system-access).

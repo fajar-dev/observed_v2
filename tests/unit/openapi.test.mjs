@@ -15,6 +15,11 @@ test('OpenAPI preserves auth distinctions, sensitive-output boundaries and bigin
   assert.deepEqual(paths['/api/auth/refresh'].post.security, [{ RefreshCookie: [] }])
   assert.deepEqual(paths['/api/auth/mfa/verify'].post.security, [])
   assert.deepEqual(document.security, [{ AccessBearer: [] }, { AccessCookie: [] }])
+  assert.equal(document.components.securitySchemes.ExternalApiKey.name, 'x-api-key')
+  assert.ok(
+    paths['/api/dashboards'].get.security.some(item => Object.hasOwn(item, 'ExternalApiKey'))
+  )
+  assert.equal(paths['/api/auth/me'].get['x-api-key-access'], false)
   const schemas = document.components.schemas
   assert.equal(schemas.Cursor.type, 'string')
   assert.ok(schemas.Cursor.examples.includes('9007199254740993'))
@@ -29,7 +34,7 @@ test('OpenAPI preserves auth distinctions, sensitive-output boundaries and bigin
   assert.equal(schemas.AuthUser.properties.passwordHash, undefined)
   assert.equal(schemas.MfaStatus.properties.secret, undefined)
   assert.ok(paths['/api/notifications/stream'].get.responses['200'].content['text/event-stream'])
-  assert.ok(paths['/api/dashboards/{id}'].delete.responses['204'])
+  assert.ok(paths['/api/dashboards/{id}'].delete.responses['200'])
   assert.deepEqual(paths['/api/dashboards/{id}/diagnostics'].post['x-roles'], [
     'admin',
     'editor',
@@ -45,6 +50,8 @@ test('OpenAPI preserves auth distinctions, sensitive-output boundaries and bigin
 test('table pagination, complete minimal option arrays and the root health route are distinct contracts', () => {
   const { paths, components } = buildDocument()
   assert.ok(paths['/health'].get)
+  assert.ok(paths['/api/config'].get)
+  assert.equal(paths['/api/auth/time-zone'], undefined)
   assert.equal(paths['/api/health'], undefined)
   assert.ok(Object.keys(paths).every(path => path === '/health' || path.startsWith('/api/')))
   assert.ok(!Object.keys(paths).some(path => path.includes('/observe/')))
@@ -52,12 +59,15 @@ test('table pagination, complete minimal option arrays and the root health route
   assert.ok(dashboardList.parameters.some(parameter => parameter.name === 'page'))
   assert.ok(dashboardList.parameters.some(parameter => parameter.name === 'q'))
   assert.equal(
-    dashboardList.responses['200'].content['application/json'].schema.$ref,
+    dashboardList.responses['200'].content['application/json'].schema.properties.data.$ref,
     '#/components/schemas/DashboardPage'
   )
   const sourceOptions = paths['/api/data-sources/options'].get
   assert.equal(sourceOptions.parameters?.length ?? 0, 0)
-  assert.equal(sourceOptions.responses['200'].content['application/json'].schema.type, 'array')
+  assert.equal(
+    sourceOptions.responses['200'].content['application/json'].schema.properties.data.type,
+    'array'
+  )
   assert.deepEqual(Object.keys(components.schemas.DataSourceOption.properties).sort(), [
     'id',
     'name',

@@ -16,14 +16,21 @@ export default defineApplicationHandler((event) => {
   }
 
   let cursor = query.after === undefined ? undefined : parsed.data
+  const apiKey = getHeader(event, 'x-api-key')
   const token = accessToken(event)!
   const services = getApplication()
 
   return sendEventStream(
     event,
     async () => {
-      const principal = await services.auth.authenticate(token)
-      services.httpAccess.assertRoute(principal.user, 'notifications/stream', 'GET')
+      if (apiKey !== undefined) {
+        await services.apiKey.authenticate(apiKey)
+        services.httpAccess.assertApiKeyRoute('notifications/stream', 'GET')
+      } else {
+        const principal = await services.auth.authenticate(token)
+        services.httpAccess.assertRoute(principal.user, 'notifications/stream', 'GET')
+      }
+
       const update = await services.notifications.update(cursor)
       cursor = update.cursor
 

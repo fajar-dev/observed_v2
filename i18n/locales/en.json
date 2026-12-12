@@ -1347,14 +1347,13 @@
     "description": "Review sign-ins and saved changes across the installation.",
     "loadFailed": "Could not load activity log",
     "time": "Time",
-    "user": "User",
     "action": "Action",
     "result": "Result",
     "details": "Activity details",
     "allAreas": "All areas",
     "allResults": "All results",
     "area": "Area",
-    "search": "Search users, actions or resources",
+    "search": "Search actors, actions or resources",
     "success": "Success",
     "failure": "Failed",
     "empty": "No activity found",
@@ -1371,7 +1370,8 @@
     "after": "After",
     "changed": "Changed",
     "privateChange": "Value hidden for privacy",
-    "noChangeDetails": "Change details were not recorded for this older entry."
+    "noChangeDetails": "Change details were not recorded for this older entry.",
+    "actor": "Actor"
   },
   "activityActions": {
     "create": "Created record",

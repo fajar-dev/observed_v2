@@ -1,3 +1,4 @@
+import { externalPrincipal } from '~~/server/http/authentication'
 import { getMethod, getRequestURL, getResponseStatus } from 'h3'
 import type { H3Event } from 'h3'
 import { getApplication } from '~~/server/bootstrap/application'
@@ -19,11 +20,14 @@ export default defineNitroPlugin((app) => {
 
     completed.add(event)
     const actor = activityActorSchema.safeParse(
-      event.context.activityActor ?? event.context.principal?.user
+      externalPrincipal(event)?.actor
+      ?? event.context.activityActor
+      ?? event.context.principal?.user
     )
     const failure = status >= 400 || event.context.activityOutcome === 'failure'
     const login =
       description.action === 'signIn'
+      && !externalPrincipal(event)
       && !['signInChallenge', 'providerLinked'].includes(event.context.activityAction)
     const mutations: ActivityMutation[] = !failure ? (event.context.activityMutations ?? []) : []
 

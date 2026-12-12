@@ -1,3 +1,4 @@
+import { externalPrincipal } from '~~/server/http/authentication'
 import { randomUUID } from 'node:crypto'
 import { getMethod, getRequestURL, getResponseStatus, setResponseHeader } from 'h3'
 import type { H3Event } from 'h3'
@@ -96,7 +97,13 @@ export default defineNitroPlugin((app) => {
           Math.round((performance.now() - (request?.started ?? performance.now())) * 100) / 100
         ),
         userId: principal?.user.id,
-        role: principal?.user.role,
+        role: externalPrincipal(event) ? 'admin' : principal?.user.role,
+        ...(externalPrincipal(event)
+          ? {
+              authentication: 'apiKey',
+              actor: 'External System'
+            }
+          : {}),
         resourceId:
           typeof id === 'string'
           && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)

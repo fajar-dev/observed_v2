@@ -1,3 +1,5 @@
+import { formatApiSuccess, formatApiFailure } from '../../../server/http/response-formatter.ts'
+
 /** Model server paging in browser fixtures; production clients never accept legacy array responses. */
 const recordsByContext = new WeakMap()
 const collections = new Set([
@@ -138,6 +140,28 @@ export function fixturePage(path, records, params) {
 }
 
 export function fulfillApi(route, options) {
+  const fulfill = (value) => {
+    if (value.response || (!('json' in value) && value.status !== 204)) {
+      return route.fulfill(value)
+    }
+
+    const status = value.status === 204 ? 200 : value.status || 200
+    const json =
+      status >= 400
+        ? formatApiFailure({
+            statusCode: status,
+            statusMessage: value.json?.statusMessage,
+            data: value.json?.data
+          })
+        : formatApiSuccess(value.json ?? null, status)
+
+    return route.fulfill({
+      ...value,
+      status,
+      json
+    })
+  }
+
   const request = route.request()
   const url = new URL(request.url())
 
@@ -149,7 +173,7 @@ export function fulfillApi(route, options) {
   const path = url.pathname.replace('/api/', '')
 
   if (path.startsWith('_nuxt_icon/')) {
-    return options.response ? route.fulfill(options) : route.fallback()
+    return options.response ? fulfill(options) : route.fallback()
   }
 
   if (
@@ -158,7 +182,7 @@ export function fulfillApi(route, options) {
     || !Array.isArray(options.json)
     || (options.status && options.status >= 400)
   ) {
-    return route.fulfill(options)
+    return fulfill(options)
   }
 
   if (path.endsWith('/options')) {
@@ -182,7 +206,7 @@ export function fulfillApi(route, options) {
             }
     )
 
-    return route.fulfill({
+    return fulfill({
       ...options,
       json: optionsOnly
     })
@@ -201,18 +225,18 @@ export function fulfillApi(route, options) {
       records.set(path + '/' + item.id, item)
     }
 
-    return route.fulfill({
+    return fulfill({
       ...options,
       json: fixturePage(path, options.json, url.searchParams)
     })
   }
 
   if (!options.json.length && records.has(path)) {
-    return route.fulfill({
+    return fulfill({
       ...options,
       json: records.get(path)
     })
   }
 
-  return route.fulfill(options)
+  return fulfill(options)
 }

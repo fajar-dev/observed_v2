@@ -109,7 +109,7 @@ async function fixture(browser, width = 1440) {
     }
 
     const records = {
-      'auth/time-zone': { timeZone: 'UTC' },
+      'config': { timeZone: 'UTC' },
       'auth/config': {
         setupRequired: false,
         providers: []

@@ -4,9 +4,9 @@ Use the [endpoint catalog](api.md) and generated `/swagger` specification for ex
 
 ## Base paths and authentication
 
-Application resource routes use `/api`. Readiness is `GET /health`, outside that prefix. Public docs and Swagger do not create an anonymous monitoring API. Nuxt Icon assets have their separate bundled-asset route.
+Application resource routes use `/api`. Readiness is `GET /health`, outside that prefix. Public presentation settings (`company`, `timeZone`) use `GET /api/config`, without requiring a session or database initialization. Public docs and Swagger do not create an anonymous monitoring API. Nuxt Icon assets have their separate bundled-asset route.
 
-Browser calls use the shared ApplicationApi boundary. Access authentication supports the established cookie/Bearer handling; do not invent a permanent API key, a second refresh mechanism or a display-session credential. The HTTP adapter sets session cookies and interprets authentication challenges. Authorization remains server-side even if the UI hides an action.
+Browser calls use the shared ApplicationApi boundary. User authentication retains cookie/Bearer handling and its existing refresh mechanism. External integrations may use the optional server-only `APP_API_KEY` through `x-api-key` on resource APIs; this is a separate non-user identity, not a browser or display session. The HTTP adapter sets session cookies and interprets authentication challenges. Authorization remains server-side even if the UI hides an action.
 
 Ten-minute access tokens, rotating refresh credentials, revocation and explicit OAuth linking are part of the existing authentication contract. A browser retry must distinguish an expired access session from an invalid MFA proof. Avoid retrying every 401 or every failed stream indiscriminately.
 
@@ -21,7 +21,25 @@ Ten-minute access tokens, rotating refresh credentials, revocation and explicit 
 
 Do not return full panel definitions from a library endpoint or use a paged table response as a selector catalog. Options are unpaginated because they are minimal choices, not because every field of every resource should be downloaded.
 
-## Collection envelope
+## JSON response formatter
+
+Every application JSON response, including public authentication and `/health`, uses one envelope. The numeric `code` equals the HTTP status. Success contains `data` and no `error`; failure contains `error` and no `data`. The same format applies to cookie, Bearer and API-key requests.
+
+```json
+{"success": true, "code": 200, "message": "Request completed successfully", "data": {"items": [], "pagination": {"page": 1, "limit": 10, "total": 0, "totalPages": 0}}}
+```
+
+```json
+{"success": false, "code": 422, "message": "Invalid input", "error": {"message": "name · Required", "stack": ["    at validate (handler.js:1:1)"]}}
+```
+
+The central Nitro response hook formats JSON; the shared error handler formats middleware, validation, route and unexpected failures. `ApplicationApi` unwraps `data` once at the browser HTTP boundary, including session renewal. Feature services and persisted/imported dashboard definitions retain their domain shapes. Do not add individual route wrappers.
+
+Empty resource commands return HTTP 200 with `data: null`. OPTIONS preflights remain 204 without a body. HEAD keeps normal HTTP no-body semantics. Redirects, SAML metadata, CSV exports, Protobuf query streams, notification SSE frames, public assets and documentation files keep their native transport formats. A failure before stream headers still uses the JSON failure envelope; failures after headers use the stream protocol.
+
+`error.stack` contains bounded sanitized call frames, without raw exception messages, request payloads or cause chains. Frame locations depend on the build. Validation detail is `error.message`; general status feedback is top-level `message`. Never use stack text to drive client logic.
+
+## Collection payload (`data`)
 
 ```json
 {
@@ -35,7 +53,7 @@ Do not return full panel definitions from a library endpoint or use a paged tabl
 }
 ```
 
-There is no additional universal `data` wrapper. Detail/create/update returns the resource DTO defined by that operation. Empty collection pages are successful responses, not missing-resource errors.
+The example above is the collection payload inside `data`. Detail/create/update places the operation DTO inside `data`. Empty collection pages are successful responses, not missing-resource errors.
 
 Collection defaults and validation live in [collection.ts](../../shared/domain/collection.ts). Current table collections default to ten rows and permit limits up to 100. Search/sort/filter/count runs over the full allowed PostgreSQL collection, not only rows the browser already has.
 
@@ -87,7 +105,7 @@ Validated JSON bodies require `application/json` and have a 2 MiB body limit. Sh
 | 502 / 504 | Upstream response failure / query deadline |
 | 503 | Configuration/readiness, storage or execution capacity unavailable |
 
-The specific handler may use only a subset. H3 error bodies carry sanitized `statusCode`, `statusMessage` and details where provided. Do not bind client behavior to stack traces or raw provider error strings. Show useful operation-specific feedback instead of silently substituting zero, an empty table or a success toast.
+The specific handler may use only a subset. Failures use the JSON envelope above, with sanitized stack frames inside `error.stack`. Do not bind client behavior to stack traces or raw provider error strings. Show useful operation-specific feedback instead of silently substituting zero, an empty table or a success toast.
 
 ## Streaming contracts
 
@@ -125,6 +143,14 @@ The generated YAML, handwritten endpoint catalog and runtime handlers must agree
 
 `GET /api/dashboards` and `GET /api/alert-rules` accept `lifecycle=active|deleted`, defaulting to `active`, alongside their existing paging/search filters. Summary items include nullable ISO `deletedAt`. Other collections reject `lifecycle=deleted`.
 
-For either resource, `DELETE /api/{resource}/{id}` moves an active item to Deleted. `POST /api/{resource}/{id}/restore` restores only a deleted item. `DELETE /api/{resource}/{id}/permanent` permanently removes only a deleted item. Successful commands return 204. Wrong lifecycle returns 409 and missing IDs return 404. Admins and Editors may mutate; Viewers may list but cannot mutate. The normal detail, update, dashboard-version and alert-evaluation paths treat deleted items as unavailable (404).
+For either resource, `DELETE /api/{resource}/{id}` moves an active item to Deleted. `POST /api/{resource}/{id}/restore` restores only a deleted item. `DELETE /api/{resource}/{id}/permanent` permanently removes only a deleted item. Successful commands return 200 with `data: null`. Wrong lifecycle returns 409 and missing IDs return 404. Admins and Editors may mutate; Viewers may list but cannot mutate. The normal detail, update, dashboard-version and alert-evaluation paths treat deleted items as unavailable (404).
 
 Deleted resources retain their existing dependency references. Restored dashboards advance revision; restored alert rules are paused with cleared evaluation runtime. Permanent deletion retains historical activity and notification records. These commands never delete InfluxDB measurements.
+
+## External-system authentication
+
+The optional `x-api-key` header authenticates a configured installation-wide integration key after administrator setup. The same `/api` resource contracts apply, with administrative resource permissions. The key cannot operate on `/api/auth` login, profile, MFA, personal session, preference or provider-linking routes. Public health and bundled assets remain public.
+
+A supplied key header takes precedence over cookies and Bearer credentials. Empty, invalid, repeated/comma-joined or disabled key credentials return 401 with an `ApiKey` authentication challenge; there is no fallback to a valid browser session. Missing key headers preserve the existing session flow. OPTIONS preflights continue without authentication. Keys are accepted only in headers, not URLs or JSON bodies.
+
+External requests have no user row or session. Successful allowlisted mutations have actor `{ "type": "external", "name": "External System" }`; actor ID and email are absent. Queries, previews, exports and ordinary reads remain outside Activity Log. Snapshot/rolling-query ownership uses a private key-derived namespace, separate from user IDs; all clients using the same key share that namespace. Replacing the key creates a new namespace. Notification fetch/SSE supports this authentication and revalidates it during polling; use a header-capable streaming client.

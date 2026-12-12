@@ -1,3 +1,4 @@
+import type { ExternalPrincipal } from '~~/server/features/auth/domain/api-key'
 import {
   createError,
   deleteCookie,
@@ -84,6 +85,18 @@ export function requirePrincipal(event: H3Event): {
   }
 
   return event.context.principal
+}
+
+export function externalPrincipal(event: H3Event): ExternalPrincipal | undefined {
+  return event.context.externalPrincipal
+}
+
+export function resourceActorId(event: H3Event): string | undefined {
+  return externalPrincipal(event) ? undefined : requirePrincipal(event).user.id
+}
+
+export function queryOwner(event: H3Event): string {
+  return externalPrincipal(event)?.queryOwner ?? requirePrincipal(event).user.id
 }
 
 export function clientIp(event: H3Event) {

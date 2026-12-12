@@ -1,12 +1,12 @@
 const sensitive =
-  /password|secret|token|authorization|cookie|credential|recovery|otp|qr|query|sql|body|payload|headers|email|mfa.*code|^code$/i
+  /api[-_]?key|password|secret|token|authorization|cookie|credential|recovery|otp|qr|query|sql|body|payload|headers|email|mfa.*code|^code$/i
 
 function cleanText(value: string) {
   return value
     .replace(/([a-z][a-z\d+.-]*:\/\/)[^\s/@]+:[^\s/@]+@/gi, '$1[REDACTED]@')
     .replace(/\bBearer\s+[^\s,;]+/gi, 'Bearer [REDACTED]')
     .replace(
-      /\b(password|secret|token|authorization|cookie|credential|code)\s*[:=]\s*[^\s,;]+/gi,
+      /\b((?:app[-_])?(?:x[-_])?api[-_]?key|password|secret|token|authorization|cookie|credential|code)\s*[:=]\s*[^\s,;]+/gi,
       '$1=[REDACTED]'
     )
     .slice(0, 1024)

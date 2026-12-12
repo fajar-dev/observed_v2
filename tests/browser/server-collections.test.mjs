@@ -33,7 +33,8 @@ test(
         200
       )
       assert.equal((await context.request.get(baseUrl + '/api/dashboards')).status(), 401)
-      const configuration = await (await context.request.get(baseUrl + '/api/auth/config')).json()
+      const configuration = (await (await context.request.get(baseUrl + '/api/auth/config')).json())
+        .data
       const signIn = await context.request.post(
         baseUrl + '/api/auth/' + (configuration.setupRequired ? 'setup' : 'sign-in'),
         {
@@ -88,20 +89,22 @@ test(
         (await context.request.get(baseUrl + '/api/data-sources/options?limit=1')).status(),
         422
       )
-      const sourceOptions = await (
-        await context.request.get(baseUrl + '/api/data-sources/options')
-      ).json()
+      const sourceOptions = (
+        await (await context.request.get(baseUrl + '/api/data-sources/options')).json()
+      ).data
       assert.ok(Array.isArray(sourceOptions))
-      const pageTwo = await (
-        await context.request.get(
-          baseUrl + '/api/dashboards?q=Contract%20Sensor&page=2&limit=10&sort=name&order=asc'
-        )
-      ).json()
+      const pageTwo = (
+        await (
+          await context.request.get(
+            baseUrl + '/api/dashboards?q=Contract%20Sensor&page=2&limit=10&sort=name&order=asc'
+          )
+        ).json()
+      ).data
       assert.equal(pageTwo.pagination.total, 57)
       assert.equal(pageTwo.items[0].name, 'Contract Sensor 010')
       assert.equal(pageTwo.items.length, 10)
       assert.ok(!JSON.stringify(pageTwo).includes('PRIVATE_HEAVY_IMPORT'))
-      const overview = await (await context.request.get(baseUrl + '/api/overview')).json()
+      const overview = (await (await context.request.get(baseUrl + '/api/overview')).json()).data
       assert.ok(overview.dashboards >= 57)
       assert.equal(overview.recent.length, 4)
       const page = await context.newPage()
@@ -129,7 +132,7 @@ test(
         )
       })
       await page.getByRole('textbox', { name: 'Search dashboards' }).fill('Contract Sensor 056')
-      const search = await (await response).json()
+      const search = (await (await response).json()).data
       assert.equal(search.pagination.total, 1)
       assert.equal(search.items[0].name, 'Contract Sensor 056')
       assert.equal(detailRequests.length, 0)

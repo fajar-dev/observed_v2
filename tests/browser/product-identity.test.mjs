@@ -62,7 +62,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
         .replace('/api/', '')
         .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
-      if (path === 'auth/time-zone') {
+      if (path === 'config') {
         return fulfillApi(route, { json: { timeZone: 'UTC' } })
       }
 
@@ -399,7 +399,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
           .replace('/api/', '')
           .replace(/^(data-sources|dashboard-folders)\/options$/, '$1')
 
-        if (path === 'auth/time-zone') {
+        if (path === 'config') {
           return fulfillApi(route, { json: { timeZone: 'UTC' } })
         }
 

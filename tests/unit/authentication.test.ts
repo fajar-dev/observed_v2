@@ -7,7 +7,7 @@ import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-acce
 import { OidcIdentityGateway } from '~~/server/features/auth-providers/infrastructure/oidc-identity.gateway'
 import { authProviderSettingsSchema } from '#shared/domain/auth-provider'
 import type { ProviderConfiguration } from '~~/server/features/auth-providers/domain/auth-provider.ports'
-import { isAllowed, isPublicAuthRoute } from '~~/server/http/access-policy'
+import { isAllowed, isPublicApiRoute } from '~~/server/http/access-policy'
 import { readApplicationConfiguration } from '~~/server/bootstrap/configuration'
 import {
   notificationPreferencesSchema,
@@ -64,17 +64,17 @@ test('authorization separates viewer, editor and administrator capabilities', ()
 
   assert.equal(isAllowed('viewer', 'auth/future-admin-endpoint', 'GET'), false)
   assert.equal(isAllowed('editor', 'future-admin-endpoint', 'GET'), false)
-  assert.ok(isPublicAuthRoute('auth/sign-in', 'POST'))
-  assert.ok(isPublicAuthRoute('auth/sso/google/callback', 'GET'))
-  assert.ok(isPublicAuthRoute('auth/mfa/verify', 'POST'))
+  assert.ok(isPublicApiRoute('auth/sign-in', 'POST'))
+  assert.ok(isPublicApiRoute('auth/sso/google/callback', 'GET'))
+  assert.ok(isPublicApiRoute('auth/mfa/verify', 'POST'))
 
   for (const path of ['enroll', 'confirm', 'disable', 'recovery-codes']) {
-    assert.equal(isPublicAuthRoute('auth/mfa/' + path, 'POST'), false)
+    assert.equal(isPublicApiRoute('auth/mfa/' + path, 'POST'), false)
   }
 
-  assert.equal(isPublicAuthRoute('auth/me', 'GET'), false)
-  assert.equal(isPublicAuthRoute('auth/profile', 'PUT'), false)
-  assert.equal(isPublicAuthRoute('auth/sso/unknown', 'GET'), false)
+  assert.equal(isPublicApiRoute('auth/me', 'GET'), false)
+  assert.equal(isPublicApiRoute('auth/profile', 'PUT'), false)
+  assert.equal(isPublicApiRoute('auth/sso/unknown', 'GET'), false)
 })
 
 test('password hashes are salted and incorrect or malformed passwords fail verification', async () => {

@@ -329,15 +329,19 @@ const schemas = {
     nextBefore: notificationCursor.nullable()
   }),
   Health: z.object({ status: z.enum(['ok', 'unavailable']) }),
-  TimeZone: z.object({ timeZone: z.string() }),
+  PublicConfiguration: z.object({
+    company: z.string(),
+    timeZone: z.string()
+  }),
   Ok: z.object({ ok: z.literal(true) }),
   ApiError: z.object({
-    statusCode: z.number().int(),
-    statusMessage: z.string().optional(),
-    message: z.string().optional(),
-    error: z.boolean().optional(),
-    url: z.string().optional(),
-    data: z.object({ message: z.string().optional() }).passthrough().optional()
+    success: z.literal(false),
+    code: z.number().int().min(400).max(599),
+    message: z.string(),
+    error: z.object({
+      message: z.string().optional(),
+      stack: z.array(z.string())
+    })
   })
 }
 
@@ -470,11 +474,11 @@ const descriptions: Record<string, string> = {
   SessionRevokeInput:
     'Supply id to revoke one of your sessions, or omit it to revoke all of your sessions. Revoking the current/all sessions also clears cookies.',
   ApiError:
-    'Sanitized H3 error payload. Validation details may appear in data.message. statusMessage/message may be generalized for server errors. Do not depend on stack traces or debug-only fields.',
+    'Standard failure envelope. Validation details appear in error.message. Sanitized call frames appear in error.stack; frame locations vary between builds.',
   Health:
     'Database and automatic migration readiness only; does not test InfluxDB or SMTP connectivity.',
-  TimeZone:
-    'Configured IANA display time zone from OBSERVE_TIMEZONE, default UTC. All API timestamps and query boundaries remain absolute UTC instants.'
+  PublicConfiguration:
+    'Public company and configured IANA display time zone from APP_COMPANY and OBSERVE_TIMEZONE (default UTC). Credentials are never included. API timestamps and query boundaries remain absolute UTC instants.'
 }
 
 export function buildSchemas() {

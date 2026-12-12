@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 499,
+  "runtimeModules": 510,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -889,7 +889,7 @@
     },
     {
       "path": "app/features/queries/infrastructure/read-query-stream.ts",
-      "lines": 179,
+      "lines": 183,
       "reachable": true
     },
     {
@@ -1054,7 +1054,7 @@
     },
     {
       "path": "app/plugins/application-api.client.ts",
-      "lines": 49,
+      "lines": 62,
       "reachable": true
     },
     {
@@ -1064,7 +1064,7 @@
     },
     {
       "path": "app/plugins/time-zone.client.ts",
-      "lines": 26,
+      "lines": 30,
       "reachable": true
     },
     {
@@ -1548,7 +1548,7 @@
       "reachable": true
     },
     {
-      "path": "server/api/auth/time-zone.get.ts",
+      "path": "server/api/config.get.ts",
       "lines": 7,
       "reachable": true
     },
@@ -1674,7 +1674,7 @@
     },
     {
       "path": "server/api/notifications/stream.get.ts",
-      "lines": 37,
+      "lines": 44,
       "reachable": true
     },
     {
@@ -1709,7 +1709,7 @@
     },
     {
       "path": "server/api/users/index.post.ts",
-      "lines": 12,
+      "lines": 9,
       "reachable": true
     },
     {
@@ -1724,7 +1724,7 @@
     },
     {
       "path": "server/bootstrap/application.ts",
-      "lines": 167,
+      "lines": 173,
       "reachable": true
     },
     {
@@ -1734,7 +1734,7 @@
     },
     {
       "path": "server/bootstrap/configuration.ts",
-      "lines": 56,
+      "lines": 68,
       "reachable": true
     },
     {
@@ -1745,6 +1745,11 @@
     {
       "path": "server/bootstrap/logging.ts",
       "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/bootstrap/public-configuration.ts",
+      "lines": 12,
       "reachable": true
     },
     {
@@ -1938,6 +1943,11 @@
       "reachable": true
     },
     {
+      "path": "server/features/auth/application/api-key.service.ts",
+      "lines": 34,
+      "reachable": true
+    },
+    {
       "path": "server/features/auth/application/auth.service.ts",
       "lines": 265,
       "reachable": true
@@ -1945,6 +1955,11 @@
     {
       "path": "server/features/auth/application/mfa.service.ts",
       "lines": 275,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/domain/api-key.ts",
+      "lines": 15,
       "reachable": true
     },
     {
@@ -1965,6 +1980,11 @@
     {
       "path": "server/features/auth/infrastructure/account.repository.ts",
       "lines": 257,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/infrastructure/api-key-verifier.ts",
+      "lines": 22,
       "reachable": true
     },
     {
@@ -2139,7 +2159,12 @@
     },
     {
       "path": "server/http/access-policy.ts",
-      "lines": 118,
+      "lines": 138,
+      "reachable": true
+    },
+    {
+      "path": "server/http/api-key-headers.ts",
+      "lines": 13,
       "reachable": true
     },
     {
@@ -2154,12 +2179,17 @@
     },
     {
       "path": "server/http/authentication.ts",
-      "lines": 101,
+      "lines": 114,
       "reachable": true
     },
     {
       "path": "server/http/collection-query.ts",
       "lines": 27,
+      "reachable": true
+    },
+    {
+      "path": "server/http/error-handler.ts",
+      "lines": 17,
       "reachable": true
     },
     {
@@ -2193,8 +2223,13 @@
       "reachable": true
     },
     {
+      "path": "server/http/response-formatter.ts",
+      "lines": 74,
+      "reachable": true
+    },
+    {
       "path": "server/middleware/authorization.ts",
-      "lines": 63,
+      "lines": 83,
       "reachable": true
     },
     {
@@ -2334,7 +2369,7 @@
     },
     {
       "path": "server/plugins/activity.ts",
-      "lines": 72,
+      "lines": 76,
       "reachable": true
     },
     {
@@ -2343,13 +2378,23 @@
       "reachable": true
     },
     {
+      "path": "server/plugins/api-key-headers.ts",
+      "lines": 21,
+      "reachable": true
+    },
+    {
+      "path": "server/plugins/api-response.ts",
+      "lines": 40,
+      "reachable": true
+    },
+    {
       "path": "server/plugins/file-logging.ts",
-      "lines": 134,
+      "lines": 141,
       "reachable": true
     },
     {
       "path": "server/routes/health.get.ts",
-      "lines": 19,
+      "lines": 24,
       "reachable": true
     },
     {
@@ -2374,7 +2419,7 @@
     },
     {
       "path": "shared/domain/activity.ts",
-      "lines": 73,
+      "lines": 85,
       "reachable": true
     },
     {
@@ -2385,6 +2430,11 @@
     {
       "path": "shared/domain/alert-rule.ts",
       "lines": 75,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/application-config.ts",
+      "lines": 5,
       "reachable": true
     },
     {
@@ -2490,6 +2540,11 @@
     {
       "path": "shared/domain/variable.ts",
       "lines": 69,
+      "reachable": true
+    },
+    {
+      "path": "shared/transport/api-response.ts",
+      "lines": 28,
       "reachable": true
     },
     {

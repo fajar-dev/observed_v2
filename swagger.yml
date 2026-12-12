@@ -10,7 +10,7 @@ info:
   contact:
     name: AMTI
     url: https://amti.co.id/
-  description: "HTTP contract for the Observed Structural Health Monitoring System (SHMS): sensor dashboards, configured monitoring alerts, and account administration. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; there is no permanent API key, refresh-token JSON field, or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/Alert Hook configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nValidated request bodies use JSON except encoded SAML POST callbacks; maximum 2 MiB. Resource IDs are UUIDs except the four fixed authentication-provider keys. Resource tables use bounded items/pagination envelopes with q, page, limit, sort, and order. Dedicated select option endpoints return complete minimal arrays without pagination. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api return 204 without authentication. Access control still applies to actual requests. Session cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; SAML browser-binding cookies use SameSite=None and Secure; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver Email or Telegram notifications. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nError bodies use H3 statusCode/statusMessage with optional sanitized data.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. No stack trace is part of the stable contract."
+  description: "HTTP contract for the Observed Structural Health Monitoring System (SHMS): sensor dashboards, configured monitoring alerts, and account administration. API version describes this contract, not the application build. All examples are synthetic and must be adapted to your installation.\n\n## Authentication\nUse an existing HttpOnly browser session or Authorization: Bearer <accessToken>. Access JWTs expire after 600 seconds and remain tied to an active server-side session. Local MFA returns a challenge before issuing credentials. Refresh uses only the observe_refresh cookie and rotates it; an optional server-only APP_API_KEY enables x-api-key authentication for administrative resource APIs after initial setup. API keys do not create a user/session and cannot access /api/auth personal or login endpoints. Their mutation actor is External System. Invalid key headers return 401 without falling back to cookies/Bearer; the configured key remains valid until changed/disabled and the application restarted. There is no refresh-token JSON field or anonymous dashboard API. Swagger UI does not automatically retain tokens from sign-in responses; copy a token into Authorize for Bearer use, or use same-origin session cookies. Authorization is kept only in memory.\n\n## Roles\nAll signed-in users can view every dashboard, alert rule, and notification and query every data source. Administrators have full access. Editors can create, edit, evaluate, and delete any dashboard or alert, regardless of its creator. Viewers cannot change monitoring resources. Account, source/Alert Hook configuration, and folder administration are Admin-only. Access is determined only by role; no resource grants exist.\n\n## Transport and limits\nValidated request bodies use JSON except encoded SAML POST callbacks; maximum 2 MiB. Resource IDs are UUIDs except the four fixed authentication-provider keys. Resource tables use bounded items/pagination envelopes with q, page, limit, sort, and order. Dedicated select option endpoints return complete minimal arrays without pagination. Timestamps are UTC ISO 8601 instants; OBSERVE_TIMEZONE only controls presentation. Notification cursors are decimal bigint strings. Protected responses use Cache-Control: no-store.\n\n## CORS and cookies\nThe current policy accepts all origins and trusts forwarded headers. API CORS reflects Origin and allows credentials. OPTIONS preflights under /api return 204 without authentication. Access control still applies to actual requests. Session cookies are HttpOnly, SameSite=Lax, and Secure on HTTPS; SAML browser-binding cookies use SameSite=None and Secure; browser cross-site cookie restrictions still apply. Overwrite forwarded headers at your proxy and restrict direct server access.\n\n## Operational effects\nTry it out sends real requests to the selected installation, using any active cookies. Saves, deletions, role changes and enabled alert evaluation affect real data and can deliver Email or Telegram notifications. Preview alert never sends notifications; evaluate is a real evaluation. Do not test write operations or one-time setup against an active customer installation.\n\n## Errors\nAll JSON responses use success, code (HTTP status), message, and exactly one of data or error. Errors include sanitized call frames in error.stack and optional validation detail in error.message. Validation failures use 422; malformed JSON 400; media type 415; body too large 413. Unauthorized credentials use 401; a missing/invalid access session also includes a WWW-Authenticate Bearer challenge. Invalid MFA proof is 401 without that challenge and must not trigger session refresh. Access denied uses 403, conflicts 409. Rate limits return 429 with a fifteen-minute window; no Retry-After header is guaranteed. Server details may be generalized. Error stacks omit raw exception messages and causes; frames may vary across builds."
 servers:
   - url: /
     description: Current Observed installation (same origin and protocol)
@@ -48,8 +48,10 @@ tags:
     description: "Threshold and no-data conditions, previews and real evaluations."
   - name: Notifications
     description: Shared event history and realtime SSE replay for all signed-in users.
+  - name: Configuration
+    description: Public company and display time-zone settings.
   - name: Health
-    description: Readiness and display time-zone configuration.
+    description: Application and database readiness.
 paths:
   /api/auth-providers:
     get:
@@ -62,6 +64,11 @@ paths:
       x-roles:
         - admin
       x-handler: server/api/auth-providers/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: q
           in: query
@@ -112,7 +119,24 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthProviderPage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthProviderPage"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -132,6 +156,11 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/auth-providers/[id].get.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: id
           in: path
@@ -144,7 +173,24 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthProviderDetail"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthProviderDetail"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -167,6 +213,11 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/auth-providers/[id].put.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: id
           in: path
@@ -186,7 +237,24 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthProviderDetail"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthProviderDetail"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -217,6 +285,7 @@ paths:
       x-access: Public SAML callback with a valid browser-bound initiated request.
       x-roles: []
       x-handler: "server/api/auth/sso/[provider]/callback.post.ts"
+      x-api-key-access: false
       security: []
       parameters:
         - $ref: "#/components/parameters/Provider"
@@ -258,6 +327,7 @@ paths:
       x-access: Public OIDC callback with matching browser binding and one-time provider state.
       x-roles: []
       x-handler: "server/api/auth/sso/[provider]/callback.get.ts"
+      x-api-key-access: false
       security: []
       parameters:
         - $ref: "#/components/parameters/Provider"
@@ -292,6 +362,7 @@ paths:
       x-access: Public metadata for the enabled SAML provider.
       x-roles: []
       x-handler: "server/api/auth/sso/[provider]/metadata.get.ts"
+      x-api-key-access: false
       security: []
       parameters:
         - $ref: "#/components/parameters/Provider"
@@ -319,6 +390,11 @@ paths:
       x-roles:
         - admin
       x-handler: server/api/activity-logs/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: q
           in: query
@@ -411,28 +487,49 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ActivityPage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/ActivityPage"
               example:
-                items:
-                  - id: 11111111-1111-4111-8111-111111111111
-                    occurredAt: 2026-01-10T09:00:00Z
-                    actor:
-                      id: 11111111-1111-4111-8111-111111111111
-                      name: Jordan Lee
-                      email: jordan@example.test
-                      role: editor
-                    area: dashboard
-                    action: update
-                    resourceId: 11111111-1111-4111-8111-111111111111
-                    method: PUT
-                    route: /api/dashboards/:id
-                    status: 200
-                    outcome: success
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - id: 11111111-1111-4111-8111-111111111111
+                      occurredAt: 2026-01-10T09:00:00Z
+                      actor:
+                        id: 11111111-1111-4111-8111-111111111111
+                        name: Jordan Lee
+                        email: jordan@example.test
+                        role: editor
+                      area: dashboard
+                      action: update
+                      resourceId: 11111111-1111-4111-8111-111111111111
+                      method: PUT
+                      route: /api/dashboards/:id
+                      status: 200
+                      outcome: success
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -456,19 +553,45 @@ paths:
         - editor
         - viewer
       x-handler: server/api/data-sources/options.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       responses:
         "200":
           description: Successful response.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/DataSourceOption"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DataSourceOption"
               example:
-                - id: 11111111-1111-4111-8111-111111111111
-                  name: SHMS sensor data
-                  queryLanguage: flux
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  - id: 11111111-1111-4111-8111-111111111111
+                    name: SHMS sensor data
+                    queryLanguage: flux
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -490,18 +613,44 @@ paths:
         - editor
         - viewer
       x-handler: server/api/dashboard-folders/options.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       responses:
         "200":
           description: Successful response.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/FolderOption"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FolderOption"
               example:
-                - id: 11111111-1111-4111-8111-111111111111
-                  name: Operations
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  - id: 11111111-1111-4111-8111-111111111111
+                    name: Operations
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -523,6 +672,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/overview.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: recent
           in: query
@@ -537,22 +691,43 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Overview"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Overview"
               example:
-                dashboards: 1
-                activeRules: 1
-                firingRules: 0
-                alertHooks: 1
-                dataSources: 1
-                recent:
-                  - &item3
-                    deletedAt: null
-                    id: 11111111-1111-4111-8111-111111111111
-                    name: Structure A sensor monitoring
-                    description: "Synthetic SHMS dashboard; replace the source UUID, sensor filters, and measurement schema before importing."
-                    folder: ""
-                    revision: 1
-                    updatedAt: 2026-01-10T09:00:00Z
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  dashboards: 1
+                  activeRules: 1
+                  firingRules: 0
+                  alertHooks: 1
+                  dataSources: 1
+                  recent:
+                    - &item3
+                      deletedAt: null
+                      id: 11111111-1111-4111-8111-111111111111
+                      name: Structure A sensor monitoring
+                      description: "Synthetic SHMS dashboard; replace the source UUID, sensor filters, and measurement schema before importing."
+                      folder: ""
+                      revision: 1
+                      updatedAt: 2026-01-10T09:00:00Z
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -574,6 +749,11 @@ paths:
         - editor
         - viewer
       x-handler: "server/api/dashboards/[id]/versions/[versionId].get.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
         - name: versionId
@@ -588,89 +768,110 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DashboardVersion"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DashboardVersion"
               example:
-                id: 11111111-1111-4111-8111-111111111111
-                updatedAt: 2026-01-10T09:00:00Z
-                snapshot:
-                  &snapshot
-                  name: Structure A sensor monitoring
-                  description: "Synthetic SHMS dashboard; replace the source UUID, sensor filters, and measurement schema before importing."
-                  range: 1h
-                  refresh: auto
-                  columns: 24
-                  sections:
-                    &sections
-                    - id: 33333333-3333-4333-8333-333333333333
-                      title: Structure A displacement sensors
-                      "y": 0
-                      collapsed: false
-                      width: full
-                  panels:
-                    &panels
-                    - id: 22222222-2222-4222-8222-222222222222
-                      title: Sensor-02 displacement
-                      type: line
-                      span: 12
-                      height: 8
-                      x: 0
-                      "y": 1
-                      sectionId: 33333333-3333-4333-8333-333333333333
-                      dataSourceId: 11111111-1111-4111-8111-111111111111
-                      queryLanguage: flux
-                      query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
-                      additionalQueries: []
-                      options:
-                        unit: suffix:mm
-                        decimals: 3
-                        color: "#356f9f"
-                        legend: true
-                        legendPlacement: bottom
-                    - id: 44444444-4444-4444-8444-444444444444
-                      title: Displacement readings
-                      type: table
-                      span: 12
-                      height: 8
-                      x: 12
-                      "y": 1
-                      sectionId: 33333333-3333-4333-8333-333333333333
-                      dataSourceId: 11111111-1111-4111-8111-111111111111
-                      queryLanguage: flux
-                      query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
-                      additionalQueries: []
-                      options:
-                        unit: none
-                        decimals: 3
-                        tableShowHeader: true
-                        tableCellHeight: sm
-                        fieldUnits:
-                          _value: suffix:mm
-                        valueMappings:
-                          - type: "null"
-                            text: Unavailable
-                            color: "#999999"
-                    - id: 55555555-5555-4555-8555-555555555555
-                      title: Reference image
-                      type: image
-                      span: 24
-                      height: 8
-                      x: 0
-                      "y": 9
-                      sectionId: 33333333-3333-4333-8333-333333333333
-                      dataSourceId: null
-                      query: ""
-                      additionalQueries: []
-                      options:
-                        imageSource: https://example.com/reference-image.png
-                        imageAlt: Replace this link with your reference image
-                        imageFit: contain
-                  appearance:
-                    &appearance
-                    theme: paper
-                    pattern: dots
-                    surface:
-                      style: elevated
-                      radius: rounded
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  id: 11111111-1111-4111-8111-111111111111
+                  updatedAt: 2026-01-10T09:00:00Z
+                  snapshot:
+                    &snapshot
+                    name: Structure A sensor monitoring
+                    description: "Synthetic SHMS dashboard; replace the source UUID, sensor filters, and measurement schema before importing."
+                    range: 1h
+                    refresh: auto
+                    columns: 24
+                    sections:
+                      &sections
+                      - id: 33333333-3333-4333-8333-333333333333
+                        title: Structure A displacement sensors
+                        "y": 0
+                        collapsed: false
+                        width: full
+                    panels:
+                      &panels
+                      - id: 22222222-2222-4222-8222-222222222222
+                        title: Sensor-02 displacement
+                        type: line
+                        span: 12
+                        height: 8
+                        x: 0
+                        "y": 1
+                        sectionId: 33333333-3333-4333-8333-333333333333
+                        dataSourceId: 11111111-1111-4111-8111-111111111111
+                        queryLanguage: flux
+                        query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+                        additionalQueries: []
+                        options:
+                          unit: suffix:mm
+                          decimals: 3
+                          color: "#356f9f"
+                          legend: true
+                          legendPlacement: bottom
+                      - id: 44444444-4444-4444-8444-444444444444
+                        title: Displacement readings
+                        type: table
+                        span: 12
+                        height: 8
+                        x: 12
+                        "y": 1
+                        sectionId: 33333333-3333-4333-8333-333333333333
+                        dataSourceId: 11111111-1111-4111-8111-111111111111
+                        queryLanguage: flux
+                        query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+                        additionalQueries: []
+                        options:
+                          unit: none
+                          decimals: 3
+                          tableShowHeader: true
+                          tableCellHeight: sm
+                          fieldUnits:
+                            _value: suffix:mm
+                          valueMappings:
+                            - type: "null"
+                              text: Unavailable
+                              color: "#999999"
+                      - id: 55555555-5555-4555-8555-555555555555
+                        title: Reference image
+                        type: image
+                        span: 24
+                        height: 8
+                        x: 0
+                        "y": 9
+                        sectionId: 33333333-3333-4333-8333-333333333333
+                        dataSourceId: null
+                        query: ""
+                        additionalQueries: []
+                        options:
+                          imageSource: https://example.com/reference-image.png
+                          imageAlt: Replace this link with your reference image
+                          imageFit: contain
+                    appearance:
+                      &appearance
+                      theme: paper
+                      pattern: dots
+                      surface:
+                        style: elevated
+                        radius: rounded
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -693,6 +894,7 @@ paths:
       x-access: Public.
       x-roles: []
       x-handler: server/routes/health.get.ts
+      x-api-key-access: false
       security: []
       responses:
         "200":
@@ -700,19 +902,34 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Health"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Health"
               example:
-                status: ok
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  status: ok
         "500":
           $ref: "#/components/responses/ServerError"
         "503":
-          description: Database or schema initialization unavailable.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Health"
-              example:
-                status: unavailable
+          $ref: "#/components/responses/Unavailable"
   /api/auth/config:
     get:
       tags:
@@ -723,6 +940,7 @@ paths:
       x-access: Public.
       x-roles: []
       x-handler: server/api/auth/config.get.ts
+      x-api-key-access: false
       security: []
       responses:
         "200":
@@ -730,31 +948,53 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthConfiguration"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthConfiguration"
               example:
-                company: AMTI
-                setupRequired: false
-                providers:
-                  - id: google
-                    name: Google
-                    kind: google
-                  - id: microsoft
-                    name: Microsoft
-                    kind: microsoft
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  company: AMTI
+                  setupRequired: false
+                  providers:
+                    - id: google
+                      name: Google
+                      kind: google
+                    - id: microsoft
+                      name: Microsoft
+                      kind: microsoft
         "500":
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/Unavailable"
-  /api/auth/time-zone:
+  /api/config:
     get:
       tags:
-        - Health
-      operationId: getTimeZone
-      summary: Read the display time zone
-      description: "**Access:** Public.\n\nReturns the validated IANA display zone, default UTC. This does not change UTC API instants."
+        - Configuration
+      operationId: getPublicConfiguration
+      summary: Read public application configuration
+      description: "**Access:** Public.\n\nReturns only company and the validated IANA display time zone (default UTC), without requiring a database or session. This does not change UTC API instants."
       x-access: Public.
       x-roles: []
-      x-handler: server/api/auth/time-zone.get.ts
+      x-handler: server/api/config.get.ts
+      x-api-key-access: false
       security: []
       responses:
         "200":
@@ -762,9 +1002,31 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TimeZone"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/PublicConfiguration"
               example:
-                timeZone: UTC
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  company: AMTI
+                  timeZone: UTC
         "500":
           $ref: "#/components/responses/ServerError"
         "503":
@@ -779,6 +1041,7 @@ paths:
       x-access: Public; an access cookie or Bearer token is optional.
       x-roles: []
       x-handler: server/api/auth/session.get.ts
+      x-api-key-access: false
       security: []
       responses:
         "200":
@@ -786,10 +1049,31 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SessionBootstrap"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/SessionBootstrap"
               example:
-                user: null
-                canRefresh: false
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  user: null
+                  canRefresh: false
         "500":
           $ref: "#/components/responses/ServerError"
         "503":
@@ -804,6 +1088,7 @@ paths:
       x-access: "Public, only before setup is complete."
       x-roles: []
       x-handler: server/api/auth/setup.post.ts
+      x-api-key-access: false
       security: []
       requestBody:
         required: true
@@ -825,23 +1110,44 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthCredentials"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthCredentials"
               example:
-                &example
-                user:
-                  &user
-                  id: 11111111-1111-4111-8111-111111111111
-                  name: Jordan Lee
-                  email: jordan@example.test
-                  role: editor
-                  enabled: true
-                  realtimeAlertToasts: true
-                  hasPassword: true
-                  mfaEnabled: false
-                  createdAt: 2026-01-10T09:00:00Z
-                  lastSignInAt: 2026-01-10T09:00:00Z
-                accessToken: EXAMPLE_ACCESS_TOKEN_NOT_VALID
-                expiresIn: 600
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  &data
+                  user:
+                    &user
+                    id: 11111111-1111-4111-8111-111111111111
+                    name: Jordan Lee
+                    email: jordan@example.test
+                    role: editor
+                    enabled: true
+                    realtimeAlertToasts: true
+                    hasPassword: true
+                    mfaEnabled: false
+                    createdAt: 2026-01-10T09:00:00Z
+                    lastSignInAt: 2026-01-10T09:00:00Z
+                  accessToken: EXAMPLE_ACCESS_TOKEN_NOT_VALID
+                  expiresIn: 600
           headers:
             Set-Cookie:
               schema:
@@ -873,6 +1179,7 @@ paths:
       x-access: Public.
       x-roles: []
       x-handler: server/api/auth/sign-in.post.ts
+      x-api-key-access: false
       security: []
       requestBody:
         required: true
@@ -894,16 +1201,41 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SignInResult"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/SignInResult"
               examples:
                 signedIn:
                   value:
-                    *example
+                    success: true
+                    code: 200
+                    message: Request completed successfully
+                    data:
+                      *data
                 mfaRequired:
                   value:
-                    mfaRequired: true
-                    challengeToken: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-                    expiresIn: 300
+                    success: true
+                    code: 200
+                    message: Request completed successfully
+                    data:
+                      mfaRequired: true
+                      challengeToken: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                      expiresIn: 300
           headers:
             Set-Cookie:
               schema:
@@ -935,6 +1267,7 @@ paths:
       x-access: A valid observe_refresh HttpOnly cookie is required; Bearer authentication alone is insufficient.
       x-roles: []
       x-handler: server/api/auth/refresh.post.ts
+      x-api-key-access: false
       security:
         - RefreshCookie: []
       responses:
@@ -943,9 +1276,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthCredentials"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthCredentials"
               example:
-                *example
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data
           headers:
             Set-Cookie:
               schema:
@@ -967,6 +1321,7 @@ paths:
       x-access: Public; cookies and Bearer credentials are optional.
       x-roles: []
       x-handler: server/api/auth/sign-out.post.ts
+      x-api-key-access: false
       security: []
       responses:
         "200":
@@ -974,10 +1329,31 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Ok"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ok"
               example:
-                &example1
-                ok: true
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  &data1
+                  ok: true
           headers:
             Set-Cookie:
               schema:
@@ -1000,15 +1376,37 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/me.get.ts
+      x-api-key-access: false
       responses:
         "200":
           description: Successful response.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthUser"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthUser"
               example:
-                *user
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *user
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -1030,6 +1428,7 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/profile.put.ts
+      x-api-key-access: false
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -1054,9 +1453,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthUser"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthUser"
               example:
-                *user
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *user
           headers:
             Set-Cookie:
               schema:
@@ -1093,6 +1513,7 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/notification-preferences.put.ts
+      x-api-key-access: false
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -1111,9 +1532,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthUser"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthUser"
               example:
-                *user
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *user
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1143,6 +1585,7 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/sessions.get.ts
+      x-api-key-access: false
       parameters:
         - name: q
           in: query
@@ -1193,18 +1636,39 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SessionPage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/SessionPage"
               example:
-                items:
-                  - id: 11111111-1111-4111-8111-111111111111
-                    createdAt: 2026-01-10T09:00:00Z
-                    current: true
-                    userAgent: Example browser
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - id: 11111111-1111-4111-8111-111111111111
+                      createdAt: 2026-01-10T09:00:00Z
+                      current: true
+                      userAgent: Example browser
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -1225,6 +1689,7 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/sessions.delete.ts
+      x-api-key-access: false
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -1246,9 +1711,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Ok"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ok"
               example:
-                *example1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data1
           headers:
             Set-Cookie:
               schema:
@@ -1283,17 +1769,39 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/providers.get.ts
+      x-api-key-access: false
       responses:
         "200":
           description: Successful response.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Provider"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Provider"
               example:
-                - google
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  - google
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -1312,6 +1820,7 @@ paths:
       x-access: Public for sign-in. link=1 requires a valid existing session.
       x-roles: []
       x-handler: "server/api/auth/sso/[provider]/index.get.ts"
+      x-api-key-access: false
       security: []
       parameters:
         - $ref: "#/components/parameters/Provider"
@@ -1351,17 +1860,39 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/mfa/index.get.ts
+      x-api-key-access: false
       responses:
         "200":
           description: Successful response.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaStatus"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/MfaStatus"
               example:
-                enabled: false
-                hasPassword: true
-                recoveryCodesRemaining: 0
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  enabled: false
+                  hasPassword: true
+                  recoveryCodesRemaining: 0
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -1383,6 +1914,7 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/mfa/enroll.post.ts
+      x-api-key-access: false
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -1401,7 +1933,24 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaEnrollment"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/MfaEnrollment"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1435,6 +1984,7 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/mfa/confirm.post.ts
+      x-api-key-access: false
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -1453,20 +2003,41 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RecoveryCodes"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/RecoveryCodes"
               example:
-                &example2
-                recoveryCodes:
-                  - 00000-abcde-12345-abcde
-                  - 00001-abcde-12345-abcde
-                  - 00002-abcde-12345-abcde
-                  - 00003-abcde-12345-abcde
-                  - 00004-abcde-12345-abcde
-                  - 00005-abcde-12345-abcde
-                  - 00006-abcde-12345-abcde
-                  - 00007-abcde-12345-abcde
-                  - 00008-abcde-12345-abcde
-                  - 00009-abcde-12345-abcde
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  &data2
+                  recoveryCodes:
+                    - 00000-abcde-12345-abcde
+                    - 00001-abcde-12345-abcde
+                    - 00002-abcde-12345-abcde
+                    - 00003-abcde-12345-abcde
+                    - 00004-abcde-12345-abcde
+                    - 00005-abcde-12345-abcde
+                    - 00006-abcde-12345-abcde
+                    - 00007-abcde-12345-abcde
+                    - 00008-abcde-12345-abcde
+                    - 00009-abcde-12345-abcde
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1500,6 +2071,7 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/mfa/disable.post.ts
+      x-api-key-access: false
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -1520,9 +2092,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RecoveryCodes"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/RecoveryCodes"
               example:
-                recoveryCodes: []
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  recoveryCodes: []
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1554,6 +2147,7 @@ paths:
         - editor
         - viewer
       x-handler: server/api/auth/mfa/recovery-codes.post.ts
+      x-api-key-access: false
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -1569,9 +2163,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RecoveryCodes"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/RecoveryCodes"
               example:
-                *example2
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data2
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1600,6 +2215,7 @@ paths:
       x-access: "Public, with the one-use pending password challenge."
       x-roles: []
       x-handler: server/api/auth/mfa/verify.post.ts
+      x-api-key-access: false
       security: []
       requestBody:
         required: true
@@ -1620,9 +2236,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthCredentials"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthCredentials"
               example:
-                *example
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data
           headers:
             Set-Cookie:
               schema:
@@ -1655,6 +2292,11 @@ paths:
       x-roles:
         - admin
       x-handler: server/api/users/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: q
           in: query
@@ -1722,15 +2364,36 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UserPage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/UserPage"
               example:
-                items:
-                  - *user
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - *user
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -1749,6 +2412,11 @@ paths:
       x-roles:
         - admin
       x-handler: server/api/users/index.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -1772,9 +2440,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthUser"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthUser"
               example:
-                *user
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *user
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1804,6 +2493,11 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/users/[id].put.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       requestBody:
@@ -1821,9 +2515,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthUser"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AuthUser"
               example:
-                *user
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *user
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1854,6 +2569,11 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/users/[id].delete.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -1862,9 +2582,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Ok"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ok"
               example:
-                *example1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -1892,6 +2633,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/data-sources/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: q
           in: query
@@ -1942,24 +2688,45 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DataSourcePage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DataSourcePage"
               example:
-                items:
-                  - &item0
-                    name: SHMS sensor data
-                    url: https://influx.example.test:8086
-                    queryLanguage: flux
-                    organization: example
-                    database: shms
-                    username: ""
-                    id: 11111111-1111-4111-8111-111111111111
-                    updatedAt: 2026-01-10T09:00:00Z
-                    hasSecret: true
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - &item0
+                      name: SHMS sensor data
+                      url: https://influx.example.test:8086
+                      queryLanguage: flux
+                      organization: example
+                      database: shms
+                      username: ""
+                      id: 11111111-1111-4111-8111-111111111111
+                      updatedAt: 2026-01-10T09:00:00Z
+                      hasSecret: true
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -1978,6 +2745,11 @@ paths:
       x-roles:
         - admin
       x-handler: server/api/data-sources/index.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -2013,9 +2785,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DataSource"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DataSource"
               example:
-                *item0
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *item0
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2045,6 +2838,11 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/data-sources/[id].put.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       requestBody:
@@ -2062,9 +2860,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DataSource"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DataSource"
               example:
-                *item0
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *item0
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2095,11 +2914,42 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/data-sources/[id].delete.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2125,6 +2975,11 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/data-sources/[id]/test.post.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -2133,9 +2988,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SourceTest"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/SourceTest"
               example:
-                duration: 12
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  duration: 12
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2165,6 +3041,11 @@ paths:
         - editor
         - viewer
       x-handler: "server/api/queries/results/[id].get.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
         - name: page
@@ -2208,7 +3089,24 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/StoredQueryResult"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/StoredQueryResult"
             text/csv:
               schema:
                 type: string
@@ -2239,6 +3137,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/queries/index.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -2267,20 +3170,41 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/QueryResponse"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/QueryResponse"
               example:
-                &example6
-                columns:
-                  - _time
-                  - _value
-                rows:
-                  - _time: 2026-01-10T09:00:00Z
-                    _value: 0.25
-                duration: 12
-                truncated: false
-                timeRange:
-                  from: 2026-01-10T08:00:00Z
-                  to: 2026-01-10T09:00:00Z
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  &data6
+                  columns:
+                    - _time
+                    - _value
+                  rows:
+                    - _time: 2026-01-10T09:00:00Z
+                      _value: 0.25
+                  duration: 12
+                  truncated: false
+                  timeRange:
+                    from: 2026-01-10T08:00:00Z
+                    to: 2026-01-10T09:00:00Z
             application/vnd.observed.query.v1+protobuf:
               schema:
                 type: string
@@ -2324,6 +3248,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/variables/resolve.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -2353,14 +3282,35 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VariableResolution"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/VariableResolution"
               example:
-                selections:
-                  instance: sensor-01
-                variables: []
-                values:
-                  instance: sensor-01
-                errors: {}
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  selections:
+                    instance: sensor-01
+                  variables: []
+                  values:
+                    instance: sensor-01
+                  errors: {}
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2392,6 +3342,11 @@ paths:
       x-roles:
         - admin
       x-handler: server/api/alert-hooks/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: q
           in: query
@@ -2450,29 +3405,50 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertHookPage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertHookPage"
               example:
-                items:
-                  - &item1
-                    type: email
-                    recipients:
-                      &recipients
-                      - analyst@example.test
-                    name: Email alerts
-                    host: smtp.example.test
-                    port: 587
-                    security: starttls
-                    username: alerts@example.test
-                    fromAddress: alerts@example.test
-                    fromName: Observed
-                    id: 11111111-1111-4111-8111-111111111111
-                    updatedAt: 2026-01-10T09:00:00Z
-                    hasSecret: true
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - &item1
+                      type: email
+                      recipients:
+                        &recipients
+                        - analyst@example.test
+                      name: Email alerts
+                      host: smtp.example.test
+                      port: 587
+                      security: starttls
+                      username: alerts@example.test
+                      fromAddress: alerts@example.test
+                      fromName: Observed
+                      id: 11111111-1111-4111-8111-111111111111
+                      updatedAt: 2026-01-10T09:00:00Z
+                      hasSecret: true
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2491,6 +3467,11 @@ paths:
       x-roles:
         - admin
       x-handler: server/api/alert-hooks/index.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -2529,9 +3510,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertHook"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertHook"
               example:
-                *item1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *item1
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2561,6 +3563,11 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/alert-hooks/[id].put.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       requestBody:
@@ -2578,9 +3585,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertHook"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertHook"
               example:
-                *item1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *item1
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2611,11 +3639,42 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/alert-hooks/[id].delete.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2641,6 +3700,11 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/alert-hooks/[id]/test.post.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -2649,9 +3713,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertHookTest"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertHookTest"
               example:
-                connected: true
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  connected: true
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2681,20 +3766,46 @@ paths:
         - editor
         - viewer
       x-handler: server/api/alert-hooks/options.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       responses:
         "200":
           description: Successful response.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/AlertHookOption"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AlertHookOption"
               example:
-                - id: 11111111-1111-4111-8111-111111111111
-                  name: Email alerts
-                  type: email
-                  recipientCount: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  - id: 11111111-1111-4111-8111-111111111111
+                    name: Email alerts
+                    type: email
+                    recipientCount: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2716,6 +3827,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/dashboard-folders/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: q
           in: query
@@ -2766,18 +3882,39 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FolderPage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/FolderPage"
               example:
-                items:
-                  - &item2
-                    id: 11111111-1111-4111-8111-111111111111
-                    name: Operations
-                    updatedAt: 2026-01-10T09:00:00Z
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - &item2
+                      id: 11111111-1111-4111-8111-111111111111
+                      name: Operations
+                      updatedAt: 2026-01-10T09:00:00Z
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2796,6 +3933,11 @@ paths:
       x-roles:
         - admin
       x-handler: server/api/dashboard-folders/index.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -2814,9 +3956,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Folder"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Folder"
               example:
-                *item2
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *item2
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2846,11 +4009,42 @@ paths:
       x-roles:
         - admin
       x-handler: "server/api/dashboard-folders/[id].delete.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2878,6 +4072,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/dashboards/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: q
           in: query
@@ -2943,15 +4142,36 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DashboardPage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DashboardPage"
               example:
-                items:
-                  - *item3
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - *item3
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2971,6 +4191,11 @@ paths:
         - admin
         - editor
       x-handler: server/api/dashboards/index.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -3001,23 +4226,44 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Dashboard"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Dashboard"
               example:
-                &example3
-                name: Structure A sensor monitoring
-                description: "Synthetic SHMS dashboard; replace the source UUID, sensor filters, and measurement schema before importing."
-                range: 1h
-                refresh: auto
-                columns: 24
-                sections:
-                  *sections
-                panels:
-                  *panels
-                appearance:
-                  *appearance
-                id: 11111111-1111-4111-8111-111111111111
-                revision: 1
-                updatedAt: 2026-01-10T09:00:00Z
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  &data3
+                  name: Structure A sensor monitoring
+                  description: "Synthetic SHMS dashboard; replace the source UUID, sensor filters, and measurement schema before importing."
+                  range: 1h
+                  refresh: auto
+                  columns: 24
+                  sections:
+                    *sections
+                  panels:
+                    *panels
+                  appearance:
+                    *appearance
+                  id: 11111111-1111-4111-8111-111111111111
+                  revision: 1
+                  updatedAt: 2026-01-10T09:00:00Z
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3047,6 +4293,11 @@ paths:
         - editor
         - viewer
       x-handler: "server/api/dashboards/[id].get.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -3055,9 +4306,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Dashboard"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Dashboard"
               example:
-                *example3
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data3
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3081,6 +4353,11 @@ paths:
         - admin
         - editor
       x-handler: "server/api/dashboards/[id].put.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       requestBody:
@@ -3098,9 +4375,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Dashboard"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Dashboard"
               example:
-                *example3
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data3
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3132,11 +4430,42 @@ paths:
         - admin
         - editor
       x-handler: "server/api/dashboards/[id].delete.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3161,11 +4490,42 @@ paths:
         - admin
         - editor
       x-handler: "server/api/dashboards/[id]/restore.post.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3192,11 +4552,42 @@ paths:
         - admin
         - editor
       x-handler: "server/api/dashboards/[id]/permanent.delete.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3224,6 +4615,11 @@ paths:
         - editor
         - viewer
       x-handler: "server/api/dashboards/[id]/versions.get.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
         - name: q
@@ -3275,18 +4671,39 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DashboardVersionPage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DashboardVersionPage"
               example:
-                items:
-                  - id: 11111111-1111-4111-8111-111111111111
-                    name: Structure A sensor monitoring
-                    revision: 1
-                    updatedAt: 2026-01-10T09:00:00Z
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - id: 11111111-1111-4111-8111-111111111111
+                      name: Structure A sensor monitoring
+                      revision: 1
+                      updatedAt: 2026-01-10T09:00:00Z
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3312,6 +4729,11 @@ paths:
         - editor
         - viewer
       x-handler: "server/api/dashboards/[id]/diagnostics.post.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -3320,19 +4742,40 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DashboardDiagnostic"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DashboardDiagnostic"
               example:
-                &example4
-                variables:
-                  selections: {}
-                  variables: []
-                  values: {}
-                  errors: {}
-                panels:
-                  - id: 11111111-1111-4111-8111-111111111111
-                    title: Sensor displacement
-                    status: ready
-                    rows: 1
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  &data4
+                  variables:
+                    selections: {}
+                    variables: []
+                    values: {}
+                    errors: {}
+                  panels:
+                    - id: 11111111-1111-4111-8111-111111111111
+                      title: Sensor displacement
+                      status: ready
+                      rows: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3361,6 +4804,11 @@ paths:
         - admin
         - editor
       x-handler: "server/api/dashboards/[id]/restore-import.post.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       requestBody:
@@ -3382,9 +4830,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Dashboard"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Dashboard"
               example:
-                *example3
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data3
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3417,6 +4886,11 @@ paths:
         - admin
         - editor
       x-handler: server/api/dashboard-imports/preview.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -3437,11 +4911,32 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ImportPreview"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/ImportPreview"
               example:
-                dashboard:
-                  *snapshot
-                warnings: []
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  dashboard:
+                    *snapshot
+                  warnings: []
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3470,6 +4965,11 @@ paths:
         - admin
         - editor
       x-handler: server/api/dashboard-imports/check.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -3485,9 +4985,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DashboardDiagnostic"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DashboardDiagnostic"
               example:
-                *example4
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data4
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3521,6 +5042,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/alert-rules/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - name: q
           in: query
@@ -3601,37 +5127,58 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertRulePage"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertRulePage"
               example:
-                items:
-                  - deletedAt: null
-                    name: Sensor-02 displacement above configured limit
-                    summary: Review displacement readings and timestamps for sensor-02 on Structure A.
-                    severity: warning
-                    enabled: true
-                    operator: gt
-                    reducer: last
-                    threshold: 2.5
-                    interval: 60
-                    pendingFor: 300
-                    delivery:
-                      &delivery
-                      method: in-app
-                    id: 11111111-1111-4111-8111-111111111111
-                    updatedAt: 2026-01-10T09:00:00Z
-                    evaluation:
-                      &evaluation
-                      state: normal
-                      value: 0.25
-                      time: 2026-01-10T09:00:00Z
-                    dataSource:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  items:
+                    - deletedAt: null
+                      name: Sensor-02 displacement above configured limit
+                      summary: Review displacement readings and timestamps for sensor-02 on Structure A.
+                      severity: warning
+                      enabled: true
+                      operator: gt
+                      reducer: last
+                      threshold: 2.5
+                      interval: 60
+                      pendingFor: 300
+                      delivery:
+                        &delivery
+                        method: in-app
                       id: 11111111-1111-4111-8111-111111111111
-                      name: SHMS sensor data
-                pagination:
-                  page: 1
-                  limit: 10
-                  total: 1
-                  totalPages: 1
+                      updatedAt: 2026-01-10T09:00:00Z
+                      evaluation:
+                        &evaluation
+                        state: normal
+                        value: 0.25
+                        time: 2026-01-10T09:00:00Z
+                      dataSource:
+                        id: 11111111-1111-4111-8111-111111111111
+                        name: SHMS sensor data
+                  pagination:
+                    page: 1
+                    limit: 10
+                    total: 1
+                    totalPages: 1
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3651,6 +5198,11 @@ paths:
         - admin
         - editor
       x-handler: server/api/alert-rules/index.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -3724,28 +5276,49 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertRule"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertRule"
               example:
-                &example5
-                name: Sensor-02 displacement above configured limit
-                summary: Review displacement readings and timestamps for sensor-02 on Structure A.
-                severity: warning
-                dataSourceId: 11111111-1111-4111-8111-111111111111
-                query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
-                range: 1h
-                enabled: true
-                operator: gt
-                reducer: last
-                field: _value
-                threshold: 2.5
-                interval: 60
-                pendingFor: 300
-                delivery:
-                  *delivery
-                id: 11111111-1111-4111-8111-111111111111
-                updatedAt: 2026-01-10T09:00:00Z
-                evaluation:
-                  *evaluation
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  &data5
+                  name: Sensor-02 displacement above configured limit
+                  summary: Review displacement readings and timestamps for sensor-02 on Structure A.
+                  severity: warning
+                  dataSourceId: 11111111-1111-4111-8111-111111111111
+                  query: "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structural_sensors\" and r._field == \"displacement_mm\")\n  |> filter(fn: (r) => r.instance == \"sensor-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+                  range: 1h
+                  enabled: true
+                  operator: gt
+                  reducer: last
+                  field: _value
+                  threshold: 2.5
+                  interval: 60
+                  pendingFor: 300
+                  delivery:
+                    *delivery
+                  id: 11111111-1111-4111-8111-111111111111
+                  updatedAt: 2026-01-10T09:00:00Z
+                  evaluation:
+                    *evaluation
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3775,6 +5348,11 @@ paths:
         - editor
         - viewer
       x-handler: "server/api/alert-rules/[id].get.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -3783,9 +5361,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertRule"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertRule"
               example:
-                *example5
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data5
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3809,6 +5408,11 @@ paths:
         - admin
         - editor
       x-handler: "server/api/alert-rules/[id].put.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       requestBody:
@@ -3826,9 +5430,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertRule"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertRule"
               example:
-                *example5
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *data5
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3860,11 +5485,42 @@ paths:
         - admin
         - editor
       x-handler: "server/api/alert-rules/[id].delete.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3891,11 +5547,42 @@ paths:
         - admin
         - editor
       x-handler: "server/api/alert-rules/[id]/restore.post.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3922,11 +5609,42 @@ paths:
         - admin
         - editor
       x-handler: "server/api/alert-rules/[id]/permanent.delete.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "204":
-          description: Removed successfully; no response body.
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    type: "null"
+              example:
+                success: true
+                code: 200
+                message: Request completed successfully
+                data: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3953,6 +5671,11 @@ paths:
         - admin
         - editor
       x-handler: server/api/alert-rules/preview.post.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       requestBody:
         required: true
         description: "JSON body, at most 2 MiB. Values in examples are synthetic."
@@ -3981,13 +5704,34 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertPreview"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertPreview"
               example:
-                state: normal
-                value: 0.25
-                time: 2026-01-10T09:00:00Z
-                queryResult:
-                  *example6
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  state: normal
+                  value: 0.25
+                  time: 2026-01-10T09:00:00Z
+                  queryResult:
+                    *data6
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4020,6 +5764,11 @@ paths:
         - admin
         - editor
       x-handler: "server/api/alert-rules/[id]/evaluate.post.ts"
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
@@ -4028,9 +5777,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlertEvaluation"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/AlertEvaluation"
               example:
-                *evaluation
+                success: true
+                code: 200
+                message: Request completed successfully
+                data:
+                  *evaluation
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -4062,6 +5832,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/notifications/index.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/After"
         - $ref: "#/components/parameters/Before"
@@ -4072,32 +5847,57 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NotificationResponse"
+                type: object
+                required:
+                  - success
+                  - code
+                  - message
+                  - data
+                additionalProperties: false
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  code:
+                    type: integer
+                    const: 200
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/NotificationResponse"
               examples:
                 updates:
                   summary: Default or after replay
                   value:
-                    items:
-                      - &item4
-                        id: 11111111-1111-4111-8111-111111111111
-                        sequence: "9007199254740993"
-                        alertRuleId: 11111111-1111-4111-8111-111111111111
-                        alertName: Displacement above configured limit
-                        sourceName: SHMS sensor data
-                        state: recovered
-                        value: 0.25
-                        threshold: 0.5
-                        operator: gt
-                        severity: warning
-                        occurredAt: 2026-01-10T09:00:00Z
-                    cursor: "9007199254740993"
-                    events: []
+                    success: true
+                    code: 200
+                    message: Request completed successfully
+                    data:
+                      items:
+                        - &item4
+                          id: 11111111-1111-4111-8111-111111111111
+                          sequence: "9007199254740993"
+                          alertRuleId: 11111111-1111-4111-8111-111111111111
+                          alertName: Displacement above configured limit
+                          sourceName: SHMS sensor data
+                          state: recovered
+                          value: 0.25
+                          threshold: 0.5
+                          operator: gt
+                          severity: warning
+                          occurredAt: 2026-01-10T09:00:00Z
+                      cursor: "9007199254740993"
+                      events: []
                 history:
                   summary: history=true
                   value:
-                    items:
-                      - *item4
-                    nextBefore: null
+                    success: true
+                    code: 200
+                    message: Request completed successfully
+                    data:
+                      items:
+                        - *item4
+                      nextBefore: null
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -4121,6 +5921,11 @@ paths:
         - editor
         - viewer
       x-handler: server/api/notifications/stream.get.ts
+      x-api-key-access: true
+      security:
+        - ExternalApiKey: []
+        - AccessBearer: []
+        - AccessCookie: []
       parameters:
         - $ref: "#/components/parameters/After"
       responses:
@@ -4144,6 +5949,11 @@ paths:
           $ref: "#/components/responses/Unavailable"
 components:
   securitySchemes:
+    ExternalApiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: Server-only APP_API_KEY for administrative resource integrations after initial setup. Does not authenticate personal /api/auth endpoints. Activity mutations use External System. Swagger keeps authorization in memory only.
     AccessBearer:
       type: http
       scheme: bearer
@@ -4231,22 +6041,28 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 400
-            statusMessage: Expected a JSON body
+            success: false
+            code: 400
+            message: Expected a JSON body
+            error:
+              stack: []
     Unauthorized:
       description: Authentication required
       headers:
         WWW-Authenticate:
           schema:
             type: string
-          description: Bearer challenge only for a missing/invalid access session. Invalid MFA proof returns 401 without this header; clients must not refresh or sign out on that business failure.
+          description: API-key failures use an ApiKey challenge; missing/invalid browser access sessions use a Bearer challenge. Invalid MFA proof returns 401 without this header; clients must not refresh or sign out on that business failure.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 401
-            statusMessage: Authentication required
+            success: false
+            code: 401
+            message: Authentication required
+            error:
+              stack: []
     Forbidden:
       description: You do not have permission to access this resource
       content:
@@ -4254,8 +6070,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 403
-            statusMessage: You do not have permission to access this resource
+            success: false
+            code: 403
+            message: You do not have permission to access this resource
+            error:
+              stack: []
     NotFound:
       description: Record not found
       content:
@@ -4263,8 +6082,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 404
-            statusMessage: Record not found
+            success: false
+            code: 404
+            message: Resource not found
+            error:
+              stack: []
     Conflict:
       description: The record changed or is in use. Refresh and try again.
       content:
@@ -4272,8 +6094,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 409
-            statusMessage: The record changed or is in use. Refresh and try again.
+            success: false
+            code: 409
+            message: The record changed or is in use. Refresh and try again.
+            error:
+              stack: []
     Gone:
       description: The temporary query result expired or is unavailable to this account
       content:
@@ -4281,8 +6106,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 410
-            statusMessage: The temporary query result expired or is unavailable to this account
+            success: false
+            code: 410
+            message: The temporary query result expired or is unavailable to this account
+            error:
+              stack: []
     PayloadTooLarge:
       description: Request body exceeds 2 MiB
       content:
@@ -4290,8 +6118,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 413
-            statusMessage: Request body exceeds 2 MiB
+            success: false
+            code: 413
+            message: Request body exceeds 2 MiB
+            error:
+              stack: []
     UnsupportedMediaType:
       description: Send the request body as application/json
       content:
@@ -4299,8 +6130,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 415
-            statusMessage: Send the request body as application/json
+            success: false
+            code: 415
+            message: Send the request body as application/json
+            error:
+              stack: []
     InvalidInput:
       description: Invalid input
       content:
@@ -4308,10 +6142,12 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 422
-            statusMessage: Invalid input
-            data:
+            success: false
+            code: 422
+            message: Invalid input
+            error:
               message: dataSourceId · Invalid UUID
+              stack: []
     TooManyRequests:
       description: Too many attempts. Try again in 15 minutes.
       content:
@@ -4319,8 +6155,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 429
-            statusMessage: Too many attempts. Try again in 15 minutes.
+            success: false
+            code: 429
+            message: Too many attempts. Try again in 15 minutes.
+            error:
+              stack: []
     ServerError:
       description: An unexpected server error occurred
       content:
@@ -4328,8 +6167,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 500
-            statusMessage: An unexpected server error occurred
+            success: false
+            code: 500
+            message: An unexpected server error occurred
+            error:
+              stack: []
     UpstreamError:
       description: The upstream service request failed
       content:
@@ -4337,8 +6179,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 502
-            statusMessage: The upstream service request failed
+            success: false
+            code: 502
+            message: The upstream service request failed
+            error:
+              stack: []
     Unavailable:
       description: Database operation failed. Try again shortly.
       content:
@@ -4346,8 +6191,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 503
-            statusMessage: Database operation failed. Try again shortly.
+            success: false
+            code: 503
+            message: Service unavailable
+            error:
+              stack: []
     UpstreamTimeout:
       description: The upstream service request timed out
       content:
@@ -4355,8 +6203,11 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
           example:
-            statusCode: 504
-            statusMessage: The upstream service request timed out
+            success: false
+            code: 504
+            message: The upstream service request timed out
+            error:
+              stack: []
   schemas:
     AuthProviderInput:
       type: object
@@ -8007,14 +9858,17 @@ components:
       required:
         - status
       description: Database and automatic migration readiness only; does not test InfluxDB or SMTP connectivity.
-    TimeZone:
+    PublicConfiguration:
       type: object
       properties:
+        company:
+          type: string
         timeZone:
           type: string
       required:
+        - company
         - timeZone
-      description: "Configured IANA display time zone from OBSERVE_TIMEZONE, default UTC. All API timestamps and query boundaries remain absolute UTC instants."
+      description: Public company and configured IANA display time zone from APP_COMPANY and OBSERVE_TIMEZONE (default UTC). Credentials are never included. API timestamps and query boundaries remain absolute UTC instants.
     Ok:
       type: object
       properties:
@@ -8026,27 +9880,32 @@ components:
     ApiError:
       type: object
       properties:
-        statusCode:
+        success:
+          type: boolean
+          const: false
+        code:
           type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
-        statusMessage:
-          type: string
+          minimum: 400
+          maximum: 599
         message:
           type: string
         error:
-          type: boolean
-        url:
-          type: string
-        data:
           type: object
           properties:
             message:
               type: string
-          additionalProperties: {}
+            stack:
+              type: array
+              items:
+                type: string
+          required:
+            - stack
       required:
-        - statusCode
-      description: Sanitized H3 error payload. Validation details may appear in data.message. statusMessage/message may be generalized for server errors. Do not depend on stack traces or debug-only fields.
+        - success
+        - code
+        - message
+        - error
+      description: Standard failure envelope. Validation details appear in error.message. Sanitized call frames appear in error.stack; frame locations vary between builds.
     ActivityEntry:
       type: object
       properties:
@@ -8060,27 +9919,39 @@ components:
           pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
         actor:
           anyOf:
-            - type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                name:
-                  type: string
-                email:
-                  type: string
-                role:
-                  type: string
-                  enum:
-                    - admin
-                    - editor
-                    - viewer
-              required:
-                - id
-                - name
-                - email
-                - role
+            - anyOf:
+                - type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    role:
+                      type: string
+                      enum:
+                        - admin
+                        - editor
+                        - viewer
+                  required:
+                    - id
+                    - name
+                    - email
+                    - role
+                - type: object
+                  properties:
+                    type:
+                      type: string
+                      const: external
+                    name:
+                      type: string
+                      const: External System
+                  required:
+                    - type
+                    - name
             - type: "null"
         area:
           type: string

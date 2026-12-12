@@ -2,6 +2,23 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-12 (Standard JSON responses)
+
+Tracking: [#54](https://github.com/fajar-dev/observed_v2/issues/54).
+
+- Moved public display timezone configuration to `GET /api/config`, alongside company; removed the old authentication-specific timezone route.
+
+- Standardized all application JSON responses, including authentication, health and API-key access, through one success/error formatter.
+- Kept payloads under `data`, moved validation details and sanitized stack frames under `error`, and updated empty commands to HTTP 200 with `data: null`.
+- Updated browser transport, session renewal, API contracts, examples and fixtures; binary streams, SSE, file exports and redirects retain their native formats.
+
+
+## Unreleased — 2026-12-12 (External-system API access)
+
+- Add optional server-only `APP_API_KEY` authentication through `x-api-key` on existing administrative resource APIs, with setup protection and no fallback for invalid key headers.
+- Record saved changes as External System without a fabricated user or session. Keep personal authentication endpoints session-only and preserve last-administrator protection.
+- Support external notification streams and private query snapshots, redact key diagnostics, and document setup, scope, rotation and Swagger authorization.
+
 ## Unreleased — 2026-12-12 (Dashboard and alert soft deletion)
 
 Tracking issue: [#52 — Add recoverable dashboard and alert deletion](https://github.com/fajar-dev/observed_v2/issues/52).

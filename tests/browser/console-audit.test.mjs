@@ -17,7 +17,8 @@ test(
     const context = await browser.newContext()
 
     try {
-      const configuration = await (await context.request.get(baseUrl + '/api/auth/config')).json()
+      const configuration = (await (await context.request.get(baseUrl + '/api/auth/config')).json())
+        .data
       const login = await context.request.post(
         baseUrl + '/api/auth/' + (configuration.setupRequired ? 'setup' : 'sign-in'),
         {

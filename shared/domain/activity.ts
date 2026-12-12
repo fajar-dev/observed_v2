@@ -28,12 +28,24 @@ export const activityActionSchema = z.enum([
   'restore',
   'deletePermanently'
 ])
-export const activityActorSchema = z.object({
+export const activityUserActorSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   email: z.string(),
   role: z.enum(roles)
 })
+export const externalActivityActorSchema = z.object({
+  type: z.literal('external'),
+  name: z.literal('External System')
+})
+export type ExternalActivityActor = z.infer<typeof externalActivityActorSchema>
+export const activityActorSchema = z.union([activityUserActorSchema, externalActivityActorSchema])
+export type ActivityActor = z.infer<typeof activityActorSchema>
+
+export function activityActorEmail(actor: ActivityActor | null | undefined) {
+  return actor && 'email' in actor ? actor.email : undefined
+}
+
 export const activityEntrySchema = z.object({
   id: z.uuid(),
   occurredAt: z.iso.datetime(),

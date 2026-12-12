@@ -1,3 +1,5 @@
+import { ApiKeyService } from '~~/server/features/auth/application/api-key.service'
+import { HashedApiKeyVerifier } from '~~/server/features/auth/infrastructure/api-key-verifier'
 import { QueryPresentationService } from '~~/server/features/queries/application/query-presentation.service'
 import { DiskQueryResultStore } from '~~/server/features/queries/infrastructure/disk-query-result-store'
 import { QueryStreamCache } from '~~/server/features/queries/application/query-stream-cache'
@@ -129,6 +131,10 @@ export function createApplication(configuration: ApplicationConfiguration) {
       (input, signal, context) => dataSources.streamForDisplay(input, signal, context),
       Date.now,
       input => dataSources.getRollingPolicy(input)
+    ),
+    apiKey: new ApiKeyService(
+      new HashedApiKeyVerifier(configuration.apiKey),
+      authenticationRepository
     ),
     activityCapture,
     activity: new ActivityService(new PostgresActivityRepository(database), () => clock.now()),

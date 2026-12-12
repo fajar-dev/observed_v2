@@ -27,13 +27,13 @@ curl --request POST http://localhost:3000/api/queries \
   --data-binary @docs/examples/query.json
 ```
 
-Replace the example source ID in a private copy before requesting. Every application endpoint except health/public authentication requires an active session. Nuxt Icon serves bundled public icon assets separately at `/api/_nuxt_icon/:collection.json`, including on sign-in and documentation pages; this is not a resource API. There is no anonymous dashboard API or permanent API key.
+Replace the example source ID in a private copy before requesting. Protected endpoints require an active user session or, for administrative resource operations, a configured `x-api-key`. Nuxt Icon serves bundled public icon assets separately at `/api/_nuxt_icon/:collection.json`, including on sign-in and documentation pages; this is not a resource API. There is no anonymous dashboard API. External resource access uses the optional environment-managed key described below.
 
 ## Contracts and responses
 
 Main schemas: [auth](../../shared/domain/auth.ts), [sources](../../shared/domain/data-source.ts), [dashboards](../../shared/domain/dashboard.ts), [panels](../../shared/domain/panel.ts), [queries](../../shared/domain/query.ts), [alerts](../../shared/domain/alert-rule.ts), [variables](../../shared/domain/variable.ts), [notifications](../../shared/domain/notification.ts). Bodies follow their schemas without an additional wrapper unless noted.
 
-Resource collections return `{items, pagination: {page, limit, total, totalPages}}`; get/create/update returns the single record defined by the handler. There is no additional `data` envelope. Notification updates use `{items, cursor, events}`. `auth/session` returns `{user, canRefresh}` for browser bootstrap, whereas `auth/me` requires authentication.
+Resource collections return `{items, pagination: {page, limit, total, totalPages}}`; get/create/update returns the single record defined by the handler. These payloads are nested in the universal `{success: true, code: 200, message, data}` envelope. Failures use `{success: false, code, message, error: {message?, stack}}` instead. Notification updates use `{items, cursor, events}`. `auth/session` returns `{user, canRefresh}` for browser bootstrap, whereas `auth/me` requires authentication.
 
 | HTTP status | Typical meaning |
 | --- | --- |
@@ -51,7 +51,7 @@ Resource collections return `{items, pagination: {page, limit, total, totalPages
 
 Missing/invalid access sessions return a `WWW-Authenticate: Bearer` challenge with 401. A rejected MFA proof returns 401 without that challenge, so clients should show the proof error without refreshing or signing out.
 
-Errors follow H3 format with statusCode/statusMessage and sanitized details where available. Do not depend on stack traces. Protected API responses use Cache-Control no-store. All resource table lists, dashboard versions, and profile sessions are searched, filtered, sorted, counted, and paginated by PostgreSQL. Notifications retain server-side bigint cursor pagination for reliable realtime history traversal. Provider names remain a fixed two-value catalog, not a resource list.
+All JSON endpoints use the [central response formatter](api-conventions.md#json-response-formatter), regardless of authentication method. Errors include sanitized frames in `error.stack` and optional validation details in `error.message`. Protected API responses use Cache-Control no-store. All resource table lists, dashboard versions, and profile sessions are searched, filtered, sorted, counted, and paginated by PostgreSQL. Notifications retain server-side bigint cursor pagination for reliable realtime history traversal. Provider names remain a fixed two-value catalog, not a resource list.
 
 ## Collection parameters
 
@@ -102,7 +102,7 @@ Alert summaries omit query text, variables, and evaluation history. Their `dataS
 | `GET /api/alert-rules` | Signed-in | Paged AlertRuleSummary records | [handler](../../server/api/alert-rules/index.get.ts) |
 | `POST /api/alert-rules` | Create alert | alertRuleSchema; create a rule | [handler](../../server/api/alert-rules/index.post.ts) |
 | `POST /api/alert-rules/preview` | Create alert | alertPreviewSchema; evaluation with queryResult; no notification delivery | [handler](../../server/api/alert-rules/preview.post.ts) |
-| `GET /api/auth/time-zone` | Public | Configured display timeZone; defaults to UTC; no credentials | [handler](../../server/api/auth/time-zone.get.ts) |
+| `GET /api/config` | Public | Public company and display timeZone; defaults to UTC; no credentials | [handler](../../server/api/config.get.ts) |
 | `GET /api/auth/config` | Public | setupRequired and enabled providers | [handler](../../server/api/auth/config.get.ts) |
 | `GET /api/auth/mfa` | Signed-in, own account | {enabled, hasPassword, recoveryCodesRemaining}; no secrets | [handler](../../server/api/auth/mfa/index.get.ts) |
 | `POST /api/auth/mfa/enroll` | Signed-in, own account | {password}; pending ten-minute QR/key enrollment, not activation | [handler](../../server/api/auth/mfa/enroll.post.ts) |
@@ -206,10 +206,10 @@ Provider sign-in/linking is a browser redirect flow. Navigate to `/api/auth/sso/
 ### Request and response details
 
 - Request bodies are JSON with a 2 MiB limit. There is no multipart upload/import endpoint. Image uploads are embedded image data URLs in panel options; dashboard imports accept parsed JSON in `document`.
-- Resource table collections return the validated `items`/`pagination` envelope; select catalogs return complete minimal arrays. Neither uses a universal `data` wrapper.
+- Resource table collections return the validated `items`/`pagination` envelope; select catalogs return complete minimal arrays. Both are nested under `data` in the standard success envelope.
 - Source/SMTP list/save responses exclude saved passwords and ciphertext. Omitted credentials preserve saved values on update. Data-source `secret: ""` clears its credential; SMTP clears authentication by setting username to an empty string.
 - Dashboard updates use the current revision; 409 means reload and reconcile instead of overwriting. Previous snapshots are readable through `/versions`; reapply a snapshot using PUT with the current revision.
-- Successful dashboard/source/SMTP/folder/alert deletions return **204 with no body**. User deletion and session revocation return `{ "ok": true }`.
+- Successful dashboard/source/SMTP/folder/alert deletions return **200 with `data: null`**. User deletion and session revocation return `{ "ok": true }`.
 - A successful alert-preview or diagnostic HTTP response can still contain an `error`, `empty` or `unconfigured` evaluation/panel state. Read the payload rather than treating every 200 as healthy upstream data.
 - Error examples are illustrative, not guarantees of exact message text. Use HTTP status and the available sanitized fields. Never log passwords, JWTs, cookies, MFA enrollment material or recovery codes.
 
@@ -265,3 +265,22 @@ Sensor-map panels accept `mapMode` (`openstreetmap` or `image`), optional `mapVi
 Overview-stream `POST /api/queries` accepts optional `previousResultId` (a completed result UUID owned by the caller) for automatic rolling refresh. Incompatible or expired references fall back to full evaluation. The terminal overview includes `rolling.mode` (`incremental` or `full`), optional `fetchedFrom`, and `rebased`. These fields describe execution and do not change the stored query. Manual refresh omits the reference. See [query behavior](query-behavior.md#rolling-relative-windows).
 
 Provider management has no POST-create or DELETE operation: exactly one entry exists for each fixed kind. IDs are `google`, `microsoft`, `oidc` and `saml`; these routes do not use resource UUIDs. Callback URLs are generated from `APP_URL`. SAML POST callbacks accept `application/x-www-form-urlencoded`; other validated request bodies remain JSON. See [Authentication settings](../settings/authentication.md).
+
+## External-system access
+
+Use the same resource endpoints with `x-api-key` when `APP_API_KEY` is configured. No separate sign-in, token-exchange or refresh endpoint is needed. Complete initial administrator setup first. The installation operator should provide the key to the integrating server privately; never embed it in a public browser application or documentation. Transport it over the installation's HTTPS endpoint.
+
+Privately set the external application's `APP_API_KEY` environment variable to the installation key, then request metadata:
+
+```sh
+curl --request GET 'https://monitoring.example.com/api/dashboards?page=1&limit=10' \
+  --header "x-api-key: $APP_API_KEY"
+```
+
+Use the same header for JSON creates/updates, lifecycle commands, source and Alert Hook configuration, authentication-provider settings, account administration, queries and notification history. Permissions are administrative; existing validation, last-administrator protection, revision checks, soft-delete guards and query limits remain enforced. `DELETE /api/dashboards/:id` still moves an active dashboard to Deleted, and permanent removal still requires the separate command for an already deleted item.
+
+`/api/auth/*` routes are unavailable to API-key requests, including public login/config/session routes when the key header is supplied. Use normal user authentication for personal account operations. A wrong key does not fall back to cookies or a Bearer token, even if both are sent. An empty server setting disables key access. Rotate or disable the key in private runtime configuration and restart; it has no independent expiry or refresh cycle.
+
+Mutations appear in Activity Log as **External System**. This actor is independent of user deletion and has no fabricated user ID/email. It follows the existing narrow activity policy: successful saved changes are logged; reads, queries, previews, tests and evaluations are not turned into user-change entries.
+
+For notification SSE, use `curl -N --header "x-api-key: $APP_API_KEY" https://monitoring.example.com/api/notifications/stream` or fetch streaming. Native browser EventSource cannot attach this header. Progressive query and inspector result requests must carry the same key; user-session snapshots and other key namespaces cannot be reused.

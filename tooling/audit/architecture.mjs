@@ -174,6 +174,20 @@ const entries = runtimeFiles.filter(
     || /^server\/(api|routes|middleware|plugins)\//.test(file)
     || ['app/app.vue', 'app/error.vue', 'app/app.config.ts'].includes(file)
 )
+
+// Nitro loads its configured error handler by filename rather than a runtime import.
+for (const match of fs
+  .readFileSync('nuxt.config.ts', 'utf8')
+  .matchAll(/errorHandler:\s*['"]([^'"]+)['"]/g)) {
+  const entry = resolveImport('nuxt.config.ts', match[1])
+
+  if (entry) {
+    entries.push(entry)
+  } else {
+    issues.push('nuxt.config.ts: unresolved error handler ' + match[1])
+  }
+}
+
 const reachable = new Set()
 
 function visit(file) {
