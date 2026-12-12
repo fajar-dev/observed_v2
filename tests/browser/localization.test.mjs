@@ -61,6 +61,7 @@ test(
             json: {
               dashboards: 1,
               activeRules: 0,
+              firingRules: 0,
               alertHooks: 0,
               dataSources: 1,
               recent: [
@@ -112,12 +113,25 @@ test(
         }
       })
       const selectLanguage = async (button, language) => {
-        await page
-          .getByRole('button', {
-            name: button,
-            exact: true
-          })
-          .click()
+        const more = page.getByRole('button', { name: /^(More options|Opsi lainnya)$/ })
+
+        if (await more.isVisible()) {
+          await more.click()
+          await page
+            .getByRole('menuitem', {
+              name: button,
+              exact: true
+            })
+            .click()
+        } else {
+          await page
+            .getByRole('button', {
+              name: button,
+              exact: true
+            })
+            .click()
+        }
+
         await page
           .getByRole('menuitemcheckbox', {
             name: language,
@@ -189,7 +203,7 @@ test(
       })
       await page
         .getByRole('button', {
-          name: 'Bahasa',
+          name: 'Opsi lainnya',
           exact: true
         })
         .waitFor()

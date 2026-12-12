@@ -73,13 +73,35 @@ test('Appearance defaults to System, follows device changes, and remembers expli
       )
     }
 
+    const openAppearance = async () => {
+      const more = page.getByRole('button', {
+        name: 'More options',
+        exact: true
+      })
+
+      if (
+        page.viewportSize().width < 1024
+        && !['/docs', '/swagger'].includes(new URL(page.url()).pathname)
+      ) {
+        await more.click()
+        await page
+          .getByRole('menuitem', {
+            name: 'Appearance',
+            exact: true
+          })
+          .click()
+      } else {
+        await page
+          .getByRole('button', {
+            name: 'Appearance',
+            exact: true
+          })
+          .click()
+      }
+    }
+
     const choose = async (value) => {
-      await page
-        .getByRole('button', {
-          name: 'Appearance',
-          exact: true
-        })
-        .click()
+      await openAppearance()
       assert.deepEqual(await page.getByRole('menuitemcheckbox').allTextContents(), [
         'Light',
         'Dark',
@@ -94,12 +116,7 @@ test('Appearance defaults to System, follows device changes, and remembers expli
     }
 
     const selected = async (value) => {
-      await page
-        .getByRole('button', {
-          name: 'Appearance',
-          exact: true
-        })
-        .click()
+      await openAppearance()
       assert.equal(
         await page
           .getByRole('menuitemcheckbox', {
@@ -110,6 +127,7 @@ test('Appearance defaults to System, follows device changes, and remembers expli
         'true'
       )
       assert.equal(await page.locator('[role="menuitemcheckbox"][aria-checked="true"]').count(), 1)
+      await page.keyboard.press('Escape')
       await page.keyboard.press('Escape')
     }
 

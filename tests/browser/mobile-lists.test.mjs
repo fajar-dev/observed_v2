@@ -204,7 +204,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       assert.equal(await nav.isVisible(), true)
       const bounds = await nav.boundingBox()
       assert.ok(bounds.y + bounds.height <= 845)
-      assert.equal(await page.getByRole('button', { name: 'Appearance' }).isVisible(), true)
+      assert.equal(await page.getByRole('button', { name: 'More options' }).isVisible(), true)
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         true,

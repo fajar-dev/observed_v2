@@ -131,16 +131,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
             exact: true
           })
           .count(),
-        width < 1024 ? 1 : 0
-      )
-      assert.equal(
-        await applicationHeader
-          .getByRole('button', {
-            name: 'Account menu',
-            exact: true
-          })
-          .count(),
-        width < 1024 ? 1 : 0
+        0
       )
       assert.equal(
         await applicationHeader
@@ -149,14 +140,27 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
             exact: true
           })
           .count(),
-        width < 1024 ? 1 : 0
+        0
       )
-      const visibleDocs = page.getByRole('link', {
-        name: 'Documentation',
+      const more = applicationHeader.getByRole('button', {
+        name: 'More options',
         exact: true
       })
-      const bounds = await visibleDocs.boundingBox()
-      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width)
+      assert.equal(await more.isVisible(), width < 1024)
+
+      if (width < 1024) {
+        await more.click()
+        const docs = page.getByRole('menuitem', {
+          name: 'Documentation',
+          exact: true
+        })
+        assert.equal(await docs.getAttribute('href'), '/docs')
+        assert.equal(await docs.getAttribute('target'), '_blank')
+        const bounds = await docs.boundingBox()
+        assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width)
+        await page.keyboard.press('Escape')
+      }
+
       const account = page.getByRole('button', {
         name: 'Account menu',
         exact: true
