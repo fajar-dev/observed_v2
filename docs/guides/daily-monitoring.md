@@ -20,7 +20,7 @@ This is an application operating procedure, not a structural engineering respons
 
 ![Overview and Recent dashboards used to return to monitoring work](../assets/screenshots/overview.png)
 
-Counts on Overview describe configured resources. They do not prove that sources are reachable, that readings are fresh, or that every sensor is Normal.
+Overview resource counts describe configuration; Firing alerts counts the latest stored firing evaluations of enabled rules. They do not prove that sources are reachable, that readings are fresh, or that every sensor is Normal.
 
 ## Set up a continuously visible display
 

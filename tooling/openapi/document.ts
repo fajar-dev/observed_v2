@@ -576,6 +576,7 @@ responseExamples.DashboardVersion = {
 responseExamples.Overview = {
   dashboards: 1,
   activeRules: 1,
+  firingRules: 0,
   alertHooks: 1,
   dataSources: 1,
   recent: [dashboardSummary]

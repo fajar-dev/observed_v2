@@ -24,30 +24,23 @@ export function useOverview() {
         label: t('overview.dashboards'),
         value: data.value?.dashboards ?? 0,
         hint: t('overview.savedDashboards'),
-        icon: 'i-lucide-layout-dashboard'
+        to: '/dashboards',
+        attention: false
       },
       {
         label: t('overview.activeRules'),
         value: data.value?.activeRules ?? 0,
         hint: t('overview.enabledAlertRules'),
-        icon: 'i-lucide-activity'
+        to: '/alerts',
+        attention: false
       },
       {
-        label: t('overview.alertHooks'),
-        value: data.value?.alertHooks ?? 0,
-        hint: t('overview.configuredAlertHooks'),
-        icon: 'i-lucide-webhook'
-      },
-      ...(isAdmin.value
-        ? [
-            {
-              label: t('overview.dataSources'),
-              value: data.value?.dataSources ?? 0,
-              hint: t('overview.configuredInfluxdbConnections'),
-              icon: 'i-lucide-database'
-            }
-          ]
-        : [])
+        label: t('overview.firingRules'),
+        value: data.value?.firingRules ?? 0,
+        hint: t('overview.firingRulesHint'),
+        to: '/alerts?state=firing',
+        attention: (data.value?.firingRules ?? 0) > 0
+      }
     ].map(item => ({
       ...item,
       loading: status.value === 'pending',
@@ -57,6 +50,7 @@ export function useOverview() {
   useErrorToast(error, () => t('overview.couldNotLoadHome'))
 
   return {
+    isAdmin,
     canWrite,
     greeting,
     hasDataSources: computed(() => !!data.value?.dataSources),

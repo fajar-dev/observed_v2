@@ -130,6 +130,7 @@ export class PostgresCatalogRepository implements CatalogRepository {
         .select({
           dashboards: sql<number>`(select count(*)::int from ${dashboards})`,
           activeRules: sql<number>`(select count(*)::int from ${alertRules} where ${alertRules.enabled})`,
+          firingRules: sql<number>`(select count(*)::int from ${alertRules} where ${alertRules.enabled} and ${alertRules.runtime}->'evaluation'->>'state' = 'firing')`,
           alertHooks: sql<number>`(select count(*)::int from ${alertHooks})`,
           dataSources: sql<number>`(select count(*)::int from ${dataSources})`
         })

@@ -152,7 +152,7 @@ export const operations: OperationDefinition[] = [
     signedIn,
     'Overview',
     undefined,
-    'Counts and up to four recently opened dashboard summaries in the supplied browser history order. Fills remaining slots with newest-created unvisited dashboards without duplicates. Computed in one database snapshot without loading dashboard definitions or alert queries.'
+    'Counts and up to four recently opened dashboard summaries in the supplied browser history order. Fills remaining slots with newest-created unvisited dashboards without duplicates. Includes enabled firing-rule counts from stored evaluations. Dashboard summaries contain only names, descriptions, folders, dates and revision metadata. Computed in one database snapshot without executing sensor queries or alert evaluations.'
   ),
   op(
     'get',

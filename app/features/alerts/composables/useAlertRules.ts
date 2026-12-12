@@ -1,3 +1,4 @@
+import { collectionQuerySchema } from '#shared/domain/collection'
 import type { AlertRuleSummary } from '#shared/domain/catalog'
 import { alertRuleSchema } from '#shared/domain/alert-rule'
 import { createAlertRuleDraft } from '../domain/alert-editor'
@@ -33,6 +34,14 @@ function createAlertRules() {
   const toast = useNotifications()
   const route = useRoute()
   const router = useRouter()
+  watch(
+    () => route.query.state,
+    (value) => {
+      const parsed = collectionQuerySchema.shape.state.safeParse(value)
+      stateFilter.value = parsed.success && parsed.data ? parsed.data : 'all'
+    },
+    { immediate: true }
+  )
   const open = ref(false)
   const removeOpen = ref(false)
   const historyOpen = ref(false)

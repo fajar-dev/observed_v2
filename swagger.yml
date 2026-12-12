@@ -516,7 +516,7 @@ paths:
         - Dashboards
       operationId: getOverview
       summary: Read monitoring summary
-      description: "**Access:** Any signed-in user.\n\nCounts and up to four recently opened dashboard summaries in the supplied browser history order. Fills remaining slots with newest-created unvisited dashboards without duplicates. Computed in one database snapshot without loading dashboard definitions or alert queries."
+      description: "**Access:** Any signed-in user.\n\nCounts and up to four recently opened dashboard summaries in the supplied browser history order. Fills remaining slots with newest-created unvisited dashboards without duplicates. Includes enabled firing-rule counts from stored evaluations. Dashboard summaries contain only names, descriptions, folders, dates and revision metadata. Computed in one database snapshot without executing sensor queries or alert evaluations."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -541,6 +541,7 @@ paths:
               example:
                 dashboards: 1
                 activeRules: 1
+                firingRules: 0
                 alertHooks: 1
                 dataSources: 1
                 recent:
@@ -8604,6 +8605,10 @@ components:
           type: integer
           minimum: 0
           maximum: 9007199254740991
+        firingRules:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
         alertHooks:
           type: integer
           minimum: 0
@@ -8620,6 +8625,7 @@ components:
       required:
         - dashboards
         - activeRules
+        - firingRules
         - alertHooks
         - dataSources
         - recent

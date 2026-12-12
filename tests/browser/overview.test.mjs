@@ -74,6 +74,9 @@ async function home(browser, options = {}) {
       'overview': {
         dashboards: configuration.dashboards.length,
         activeRules: configuration.alerts.filter(rule => rule.enabled).length,
+        firingRules: configuration.alerts.filter(
+          rule => rule.enabled && rule.evaluation?.state === 'firing'
+        ).length,
         alertHooks: (configuration.accounts ?? []).length,
         dataSources: configuration.sources.length,
         recent: [
@@ -177,13 +180,22 @@ test('overview shows summary counts and recent dashboards without alert or activ
     })
     await assertCount(page, 'Dashboards', 6)
     await assertCount(page, 'Active rules', 1)
-    await assertCount(page, 'Alert Hooks', 2)
-    await assertCount(page, 'Data sources', 1)
+    await assertCount(page, 'Firing alerts', 0)
+    assert.equal(
+      await page
+        .getByRole('region', {
+          name: 'Configuration',
+          exact: true
+        })
+        .count(),
+      0
+    )
     const panel = page.getByRole('region', {
       name: 'Recent dashboards',
       exact: true
     })
     assert.equal(await panel.getByRole('listitem').count(), 4)
+    assert.equal(await panel.locator('img, svg').count(), 0)
     assert.equal(
       await panel.getByRole('listitem').first().getByRole('link').getAttribute('href'),
       '/dashboards/' + dashboards[5].id
@@ -235,7 +247,9 @@ test(
 
     try {
       const admin = await home(browser, { sources: [] })
-      await admin.page.getByText('No dashboards yet', { exact: true }).waitFor()
+      await admin.page
+        .getByText('Create your first monitoring dashboard', { exact: true })
+        .waitFor()
       assert.equal(
         await admin.page
           .getByRole('link', {
@@ -243,7 +257,7 @@ test(
             exact: true
           })
           .count(),
-        0
+        1
       )
       assert.equal(
         await admin.page.getByText('Connect your first metric source', { exact: true }).count(),
@@ -380,7 +394,9 @@ test(
           exact: true
         })
         .click()
-      await dashboards.getByText('No dashboards yet', { exact: true }).waitFor()
+      await dashboards
+        .getByText('Create your first monitoring dashboard', { exact: true })
+        .waitFor()
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()
@@ -442,7 +458,9 @@ test('a single dashboard fills its row across desktop and mobile', { timeout: 90
 
 async function assertCount(page, label, value) {
   const summary = page.getByRole('region', { name: 'Monitoring summary' })
-  const card = summary.getByText(label, { exact: true }).locator('xpath=../..')
+  const card = summary
+    .locator('[data-overview-summary]')
+    .filter({ has: page.getByText(label, { exact: true }) })
   await card.getByText(String(value), { exact: true }).waitFor()
 }
 
@@ -482,7 +500,16 @@ test(
       })
       await assertCount(viewer.page, 'Dashboards', 1)
       await assertCount(viewer.page, 'Active rules', 1)
-      await assertCount(viewer.page, 'Alert Hooks', 1)
+      await assertCount(viewer.page, 'Firing alerts', 0)
+      assert.equal(
+        await viewer.page
+          .getByRole('region', {
+            name: 'Configuration',
+            exact: true
+          })
+          .count(),
+        0
+      )
       assert.equal(
         await viewer.page
           .getByRole('region', { name: 'Monitoring summary' })
@@ -518,7 +545,16 @@ test(
       })
       await assertCount(editor.page, 'Dashboards', 0)
       await assertCount(editor.page, 'Active rules', 0)
-      await assertCount(editor.page, 'Alert Hooks', 2)
+      await assertCount(editor.page, 'Firing alerts', 0)
+      assert.equal(
+        await editor.page
+          .getByRole('region', {
+            name: 'Configuration',
+            exact: true
+          })
+          .count(),
+        0
+      )
       await editor.page
         .getByRole('button', {
           name: 'Quick access',
@@ -631,7 +667,9 @@ test(
       }
 
       const empty = await home(browser, { sources: [] })
-      await empty.page.getByText('No dashboards yet', { exact: true }).waitFor()
+      await empty.page
+        .getByText('Create your first monitoring dashboard', { exact: true })
+        .waitFor()
       assert.equal(
         await empty.page
           .getByRole('link', {
@@ -639,7 +677,7 @@ test(
             exact: true
           })
           .count(),
-        0
+        1
       )
       await empty.page
         .getByRole('button', {
@@ -830,3 +868,198 @@ test('overview preserves successful browser visits in account-scoped order with 
     await browser.close()
   }
 })
+
+test(
+  'overview emphasizes dashboard cards, truthful firing counts and role-aware setup without querying sensors',
+  { timeout: 90000 },
+  async () => {
+    const browser = await chromium.launch(launchOptions)
+
+    try {
+      const dashboards = Array.from({ length: 4 }, (_, index) => ({
+        ...state.dashboard,
+        id: randomUUID(),
+        name: 'Bridge monitoring ' + (index + 1),
+        description: 'Strain, acceleration and temperature monitoring.',
+        folder: 'Bridge structures',
+        updatedAt: new Date(Date.UTC(2026, 11, index + 1)).toISOString()
+      }))
+      const populated = await home(browser, {
+        dashboards,
+        alerts: [
+          {
+            ...state.alert,
+            enabled: true,
+            evaluation: {
+              state: 'firing',
+              value: 90,
+              time: new Date().toISOString()
+            }
+          },
+          {
+            ...state.alert,
+            enabled: false,
+            evaluation: {
+              state: 'firing',
+              value: 90,
+              time: new Date().toISOString()
+            }
+          }
+        ]
+      })
+      const calls = []
+      populated.page.on('request', request => calls.push(new URL(request.url()).pathname))
+      await assertCount(populated.page, 'Firing alerts', 1)
+      await populated.page.locator('header img[alt=""]').evaluate(image => image.decode())
+      const backgrounds = await populated.page
+        .locator('[data-overview-summary]')
+        .evaluateAll(cards => cards.map(card => getComputedStyle(card).backgroundImage))
+      assert.equal(new Set(backgrounds).size, 1, 'Summary cards share the same background')
+      const icon = await populated.page
+        .locator('[data-overview-summary]')
+        .first()
+        .locator('.size-icon-sm')
+        .boundingBox()
+      assert.ok(icon.width <= 17 && icon.height <= 17, 'Summary icons stay compact')
+      assert.equal(
+        await populated.page
+          .getByRole('link', {
+            name: 'Firing alerts',
+            exact: true
+          })
+          .getAttribute('href'),
+        '/alerts?state=firing'
+      )
+
+      for (const width of [1440, 390, 320]) {
+        await populated.page.setViewportSize({
+          width,
+          height: 1000
+        })
+        assert.ok(
+          await populated.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+        )
+        await populated.page.waitForLoadState('networkidle')
+        await populated.page.screenshot({
+          animations: 'disabled',
+          path: `/tmp/observed-overview-cards-${width}.png`,
+          fullPage: true
+        })
+      }
+
+      await populated.page.emulateMedia({ colorScheme: 'dark' })
+      await populated.page.locator('html.dark').waitFor()
+
+      for (const width of [1440, 320]) {
+        await populated.page.setViewportSize({
+          width,
+          height: 1000
+        })
+        assert.ok(
+          await populated.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+        )
+        await populated.page.screenshot({
+          path: `/tmp/observed-overview-cards-dark-${width}.png`,
+          fullPage: true,
+          animations: 'disabled'
+        })
+      }
+
+      await populated.page
+        .getByRole('link', {
+          name: 'Firing alerts',
+          exact: true
+        })
+        .click()
+      await populated.page.waitForURL('**/alerts?state=firing')
+      await populated.page
+        .getByRole('combobox', {
+          name: 'Filter alert state',
+          exact: true
+        })
+        .waitFor()
+      assert.match(
+        await populated.page
+          .getByRole('combobox', {
+            name: 'Filter alert state',
+            exact: true
+          })
+          .innerText(),
+        /Firing/
+      )
+      assert.equal(calls.includes('/api/queries'), false)
+      assert.equal(
+        calls.some(path => /\/api\/dashboards\//.test(path)),
+        false
+      )
+      assert.deepEqual(populated.errors, [])
+      await populated.context.close()
+
+      const plain = await home(browser, {
+        dashboards: dashboards.slice(0, 2)
+      })
+      const plainCards = plain.page.getByRole('region', {
+        name: 'Recent dashboards',
+        exact: true
+      })
+      await plainCards.getByRole('listitem').first().waitFor()
+      assert.equal(await plainCards.getByRole('listitem').count(), 2)
+      assert.equal(await plainCards.locator('img, svg').count(), 0)
+
+      for (const width of [1440, 320]) {
+        await plain.page.setViewportSize({
+          width,
+          height: 1000
+        })
+        await plain.page.waitForLoadState('networkidle')
+        assert.ok(
+          await plain.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+        )
+        await plain.page.screenshot({
+          path: `/tmp/observed-overview-no-preview-${width}.png`,
+          fullPage: true,
+          animations: 'disabled'
+        })
+      }
+
+      assert.deepEqual(plain.errors, [])
+      await plain.context.close()
+      const setup = await home(browser)
+      await setup.page
+        .getByRole('link', {
+          name: 'Create dashboard',
+          exact: true
+        })
+        .waitFor()
+      assert.equal(
+        await setup.page
+          .getByRole('link', {
+            name: 'Import dashboard',
+            exact: true
+          })
+          .getAttribute('href'),
+        '/dashboards?import=1'
+      )
+
+      for (const width of [1440, 390, 320]) {
+        await setup.page.setViewportSize({
+          width,
+          height: 1000
+        })
+        assert.ok(
+          await setup.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+        )
+        await setup.page.waitForLoadState('networkidle')
+        await setup.page.screenshot({
+          animations: 'disabled',
+          path: `/tmp/observed-overview-setup-${width}.png`,
+          fullPage: true
+        })
+      }
+
+      assert.deepEqual(setup.errors, [])
+    } finally {
+      await browser.close()
+    }
+  }
+)

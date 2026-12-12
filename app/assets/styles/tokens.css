@@ -194,6 +194,10 @@
   opacity: 0.5;
 }
 
+@utility object-overview-focus {
+  object-position: center 65%;
+}
+
 @utility line-clamp-summary {
   overflow: hidden;
   display: -webkit-box;
