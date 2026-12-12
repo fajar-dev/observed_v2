@@ -103,9 +103,11 @@ function theme(id: (typeof designThemes)[number]['id']) {
         />
       </template>
       <template #palette-body>
-        <p class="mb-space-md text-xs text-muted">
-          {{ t('panels.dashboardPaletteHelp') }}
-        </p>
+        <div class="flex items-center gap-space-sm text-sm text-muted">
+          <span>{{ t('panels.dashboardPalette') }}</span><FieldHelp
+            :text="t('panels.dashboardPaletteHelp')"
+          />
+        </div>
         <DesignPalettePicker v-model="design.palette" />
       </template>
     </UAccordion>

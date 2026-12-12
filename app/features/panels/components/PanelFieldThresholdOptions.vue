@@ -38,11 +38,12 @@ const inherited = computed({
     <h4 class="text-sm font-medium">
       {{ t('panels.fieldThresholds') }}
     </h4>
-    <USwitch
-      v-model="inherited"
-      :label="t('panels.useDefaultThresholds')"
-      :description="t('panels.fieldThresholdInheritance')"
-    />
+    <div class="flex items-center gap-space-sm">
+      <USwitch
+        v-model="inherited"
+        :label="t('panels.useDefaultThresholds')"
+      /><FieldHelp :text="t('panels.fieldThresholdInheritance')" />
+    </div>
     <UFormField
       v-if="field.thresholdOverride && !chart && type !== 'table'"
       :label="t('panels.calculation')"

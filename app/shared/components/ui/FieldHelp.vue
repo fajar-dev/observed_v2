@@ -3,16 +3,19 @@ defineProps<{ text: string }>()
 </script>
 
 <template>
-  <UTooltip :text="text">
-    <button
+  <UTooltip
+    :text="text"
+    :disable-closing-trigger="true"
+    :ignore-non-keyboard-focus="false"
+  >
+    <UButton
       type="button"
       :aria-label="text"
-      class="inline-flex cursor-help text-muted hover:text-default focus-visible:outline-primary"
-    >
-      <UIcon
-        name="i-lucide-circle-help"
-        class="size-icon-xs"
-      />
-    </button>
+      icon="i-lucide-circle-help"
+      size="xs"
+      color="neutral"
+      variant="ghost"
+      class="cursor-help text-muted hover:text-default"
+    />
   </UTooltip>
 </template>

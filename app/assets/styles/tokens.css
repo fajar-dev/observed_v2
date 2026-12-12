@@ -38,6 +38,7 @@
   --spacing-gauge-item: 8rem;
   --spacing-placeholder: 20rem;
   --spacing-popover: 20rem;
+  --spacing-tooltip: min(20rem, calc(100vw - 2 * var(--spacing-space-md)));
   --spacing-notification-panel: min(var(--spacing-summary), calc(100vw - var(--spacing-space-xl)));
   --spacing-notification-list: min(var(--spacing-drawer), 60dvh);
   --spacing-content: 64rem;

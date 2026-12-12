@@ -216,7 +216,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + t('dashboar
     :aria-label="panel.title"
     :style="panelSurfaceStyle(appearance.surface)"
     :data-snapshot-loading="loading"
-    :ui="{ root: 'panel-surface relative', header: (appearance.surface?.hideTitle && !editing ? 'border-none p-none sm:p-none' : 'panel-heading panel-drag-handle px-space-md py-space-xs pr-control-lg sm:px-space-md sm:py-space-xs sm:pr-control-lg'), body: 'panel-body ' + panelPadding(appearance.surface) }"
+    :ui="{ root: 'panel-surface relative flex h-full min-w-none flex-col rounded-card shadow-card', header: (appearance.surface?.hideTitle && !editing ? 'border-none p-none sm:p-none' : 'panel-heading panel-drag-handle flex min-h-control-md shrink-none items-center justify-between border-none px-space-md py-space-xs pr-control-lg sm:px-space-md sm:py-space-xs sm:pr-control-lg'), body: 'panel-body flex min-h-none min-w-none flex-fill flex-col overflow-hidden ' + panelPadding(appearance.surface) }"
   >
     <template #header>
       <div
@@ -236,15 +236,10 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + t('dashboar
         >
           {{ panel.title }}
         </h2>
-        <UTooltip
+        <FieldHelp
           v-if="panel.note"
           :text="panel.note"
-        >
-          <UIcon
-            name="i-lucide-info"
-            class="size-icon-xs text-muted"
-          />
-        </UTooltip>
+        />
       </div>
       <div
         data-snapshot-ignore

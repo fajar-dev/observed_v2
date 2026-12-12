@@ -110,10 +110,10 @@ function numericMode(value: string) {
 <template>
   <section class="space-y-space-md">
     <template v-if="chart">
-      <UFormField
-        :label="t('panels.seriesColorMode')"
-        :description="t('panels.seriesColorHelp')"
-      >
+      <UFormField :label="t('panels.seriesColorMode')">
+        <template #hint>
+          <FieldHelp :text="t('panels.seriesColorHelp')" />
+        </template>
         <USelect
           v-model="seriesMode"
           :placeholder="t('common.selectFieldValue', { field: t('panels.seriesColorMode') })"
@@ -141,8 +141,10 @@ function numericMode(value: string) {
     <UFormField
       v-if="(queryIndices?.length ?? 0) > 1 || Object.keys(options.queryThresholds ?? {}).length"
       :label="t('panels.thresholdScope')"
-      :description="t('panels.thresholdScopeHelp')"
     >
+      <template #hint>
+        <FieldHelp :text="t('panels.thresholdScopeHelp')" />
+      </template>
       <USelect
         v-model="scope"
         :placeholder="t('common.selectFieldValue', { field: t('panels.thresholdScope') })"
@@ -152,11 +154,12 @@ function numericMode(value: string) {
       />
     </UFormField>
     <template v-if="scopeIndex !== undefined">
-      <USwitch
-        v-model="inherited"
-        :label="t('panels.useDefaultThresholds')"
-        :description="t('panels.queryThresholdInheritance')"
-      />
+      <div class="flex items-center gap-space-sm">
+        <USwitch
+          v-model="inherited"
+          :label="t('panels.useDefaultThresholds')"
+        /><FieldHelp :text="t('panels.queryThresholdInheritance')" />
+      </div>
       <ThresholdOverrideEditor
         v-if="custom"
         :model-value="custom"
@@ -171,8 +174,10 @@ function numericMode(value: string) {
       <UFormField
         v-if="chart"
         :label="t('panels.thresholdDisplay')"
-        :description="t('panels.thresholdDisplayHelp')"
       >
+        <template #hint>
+          <FieldHelp :text="t('panels.thresholdDisplayHelp')" />
+        </template>
         <USelect
           v-model="display"
           :placeholder="t('common.selectFieldValue', { field: t('panels.thresholdDisplay') })"
