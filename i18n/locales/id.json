@@ -90,7 +90,9 @@
     "manageHookRecipients": "Penerima dikelola administrator di Pengaturan → Alert Hooks.",
     "manageAlertRulesInObserved": "Kelola alert ambang sensor dan kehilangan data untuk pemantauan kesehatan struktur.",
     "manageAlertRules": "Pantau pembacaan sensor dan kesenjangan data pada struktur Anda.",
-    "previewAlertCondition": "Pratinjau pembacaan sensor berdasarkan kondisi pemantauan. Notifikasi dalam aplikasi otomatis; pengiriman eksternal menggunakan alert hook."
+    "previewAlertCondition": "Pratinjau pembacaan sensor berdasarkan kondisi pemantauan. Notifikasi dalam aplikasi otomatis; pengiriman eksternal menggunakan alert hook.",
+    "ruleRestored": "Aturan alert dipulihkan",
+    "restoredPausedHint": "Evaluasi tetap dijeda. Periksa aturan dan lanjutkan jika sudah siap."
   },
   "apiDocumentation": {
     "apiReference": "Referensi API",
@@ -470,7 +472,18 @@
     "enterFieldValue": "Masukkan {field}",
     "selectFieldValue": "Pilih {field}",
     "selectAnOption": "Pilih opsi",
-    "collectionDisplay": "Tampilan koleksi"
+    "collectionDisplay": "Tampilan koleksi",
+    "activeItems": "Aktif",
+    "deletedItems": "Dihapus",
+    "filterLifecycle": "Filter item aktif atau dihapus",
+    "restore": "Pulihkan",
+    "deletePermanently": "Hapus permanen",
+    "moveToDeleted": "Pindahkan ke Dihapus",
+    "permanentDeleteHint": "Item dan konfigurasi tersimpannya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
+    "softDeleteHint": "Item akan hilang dari daftar aktif. Anda dapat memulihkannya melalui Dihapus.",
+    "noDeletedItems": "Tidak ada item dihapus",
+    "deletedItemsHint": "Item dihapus muncul di sini sampai dipulihkan atau dihapus permanen.",
+    "deletedAt": "Waktu dihapus"
   },
   "dashboards": {
     "aDashboardSupportsUpTo100Panels": "Dashboard mendukung hingga 100 panel.",
@@ -583,7 +596,7 @@
     "refreshPanels": "Muat ulang panel",
     "reloadValues": "Muat ulang nilai",
     "remove": "Hapus",
-    "removeDashboard": "Hapus dashboard",
+    "removeDashboard": "Pindahkan dashboard ke Dihapus",
     "removeRowKeepPanels": "Hapus baris, pertahankan panel",
     "removeVariable": "Hapus variabel",
     "repairAGrafanaImport": "Perbaiki impor Grafana",
@@ -652,7 +665,7 @@
     "defaultTimeRange": "Rentang waktu default",
     "defaultTimeRangeHelp": "Digunakan saat membuka dashboard tanpa rentang waktu pengganti.",
     "advancedJsonHelp": "Edit konfigurasi lengkap hanya jika diperlukan. Terapkan JSON ke draf, lalu simpan dashboard.",
-    "removeDashboardHelp": "Hapus dashboard ini melalui dialog konfirmasi.",
+    "removeDashboardHelp": "Pindahkan dashboard ke Dihapus. Pulihkan atau hapus permanen melalui daftar dashboard.",
     "manualValues": "Nilai manual",
     "influxQuery": "Query InfluxDB",
     "sensorFiltersHelp": "Buat filter sensor, struktur, atau sumber yang dapat digunakan ulang. Gunakan $variableName pada query panel.",
@@ -1364,7 +1377,9 @@
     "create": "Membuat data",
     "update": "Memperbarui data",
     "delete": "Menghapus data",
-    "signIn": "Masuk"
+    "signIn": "Masuk",
+    "restore": "Dipulihkan",
+    "deletePermanently": "Dihapus permanen"
   },
   "activityAreas": {
     "authentication": "Autentikasi",

@@ -187,6 +187,7 @@ useNotice(() =>
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
       resource="dashboard"
+      mode="trash"
       :label="draft.name"
       :loading="busy"
       :error="error"

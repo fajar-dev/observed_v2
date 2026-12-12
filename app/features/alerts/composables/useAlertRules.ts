@@ -15,6 +15,7 @@ function createAlertRules() {
     () => t('alerts.alerts'),
     () => t('alerts.manageAlertRulesInObserved')
   )
+  const lifecycle = ref<'active' | 'deleted'>('active')
   const stateFilter = ref('all')
   const {
     data: alerts,
@@ -26,7 +27,9 @@ function createAlertRules() {
     limit,
     total
   } = useServerCollection<AlertRuleSummary>('alert-rules', () => ({
-    state: stateFilter.value === 'all' ? undefined : stateFilter.value
+    lifecycle: lifecycle.value,
+    state:
+      lifecycle.value === 'deleted' || stateFilter.value === 'all' ? undefined : stateFilter.value
   }))
   const { data: sources, error: sourcesError } = useDataSources()
   const { data: alertHooks, error: alertHooksError } = useAlertHookOptions()
@@ -149,7 +152,10 @@ function createAlertRules() {
     }
 
     await perform(async () => {
-      await apiRequest('alert-rules/' + removing.value!.id, { method: 'DELETE' })
+      await apiRequest(
+        'alert-rules/' + removing.value!.id + (lifecycle.value === 'deleted' ? '/permanent' : ''),
+        { method: 'DELETE' }
+      )
       removeOpen.value = false
       await refresh()
     })
@@ -162,7 +168,41 @@ function createAlertRules() {
     })
   }
 
+  async function restore(rule: AlertRuleSummary) {
+    await perform(async () => {
+      await apiRequest('alert-rules/' + rule.id + '/restore', { method: 'POST' })
+      await refresh()
+      toast.add({
+        title: t('alerts.ruleRestored'),
+        description: t('alerts.restoredPausedHint'),
+        color: 'success'
+      })
+    })
+  }
+
   function menu(rule: AlertRuleSummary) {
+    if (lifecycle.value === 'deleted') {
+      return canWrite.value
+        ? [
+            {
+              label: t('common.restore'),
+              icon: 'i-lucide-undo-2',
+              onSelect: () => restore(rule)
+            },
+            {
+              label: t('common.deletePermanently'),
+              icon: 'i-lucide-trash-2',
+              color: 'error' as const,
+              onSelect: () => {
+                removing.value = rule
+                error.value = ''
+                removeOpen.value = true
+              }
+            }
+          ]
+        : []
+    }
+
     const muted = rule.muteUntil && Date.parse(rule.muteUntil) > Date.now()
 
     if (!canWrite.value) {
@@ -202,7 +242,7 @@ function createAlertRules() {
       ...(canWrite.value
         ? [
             {
-              label: 'Remove',
+              label: t('common.moveToDeleted'),
               icon: 'i-lucide-trash-2',
               color: 'error' as const,
               onSelect: () => {
@@ -262,6 +302,7 @@ function createAlertRules() {
   })
 
   return {
+    lifecycle,
     alerts,
     loadError,
     status,

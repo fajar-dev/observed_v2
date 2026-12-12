@@ -10,6 +10,7 @@ const { t, translate, localizeOptions } = useLocalization()
 
 const { canWrite } = useAuthentication()
 const {
+  lifecycle,
   alerts,
   loadError,
   status,
@@ -33,7 +34,7 @@ const {
   remove,
   menu
 } = provideAlertRules()
-const columns: TableColumn<AlertRuleSummary>[] = [
+const columns = computed<TableColumn<AlertRuleSummary>[]>(() => [
   {
     accessorKey: 'name',
     get header() {
@@ -46,6 +47,14 @@ const columns: TableColumn<AlertRuleSummary>[] = [
       }
     }
   },
+  ...(lifecycle.value === 'deleted'
+    ? [
+        {
+          accessorKey: 'deletedAt' as const,
+          header: t('common.deletedAt')
+        }
+      ]
+    : []),
   {
     id: 'state',
     get header() {
@@ -91,7 +100,7 @@ const columns: TableColumn<AlertRuleSummary>[] = [
       }
     }
   }
-]
+])
 const operatorSymbols = {
   gt: '>',
   gte: '≥',
@@ -161,7 +170,10 @@ const view = ref('list')
       <CollectionSearch
         v-model="search"
         :label="t('alerts.searchAlertRules')"
-      /><USelect
+      />
+      <LifecycleFilter v-model="lifecycle" />
+      <USelect
+        v-if="lifecycle === 'active'"
         v-model="stateFilter"
         :placeholder="t('alerts.filterByState')"
         size="sm"
@@ -180,9 +192,9 @@ const view = ref('list')
     <UEmpty
       v-else-if="!alerts.length && !loadError"
       variant="naked"
-      :title="search || stateFilter !== 'all' ? t('alerts.noMatchingRules') : t('alerts.createYourFirstAlert')"
-      :description="search || stateFilter !== 'all' ? t('alerts.tryADifferentSearchOrFilter') : t('alerts.monitorReadingsAndMissingData')"
-      :actions="search || stateFilter !== 'all' || !canWrite ? [] : [{ label: 'Create alert rule', icon: 'i-lucide-plus', size: 'sm', disabled: !sources.length, onClick: () => edit() }]"
+      :title="lifecycle === 'deleted' ? t('common.noDeletedItems') : search || stateFilter !== 'all' ? t('alerts.noMatchingRules') : t('alerts.createYourFirstAlert')"
+      :description="lifecycle === 'deleted' ? t('common.deletedItemsHint') : search || stateFilter !== 'all' ? t('alerts.tryADifferentSearchOrFilter') : t('alerts.monitorReadingsAndMissingData')"
+      :actions="lifecycle === 'deleted' || search || stateFilter !== 'all' || !canWrite ? [] : [{ label: 'Create alert rule', icon: 'i-lucide-plus', size: 'sm', disabled: !sources.length, onClick: () => edit() }]"
       icon="i-lucide-bell-ring"
       size="sm"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
@@ -193,10 +205,17 @@ const view = ref('list')
       :data="alerts"
       :columns="columns"
     >
+      <template #deletedAt-cell="{ row }">
+        <time
+          v-if="row.original.deletedAt"
+          :datetime="row.original.deletedAt"
+          class="whitespace-nowrap text-xs text-muted"
+        >{{ formatDateTime(row.original.deletedAt) }}</time>
+      </template>
       <template #state-cell="{ row }">
         <UBadge
-          :label="translate(indicator(row.original).label)"
-          :color="indicator(row.original).color"
+          :label="lifecycle === 'deleted' ? t('common.deletedItems') : translate(indicator(row.original).label)"
+          :color="lifecycle === 'deleted' ? 'neutral' : indicator(row.original).color"
           variant="soft"
         />
       </template>
@@ -204,8 +223,8 @@ const view = ref('list')
         <TableRecord
           :title="row.original.name"
           :description="(row.original.dataSource.name ?? t('alerts.unavailableDataSource')) + (row.original.severity ? ' · ' + row.original.severity : '')"
-          :clickable="canWrite"
-          @select="edit(row.original)"
+          :clickable="canWrite && lifecycle === 'active'"
+          @select="lifecycle === 'active' && edit(row.original)"
         />
       </template>
       <template #condition-cell="{ row }">
@@ -271,7 +290,7 @@ const view = ref('list')
       <template #actions-cell="{ row }">
         <div class="flex items-center justify-end gap-space-xs">
           <UTooltip
-            v-if="canWrite"
+            v-if="canWrite && lifecycle === 'active'"
             :text="t('alerts.evaluateNow')"
           >
             <UButton
@@ -286,6 +305,7 @@ const view = ref('list')
             />
           </UTooltip>
           <UDropdownMenu
+            v-if="lifecycle === 'active' || canWrite"
             :items="menu(row.original)"
             :content="{ align: 'end' }"
           >
@@ -310,6 +330,7 @@ const view = ref('list')
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
       resource="alert rule"
+      :mode="lifecycle === 'deleted' ? 'permanent' : 'trash'"
       :label="removing?.name ?? 'alert rule'"
       :loading="busy"
       :error="error"

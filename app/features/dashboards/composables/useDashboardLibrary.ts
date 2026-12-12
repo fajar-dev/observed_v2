@@ -12,10 +12,12 @@ function createDashboardLibrary() {
     () => t('dashboards.buildAndOrganizeCustomDashboardsWithInfluxdbData')
   )
   const { data: folders, refresh: refreshFolders } = useDashboardFolders()
+  const lifecycle = ref<'active' | 'deleted'>('active')
   const filter = ref('')
   const folder = ref('@all')
   const sort = ref('updated')
   const collection = useServerCollection<DashboardSummary>('dashboards', () => ({
+    lifecycle: lifecycle.value,
     folder:
       folder.value === '@general' ? '' : folders.value.find(item => item.id === folder.value)?.name
   }))
@@ -101,13 +103,45 @@ function createDashboardLibrary() {
     }
 
     await perform(async () => {
-      await apiRequest('dashboards/' + selected.value!.id, { method: 'DELETE' })
+      await apiRequest(
+        'dashboards/' + selected.value!.id + (lifecycle.value === 'deleted' ? '/permanent' : ''),
+        { method: 'DELETE' }
+      )
       removeOpen.value = false
       await refresh()
     })
   }
 
+  async function restore(item: DashboardSummary) {
+    await perform(async () => {
+      await apiRequest('dashboards/' + item.id + '/restore', { method: 'POST' })
+      await refresh()
+    })
+  }
+
   function rowMenu(item: DashboardSummary) {
+    if (lifecycle.value === 'deleted') {
+      return canWrite.value
+        ? [
+            {
+              label: t('common.restore'),
+              icon: 'i-lucide-undo-2',
+              onSelect: () => restore(item)
+            },
+            {
+              label: t('common.deletePermanently'),
+              icon: 'i-lucide-trash-2',
+              color: 'error' as const,
+              onSelect: () => {
+                selected.value = item
+                error.value = ''
+                removeOpen.value = true
+              }
+            }
+          ]
+        : []
+    }
+
     return [
       {
         get label() {
@@ -143,7 +177,7 @@ function createDashboardLibrary() {
         ? [
             {
               get label() {
-                return t('alertHooks.remove')
+                return t('common.moveToDeleted')
               },
               icon: 'i-lucide-trash-2',
               color: 'error' as const,
@@ -159,6 +193,7 @@ function createDashboardLibrary() {
   }
 
   return {
+    lifecycle,
     dashboards,
     loadError,
     status,

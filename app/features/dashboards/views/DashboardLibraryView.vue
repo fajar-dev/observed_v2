@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import { formatDate } from '~/shared/utils/date-time'
 
 import type { TableColumn } from '@nuxt/ui'
@@ -9,6 +10,7 @@ const { t } = useLocalization()
 const { canWrite } = useAuthentication()
 const { isAdmin } = useAuthentication()
 const {
+  lifecycle,
   dashboards,
   folders,
   loadError,
@@ -65,7 +67,7 @@ const columns: TableColumn<DashboardSummary>[] = [
   {
     accessorKey: 'updatedAt',
     get header() {
-      return t('dashboards.updated')
+      return lifecycle.value === 'deleted' ? t('common.deletedAt') : t('dashboards.updated')
     }
   },
   {
@@ -117,6 +119,7 @@ useErrorToast(
           :label="t('dashboards.searchDashboards')"
           class="sm:flex-fill"
         />
+        <LifecycleFilter v-model="lifecycle" />
         <USelect
           v-model="folder"
           :placeholder="t('dashboards.filterByFolder')"
@@ -147,9 +150,9 @@ useErrorToast(
       icon="i-lucide-layout-dashboard"
       size="sm"
       class="rounded-lg border border-muted bg-default shadow-card py-space-lg"
-      :title="filter || folder !== '@all' ? t('dashboards.noMatchingDashboards') : t('dashboards.createYourFirstDashboard')"
-      :description="filter || folder !== '@all' ? t('dashboards.tryADifferentSearchOrFilter') : t('dashboards.visualizeYourDataOrImportDashboardJson')"
-      :actions="filter || folder !== '@all' || !canWrite ? [] : [{ label: 'Create dashboard', disabled: !hasDataSources, to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
+      :title="lifecycle === 'deleted' ? t('common.noDeletedItems') : filter || folder !== '@all' ? t('dashboards.noMatchingDashboards') : t('dashboards.createYourFirstDashboard')"
+      :description="lifecycle === 'deleted' ? t('common.deletedItemsHint') : filter || folder !== '@all' ? t('dashboards.tryADifferentSearchOrFilter') : t('dashboards.visualizeYourDataOrImportDashboardJson')"
+      :actions="lifecycle === 'deleted' || filter || folder !== '@all' || !canWrite ? [] : [{ label: 'Create dashboard', disabled: !hasDataSources, to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
     />
     <ContentPanel v-else-if="view === 'list'">
       <UTable
@@ -160,7 +163,7 @@ useErrorToast(
           <TableRecord
             :title="row.original.name"
             :description="row.original.description"
-            :to="'/dashboards/' + row.original.id"
+            :to="lifecycle === 'deleted' ? undefined : '/dashboards/' + row.original.id"
           />
         </template>
         <template #folder-cell="{ row }">
@@ -169,10 +172,11 @@ useErrorToast(
         <template #updatedAt-cell="{ row }">
           <span
             class="whitespace-nowrap text-xs text-muted"
-          >{{ formatDate(row.original.updatedAt) }}</span>
+          >{{ formatDate(row.original.deletedAt ?? row.original.updatedAt) }}</span>
         </template>
         <template #actions-cell="{ row }">
           <UDropdownMenu
+            v-if="lifecycle === 'active' || canWrite"
             :items="rowMenu(row.original)"
             :content="{ align: 'end' }"
           >
@@ -196,12 +200,16 @@ useErrorToast(
         :key="item.id"
       >
         <div class="flex items-center gap-space-md">
-          <NuxtLink
-            :to="'/dashboards/' + item.id"
+          <component
+            :is="lifecycle === 'deleted' ? 'span' : NuxtLink"
+            :to="lifecycle === 'deleted' ? undefined : '/dashboards/' + item.id"
             class="min-w-none flex-fill truncate text-sm font-medium text-highlighted hover:text-primary"
             :title="item.name"
-          >{{ item.name }}</NuxtLink>
+          >
+            {{ item.name }}
+          </component>
           <UDropdownMenu
+            v-if="lifecycle === 'active' || canWrite"
             :items="rowMenu(item)"
             :content="{ align: 'end' }"
           >
@@ -264,6 +272,7 @@ useErrorToast(
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
       resource="dashboard"
+      :mode="lifecycle === 'deleted' ? 'permanent' : 'trash'"
       :label="selected?.name ?? 'dashboard'"
       :loading="busy"
       :error="error"
