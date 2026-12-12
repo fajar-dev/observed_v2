@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 488,
+  "runtimeModules": 492,
   "styleSheets": 7,
   "featureModules": [
     "activity",
@@ -24,7 +24,7 @@
   "files": [
     {
       "path": "app/app.config.ts",
-      "lines": 282,
+      "lines": 285,
       "reachable": true
     },
     {
@@ -59,7 +59,7 @@
     },
     {
       "path": "app/assets/styles/tokens.css",
-      "lines": 254,
+      "lines": 258,
       "reachable": null
     },
     {
@@ -129,7 +129,7 @@
     },
     {
       "path": "app/features/alerts/composables/useAlertRules.ts",
-      "lines": 294,
+      "lines": 303,
       "reachable": true
     },
     {
@@ -399,7 +399,7 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardEditorView.vue",
-      "lines": 190,
+      "lines": 196,
       "reachable": true
     },
     {
@@ -563,13 +563,18 @@
       "reachable": true
     },
     {
+      "path": "app/features/overview/components/OverviewEmptyDashboards.vue",
+      "lines": 94,
+      "reachable": true
+    },
+    {
       "path": "app/features/overview/composables/useOverview.ts",
-      "lines": 69,
+      "lines": 63,
       "reachable": true
     },
     {
       "path": "app/features/overview/views/OverviewView.vue",
-      "lines": 159,
+      "lines": 215,
       "reachable": true
     },
     {
@@ -929,7 +934,7 @@
     },
     {
       "path": "app/features/settings/components/ActivityLogSettings.vue",
-      "lines": 292,
+      "lines": 295,
       "reachable": true
     },
     {
@@ -1094,7 +1099,7 @@
     },
     {
       "path": "app/shared/components/layout/ApplicationHeader.vue",
-      "lines": 132,
+      "lines": 108,
       "reachable": true
     },
     {
@@ -1109,7 +1114,7 @@
     },
     {
       "path": "app/shared/components/ui/AppearanceMenu.vue",
-      "lines": 74,
+      "lines": 38,
       "reachable": true
     },
     {
@@ -1174,12 +1179,17 @@
     },
     {
       "path": "app/shared/components/ui/LanguageMenu.vue",
-      "lines": 52,
+      "lines": 38,
       "reachable": true
     },
     {
       "path": "app/shared/components/ui/ListPagination.vue",
       "lines": 47,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/components/ui/MobileUtilitiesMenu.vue",
+      "lines": 56,
       "reachable": true
     },
     {
@@ -1228,8 +1238,18 @@
       "reachable": true
     },
     {
+      "path": "app/shared/composables/useAppearanceMenuItems.ts",
+      "lines": 41,
+      "reachable": true
+    },
+    {
       "path": "app/shared/composables/useAsyncAction.ts",
       "lines": 35,
+      "reachable": true
+    },
+    {
+      "path": "app/shared/composables/useLanguageMenuItems.ts",
+      "lines": 20,
       "reachable": true
     },
     {
@@ -1974,7 +1994,7 @@
     },
     {
       "path": "server/features/catalog/infrastructure/catalog.repository.ts",
-      "lines": 165,
+      "lines": 166,
       "reachable": true
     },
     {
@@ -2334,7 +2354,7 @@
     },
     {
       "path": "shared/domain/catalog.ts",
-      "lines": 79,
+      "lines": 80,
       "reachable": true
     },
     {

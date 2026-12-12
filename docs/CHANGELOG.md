@@ -2,6 +2,16 @@
 
 This log records notable application changes. Dates use the project maintainer's local calendar. Unreleased entries describe development work and do not imply a tagged release.
 
+## Unreleased — 2026-12-12 (Monitoring overview and mobile consistency)
+
+Tracking issue: [#50 — Improve monitoring overview and mobile UI consistency](https://github.com/fajar-dev/observed_v2/issues/50).
+
+- Add a compact illustrated welcome banner with a blue gradient and a raised illustrative sensor-network image, matching subtle gradients for monitoring summaries and plain dashboard cards consistent with the dashboard library.
+- Prioritize dashboard cards and a role-aware first-dashboard setup flow, with compact monitoring counts. Remove the configuration-count strip from Overview.
+- Count enabled firing rules from their stored evaluations and open the Firing filter directly, without triggering evaluations or sensor queries.
+- Hide the Recent dashboards heading when empty and use compact, consistent empty states across dashboard, panel, session and activity views.
+- Group mobile Documentation, Appearance and Language controls in a grip dropdown with shared preference choices; close it after selection and use soft search, utility and notification buttons.
+
 ## Unreleased — 2026-12-12 (Collection views and Alert Hook filters)
 
 Tracking issue: [#48 — Complete application audit, illustrated authentication guides and collection views](https://github.com/fajar-dev/observed_v2/issues/48).

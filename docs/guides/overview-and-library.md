@@ -2,13 +2,25 @@
 
 ## Your home page
 
-Overview shows monitoring summary cards and recently opened dashboards. All signed-in users see the same saved monitoring content.
+Overview prioritizes dashboard cards, with compact counts for saved dashboards, enabled alert rules and currently firing enabled rules. All signed-in users see the same saved monitoring content.
 
 Use **Quick access** to create a dashboard or alert rule when your role allows it. A data source must be configured first. Recent dashboards prioritizes successful visits in this browser, then fills the four places with newest-created unvisited dashboards, without duplicates. Use Alerts to review rule states and the header bell to view notifications.
 
-Recent dashboard links use the same icon tile, title and secondary-text styling as the management tables, with the folder and update date retained.
+Use **Open dashboard** in the header to return to the first suggested dashboard, or select any card. Cards retain the name, folder, description and update date. Cards use the same plain Nuxt UI card treatment as the dashboard library, without images, decorative covers or a repeated Open dashboard footer. The compact welcome banner uses an illustrative cable-stayed bridge panorama with decorative sensor nodes, a blue primary-color gradient and a raised image focal point. These nodes are background artwork, not live readings or installation coordinates. Monitoring summaries share the same subtle primary-color gradient. Cards do not execute sensor queries.
+
+The **Firing alerts** summary opens Alerts filtered to Firing. It counts enabled rules whose latest evaluation is firing, including muted rules; paused rules do not contribute. It is not a live sensor or structural-safety assessment. No evaluations are triggered by opening Overview.
+
+When no dashboards exist, Admins and Editors with configured sources see **Create dashboard** and **Import dashboard**. Without sources, Admins can choose **Add data source**; Editors are directed to their Administrator. Viewers see an explanation without creation or administration actions. Setup progress describes configuration, not verified connectivity.
 
 Counts summarize available resources; they do not confirm that data is current or that a connection is working. If a section cannot load, use its retry action.
+
+![Overview with dashboard cards and monitoring counts](../assets/screenshots/overview.png)
+
+*Demonstration data only. Dashboard cards show saved metadata; counts are not structural-safety certification.*
+
+![First-dashboard setup for an account with a configured source](../assets/screenshots/overview-setup.png)
+
+*Illustrative setup state. Configuration does not establish source connectivity.*
 
 ## Find a dashboard
 
@@ -32,11 +44,11 @@ Continue with [dashboard editing](dashboards.md) or [import and export](json-imp
 
 Dashboard, alert, data source, Alert Hook, and user lists share pagination. The Showing range reports the visible records and filtered total, for example “Showing 1–10 of 80 records”. **Rows per page** offers 10, 25, 50, or 100 items (10 by default); use the page controls to move through results. Searching, filtering, sorting, or changing the limit returns to the first page. Dashboard grid and list views use the same page. Pagination is hidden when the list or filtered results are empty.
 
-On small screens, tables keep their columns and scroll horizontally within their container. Bottom navigation gives access to the pages allowed by your account. The Appearance menu is in the mobile header and desktop sidebar footer. Choose Light, Dark, or System; System is the default and follows your device theme. Your choice is remembered in the browser. Desktop navigation remains in the sidebar. Kiosk mode hides both navigation areas.
+On small screens, tables keep their columns and scroll horizontally within their container. Bottom navigation gives access to the pages allowed by your account. On mobile, open More options in the header for Documentation, Appearance and Language. On desktop, these controls remain in the sidebar footer. Choose Light, Dark, or System; System is the default and follows your device theme. Your choice is remembered in the browser. Desktop navigation remains in the sidebar. Kiosk mode hides both navigation areas.
 
 ## Understand the summary cards
 
-Every signed-in role sees all saved dashboards and alert rules. Data sources are shared with signed-in users; account administration and connection settings still require an Admin. A count is a resource count, not a health or freshness guarantee. The Alert Hooks card counts reusable Email/Telegram hooks, not recipients or sensor health.
+Every signed-in role sees all saved dashboards and alert rules. Data sources are shared with signed-in users; account administration and connection settings still require an Admin. A count is a resource count, not a health or freshness guarantee.
 
 **Recent dashboards** is a shortcut to recently opened dashboards, rather than a second dashboard library. Use **Browse all** for the complete list. Alert conditions and event history are available from Alerts and the notification bell.
 

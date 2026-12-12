@@ -195,6 +195,7 @@ const records = {
   'overview': {
     dashboards: 1,
     activeRules: 1,
+    firingRules: 0,
     alertHooks: 1,
     dataSources: 1,
     recent: [
@@ -375,6 +376,24 @@ try {
       .first()
       .waitFor()
     await capture(name)
+
+    if (name === 'overview') {
+      const overview = records.overview
+      records.overview = {
+        ...overview,
+        dashboards: 0,
+        recent: []
+      }
+      await page.reload()
+      await page
+        .getByRole('heading', {
+          name: 'Create your first monitoring dashboard',
+          exact: true
+        })
+        .waitFor()
+      await capture('overview-setup')
+      records.overview = overview
+    }
   }
 
   await page
